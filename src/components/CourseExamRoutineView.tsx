@@ -22,7 +22,7 @@ import {
   EyeOff,
   Loader2
 } from "lucide-react";
-import { ExamPaper, getExamStatus, fetchExamPaperById } from "../lib/exams";
+import { ExamPaper, getExamStatus, fetchExamPaperById, toBanglaDigits } from "../lib/exams";
 import MathRenderer from "./MathRenderer";
 import { triggerAndroidInterstitialAd } from "../lib/android_bridge";
 
@@ -37,6 +37,7 @@ interface CourseExamRoutineViewProps {
   soundEnabled: boolean;
   quizAudio?: any;
   formatBengaliExamDate: (dateStr?: string) => string;
+  showRecentArchiveOnEmpty?: boolean;
 }
 
 function getQuestionCorrectIndex(q: any): number {
@@ -72,6 +73,7 @@ export default function CourseExamRoutineView({
   soundEnabled,
   quizAudio,
   formatBengaliExamDate,
+  showRecentArchiveOnEmpty = false,
 }: CourseExamRoutineViewProps) {
   const [activeTab, setActiveTab] = useState<"routine" | "archive" | "results">("routine");
   const [selectedSyllabusPaper, setSelectedSyllabusPaper] = useState<ExamPaper | null>(null);
@@ -83,6 +85,7 @@ export default function CourseExamRoutineView({
   const [userSelectedOptions, setUserSelectedOptions] = useState<Record<number, number>>({});
   const [showAllAnswers, setShowAllAnswers] = useState<boolean>(false);
   const loadingPaperIdRef = useRef<string | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   // Filter and sort papers
   const { livePapers, upcomingPapers, archivedPapers } = useMemo(() => {
@@ -112,7 +115,10 @@ export default function CourseExamRoutineView({
     archived.sort((a, b) => {
       const timeA = new Date(a.endDateTime || a.startDateTime || a.createdAt || 0).getTime();
       const timeB = new Date(b.endDateTime || b.startDateTime || b.createdAt || 0).getTime();
-      return timeB - timeA;
+      if (timeB !== timeA) return timeB - timeA;
+      const upA = new Date(a.updatedAt || a.createdAt || 0).getTime();
+      const upB = new Date(b.updatedAt || b.createdAt || 0).getTime();
+      return upB - upA;
     });
 
     return { livePapers: live, upcomingPapers: upcoming, archivedPapers: archived };
@@ -193,8 +199,101 @@ export default function CourseExamRoutineView({
     setSelectedQuestionsPaper(null);
   };
 
+  const renderArchiveCard = (paper: ExamPaper, idx: number) => {
+    const formattedDate = formatBengaliExamDate(paper.endDateTime || paper.startDateTime || paper.examDate);
+    return (
+      <div
+        key={paper.id || idx}
+        className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all space-y-3 text-left"
+      >
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-[10.5px] font-bold text-slate-400">
+            <span>{formattedDate}</span>
+            <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-black">আর্কাইভ</span>
+          </div>
+          <h4 className="font-black text-sm sm:text-base text-slate-900 leading-snug">
+            {paper.title}
+          </h4>
+          <p className="text-[11px] sm:text-xs font-bold text-slate-500 flex items-center gap-2 flex-wrap">
+            <span>প্রশ্ন: {paper.questionCount || paper.questions?.length || 20} টি</span>
+            <span>•</span>
+            <span>সময়: {Math.ceil(((paper.questionCount || paper.questions?.length || 20) * 36) / 60)} মিনিট</span>
+            {paper.topic && paper.topic.trim() !== "" && (
+              <>
+                <span>•</span>
+                <span className="text-slate-600 font-semibold">
+                  <span className="font-extrabold text-[#FF6A00]">টপিক:</span> {paper.topic}
+                </span>
+              </>
+            )}
+          </p>
+        </div>
+
+        {/* Action Buttons: অনুশীলন করুন, প্রশ্নপত্র (ACTIVE), মেধা তালিকা, সিলেবাস, Share */}
+        <div className="flex items-center gap-1.5 sm:gap-2 pt-1 border-t border-slate-100 flex-wrap sm:flex-nowrap">
+          <button
+            type="button"
+            onClick={() => {
+              onStartExam(paper);
+              playClick();
+            }}
+            className="flex-1 py-2 sm:py-2.5 px-3 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200/80 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer min-w-[90px]"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>অনুশীলন</span>
+          </button>
+
+          {/* প্রশ্নপত্র বাটন: আর্কাইভের জন্য এক্টিভ (Active for archive) */}
+          <button
+            type="button"
+            onClick={() => handleOpenPaperQuestions(paper)}
+            className="py-2 sm:py-2.5 px-2.5 sm:px-3 bg-purple-100 hover:bg-purple-200/70 border border-purple-300/80 text-purple-800 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black transition-all active:scale-95 cursor-pointer flex items-center gap-1 shrink-0"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>প্রশ্নপত্র</span>
+          </button>
+
+          {onViewLeaderboard && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerAndroidInterstitialAd("view_exam_result");
+                onViewLeaderboard(paper);
+                playClick();
+              }}
+              className="py-2 sm:py-2.5 px-2.5 sm:px-3 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black active:scale-95 transition-all flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              <Award className="w-3.5 h-3.5" />
+              <span>মেধা তালিকা</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setSelectedSyllabusPaper(paper)}
+            className="py-2 sm:py-2.5 px-2.5 sm:px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all active:scale-95 cursor-pointer shrink-0"
+          >
+            সিলেবাস
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSharePaper(paper);
+            }}
+            className="p-2 sm:p-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-xl sm:rounded-2xl transition-all active:scale-95 cursor-pointer shrink-0"
+            title="শেয়ার করুন"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="space-y-3 pt-0">
+    <div ref={rootRef} className="space-y-3 pt-0">
       {/* Sticky Tab Bar - Sits right below app-bar with zero redundant whitespace */}
       <div className="sticky top-0 z-20 bg-slate-50/95 backdrop-blur-md py-1.5 px-0.5 border-b border-slate-200/80 -mx-1.5 sm:-mx-2.5 px-2 sm:px-3 mb-2.5 sm:mb-3">
         <div className="flex items-center justify-center gap-2 overflow-x-auto no-scrollbar">
@@ -257,16 +356,55 @@ export default function CourseExamRoutineView({
       {activeTab === "routine" && (
         <div className="space-y-4 animate-fade-in">
           {routineTotalCount === 0 ? (
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-8 text-center space-y-3 shadow-2xs">
-              <div className="w-12 h-12 bg-orange-50 text-[#FF6A00] rounded-2xl flex items-center justify-center mx-auto text-xl font-black">
-                <Calendar className="w-6 h-6" />
+            <div className="space-y-4">
+              <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 text-center space-y-2.5 shadow-2xs">
+                <div className="w-11 h-11 bg-orange-50 text-[#FF6A00] rounded-2xl flex items-center justify-center mx-auto text-xl font-black">
+                  <Calendar className="w-5.5 h-5.5" />
+                </div>
+                <h3 className="text-sm sm:text-base font-black text-slate-800">
+                  বর্তমানে কোনো লাইভ বা আসন্ন পরীক্ষা নেই
+                </h3>
+                <p className="text-xs font-bold text-slate-400 max-w-sm mx-auto">
+                  এই বিষয়ের জন্য শীঘ্রই নতুন পরীক্ষার রুটিন প্রকাশ করা হবে। আগের পরীক্ষাগুলো অনুশীলন করতে &apos;আর্কাইভ&apos; ট্যাবে দেখুন।
+                </p>
               </div>
-              <h3 className="text-sm sm:text-base font-black text-slate-800">
-                বর্তমানে কোনো লাইভ বা আসন্ন পরীক্ষা নেই
-              </h3>
-              <p className="text-xs font-bold text-slate-400 max-w-sm mx-auto">
-                এই বিষয়ের জন্য শীঘ্রই নতুন পরীক্ষার রুটিন প্রকাশ করা হবে। আগের পরীক্ষাগুলো অনুশীলন করতে &apos;আর্কাইভ&apos; ট্যাবে দেখুন।
-              </p>
+
+              {showRecentArchiveOnEmpty && archivedPapers.length > 0 && (
+                <div className="space-y-3 pt-1">
+                  <div className="flex items-center justify-between px-1">
+                    <div className="flex items-center gap-2">
+                      <Archive className="w-4 h-4 text-purple-600 shrink-0" />
+                      <span className="text-xs sm:text-sm font-black text-slate-800">
+                        সর্বশেষ আর্কাইভ প্রশ্নপত্র
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-extrabold text-purple-700 bg-purple-50 border border-purple-200/80 px-2.5 py-0.5 rounded-full">
+                      {toBanglaDigits(Math.min(5, archivedPapers.length))} টি
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    {archivedPapers.slice(0, 5).map((paper, idx) => renderArchiveCard(paper, idx))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("archive");
+                      playClick();
+                      if (typeof window !== "undefined") {
+                        requestAnimationFrame(() => {
+                          rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        });
+                      }
+                    }}
+                    className="w-full py-3 px-4 bg-white hover:bg-orange-50/80 border border-orange-200 hover:border-[#FF6A00] text-[#FF6A00] rounded-2xl text-xs sm:text-sm font-black shadow-2xs hover:shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <span>আরো দেখুন</span>
+                    <ChevronRight className="w-4 h-4 stroke-[2.6px]" />
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
@@ -474,98 +612,7 @@ export default function CourseExamRoutineView({
                 সর্বমোট {archivedPapers.length}টি আর্কাইভ পরীক্ষা (যেকোনো সময় অনুশীলনযোগ্য):
               </p>
 
-              {archivedPapers.map((paper, idx) => {
-                const formattedDate = formatBengaliExamDate(paper.endDateTime || paper.startDateTime || paper.examDate);
-                return (
-                  <div
-                    key={paper.id || idx}
-                    className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all space-y-3 text-left"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[10.5px] font-bold text-slate-400">
-                        <span>{formattedDate}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-black">আর্কাইভ</span>
-                      </div>
-                      <h4 className="font-black text-sm sm:text-base text-slate-900 leading-snug">
-                        {paper.title}
-                      </h4>
-                      <p className="text-[11px] sm:text-xs font-bold text-slate-500 flex items-center gap-2 flex-wrap">
-                        <span>প্রশ্ন: {paper.questionCount || paper.questions?.length || 20} টি</span>
-                        <span>•</span>
-                        <span>সময়: {Math.ceil(((paper.questionCount || paper.questions?.length || 20) * 36) / 60)} মিনিট</span>
-                        {paper.topic && paper.topic.trim() !== "" && (
-                          <>
-                            <span>•</span>
-                            <span className="text-slate-600 font-semibold">
-                              <span className="font-extrabold text-[#FF6A00]">টপিক:</span> {paper.topic}
-                            </span>
-                          </>
-                        )}
-                      </p>
-                    </div>
-
-                    {/* Action Buttons: অনুশীলন করুন, প্রশ্নপত্র (ACTIVE), মেধা তালিকা, সিলেবাস, Share */}
-                    <div className="flex items-center gap-1.5 sm:gap-2 pt-1 border-t border-slate-100 flex-wrap sm:flex-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onStartExam(paper);
-                          playClick();
-                        }}
-                        className="flex-1 py-2 sm:py-2.5 px-3 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200/80 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer min-w-[90px]"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        <span>অনুশীলন</span>
-                      </button>
-
-                      {/* প্রশ্নপত্র বাটন: আর্কাইভের জন্য এক্টিভ (Active for archive) */}
-                      <button
-                        type="button"
-                        onClick={() => handleOpenPaperQuestions(paper)}
-                        className="py-2 sm:py-2.5 px-2.5 sm:px-3 bg-purple-100 hover:bg-purple-200/70 border border-purple-300/80 text-purple-800 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black transition-all active:scale-95 cursor-pointer flex items-center gap-1 shrink-0"
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                        <span>প্রশ্নপত্র</span>
-                      </button>
-
-                      {onViewLeaderboard && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            triggerAndroidInterstitialAd("view_exam_result");
-                            onViewLeaderboard(paper);
-                            playClick();
-                          }}
-                          className="py-2 sm:py-2.5 px-2.5 sm:px-3 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black active:scale-95 transition-all flex items-center gap-1 cursor-pointer shrink-0"
-                        >
-                          <Award className="w-3.5 h-3.5" />
-                          <span>মেধা তালিকা</span>
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedSyllabusPaper(paper)}
-                        className="py-2 sm:py-2.5 px-2.5 sm:px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all active:scale-95 cursor-pointer shrink-0"
-                      >
-                        সিলেবাস
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSharePaper(paper);
-                        }}
-                        className="p-2 sm:p-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-xl sm:rounded-2xl transition-all active:scale-95 cursor-pointer shrink-0"
-                        title="শেয়ার করুন"
-                      >
-                        <Share2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+              {archivedPapers.map((paper, idx) => renderArchiveCard(paper, idx))}
             </div>
           )}
         </div>

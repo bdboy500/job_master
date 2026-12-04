@@ -1110,6 +1110,22 @@ export default function AdminPage() {
   const [paperHasFetched, setPaperHasFetched] = useState<boolean>(false);
   const paperQuestionsCacheRef = useRef<Map<string, Question[]>>(new Map());
   const questionsCacheRef = useRef<Map<string, { questions: Question[]; totalCount: number }>>(new Map());
+  const adminMainRef = useRef<HTMLElement | null>(null);
+  const examPaperBuilderRef = useRef<HTMLDivElement | null>(null);
+  const qbBuilderRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToAdminSection = (targetRef?: React.RefObject<HTMLDivElement | null>) => {
+    setTimeout(() => {
+      if (targetRef?.current) {
+        targetRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (adminMainRef.current) {
+        adminMainRef.current.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }, 60);
+  };
 
   // ==========================================
   // DEDICATED QUESTION BANK (প্রশ্ন ব্যাংক) STATE
@@ -2750,9 +2766,7 @@ export default function AdminPage() {
     setPaperStatus(resolvedStatus);
     setActiveTab("exam_papers");
 
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 50);
+    scrollToAdminSection(examPaperBuilderRef);
 
     if (Array.isArray(paper.questions) && paper.questions.length > 0) {
       setPaperTargetCount(paper.questionCount || paper.questions.length || 10);
@@ -3259,9 +3273,7 @@ export default function AdminPage() {
     setQbTopic(paper.topic || "");
     setActiveTab("question_bank");
 
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 50);
+    scrollToAdminSection(qbBuilderRef);
 
     if (Array.isArray(paper.questions) && paper.questions.length > 0) {
       setQbQuestions(paper.questions.map((q) => normalizeQuestion(q)));
@@ -5246,7 +5258,7 @@ export default function AdminPage() {
         </aside>
 
         {/* Content Panel Right */}
-        <main className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-6 touch-pan-y">
+        <main ref={adminMainRef} className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-6 touch-pan-y">
           
           {/* 1. Summary Cards Row */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -5736,7 +5748,7 @@ export default function AdminPage() {
             <div className="space-y-6 animate-fade-in text-left">
               
               {/* Paper Builder Form Card */}
-              <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-6">
+              <div ref={examPaperBuilderRef} className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-6 scroll-mt-4">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 bg-orange-50 text-[#FF6A00] rounded-xl flex items-center justify-center shrink-0">
@@ -6958,6 +6970,12 @@ export default function AdminPage() {
                                 {paper.title}
                               </h4>
 
+                              {paper.topic && paper.topic.trim() !== "" && (
+                                <p className="text-[11px] font-semibold text-slate-600 leading-snug">
+                                  <span className="font-extrabold text-[#FF6A00]">টপিক:</span> {paper.topic}
+                                </p>
+                              )}
+
                               <div className="text-[11px] font-bold text-slate-500 flex flex-wrap items-center gap-3 pt-0.5">
                                 <span>প্রশ্ন: {paper.questionCount} টি</span>
                                 <span>সময়: {Math.floor(paper.totalDurationSeconds / 60)} মিনিট</span>
@@ -7118,7 +7136,7 @@ export default function AdminPage() {
               </div>
 
               {/* 2. Add / Edit Question Bank Paper Card */}
-              <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-5">
+              <div ref={qbBuilderRef} className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-5 scroll-mt-4">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 bg-orange-50 text-[#FF6A00] rounded-xl flex items-center justify-center shrink-0">
@@ -7757,6 +7775,12 @@ export default function AdminPage() {
                               <h4 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-[#FF6A00] transition-colors">
                                 {paper.title}
                               </h4>
+
+                              {paper.topic && paper.topic.trim() !== "" && (
+                                <p className="text-[11px] font-semibold text-slate-600 leading-snug">
+                                  <span className="font-extrabold text-[#FF6A00]">টপিক:</span> {paper.topic}
+                                </p>
+                              )}
 
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="text-[11px] font-black px-2.5 py-0.5 rounded-lg border border-orange-200 bg-orange-50 text-[#FF6A00]">

@@ -5876,6 +5876,7 @@ export default function Home() {
                             soundEnabled={soundEnabled}
                             quizAudio={quizAudio}
                             formatBengaliExamDate={formatBengaliExamDate}
+                            showRecentArchiveOnEmpty={true}
                           />
                         </div>
                       );
@@ -6374,6 +6375,7 @@ export default function Home() {
                     soundEnabled={soundEnabled}
                     quizAudio={quizAudio}
                     formatBengaliExamDate={formatBengaliExamDate}
+                    showRecentArchiveOnEmpty={true}
                   />
                 );
               })()}
@@ -6503,6 +6505,7 @@ export default function Home() {
                       soundEnabled={soundEnabled}
                       quizAudio={quizAudio}
                       formatBengaliExamDate={formatBengaliExamDate}
+                      showRecentArchiveOnEmpty={true}
                     />
                   )}
 
