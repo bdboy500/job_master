@@ -755,13 +755,21 @@ export default function AdminPage() {
     const cleanPrepSubs = sanitizeSubSubjects([subject])[0]?.subSubjects || [];
     const subs: { id: string; name: string }[] = [];
     cleanPrepSubs.forEach(sub => {
-      subs.push({ id: sub.name, name: `${sub.name}${sub.sub ? ` (${sub.sub})` : ""}` });
+      const subName = (sub.name || "").trim();
+      if (!subName) return;
+      subs.push({ id: subName, name: `${subName}${sub.sub ? ` (${sub.sub})` : ""}` });
       (sub.subCategories2 || []).forEach(sub2 => {
-        subs.push({ id: sub2.name, name: `└─ ${sub2.name}` });
+        const sub2Name = (sub2.name || "").trim();
+        if (sub2Name) {
+          subs.push({ id: sub2Name, name: `└─ ${sub2Name}` });
+        }
       });
     });
 
-    if (subject.id) SUB_SUBJECTS_MAP[subject.id] = subs;
+    if (subject.id) {
+      SUB_SUBJECTS_MAP[subject.id] = subs;
+      SUB_SUBJECTS_MAP[subject.id.toLowerCase()] = subs;
+    }
     if (subject.name) {
       SUB_SUBJECTS_MAP[subject.name] = subs;
       SUB_SUBJECTS_MAP[subject.name.toLowerCase()] = subs;
@@ -776,9 +784,14 @@ export default function AdminPage() {
     const cleanCourseSubs = sanitizeSubSubjects([course])[0]?.subSubjects || [];
     const subs: { id: string; name: string }[] = [];
     cleanCourseSubs.forEach(sub => {
-      subs.push({ id: sub.name, name: `${sub.name}${sub.sub ? ` (${sub.sub})` : ""}` });
+      const subName = (sub.name || "").trim();
+      if (!subName) return;
+      subs.push({ id: subName, name: `${subName}${sub.sub ? ` (${sub.sub})` : ""}` });
       (sub.subCategories2 || []).forEach(sub2 => {
-        subs.push({ id: sub2.name, name: `└─ ${sub2.name}` });
+        const sub2Name = (sub2.name || "").trim();
+        if (sub2Name) {
+          subs.push({ id: sub2Name, name: `└─ ${sub2Name}` });
+        }
       });
     });
 
@@ -790,15 +803,24 @@ export default function AdminPage() {
       SUB_SUBJECTS_MAP[course.name] = subs;
       SUB_SUBJECTS_MAP[course.name.toLowerCase()] = subs;
     }
+    if (course.title) {
+      SUB_SUBJECTS_MAP[course.title] = subs;
+      SUB_SUBJECTS_MAP[course.title.toLowerCase()] = subs;
+    }
   });
 
   proSectionList.forEach(pro => {
     const cleanProSubs = sanitizeSubSubjects([pro])[0]?.subSubjects || [];
     const subs: { id: string; name: string }[] = [];
     cleanProSubs.forEach(sub => {
-      subs.push({ id: sub.name, name: `${sub.name}${sub.sub ? ` (${sub.sub})` : ""}` });
+      const subName = (sub.name || "").trim();
+      if (!subName) return;
+      subs.push({ id: subName, name: `${subName}${sub.sub ? ` (${sub.sub})` : ""}` });
       (sub.subCategories2 || []).forEach(sub2 => {
-        subs.push({ id: sub2.name, name: `└─ ${sub2.name}` });
+        const sub2Name = (sub2.name || "").trim();
+        if (sub2Name) {
+          subs.push({ id: sub2Name, name: `└─ ${sub2Name}` });
+        }
       });
     });
 
@@ -811,6 +833,161 @@ export default function AdminPage() {
       SUB_SUBJECTS_MAP[pro.name.toLowerCase()] = subs;
     }
   });
+
+  // Helpers to canonically resolve Course / Prep Subject / Pro Module IDs and Sub-Subject option IDs
+  const resolveAdminCourseId = (
+    sectionType: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test",
+    rawCourse?: string
+  ): string => {
+    const raw = (rawCourse || "").trim();
+    const low = raw.toLowerCase();
+
+    if (sectionType === "weekly_model_test") return "weekly_model_test";
+
+    if (sectionType === "prep_hub") {
+      const matched = prepSubjectsList.find(
+        (s) =>
+          (s.id && s.id.trim().toLowerCase() === low) ||
+          (s.name && s.name.trim().toLowerCase() === low) ||
+          (s.bnName && s.bnName.trim().toLowerCase() === low)
+      );
+      if (matched) return matched.id || matched.name;
+      return prepSubjectsList[0]?.id || prepSubjectsList[0]?.name || raw || "prep-bangla";
+    }
+
+    if (sectionType === "pro_feature") {
+      if (low === "job_solution" || low === "pro-job-solution" || low === "জব সল্যুশন") {
+        return "job_solution";
+      }
+      const matched = proSectionList
+        .filter((p) => p.id !== "pro-question-bank" && p.id !== "pro-job-solution")
+        .find(
+          (p) =>
+            (p.id && p.id.trim().toLowerCase() === low) ||
+            (p.name && p.name.trim().toLowerCase() === low)
+        );
+      if (matched) return matched.id;
+      return "job_solution";
+    }
+
+    const matchedCourse = coursesList.find(
+      (c) =>
+        (c.id && c.id.trim().toLowerCase() === low) ||
+        (c.name && c.name.trim().toLowerCase() === low) ||
+        (c.title && c.title.trim().toLowerCase() === low)
+    );
+    if (matchedCourse) return matchedCourse.id;
+    return coursesList[0]?.id || raw || "bcs";
+  };
+
+  const findAdminParentObject = (
+    sectionType: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test",
+    parentId?: string
+  ): any | null => {
+    const low = (parentId || "").trim().toLowerCase();
+    if (!low || sectionType === "weekly_model_test") return null;
+
+    if (sectionType === "prep_hub") {
+      return (
+        prepSubjectsList.find(
+          (s) =>
+            (s.id && s.id.trim().toLowerCase() === low) ||
+            (s.name && s.name.trim().toLowerCase() === low) ||
+            (s.bnName && s.bnName.trim().toLowerCase() === low)
+        ) || null
+      );
+    }
+
+    if (sectionType === "pro_feature") {
+      return (
+        proSectionList.find(
+          (p) =>
+            (p.id && p.id.trim().toLowerCase() === low) ||
+            (p.name && p.name.trim().toLowerCase() === low) ||
+            (low === "job_solution" && p.id === "pro-job-solution") ||
+            (low === "question_bank" && p.id === "pro-question-bank")
+        ) || null
+      );
+    }
+
+    return (
+      coursesList.find(
+        (c) =>
+          (c.id && c.id.trim().toLowerCase() === low) ||
+          (c.name && c.name.trim().toLowerCase() === low) ||
+          (c.title && c.title.trim().toLowerCase() === low)
+      ) || null
+    );
+  };
+
+  const getAdminSubOptions = (
+    sectionType: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test",
+    parentId?: string
+  ): { id: string; name: string }[] => {
+    if (sectionType === "weekly_model_test") return [];
+    const raw = (parentId || "").trim();
+    const low = raw.toLowerCase();
+    const direct = SUB_SUBJECTS_MAP[raw] || SUB_SUBJECTS_MAP[low];
+    if (direct && direct.length > 0) return direct;
+
+    const parentObj = findAdminParentObject(sectionType, raw);
+    if (!parentObj) return [];
+    return (
+      (parentObj.id && (SUB_SUBJECTS_MAP[parentObj.id] || SUB_SUBJECTS_MAP[parentObj.id.toLowerCase()])) ||
+      (parentObj.name && (SUB_SUBJECTS_MAP[parentObj.name] || SUB_SUBJECTS_MAP[parentObj.name.toLowerCase()])) ||
+      (parentObj.bnName && (SUB_SUBJECTS_MAP[parentObj.bnName] || SUB_SUBJECTS_MAP[parentObj.bnName.toLowerCase()])) ||
+      (parentObj.title && (SUB_SUBJECTS_MAP[parentObj.title] || SUB_SUBJECTS_MAP[parentObj.title.toLowerCase()])) ||
+      []
+    );
+  };
+
+  const resolveAdminSubOptionId = (
+    sectionType: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test",
+    parentId: string,
+    rawSub?: string
+  ): string => {
+    const subOptions = getAdminSubOptions(sectionType, parentId);
+    if (subOptions.length === 0) return "";
+
+    const cleaned = (rawSub || "").trim();
+    const cleanedLow = cleaned.toLowerCase();
+    if (
+      cleaned &&
+      cleanedLow !== "none" &&
+      cleanedLow !== "all" &&
+      cleanedLow !== "all subjects" &&
+      cleanedLow !== "all_courses"
+    ) {
+      const directOpt = subOptions.find(
+        (opt) =>
+          opt.id.trim().toLowerCase() === cleanedLow ||
+          opt.name.replace(/^└─\s*/, "").trim().toLowerCase() === cleanedLow
+      );
+      if (directOpt) return directOpt.id;
+
+      const parentObj = findAdminParentObject(sectionType, parentId);
+      if (parentObj && Array.isArray(parentObj.subSubjects)) {
+        for (const sub of parentObj.subSubjects) {
+          if (sub.id && sub.id.trim().toLowerCase() === cleanedLow) {
+            const optByName = subOptions.find(
+              (o) => o.id.trim().toLowerCase() === (sub.name || "").trim().toLowerCase()
+            );
+            if (optByName) return optByName.id;
+          }
+          for (const sub2 of sub.subCategories2 || []) {
+            if (sub2.id && sub2.id.trim().toLowerCase() === cleanedLow) {
+              const optByName = subOptions.find(
+                (o) => o.id.trim().toLowerCase() === (sub2.name || "").trim().toLowerCase()
+              );
+              if (optByName) return optByName.id;
+            }
+          }
+        }
+      }
+    }
+
+    return subOptions[0].id;
+  };
 
   const EXAM_TYPES = [
     { id: "model_test", name: "মডেল টেস্ট / রুটিন পরীক্ষা (Routine / Model Test)" },
@@ -837,10 +1014,15 @@ export default function AdminPage() {
     setEditingPaperId(null);
     setPaperTitle("");
     setPaperTopic("");
-    const bcsSubs = SUB_SUBJECTS_MAP["bcs"] || [];
-    setPaperSubSubject(bcsSubs.length > 0 ? bcsSubs[0].id : "");
-    const prepSubs = SUB_SUBJECTS_MAP["Bangla"] || SUB_SUBJECTS_MAP["bangla"] || [];
-    setPaperPrepSubSubject(prepSubs.length > 0 ? prepSubs[0].id : "");
+    setPaperSubject("");
+    const defaultCourseId = coursesList[0]?.id || "bcs";
+    setPaperCourse(defaultCourseId);
+    setPaperSubSubject(resolveAdminSubOptionId("our_course", defaultCourseId, ""));
+    const defaultPrepId = prepSubjectsList[0]?.id || prepSubjectsList[0]?.name || "prep-bangla";
+    setPaperPrepSubjectId(defaultPrepId);
+    setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", defaultPrepId, ""));
+    setPaperProModule("job_solution");
+    setPaperProSubSubject(resolveAdminSubOptionId("pro_feature", "job_solution", ""));
     setPaperQuestions([]);
     setPaperSearchQuery("");
     setPaperSearchSubjects(paperCategoryType === "prep_hub" ? [] : ["All"]);
@@ -853,18 +1035,25 @@ export default function AdminPage() {
   // Form states for creating/editing paper
   const [paperCategoryType, setPaperCategoryType] = useState<"our_course" | "prep_hub" | "pro_feature" | "weekly_model_test">("our_course");
   const [paperTitle, setPaperTitle] = useState("");
-  const [paperCourse, setPaperCourse] = useState("bcs");
+  const [paperCourse, setPaperCourse] = useState<string>(() => coursesList[0]?.id || "bcs");
   const [paperSubSubject, setPaperSubSubject] = useState<string>(() => {
-    const list = SUB_SUBJECTS_MAP["bcs"] || [];
+    const firstCourse = coursesList[0]?.id || "bcs";
+    const list = SUB_SUBJECTS_MAP[firstCourse] || SUB_SUBJECTS_MAP["bcs"] || [];
     return list.length > 0 ? list[0].id : "";
   });
-  const [paperPrepSubjectId, setPaperPrepSubjectId] = useState<string>("Bangla");
+  const [paperPrepSubjectId, setPaperPrepSubjectId] = useState<string>(() => {
+    return prepSubjectsList[0]?.id || prepSubjectsList[0]?.name || "prep-bangla";
+  });
   const [paperPrepSubSubject, setPaperPrepSubSubject] = useState<string>(() => {
-    const list = SUB_SUBJECTS_MAP["Bangla"] || SUB_SUBJECTS_MAP["bangla"] || [];
+    const firstId = prepSubjectsList[0]?.id || prepSubjectsList[0]?.name || "prep-bangla";
+    const list = SUB_SUBJECTS_MAP[firstId] || SUB_SUBJECTS_MAP["Bangla"] || SUB_SUBJECTS_MAP["bangla"] || [];
     return list.length > 0 ? list[0].id : "";
   });
   const [paperProModule, setPaperProModule] = useState<string>("job_solution");
-  const [paperProSubSubject, setPaperProSubSubject] = useState<string>("");
+  const [paperProSubSubject, setPaperProSubSubject] = useState<string>(() => {
+    const list = SUB_SUBJECTS_MAP["job_solution"] || SUB_SUBJECTS_MAP["pro-job-solution"] || [];
+    return list.length > 0 ? list[0].id : "";
+  });
   const [paperExamType, setPaperExamType] = useState<string>("model_test");
   const [paperSubject, setPaperSubject] = useState("");
   const [paperTopic, setPaperTopic] = useState("");
@@ -874,6 +1063,44 @@ export default function AdminPage() {
   const [paperStatus, setPaperStatus] = useState<"Live" | "Upcoming" | "Completed" | "Archive">("Upcoming");
   const [paperTargetCount, setPaperTargetCount] = useState<number>(20);
   const [paperQuestions, setPaperQuestions] = useState<Question[]>([]);
+
+  // Keep parent course/subject and sub-subject select values valid whenever lists load or section switches
+  useEffect(() => {
+    if (paperCategoryType === "our_course") {
+      const resolvedCourse = resolveAdminCourseId("our_course", paperCourse);
+      if (resolvedCourse !== paperCourse) {
+        setPaperCourse(resolvedCourse);
+      }
+      const opts = getAdminSubOptions("our_course", resolvedCourse);
+      if (opts.length > 0 && !opts.some(o => o.id === paperSubSubject)) {
+        setPaperSubSubject(resolveAdminSubOptionId("our_course", resolvedCourse, paperSubSubject));
+      } else if (opts.length === 0 && paperSubSubject !== "") {
+        setPaperSubSubject("");
+      }
+    } else if (paperCategoryType === "prep_hub") {
+      const resolvedPrep = resolveAdminCourseId("prep_hub", paperPrepSubjectId);
+      if (resolvedPrep !== paperPrepSubjectId) {
+        setPaperPrepSubjectId(resolvedPrep);
+      }
+      const opts = getAdminSubOptions("prep_hub", resolvedPrep);
+      if (opts.length > 0 && !opts.some(o => o.id === paperPrepSubSubject)) {
+        setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", resolvedPrep, paperPrepSubSubject));
+      } else if (opts.length === 0 && paperPrepSubSubject !== "") {
+        setPaperPrepSubSubject("");
+      }
+    } else if (paperCategoryType === "pro_feature") {
+      const resolvedPro = resolveAdminCourseId("pro_feature", paperProModule);
+      if (resolvedPro !== paperProModule) {
+        setPaperProModule(resolvedPro);
+      }
+      const opts = getAdminSubOptions("pro_feature", resolvedPro);
+      if (opts.length > 0 && !opts.some(o => o.id === paperProSubSubject)) {
+        setPaperProSubSubject(resolveAdminSubOptionId("pro_feature", resolvedPro, paperProSubSubject));
+      } else if (opts.length === 0 && paperProSubSubject !== "") {
+        setPaperProSubSubject("");
+      }
+    }
+  }, [paperCategoryType, coursesList, prepSubjectsList, proSectionList]);
   
   // Search & filter within question bank for adding to paper
   const [paperSearchQuery, setPaperSearchQuery] = useState("");
@@ -2354,7 +2581,10 @@ export default function AdminPage() {
     let finalEndDT: string | undefined = paperEndDateTime || undefined;
     let finalStatus: "Live" | "Upcoming" | "Archive" = paperStatus === "Completed" ? "Archive" : paperStatus;
 
-    if (finalStartDT && finalEndDT) {
+    if (finalStatus === "Archive") {
+      // Respect explicit Archive selection even if dates are still current or future
+      finalStatus = "Archive";
+    } else if (finalStartDT && finalEndDT) {
       const now = new Date();
       const start = new Date(finalStartDT);
       const end = new Date(finalEndDT);
@@ -2373,33 +2603,24 @@ export default function AdminPage() {
       finalStatus = "Live";
     }
 
-    let targetCourse = paperCourse;
+    let rawTargetCourse = paperCourse;
     let targetSubSubject = paperSubSubject;
 
     if (paperCategoryType === "weekly_model_test") {
-      targetCourse = "weekly_model_test";
+      rawTargetCourse = "weekly_model_test";
       targetSubSubject = "";
     } else if (paperCategoryType === "prep_hub") {
-      targetCourse = paperPrepSubjectId;
+      rawTargetCourse = paperPrepSubjectId;
       targetSubSubject = paperPrepSubSubject;
     } else if (paperCategoryType === "pro_feature") {
-      targetCourse = paperProModule;
+      rawTargetCourse = paperProModule;
       targetSubSubject = paperProSubSubject;
     }
 
+    const targetCourse = resolveAdminCourseId(paperCategoryType, rawTargetCourse);
+
     // Validation: সাবজেক্ট এর ভেতর যদি সাব সাবজেক্ট থাকে তাহলে ৩.১ বিষয় পেপার / সাব-ক্যাটাগরি সিলেক্ট করা বাধ্যতামূলক
-    const availableSubs = paperCategoryType === "weekly_model_test"
-      ? []
-      : (
-          SUB_SUBJECTS_MAP[targetCourse] || 
-          SUB_SUBJECTS_MAP[targetCourse.toLowerCase()] || 
-          (prepSubjectsList.find(s => s.id === targetCourse || s.name === targetCourse) ? 
-            SUB_SUBJECTS_MAP[prepSubjectsList.find(s => s.id === targetCourse || s.name === targetCourse)!.name] : null) || 
-          (coursesList.find(c => c.id === targetCourse || c.name === targetCourse) ? 
-            SUB_SUBJECTS_MAP[coursesList.find(c => c.id === targetCourse || c.name === targetCourse)!.name] : null) || 
-          (proSectionList.find(p => p.id === targetCourse || p.name === targetCourse) ? 
-            SUB_SUBJECTS_MAP[proSectionList.find(p => p.id === targetCourse || p.name === targetCourse)!.name] : null) || []
-        );
+    const availableSubs = getAdminSubOptions(paperCategoryType, targetCourse);
 
     if (availableSubs.length > 0) {
       if (!targetSubSubject || targetSubSubject === "none" || targetSubSubject === "all" || targetSubSubject === "All Subjects" || targetSubSubject.trim() === "") {
@@ -2420,16 +2641,16 @@ export default function AdminPage() {
         return "সাপ্তাহিক মডেল টেস্ট";
       }
       if (paperCategoryType === "prep_hub") {
-        const matched = prepSubjectsList.find(s => s.id === targetCourse || s.name === targetCourse || s.bnName === targetCourse);
+        const matched = findAdminParentObject("prep_hub", targetCourse);
         return matched ? (matched.bnName || matched.name) : targetCourse;
       }
       if (paperCategoryType === "pro_feature") {
         if (targetCourse === "question_bank") return "প্রশ্ন ব্যাংক";
         if (targetCourse === "job_solution") return "জব সল্যুশন";
-        const matched = proSectionList.find(p => p.id === targetCourse || p.name === targetCourse);
+        const matched = findAdminParentObject("pro_feature", targetCourse);
         return matched ? matched.name : targetCourse;
       }
-      const matched = coursesList.find(c => c.id === targetCourse || c.name === targetCourse || c.title === targetCourse);
+      const matched = findAdminParentObject("our_course", targetCourse);
       return matched ? (matched.name || matched.title) : targetCourse;
     })();
 
@@ -2441,6 +2662,9 @@ export default function AdminPage() {
       : paperTitle.trim();
     const finalExamType = paperCategoryType === "weekly_model_test" ? "weekly" : paperExamType;
 
+    const existingPaper = editingPaperId ? examPapers.find(p => p.id === editingPaperId) : null;
+    const nowIso = new Date().toISOString();
+
     const newPaper: ExamPaper = {
       id: editingPaperId || `exam-${Date.now()}`,
       title: finalTitle,
@@ -2450,7 +2674,7 @@ export default function AdminPage() {
       examType: finalExamType,
       subject: paperCategoryType === "weekly_model_test"
         ? "সাপ্তাহিক মডেল টেস্ট"
-        : (cleanSubSubject || resolvedParentName || (paperSubject !== "All Subjects" ? paperSubject : "")),
+        : (cleanSubSubject || resolvedParentName || ""),
       questionCount: normalizedPaperQuestions.length,
       timePerQuestionSeconds: 36,
       totalDurationSeconds: totalSeconds,
@@ -2461,7 +2685,8 @@ export default function AdminPage() {
       endDateTime: finalEndDT,
       status: finalStatus,
       questions: normalizedPaperQuestions,
-      createdAt: new Date().toISOString()
+      createdAt: existingPaper?.createdAt || nowIso,
+      updatedAt: nowIso
     };
 
     const success = await saveExamPaperToDb(newPaper);
@@ -2479,26 +2704,26 @@ export default function AdminPage() {
     setPaperTitle(paper.title);
     const cleanedEditSub =
       paper.subSubject && paper.subSubject !== "none" && paper.subSubject !== "all" && paper.subSubject !== "All Subjects"
-        ? paper.subSubject
+        ? paper.subSubject.trim()
         : "";
 
     if (paper.categoryType === "weekly_model_test") {
       setPaperCategoryType("weekly_model_test");
     } else if (paper.categoryType === "pro_feature") {
       setPaperCategoryType("pro_feature");
-      setPaperProModule(paper.course || "question_bank");
-      const list = SUB_SUBJECTS_MAP[paper.course] || [];
-      setPaperProSubSubject(cleanedEditSub || (list.length > 0 ? list[0].id : ""));
+      const resolvedPro = resolveAdminCourseId("pro_feature", paper.course || "job_solution");
+      setPaperProModule(resolvedPro);
+      setPaperProSubSubject(resolveAdminSubOptionId("pro_feature", resolvedPro, cleanedEditSub));
     } else if (paper.categoryType === "prep_hub") {
       setPaperCategoryType("prep_hub");
-      setPaperPrepSubjectId(paper.course);
-      const list = SUB_SUBJECTS_MAP[paper.course] || [];
-      setPaperPrepSubSubject(cleanedEditSub || (list.length > 0 ? list[0].id : ""));
+      const resolvedPrep = resolveAdminCourseId("prep_hub", paper.course);
+      setPaperPrepSubjectId(resolvedPrep);
+      setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", resolvedPrep, cleanedEditSub));
     } else {
       setPaperCategoryType("our_course");
-      setPaperCourse(paper.course);
-      const list = SUB_SUBJECTS_MAP[paper.course] || [];
-      setPaperSubSubject(cleanedEditSub || (list.length > 0 ? list[0].id : ""));
+      const resolvedCourse = resolveAdminCourseId("our_course", paper.course);
+      setPaperCourse(resolvedCourse);
+      setPaperSubSubject(resolveAdminSubOptionId("our_course", resolvedCourse, cleanedEditSub));
     }
 
     setPaperExamType(paper.examType);
@@ -2582,9 +2807,23 @@ export default function AdminPage() {
 
   const handleToggleArchiveExamPaper = async (paper: ExamPaper) => {
     const isArchived = paper.status === "Archive" || (paper.status as string).toLowerCase() === "archived";
+    const now = new Date();
+    const endDt = paper.endDateTime ? new Date(paper.endDateTime) : null;
+    const isEndExpired = !endDt || isNaN(endDt.getTime()) || endDt <= now;
+
+    const nowLocal = getNowLocalDateTimeStr();
+    const todayEnd = getTodayEndDateTimeStr();
+
     const updatedPaper: ExamPaper = {
       ...paper,
-      status: isArchived ? "Live" : "Archive"
+      status: isArchived ? "Live" : "Archive",
+      ...(isArchived && isEndExpired
+        ? {
+            startDateTime: nowLocal,
+            endDateTime: todayEnd,
+            examDate: formatDisplayDate(nowLocal),
+          }
+        : {}),
     };
     await saveExamPaperToDb(updatedPaper);
     triggerNotification("success", isArchived ? "প্রশ্নপত্রটি পুনরায় লাইভ করা হয়েছে!" : "প্রশ্নপত্রটি আর্কাইভে পাঠানো হয়েছে!");
@@ -5512,13 +5751,8 @@ export default function AdminPage() {
 
                   {editingPaperId && (
                     <button
-                      onClick={() => {
-                        setEditingPaperId(null);
-                        setPaperQuestions([]);
-                        setPaperTitle("");
-                        setPaperTopic("");
-                        setPaperStatus("Upcoming");
-                      }}
+                      type="button"
+                      onClick={() => resetExamPaperForm()}
                       className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-all"
                     >
                       বাতিল করুন
@@ -5538,9 +5772,9 @@ export default function AdminPage() {
                         onClick={() => {
                           setPaperCategoryType("our_course");
                           if (paperSearchSubjects.includes("All")) setPaperSearchSubjects(["All"]);
-                          if (coursesList.length > 0 && !paperCourse) {
-                            setPaperCourse(coursesList[0].id);
-                          }
+                          const nextCourse = resolveAdminCourseId("our_course", paperCourse);
+                          setPaperCourse(nextCourse);
+                          setPaperSubSubject(resolveAdminSubOptionId("our_course", nextCourse, paperSubSubject));
                         }}
                         className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
                           paperCategoryType === "our_course"
@@ -5557,9 +5791,9 @@ export default function AdminPage() {
                         onClick={() => {
                           setPaperCategoryType("prep_hub");
                           setPaperSearchSubjects(prev => prev.filter(s => s !== "All"));
-                          if (prepSubjectsList.length > 0 && !paperPrepSubjectId) {
-                            setPaperPrepSubjectId(prepSubjectsList[0].id || prepSubjectsList[0].name);
-                          }
+                          const nextPrep = resolveAdminCourseId("prep_hub", paperPrepSubjectId);
+                          setPaperPrepSubjectId(nextPrep);
+                          setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", nextPrep, paperPrepSubSubject));
                         }}
                         className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
                           paperCategoryType === "prep_hub"
@@ -5576,7 +5810,9 @@ export default function AdminPage() {
                         onClick={() => {
                           setPaperCategoryType("pro_feature");
                           setPaperSearchSubjects(prev => prev.filter(s => s !== "All"));
-                          if (!paperProModule || paperProModule === "question_bank") setPaperProModule("job_solution");
+                          const nextPro = resolveAdminCourseId("pro_feature", paperProModule);
+                          setPaperProModule(nextPro);
+                          setPaperProSubSubject(resolveAdminSubOptionId("pro_feature", nextPro, paperProSubSubject));
                         }}
                         className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
                           paperCategoryType === "pro_feature"
@@ -5662,10 +5898,7 @@ export default function AdminPage() {
                             onChange={(e) => {
                               const val = e.target.value;
                               setPaperPrepSubjectId(val);
-                              const list = SUB_SUBJECTS_MAP[val] || 
-                                           SUB_SUBJECTS_MAP[val.toLowerCase()] || 
-                                           (prepSubjectsList.find(s => s.id === val || s.name === val) ? 
-                                             SUB_SUBJECTS_MAP[prepSubjectsList.find(s => s.id === val || s.name === val)!.name] : null) || [];
+                              const list = getAdminSubOptions("prep_hub", val);
                               setPaperPrepSubSubject(list.length > 0 ? list[0].id : "");
                             }}
                             className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
@@ -5677,10 +5910,7 @@ export default function AdminPage() {
                         </div>
 
                         {(() => {
-                          const list = SUB_SUBJECTS_MAP[paperPrepSubjectId] || 
-                                       SUB_SUBJECTS_MAP[paperPrepSubjectId.toLowerCase()] || 
-                                       (prepSubjectsList.find(s => s.id === paperPrepSubjectId || s.name === paperPrepSubjectId) ? 
-                                         SUB_SUBJECTS_MAP[prepSubjectsList.find(s => s.id === paperPrepSubjectId || s.name === paperPrepSubjectId)!.name] : null) || [];
+                          const list = getAdminSubOptions("prep_hub", paperPrepSubjectId);
                           const hasSubs = list.length > 0;
 
                           return (
@@ -5724,10 +5954,7 @@ export default function AdminPage() {
                             onChange={(e) => {
                               const val = e.target.value;
                               setPaperProModule(val);
-                              const list = SUB_SUBJECTS_MAP[val] || 
-                                           SUB_SUBJECTS_MAP[val.toLowerCase()] || 
-                                           (proSectionList.find(p => p.id === val || p.name === val) ? 
-                                             SUB_SUBJECTS_MAP[proSectionList.find(p => p.id === val || p.name === val)!.name] : null) || [];
+                              const list = getAdminSubOptions("pro_feature", val);
                               setPaperProSubSubject(list.length > 0 ? list[0].id : "");
                             }}
                             className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
@@ -5740,10 +5967,7 @@ export default function AdminPage() {
                         </div>
 
                         {(() => {
-                          const list = SUB_SUBJECTS_MAP[paperProModule] || 
-                                       SUB_SUBJECTS_MAP[paperProModule.toLowerCase()] || 
-                                       (proSectionList.find(p => p.id === paperProModule || p.name === paperProModule) ? 
-                                         SUB_SUBJECTS_MAP[proSectionList.find(p => p.id === paperProModule || p.name === paperProModule)!.name] : null) || [];
+                          const list = getAdminSubOptions("pro_feature", paperProModule);
                           const hasSubs = list.length > 0;
 
                           return (
@@ -5787,10 +6011,7 @@ export default function AdminPage() {
                             onChange={(e) => {
                               const val = e.target.value;
                               setPaperCourse(val);
-                              const list = SUB_SUBJECTS_MAP[val] || 
-                                           SUB_SUBJECTS_MAP[val.toLowerCase()] || 
-                                           (coursesList.find(c => c.id === val || c.name === val) ? 
-                                             SUB_SUBJECTS_MAP[coursesList.find(c => c.id === val || c.name === val)!.name] : null) || [];
+                              const list = getAdminSubOptions("our_course", val);
                               setPaperSubSubject(list.length > 0 ? list[0].id : "");
                             }}
                             className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
@@ -5802,10 +6023,7 @@ export default function AdminPage() {
                         </div>
 
                         {(() => {
-                          const list = SUB_SUBJECTS_MAP[paperCourse] || 
-                                       SUB_SUBJECTS_MAP[paperCourse.toLowerCase()] || 
-                                       (coursesList.find(c => c.id === paperCourse || c.name === paperCourse) ? 
-                                         SUB_SUBJECTS_MAP[coursesList.find(c => c.id === paperCourse || c.name === paperCourse)!.name] : null) || [];
+                          const list = getAdminSubOptions("our_course", paperCourse);
                           const hasSubs = list.length > 0;
 
                           return (
@@ -6590,15 +6808,30 @@ export default function AdminPage() {
 
                     // Course Filter
                     if (filterPaperCourse !== "all") {
-                      const matches = paper.course === filterPaperCourse ||
-                        paper.course?.toLowerCase() === filterPaperCourse.toLowerCase();
-                      if (!matches) return false;
+                      const fLow = filterPaperCourse.trim().toLowerCase();
+                      const pCourseLow = (paper.course || "").trim().toLowerCase();
+                      const matchedCourseObj = coursesList.find(c => c.id.toLowerCase() === fLow);
+                      const matchedPrepObj = prepSubjectsList.find(p => p.id.toLowerCase() === fLow);
+                      const matchedProObj = proSectionList.find(pro => pro.id.toLowerCase() === fLow);
+                      const validFilterKeys = new Set(
+                        [
+                          fLow,
+                          matchedCourseObj?.name?.toLowerCase(),
+                          matchedCourseObj?.title?.toLowerCase(),
+                          matchedPrepObj?.name?.toLowerCase(),
+                          matchedPrepObj?.bnName?.toLowerCase(),
+                          matchedProObj?.name?.toLowerCase(),
+                          matchedProObj?.id === "pro-job-solution" ? "job_solution" : "",
+                          matchedProObj?.id === "pro-question-bank" ? "question_bank" : ""
+                        ].filter(Boolean) as string[]
+                      );
+                      if (!validFilterKeys.has(pCourseLow)) return false;
                     }
 
                     // Sub-Subject Filter
                     if (filterPaperSubSubject !== "all") {
-                      const pSub = (paper.subSubject || paper.subject || "").toLowerCase();
-                      const targetSub = filterPaperSubSubject.toLowerCase();
+                      const pSub = (paper.subSubject || paper.subject || "").trim().toLowerCase();
+                      const targetSub = filterPaperSubSubject.trim().toLowerCase();
                       if (!pSub.includes(targetSub) && targetSub !== pSub) return false;
                     }
 

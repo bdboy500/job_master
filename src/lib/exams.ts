@@ -273,6 +273,12 @@ export function getExamStatus(paper: ExamPaper): "Live" | "Upcoming" | "Archive"
     return "Live";
   }
 
+  // Respect explicit Archive status regardless of dates
+  const explicitStatus = (paper.status || "").trim().toLowerCase();
+  if (explicitStatus === "archive" || explicitStatus === "archived") {
+    return "Archive";
+  }
+
   const now = new Date();
 
   // 1. If startDateTime and endDateTime exist, strictly compare with now
@@ -792,11 +798,17 @@ export async function fetchExamPaperById(id: string, forceRefresh = false): Prom
   return null;
 }
 
+const EXAM_PAPERS_CHANNEL = "jobmaster_exam_papers_bc";
+
 export async function saveExamPaperToDb(paper: ExamPaper): Promise<boolean> {
   invalidateExamPapersCache();
   
-  // Dynamically resolve actual status based on dates
-  const computedStatus = getExamStatus(paper);
+  // Respect explicit Archive status, otherwise dynamically resolve actual status based on dates
+  const explicitStatus = (paper.status || "").trim().toLowerCase();
+  const computedStatus =
+    explicitStatus === "archive" || explicitStatus === "archived"
+      ? "Archive"
+      : getExamStatus(paper);
 
   const paperWithTimestamps: ExamPaper = {
     ...paper,
@@ -833,8 +845,19 @@ export async function saveExamPaperToDb(paper: ExamPaper): Promise<boolean> {
   const updatedPapers = [normalizedPaper, ...filtered];
 
   if (typeof window !== "undefined") {
-    localStorage.setItem("job_master_exam_papers", JSON.stringify(updatedPapers));
+    try {
+      localStorage.setItem("job_master_exam_papers", JSON.stringify(updatedPapers));
+    } catch (e) {}
+    examPapersMemoryCache = updatedPapers;
+    hasRealExamPapersLoaded = true;
     window.dispatchEvent(new CustomEvent("jobmaster_exam_papers_updated", { detail: updatedPapers }));
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        const bc = new BroadcastChannel(EXAM_PAPERS_CHANNEL);
+        bc.postMessage(updatedPapers);
+        bc.close();
+      }
+    } catch (e) {}
   }
 
   try {
@@ -897,7 +920,16 @@ export async function deleteExamPaperFromDb(id: string): Promise<boolean> {
         const parsed: ExamPaper[] = JSON.parse(cached);
         filtered = parsed.filter(p => p.id !== id);
         localStorage.setItem("job_master_exam_papers", JSON.stringify(filtered));
+        examPapersMemoryCache = filtered;
+        hasRealExamPapersLoaded = true;
         window.dispatchEvent(new CustomEvent("jobmaster_exam_papers_updated", { detail: filtered }));
+        try {
+          if (typeof BroadcastChannel !== "undefined") {
+            const bc = new BroadcastChannel(EXAM_PAPERS_CHANNEL);
+            bc.postMessage(filtered);
+            bc.close();
+          }
+        } catch (e) {}
       } catch (e) {}
     }
   }
@@ -916,17 +948,42 @@ export async function deleteExamPaperFromDb(id: string): Promise<boolean> {
 export function subscribeToExamPapers(onUpdate: (papers: ExamPaper[]) => void) {
   if (typeof window === "undefined") return () => {};
 
+  let lastRecoverAt = 0;
+
   const handleUpdate = (e: any) => {
-    if (e.detail) {
+    if (e instanceof StorageEvent) {
+      if (e.key && e.key !== "job_master_exam_papers") return;
+      invalidateExamPapersCache();
+      if (e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (Array.isArray(parsed) && parsed.length > 0 && !isDefaultDemoExamList(parsed)) {
+            examPapersMemoryCache = parsed;
+            hasRealExamPapersLoaded = true;
+            onUpdate(parsed);
+            return;
+          }
+        } catch {}
+      }
+      fetchExamPapersFromDb(true).then(onUpdate).catch(() => {});
+      return;
+    }
+
+    if (e?.detail && Array.isArray(e.detail)) {
+      examPapersMemoryCache = e.detail;
+      hasRealExamPapersLoaded = true;
       onUpdate(e.detail);
     } else {
-      fetchExamPapersFromDb().then(onUpdate);
+      invalidateExamPapersCache();
+      fetchExamPapersFromDb(true).then(onUpdate).catch(() => {});
     }
   };
 
   const handleRecover = () => {
     if (document.visibilityState === "hidden") return;
-    if (!hasRealExamPapersLoaded) {
+    const now = Date.now();
+    if (!hasRealExamPapersLoaded || now - lastRecoverAt > 4000) {
+      lastRecoverAt = now;
       fetchExamPapersFromDb(true).then(onUpdate).catch(() => {});
     }
   };
@@ -936,6 +993,23 @@ export function subscribeToExamPapers(onUpdate: (papers: ExamPaper[]) => void) {
   window.addEventListener("online", handleRecover);
   window.addEventListener("focus", handleRecover);
   document.addEventListener("visibilitychange", handleRecover);
+
+  let bc: BroadcastChannel | null = null;
+  try {
+    if (typeof BroadcastChannel !== "undefined") {
+      bc = new BroadcastChannel(EXAM_PAPERS_CHANNEL);
+      bc.onmessage = (ev) => {
+        if (Array.isArray(ev?.data)) {
+          try {
+            localStorage.setItem("job_master_exam_papers", JSON.stringify(ev.data));
+          } catch {}
+          examPapersMemoryCache = ev.data;
+          hasRealExamPapersLoaded = true;
+          onUpdate(ev.data);
+        }
+      };
+    }
+  } catch (e) {}
 
   let supabaseChannel: any = null;
   let supabaseRef: any = null;
@@ -962,6 +1036,11 @@ export function subscribeToExamPapers(onUpdate: (papers: ExamPaper[]) => void) {
   }
 
   return () => {
+    if (bc) {
+      try {
+        bc.close();
+      } catch (e) {}
+    }
     if (supabaseRef && supabaseChannel) {
       try {
         supabaseRef.removeChannel(supabaseChannel);

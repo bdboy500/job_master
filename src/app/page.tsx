@@ -1714,43 +1714,52 @@ export default function Home() {
     }
   }, [coursesList, selectedCourseDetail]);
 
-  // Keep selectedPrepSubSubject in sync when coursesList or prepSubjectsList updates
+  // Keep selectedPrepSubSubject in sync within its actual parent (Course vs Prep Subject vs Pro Section)
   useEffect(() => {
-    if (selectedPrepSubSubject) {
-      let foundInSub: any = null;
-      if (coursesList) {
-        for (const c of coursesList) {
-          if (c.subSubjects) {
-            const match = c.subSubjects.find((s: any) => 
-              (s.id && selectedPrepSubSubject.id && s.id === selectedPrepSubSubject.id) ||
-              (s.name && selectedPrepSubSubject.name && s.name.toLowerCase() === selectedPrepSubSubject.name.toLowerCase())
-            );
-            if (match) {
-              foundInSub = match;
-              break;
-            }
-          }
-        }
+    if (!selectedPrepSubSubject) return;
+
+    const subMatches = (s: any) =>
+      (s?.id && selectedPrepSubSubject.id && s.id.trim().toLowerCase() === selectedPrepSubSubject.id.trim().toLowerCase()) ||
+      (s?.name && selectedPrepSubSubject.name && s.name.trim().toLowerCase() === selectedPrepSubSubject.name.trim().toLowerCase());
+
+    let foundInSub: any = null;
+
+    if (selectedCourseDetail && coursesList) {
+      const parentCourse = coursesList.find(
+        c =>
+          (c.id && selectedCourseDetail.id && c.id === selectedCourseDetail.id) ||
+          (c.name && selectedCourseDetail.name && c.name.toLowerCase() === selectedCourseDetail.name.toLowerCase())
+      );
+      if (parentCourse?.subSubjects) {
+        foundInSub = parentCourse.subSubjects.find(subMatches) || null;
       }
-      if (!foundInSub && prepSubjectsList) {
-        for (const p of prepSubjectsList) {
-          if (p.subSubjects) {
-            const match = p.subSubjects.find((s: any) => 
-              (s.id && selectedPrepSubSubject.id && s.id === selectedPrepSubSubject.id) ||
-              (s.name && selectedPrepSubSubject.name && s.name.toLowerCase() === selectedPrepSubSubject.name.toLowerCase())
-            );
-            if (match) {
-              foundInSub = match;
-              break;
-            }
-          }
-        }
+    } else if (isProSectionActive && proSectionList) {
+      const normParent = (selectedPrepSubject || "").trim().toLowerCase();
+      const parentPro = proSectionList.find(
+        (p: any) =>
+          (p.id && p.id.toLowerCase() === normParent) ||
+          (p.name && p.name.toLowerCase() === normParent)
+      );
+      if (parentPro?.subSubjects) {
+        foundInSub = parentPro.subSubjects.find(subMatches) || null;
       }
-      if (foundInSub && JSON.stringify(foundInSub) !== JSON.stringify(selectedPrepSubSubject)) {
-        setSelectedPrepSubSubject(foundInSub);
+    } else if (prepSubjectsList) {
+      const normParent = (selectedPrepSubject || "").trim().toLowerCase();
+      const parentPrep = prepSubjectsList.find(
+        (p: any) =>
+          (p.id && p.id.toLowerCase() === normParent) ||
+          (p.name && p.name.toLowerCase() === normParent) ||
+          (p.bnName && p.bnName.toLowerCase() === normParent)
+      );
+      if (parentPrep?.subSubjects) {
+        foundInSub = parentPrep.subSubjects.find(subMatches) || null;
       }
     }
-  }, [coursesList, prepSubjectsList, selectedPrepSubSubject]);
+
+    if (foundInSub && JSON.stringify(foundInSub) !== JSON.stringify(selectedPrepSubSubject)) {
+      setSelectedPrepSubSubject(foundInSub);
+    }
+  }, [coursesList, prepSubjectsList, proSectionList, selectedCourseDetail, selectedPrepSubject, isProSectionActive, selectedPrepSubSubject]);
 
   // 1-second interval tick for live exam elapsed timer
   useEffect(() => {
@@ -2957,15 +2966,15 @@ export default function Home() {
   }, [coursesList, ICON_MAP]);
 
   const DEFAULT_PREP_SUBJECTS = useMemo(() => [
-    { name: "বাংলা", bnName: "বাংলা", icon: BookOpen, bg: "bg-[#FFF1E6]", text: "text-orange-600", sub: "সাহিত্য ও ব্যাকরণ" },
-    { name: "English", bnName: "English", icon: Globe, bg: "bg-[#F3E8FF]", text: "text-purple-600", sub: "Literature & Grammar" },
-    { name: "গণিত", bnName: "গণিত", icon: Calculator, bg: "bg-[#E6F0FA]", text: "text-blue-600", sub: "পাটিগণিত ও বীজগণিত" },
-    { name: "সাধারণ জ্ঞান", bnName: "সাধারণ জ্ঞান", icon: Award, bg: "bg-[#FCE7F3]", text: "text-rose-600", sub: "বাংলাদেশ ও আন্তর্জাতিক" },
-    { name: "প্রযুক্তি", bnName: "প্রযুক্তি", icon: Zap, bg: "bg-[#E0E7FF]", text: "text-indigo-600", sub: "কম্পিউটার ও আইসিটি" },
-    { name: "সাধারণ বিজ্ঞান", bnName: "সাধারণ বিজ্ঞান", icon: Sparkles, bg: "bg-[#FEF3C7]", text: "text-amber-600", sub: "দৈনন্দিন বিজ্ঞান" },
-    { name: "ভূগোল", bnName: "ভূগোল", icon: Globe, bg: "bg-[#E0F2FE]", text: "text-sky-600", sub: "পরিবেশ ও দুর্যোগ" },
-    { name: "মানসিক দক্ষতা", bnName: "মানসিক দক্ষতা", icon: HelpCircle, bg: "bg-[#FEE2E2]", text: "text-red-600", sub: "গাণিতিক ও মানসিক যুক্তি" },
-    { name: "নৈতিকতা ও সুশাসন", bnName: "নৈতিকতা ও সুশাসন", icon: ShieldCheck, bg: "bg-[#DCFCE7]", text: "text-emerald-600", sub: "মূল্যবোধ, সুশাসন ও নীতি" }
+    { id: "prep-bangla", name: "বাংলা", enName: "Bangla", bnName: "বাংলা", icon: BookOpen, bg: "bg-[#FFF1E6]", text: "text-orange-600", sub: "সাহিত্য ও ব্যাকরণ" },
+    { id: "prep-english", name: "English", enName: "English", bnName: "English", icon: Globe, bg: "bg-[#F3E8FF]", text: "text-purple-600", sub: "Literature & Grammar" },
+    { id: "prep-math", name: "গণিত", enName: "Mathematics", bnName: "গণিত", icon: Calculator, bg: "bg-[#E6F0FA]", text: "text-blue-600", sub: "পাটিগণিত ও বীজগণিত" },
+    { id: "prep-gk", name: "সাধারণ জ্ঞান", enName: "General Knowledge", bnName: "সাধারণ জ্ঞান", icon: Award, bg: "bg-[#FCE7F3]", text: "text-rose-600", sub: "বাংলাদেশ ও আন্তর্জাতিক" },
+    { id: "prep-ict", name: "প্রযুক্তি", enName: "Technology", bnName: "প্রযুক্তি", icon: Zap, bg: "bg-[#E0E7FF]", text: "text-indigo-600", sub: "কম্পিউটার ও আইসিটি" },
+    { id: "prep-science", name: "সাধারণ বিজ্ঞান", enName: "General Science", bnName: "সাধারণ বিজ্ঞান", icon: Sparkles, bg: "bg-[#FEF3C7]", text: "text-amber-600", sub: "দৈনন্দিন বিজ্ঞান" },
+    { id: "prep-geography", name: "ভূগোল", enName: "Geography", bnName: "ভূগোল", icon: Globe, bg: "bg-[#E0F2FE]", text: "text-sky-600", sub: "পরিবেশ ও দুর্যোগ" },
+    { id: "prep-mental", name: "মানসিক দক্ষতা", enName: "Mental Ability", bnName: "মানসিক দক্ষতা", icon: HelpCircle, bg: "bg-[#FEE2E2]", text: "text-red-600", sub: "গাণিতিক ও মানসিক যুক্তি" },
+    { id: "prep-ethics", name: "নৈতিকতা ও সুশাসন", enName: "Ethics & Governance", bnName: "নৈতিকতা ও সুশাসন", icon: ShieldCheck, bg: "bg-[#DCFCE7]", text: "text-emerald-600", sub: "মূল্যবোধ, সুশাসন ও নীতি" }
   ], []);
 
   const allPrepSubjectsData = useMemo(() => {
@@ -3296,24 +3305,32 @@ export default function Home() {
           );
 
           if (matchedPro) {
+            setSelectedCourseDetail(null);
             setIsProSectionActive(true);
             setSelectedPrepSubject(matchedPro.name);
             setCurrentScreen("prep-sub");
           } else {
-            const matchedSub = allPrepSubjectsData.find((s) => 
+            const matchedSub = allPrepSubjectsData.find((s: any) => 
+              s.id?.toLowerCase() === normSubId ||
               s.name.toLowerCase() === normSubId || 
               (s.bnName && s.bnName.toLowerCase() === normSubId) ||
+              (s.enName && s.enName.toLowerCase() === normSubId) ||
               s.name.includes(id)
-            ) || DEFAULT_PREP_SUBJECTS.find((s) => 
+            ) || DEFAULT_PREP_SUBJECTS.find((s: any) => 
+              s.id?.toLowerCase() === normSubId ||
               s.name.toLowerCase() === normSubId || 
               (s.bnName && s.bnName.toLowerCase() === normSubId) ||
+              (s.enName && s.enName.toLowerCase() === normSubId) ||
               s.name.includes(id)
             );
 
+            setSelectedCourseDetail(null);
+            setIsProSectionActive(false);
             setSelectedPrepSubject(matchedSub?.name || id);
             setCurrentScreen("prep-sub");
           }
         } else {
+          setSelectedCourseDetail(null);
           setCurrentScreen("prep-all-subjects");
         }
         return true;
@@ -3324,17 +3341,23 @@ export default function Home() {
         pendingDeepLinkRef.current = null;
         if (id) {
           const normSubId = id.trim().toLowerCase();
-          const matchedSub = allPrepSubjectsData.find((s) => 
+          const matchedSub = allPrepSubjectsData.find((s: any) => 
+            s.id?.toLowerCase() === normSubId ||
             s.name.toLowerCase() === normSubId || 
             (s.bnName && s.bnName.toLowerCase() === normSubId) ||
+            (s.enName && s.enName.toLowerCase() === normSubId) ||
             s.name.includes(id)
-          ) || DEFAULT_PREP_SUBJECTS.find((s) => 
+          ) || DEFAULT_PREP_SUBJECTS.find((s: any) => 
+            s.id?.toLowerCase() === normSubId ||
             s.name.toLowerCase() === normSubId || 
             (s.bnName && s.bnName.toLowerCase() === normSubId) ||
+            (s.enName && s.enName.toLowerCase() === normSubId) ||
             s.name.includes(id)
           );
 
           const mainSubName = matchedSub?.name || id;
+          setSelectedCourseDetail(null);
+          setIsProSectionActive(false);
           setSelectedPrepSubject(mainSubName);
 
           if (subId) {
@@ -3348,6 +3371,7 @@ export default function Home() {
           }
           setCurrentScreen("prep-sub-detail");
         } else {
+          setSelectedCourseDetail(null);
           setCurrentScreen("prep-all-subjects");
         }
         return true;
@@ -5533,22 +5557,35 @@ export default function Home() {
               <div className="space-y-2.5 pt-0.5">
                 <div className="grid grid-cols-1 gap-2.5 sm:gap-3">
                     {(() => {
-                    let subSubjectsList: { name: string; sub: string; questions: Question[]; subCategories2?: any[] }[] = [];
+                    let subSubjectsList: { id?: string; name: string; sub: string; questions: Question[]; subCategories2?: any[] }[] = [];
 
-                    const dbMatch = prepSubjectsList.find(s => 
-                      s.name.toLowerCase() === selectedPrepSubject.toLowerCase() || 
-                      (s.bnName && s.bnName === selectedPrepSubject) || 
-                      s.id === selectedPrepSubject
+                    const selNorm = selectedPrepSubject.trim().toLowerCase();
+                    const searchAliasMap: Record<string, string> = {
+                      bangla: "prep-bangla",
+                      english: "prep-english",
+                      math: "prep-math",
+                      science: "prep-science",
+                      gk: "prep-gk",
+                      ict: "prep-ict"
+                    };
+                    const aliasedNorm = searchAliasMap[selNorm] || selNorm;
+
+                    const dbMatch = prepSubjectsList.find((s: any) => 
+                      s.name?.trim().toLowerCase() === selNorm || 
+                      (s.bnName && s.bnName.trim().toLowerCase() === selNorm) || 
+                      s.id?.trim().toLowerCase() === selNorm ||
+                      s.id?.trim().toLowerCase() === aliasedNorm
                     ) || (proSectionList || []).find((s: any) => 
-                      s.name.toLowerCase() === selectedPrepSubject.toLowerCase() || 
-                      s.id === selectedPrepSubject
+                      s.name?.trim().toLowerCase() === selNorm || 
+                      s.id?.trim().toLowerCase() === selNorm
                     ) || (DEFAULT_PRO_SECTION || []).find((s: any) => 
-                      s.name.toLowerCase() === selectedPrepSubject.toLowerCase() || 
-                      s.id === selectedPrepSubject
+                      s.name?.trim().toLowerCase() === selNorm || 
+                      s.id?.trim().toLowerCase() === selNorm
                     );
 
                     if (dbMatch && dbMatch.subSubjects && dbMatch.subSubjects.length > 0) {
                       subSubjectsList = dbMatch.subSubjects.map(sub => ({
+                        id: sub.id,
                         name: sub.name,
                         sub: sub.sub || "অধ্যায় ভিত্তিক প্রস্তুতি",
                         questions: QUIZ_QUESTIONS,
@@ -5627,21 +5664,25 @@ export default function Home() {
                         );
                       const matchedPrepObj = allPrepSubjectsData.find(
                         (s: any) =>
-                          s.name?.toLowerCase() === targetLow ||
-                          (s.bnName && s.bnName.toLowerCase() === targetLow) ||
-                          s.id?.toLowerCase() === targetLow
+                          s.name?.trim().toLowerCase() === targetLow ||
+                          (s.bnName && s.bnName.trim().toLowerCase() === targetLow) ||
+                          (s.enName && s.enName.trim().toLowerCase() === targetLow) ||
+                          (s.id && s.id.trim().toLowerCase() === targetLow) ||
+                          (s.id && s.id.trim().toLowerCase() === aliasedNorm)
                       );
 
                       const validKeys = new Set<string>(
                         [
                           targetLow,
-                          matchedProObj?.id?.toLowerCase(),
-                          matchedProObj?.name?.toLowerCase(),
+                          aliasedNorm,
+                          matchedProObj?.id?.trim().toLowerCase(),
+                          matchedProObj?.name?.trim().toLowerCase(),
                           matchedProObj?.id === "pro-question-bank" ? "question_bank" : "",
                           matchedProObj?.id === "pro-job-solution" ? "job_solution" : "",
-                          (matchedPrepObj as any)?.id?.toLowerCase(),
-                          matchedPrepObj?.name?.toLowerCase(),
-                          (matchedPrepObj as any)?.bnName?.toLowerCase()
+                          (matchedPrepObj as any)?.id?.trim().toLowerCase(),
+                          matchedPrepObj?.name?.trim().toLowerCase(),
+                          (matchedPrepObj as any)?.bnName?.trim().toLowerCase(),
+                          (matchedPrepObj as any)?.enName?.trim().toLowerCase()
                         ].filter(Boolean) as string[]
                       );
 
@@ -5814,6 +5855,7 @@ export default function Home() {
                       return (
                         <div className="pt-0">
                           <CourseExamRoutineView
+                            key={`prep-root-${selectedPrepSubject}`}
                             courseName={selectedPrepSubject}
                             courseTitle={selectedPrepSubject}
                             papers={matchingPapers}
@@ -5845,34 +5887,39 @@ export default function Home() {
                       const matchedProObj =
                         (allProSectionData || []).find(
                           (s: any) =>
-                            s.name?.toLowerCase() === selectedNorm ||
-                            s.id?.toLowerCase() === selectedNorm
+                            s.name?.trim().toLowerCase() === selectedNorm ||
+                            s.id?.trim().toLowerCase() === selectedNorm
                         ) ||
                         (DEFAULT_PRO_SECTION || []).find(
                           (s: any) =>
-                            s.name?.toLowerCase() === selectedNorm ||
-                            s.id?.toLowerCase() === selectedNorm
+                            s.name?.trim().toLowerCase() === selectedNorm ||
+                            s.id?.trim().toLowerCase() === selectedNorm
                         );
                       const matchedPrepObj = allPrepSubjectsData.find(
                         (s: any) =>
-                          s.name?.toLowerCase() === selectedNorm ||
-                          (s.bnName && s.bnName.toLowerCase() === selectedNorm) ||
-                          s.id?.toLowerCase() === selectedNorm
+                          s.name?.trim().toLowerCase() === selectedNorm ||
+                          (s.bnName && s.bnName.trim().toLowerCase() === selectedNorm) ||
+                          (s.enName && s.enName.trim().toLowerCase() === selectedNorm) ||
+                          (s.id && s.id.trim().toLowerCase() === selectedNorm) ||
+                          (s.id && s.id.trim().toLowerCase() === aliasedNorm)
                       );
                       const validParentKeys = new Set<string>(
                         [
                           selectedNorm,
-                          matchedProObj?.id?.toLowerCase(),
-                          matchedProObj?.name?.toLowerCase(),
+                          aliasedNorm,
+                          matchedProObj?.id?.trim().toLowerCase(),
+                          matchedProObj?.name?.trim().toLowerCase(),
                           matchedProObj?.id === "pro-question-bank" ? "question_bank" : "",
                           matchedProObj?.id === "pro-job-solution" ? "job_solution" : "",
-                          (matchedPrepObj as any)?.id?.toLowerCase(),
-                          matchedPrepObj?.name?.toLowerCase(),
-                          (matchedPrepObj as any)?.bnName?.toLowerCase()
+                          (matchedPrepObj as any)?.id?.trim().toLowerCase(),
+                          matchedPrepObj?.name?.trim().toLowerCase(),
+                          (matchedPrepObj as any)?.bnName?.trim().toLowerCase(),
+                          (matchedPrepObj as any)?.enName?.trim().toLowerCase()
                         ].filter(Boolean) as string[]
                       );
                       const validSubKeys = new Set<string>(
                         [
+                          (sub.id || "").trim().toLowerCase(),
                           (sub.name || "").trim().toLowerCase(),
                           ...((sub.subCategories2 || []).flatMap((s2: any) => [
                             (s2.id || "").trim().toLowerCase(),
@@ -6030,20 +6077,29 @@ export default function Home() {
 
               {/* Routine, Archive, and Results Tabs View (Strictly isolated per subject & sub-subject) */}
               {(() => {
-                const isCourseOrigin = previousScreen === "course-detail" && Boolean(selectedCourseDetail);
+                const isCourseOrigin = Boolean(selectedCourseDetail);
                 const selectedNorm = selectedPrepSubject.trim().toLowerCase();
+                const searchAliasMap: Record<string, string> = {
+                  bangla: "prep-bangla",
+                  english: "prep-english",
+                  math: "prep-math",
+                  science: "prep-science",
+                  gk: "prep-gk",
+                  ict: "prep-ict"
+                };
+                const aliasedNorm = searchAliasMap[selectedNorm] || selectedNorm;
 
                 const matchedProObj =
                   !isCourseOrigin && isCurrentSubjectProFeature
                     ? (allProSectionData || []).find(
                         (s: any) =>
-                          s.name?.toLowerCase() === selectedNorm ||
-                          s.id?.toLowerCase() === selectedNorm
+                          s.name?.trim().toLowerCase() === selectedNorm ||
+                          s.id?.trim().toLowerCase() === selectedNorm
                       ) ||
                       (DEFAULT_PRO_SECTION || []).find(
                         (s: any) =>
-                          s.name?.toLowerCase() === selectedNorm ||
-                          s.id?.toLowerCase() === selectedNorm
+                          s.name?.trim().toLowerCase() === selectedNorm ||
+                          s.id?.trim().toLowerCase() === selectedNorm
                       )
                     : null;
 
@@ -6051,33 +6107,37 @@ export default function Home() {
                   !isCourseOrigin && !isCurrentSubjectProFeature
                     ? allPrepSubjectsData.find(
                         (s: any) =>
-                          s.name?.toLowerCase() === selectedNorm ||
-                          (s.bnName && s.bnName.toLowerCase() === selectedNorm) ||
-                          s.id?.toLowerCase() === selectedNorm
+                          s.name?.trim().toLowerCase() === selectedNorm ||
+                          (s.bnName && s.bnName.trim().toLowerCase() === selectedNorm) ||
+                          (s.enName && s.enName.trim().toLowerCase() === selectedNorm) ||
+                          (s.id && s.id.trim().toLowerCase() === selectedNorm) ||
+                          (s.id && s.id.trim().toLowerCase() === aliasedNorm)
                       )
                     : null;
 
                 const validCourseKeys = new Set<string>(
                   (isCourseOrigin && selectedCourseDetail
                     ? [
-                        selectedCourseDetail.id?.toLowerCase(),
-                        selectedCourseDetail.name?.toLowerCase(),
-                        selectedCourseDetail.title?.toLowerCase(),
+                        selectedCourseDetail.id?.trim().toLowerCase(),
+                        selectedCourseDetail.name?.trim().toLowerCase(),
+                        selectedCourseDetail.title?.trim().toLowerCase(),
                         selectedNorm
                       ]
                     : isCurrentSubjectProFeature
                     ? [
                         selectedNorm,
-                        matchedProObj?.id?.toLowerCase(),
-                        matchedProObj?.name?.toLowerCase(),
+                        matchedProObj?.id?.trim().toLowerCase(),
+                        matchedProObj?.name?.trim().toLowerCase(),
                         matchedProObj?.id === "pro-question-bank" ? "question_bank" : "",
                         matchedProObj?.id === "pro-job-solution" ? "job_solution" : ""
                       ]
                     : [
                         selectedNorm,
-                        (matchedPrepObj as any)?.id?.toLowerCase(),
-                        matchedPrepObj?.name?.toLowerCase(),
-                        (matchedPrepObj as any)?.bnName?.toLowerCase()
+                        aliasedNorm,
+                        (matchedPrepObj as any)?.id?.trim().toLowerCase(),
+                        matchedPrepObj?.name?.trim().toLowerCase(),
+                        (matchedPrepObj as any)?.bnName?.trim().toLowerCase(),
+                        (matchedPrepObj as any)?.enName?.trim().toLowerCase()
                       ]
                   ).filter(Boolean) as string[]
                 );
@@ -6293,6 +6353,7 @@ export default function Home() {
 
                 return (
                   <CourseExamRoutineView
+                    key={`detail-${selectedCourseDetail?.id || selectedPrepSubject}-${selectedPrepSubSubject.id || selectedPrepSubSubject.name}`}
                     courseName={selectedPrepSubject}
                     subSubjectName={selectedPrepSubSubject.name}
                     papers={subPapers}
@@ -6393,6 +6454,7 @@ export default function Home() {
                   {/* If Course has NO sub-subjects: Show Routine / Archive / Results view directly (strictly isolated) */}
                   {(!selectedCourseDetail.subSubjects || selectedCourseDetail.subSubjects.length === 0) && (
                     <CourseExamRoutineView
+                      key={`course-${selectedCourseDetail.id}`}
                       courseName={selectedCourseDetail.name}
                       courseTitle={selectedCourseDetail.title}
                       papers={examPapers.filter(p => {
@@ -8104,6 +8166,7 @@ export default function Home() {
                           <div
                             key={course.id}
                             onClick={() => {
+                              setIsProSectionActive(false);
                               setSelectedCourseDetail(course);
                               setActiveExamSection(null);
                               setCourseOriginScreen("search");
@@ -8142,7 +8205,25 @@ export default function Home() {
                           <div
                             key={sub.key}
                             onClick={() => {
-                              setSelectedPrepSubject(sub.key as any);
+                              const kLow = sub.key.trim().toLowerCase();
+                              const keyToId: Record<string, string> = {
+                                bangla: "prep-bangla",
+                                english: "prep-english",
+                                math: "prep-math",
+                                science: "prep-science",
+                                gk: "prep-gk",
+                                ict: "prep-ict"
+                              };
+                              const targetPrepId = keyToId[kLow] || kLow;
+                              const matchedPrep = allPrepSubjectsData.find(
+                                (s: any) =>
+                                  s.id?.toLowerCase() === targetPrepId ||
+                                  s.name?.toLowerCase() === kLow ||
+                                  (s.bnName && s.bnName.toLowerCase() === kLow)
+                              );
+                              setSelectedCourseDetail(null);
+                              setIsProSectionActive(false);
+                              setSelectedPrepSubject((matchedPrep?.name || sub.key) as any);
                               setPreviousScreen("search");
                               setCurrentScreen("prep-sub");
                               if (soundEnabled) quizAudio.playClick();
