@@ -891,6 +891,8 @@ export default function Home() {
   const [isTimedOut, setIsTimedOut] = useState<boolean>(false);
   const [isAndroidAdPlaying, setIsAndroidAdPlaying] = useState<boolean>(false);
   const [isPageHidden, setIsPageHidden] = useState<boolean>(false);
+  const [waitingForQuizAd, setWaitingForQuizAd] = useState<boolean>(false);
+  const quizDataReadyRef = useRef<boolean>(false);
   const isCompleted = quizStarted && questions.length > 0 && currentQuestionIndex >= questions.length;
 
   const mainScrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -905,6 +907,8 @@ export default function Home() {
 
   const handleResetQuizToHome = useCallback(() => {
     shouldRestoreNextScrollRef.current = true;
+    quizDataReadyRef.current = false;
+    setWaitingForQuizAd(false);
     setQuizStarted(false);
     setLoading(false);
     setIsTimedOut(false);
@@ -1926,6 +1930,22 @@ export default function Home() {
     };
   }, []);
 
+  // Reveal quiz and start countdown only after the initial Android ad closes and quiz questions are ready
+  useEffect(() => {
+    if (
+      currentScreen === "quiz" &&
+      waitingForQuizAd &&
+      !isAndroidAdPlaying &&
+      !isAndroidAdPlayingNow() &&
+      quizDataReadyRef.current
+    ) {
+      setWaitingForQuizAd(false);
+      setQuizStarted(true);
+      setTimeLeft(30);
+      setLoading(false);
+    }
+  }, [currentScreen, waitingForQuizAd, isAndroidAdPlaying]);
+
   // Timer effect for Taking Exam Modal
   useEffect(() => {
     let timerId: any = null;
@@ -2724,12 +2744,14 @@ export default function Home() {
       return;
     }
 
-    triggerAndroidInterstitialAd("start_quiz");
+    const adTriggered = triggerAndroidInterstitialAd("start_quiz");
 
+    quizDataReadyRef.current = false;
     setActiveQuizTitle(title);
     setActiveQuizSubtitle(subtitle);
     setLoading(true);
-    setQuizStarted(true);
+    setWaitingForQuizAd(adTriggered);
+    setQuizStarted(!adTriggered);
     setCurrentQuestionIndex(0);
     setScore(0);
     setSubmittedCount(0);
@@ -2779,6 +2801,9 @@ export default function Home() {
             }
           } catch (err) {
             triggerOfflineWarning();
+            quizDataReadyRef.current = false;
+            setWaitingForQuizAd(false);
+            setQuizStarted(false);
             setLoading(false);
             setCurrentScreen("home");
             return;
@@ -2796,6 +2821,7 @@ export default function Home() {
         }
 
         setQuestions(selectedQuestions);
+        quizDataReadyRef.current = true;
 
         if (typeof window !== "undefined") {
           try {
@@ -2804,10 +2830,17 @@ export default function Home() {
           } catch (e) {}
         }
 
-        setLoading(false);
-        setTimeLeft(30);
+        if (!isAndroidAdPlayingNow()) {
+          setWaitingForQuizAd(false);
+          setQuizStarted(true);
+          setLoading(false);
+          setTimeLeft(30);
+        }
       } catch (err) {
-        setLoading(false);
+        if (!isAndroidAdPlayingNow()) {
+          setWaitingForQuizAd(false);
+          setLoading(false);
+        }
       } finally {
         setIsStartingQuiz(false);
       }
@@ -3584,11 +3617,13 @@ export default function Home() {
     }
 
     if (soundEnabled) quizAudio.playClick();
-    triggerAndroidRewardedAd("quiz_replay_reward");
+    const adTriggered = triggerAndroidRewardedAd("quiz_replay_reward");
 
-    // Immediately show quiz screen with skeleton loader!
+    // Immediately show quiz screen with skeleton loader (and wait for ad if active)
+    quizDataReadyRef.current = false;
     setLoading(true);
-    setQuizStarted(true);
+    setWaitingForQuizAd(adTriggered);
+    setQuizStarted(!adTriggered);
     setCurrentQuestionIndex(0);
     setScore(0);
     setSubmittedCount(0);
@@ -3601,6 +3636,8 @@ export default function Home() {
     if (activeQuizTitle === "Live Quiz Game") {
       if (typeof navigator !== "undefined" && !navigator.onLine) {
         triggerOfflineWarning();
+        setWaitingForQuizAd(false);
+        setQuizStarted(false);
         setLoading(false);
         return;
       }
@@ -3616,6 +3653,8 @@ export default function Home() {
         }
       } catch (err) {
         triggerOfflineWarning();
+        setWaitingForQuizAd(false);
+        setQuizStarted(false);
         setLoading(false);
         return;
       }
@@ -3625,8 +3664,13 @@ export default function Home() {
       setQuestions(randomized.slice(0, 10));
     }
 
-    setLoading(false);
-    setTimeLeft(30);
+    quizDataReadyRef.current = true;
+    if (!isAndroidAdPlayingNow()) {
+      setWaitingForQuizAd(false);
+      setQuizStarted(true);
+      setLoading(false);
+      setTimeLeft(30);
+    }
   };
 
   // Handle Routine progress checking
@@ -4880,8 +4924,8 @@ export default function Home() {
             <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in text-left">
               
               {/* TOP HUD (ss2 Style): Left Correct Count & Green Pill | Center Circular Countdown | Right Wrong Count & Red Pill */}
-              {/* Strictly hidden on result screen, exit screen, timed out screen, or loading state */}
-              {quizStarted && !isCompleted && !isTimedOut && !loading && currentQuestion && (() => {
+              {/* Strictly hidden on result screen, exit screen, timed out screen, ad-wait, or loading state */}
+              {quizStarted && !waitingForQuizAd && !isCompleted && !isTimedOut && !loading && currentQuestion && (() => {
                 const wrongCount = Math.max(0, submittedCount - score);
                 return (
                   <div className="bg-white border border-slate-200/80 rounded-3xl p-3 sm:p-4 shadow-xs flex items-center justify-between px-4 sm:px-6">
@@ -4945,7 +4989,7 @@ export default function Home() {
 
 
               {/* Loader: Full Quiz Question Skeleton with Left-to-Right Shimmer Sweep */}
-              {loading && (
+              {(loading || waitingForQuizAd) && (
                 <div className="space-y-3.5 animate-fade-in">
                   <div className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
                     {/* Top Row: Question Count Skeleton + Live Quiz Skeleton */}
@@ -4994,17 +5038,19 @@ export default function Home() {
                   <div className="bg-white/95 border border-orange-200/80 rounded-2xl py-3 px-4 shadow-xs flex flex-col items-center justify-center text-center gap-1.5 animate-pulse">
                     <div className="flex items-center gap-2 text-[#FF6A00] font-black text-xs sm:text-sm">
                       <RefreshCw className="w-4 h-4 animate-spin text-[#FF6A00]" />
-                      <span>কুইজ লোড হচ্ছে...</span>
+                      <span>{waitingForQuizAd ? "বিজ্ঞাপন প্রদর্শিত হচ্ছে..." : "কুইজ লোড হচ্ছে..."}</span>
                     </div>
                     <p className="text-[11px] text-slate-500 font-bold">
-                      সার্ভার থেকে দ্রুত প্রশ্ন প্রস্তুত করা হচ্ছে, অনুগ্রহ করে একটু অপেক্ষা করুন
+                      {waitingForQuizAd
+                        ? "বিজ্ঞাপন শেষ হওয়ার পরপরই কুইজ ও সময় গণনা শুরু হবে"
+                        : "সার্ভার থেকে দ্রুত প্রশ্ন প্রস্তুত করা হচ্ছে, অনুগ্রহ করে একটু অপেক্ষা করুন"}
                     </p>
                   </div>
                 </div>
               )}
 
               {/* Timed out screen */}
-              {!loading && quizStarted && isTimedOut && (
+              {!loading && !waitingForQuizAd && quizStarted && isTimedOut && (
                 <div className="bg-white border border-slate-100 rounded-3xl p-6 sm:p-8 text-center flex flex-col items-center gap-4 shadow-md animate-fade-in">
                   <div className="w-14 h-14 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center border border-red-100 animate-bounce">
                     <AlertTriangle className="w-7 h-7" />
@@ -5039,7 +5085,7 @@ export default function Home() {
               )}
 
               {/* Completed Screen */}
-              {!loading && isCompleted && (
+              {!loading && !waitingForQuizAd && isCompleted && (
                 <div className="bg-white border border-slate-100 rounded-3xl p-6 sm:p-8 text-center flex flex-col items-center gap-5 shadow-md">
                   <div className="w-16 h-16 bg-orange-50 text-[#FF6A00] rounded-3xl flex items-center justify-center border border-orange-200 shadow-2xs">
                     <Award className="w-8 h-8" />
@@ -5100,7 +5146,7 @@ export default function Home() {
               )}
 
               {/* Active Quiz Card */}
-              {quizStarted && !isTimedOut && !isCompleted && !loading && currentQuestion && (
+              {quizStarted && !waitingForQuizAd && !isTimedOut && !isCompleted && !loading && currentQuestion && (
                 <div className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
                   
                   {/* Top Question Header: Question index badge & Animated Red Live Quiz Badge */}
@@ -8399,11 +8445,23 @@ export default function Home() {
                 <span className="text-[10px] text-white/80 font-semibold truncate">
                   {isLoggedIn ? (profileEmail || currentUser?.email || "") : "guest@jobmaster.com"}
                 </span>
-                <span className={`inline-block text-[8px] font-black w-max px-1.5 py-0.5 rounded uppercase mt-1 ${
-                  isLoggedIn ? "bg-white/25 text-white" : "bg-black/20 text-white/70"
-                }`}>
-                  {isLoggedIn ? "Registered Student" : "Guest Account"}
-                </span>
+                <div className="flex flex-wrap items-center gap-1 mt-1">
+                  <span className={`inline-block text-[8px] font-black w-max px-1.5 py-0.5 rounded uppercase ${
+                    isLoggedIn ? "bg-white/25 text-white" : "bg-black/20 text-white/75"
+                  }`}>
+                    {isLoggedIn ? "Registered Student" : "Guest Account"}
+                  </span>
+                  {isSubscriptionActive(activeSubscription) ? (
+                    <span className="inline-flex items-center gap-0.5 text-[8px] font-black w-max px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 shadow-xs">
+                      <ShieldCheck className="w-2.5 h-2.5 stroke-[2.5]" />
+                      Pro Member
+                    </span>
+                  ) : (
+                    <span className="inline-block text-[8px] font-black w-max px-1.5 py-0.5 rounded bg-white text-[#FF4E00] shadow-xs">
+                      Free Member
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>

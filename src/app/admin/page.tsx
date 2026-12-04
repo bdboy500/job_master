@@ -3489,7 +3489,12 @@ export default function AdminPage() {
   // Reusable Subject-wise Question Count Widget for Desktop and Mobile
   const renderSubjectWiseCounts = (isMobileView: boolean = false) => {
     const totalInMap = Object.values(subjectWiseCounts).reduce((a, b) => a + b, 0);
-    const displayTotal = totalQuestionsCount || totalInMap || 0;
+    const displayTotal =
+      totalInMap > 0
+        ? totalInMap
+        : selectedSubjectFilter === "All" && !searchQuery.trim()
+        ? totalQuestionsCount
+        : 0;
     const allSubjects = Array.from(
       new Set([
         ...ALL_ADMIN_MCQ_SUBJECTS,
