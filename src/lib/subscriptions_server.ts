@@ -1,10 +1,12 @@
 import { getSupabase } from "./supabase";
 import { DEFAULT_PACKAGES, PackageItem } from "./packages";
+import { MASTER_ADMIN_EMAIL } from "./admin_auth";
 import {
   PaymentTransaction,
   UserSubscription,
   getPackageDurationDays,
   isSubscriptionActive,
+  parsePackageAmountBDT,
 } from "./subscriptions";
 
 const FALLBACK_TX_KEY = "payment_transactions_fallback_v1";
@@ -422,7 +424,7 @@ export async function getAllPaymentsAdminServer(): Promise<{
         .from("user_subscriptions")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(1000);
       if (Array.isArray(subRows)) {
         subscriptions.push(...subRows.map(mapDbSubscription));
       }
@@ -449,4 +451,323 @@ export async function getAllPaymentsAdminServer(): Promise<{
   subscriptions.sort((a, b) => Date.parse(b.createdAt || b.startsAt) - Date.parse(a.createdAt || a.startsAt));
 
   return { transactions, subscriptions };
+}
+
+function parseAdminExpiryIso(input?: string | null, fallbackDays = 30): string {
+  const raw = (input || "").trim();
+  if (raw) {
+    // If YYYY-MM-DD date string, anchor at end of day in Dhaka (+06:00)
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      const ts = Date.parse(`${raw}T23:59:59+06:00`);
+      if (Number.isFinite(ts)) return new Date(ts).toISOString();
+    }
+    const ts = Date.parse(raw);
+    if (Number.isFinite(ts)) return new Date(ts).toISOString();
+  }
+  return new Date(Date.now() + fallbackDays * 24 * 60 * 60 * 1000).toISOString();
+}
+
+export async function verifyAdminStaffPermissionServer(
+  adminEmail?: string | null,
+  adminId?: string | null
+): Promise<boolean> {
+  const cleanEmail = (adminEmail || "").trim().toLowerCase();
+  const cleanId = (adminId || "").trim();
+
+  if (cleanEmail && cleanEmail === MASTER_ADMIN_EMAIL.toLowerCase()) {
+    return true;
+  }
+
+  try {
+    const supabase = getSupabase();
+    if (!supabase) return false;
+    const { data, error } = await supabase
+      .from("app_config")
+      .select("value")
+      .eq("key", "job_master_admin_staff_accounts")
+      .maybeSingle();
+
+    if (!error && data && Array.isArray(data.value)) {
+      return data.value.some((staff: any) => {
+        if (!staff || staff.status !== "active") return false;
+        if (staff.role !== "admin" && staff.role !== "supervisor") return false;
+        const emailMatches = cleanEmail && String(staff.email || "").trim().toLowerCase() === cleanEmail;
+        const idMatches = cleanId && String(staff.id || "").trim() === cleanId;
+        return Boolean(emailMatches || idMatches);
+      });
+    }
+  } catch {
+    // ignore
+  }
+
+  return false;
+}
+
+async function cancelExistingActiveSubsForUser(
+  userId?: string | null,
+  userEmail?: string | null,
+  excludeSubId?: string | null
+): Promise<void> {
+  const nowIso = new Date().toISOString();
+  const cleanUserId = (userId || "").trim();
+  const cleanEmail = (userEmail || "").trim().toLowerCase();
+
+  try {
+    const supabase = getSupabase();
+    if (supabase) {
+      if (cleanUserId) {
+        let q = supabase
+          .from("user_subscriptions")
+          .update({ status: "cancelled", updated_at: nowIso })
+          .eq("user_id", cleanUserId)
+          .eq("status", "active");
+        if (excludeSubId) q = q.neq("id", excludeSubId);
+        await q;
+      }
+      if (cleanEmail) {
+        let q = supabase
+          .from("user_subscriptions")
+          .update({ status: "cancelled", updated_at: nowIso })
+          .ilike("user_email", cleanEmail)
+          .eq("status", "active");
+        if (excludeSubId) q = q.neq("id", excludeSubId);
+        await q;
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  const fbSubs = await readAppConfigArray<UserSubscription>(FALLBACK_SUBS_KEY);
+  let changed = false;
+  const updated = fbSubs.map((s) => {
+    if (excludeSubId && s.id === excludeSubId) return s;
+    const matchesUser =
+      (cleanUserId && s.userId === cleanUserId) ||
+      (cleanEmail && s.userEmail.toLowerCase() === cleanEmail);
+    if (matchesUser && s.status === "active") {
+      changed = true;
+      return { ...s, status: "cancelled" as const, updatedAt: nowIso };
+    }
+    return s;
+  });
+  if (changed) {
+    await writeAppConfigArray(FALLBACK_SUBS_KEY, updated);
+  }
+}
+
+export async function adminGrantProUserServer(params: {
+  userId: string;
+  userEmail: string;
+  packageId: string;
+  packageTitle?: string;
+  category?: "all" | "course";
+  expiresAt?: string;
+  durationDays?: number;
+  amount?: number;
+}): Promise<UserSubscription> {
+  const cleanUserId = params.userId.trim();
+  const cleanEmail = params.userEmail.trim().toLowerCase();
+  const pkg = await findPackageByIdServer(params.packageId);
+  const resolvedTitle = (params.packageTitle || pkg?.title || "Admin Granted Pro Package").trim();
+  const resolvedCategory: "all" | "course" =
+    params.category === "course" || pkg?.category === "course" ? "course" : "all";
+  const defaultDays =
+    typeof params.durationDays === "number" && params.durationDays > 0
+      ? params.durationDays
+      : getPackageDurationDays({
+          id: params.packageId,
+          title: resolvedTitle,
+          desc: pkg?.desc,
+        });
+
+  const nowIso = new Date().toISOString();
+  const expiresAtIso = parseAdminExpiryIso(params.expiresAt, defaultDays);
+  const amountVal =
+    typeof params.amount === "number" && Number.isFinite(params.amount)
+      ? params.amount
+      : parsePackageAmountBDT(pkg?.price || "0");
+
+  // Supersede any existing active subscriptions so the user cleanly holds this package & expiry
+  await cancelExistingActiveSubsForUser(cleanUserId, cleanEmail);
+
+  const sub: UserSubscription = {
+    id: `sub_admin_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    userId: cleanUserId,
+    userEmail: cleanEmail,
+    packageId: params.packageId || "admin-pro",
+    packageTitle: resolvedTitle,
+    category: resolvedCategory,
+    paymentId: `admin_grant_${Date.now()}`,
+    trxId: "ADMIN_GRANTED",
+    amount: amountVal,
+    status: Date.parse(expiresAtIso) > Date.now() ? "active" : "expired",
+    startsAt: nowIso,
+    expiresAt: expiresAtIso,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+
+  let savedToSupabase = false;
+  try {
+    const supabase = getSupabase();
+    if (supabase) {
+      const { error } = await supabase.from("user_subscriptions").upsert(
+        {
+          id: sub.id,
+          user_id: sub.userId,
+          user_email: sub.userEmail,
+          package_id: sub.packageId,
+          package_title: sub.packageTitle,
+          category: sub.category,
+          payment_id: sub.paymentId,
+          trx_id: sub.trxId,
+          amount: sub.amount,
+          status: sub.status,
+          starts_at: sub.startsAt,
+          expires_at: sub.expiresAt,
+          created_at: sub.createdAt,
+          updated_at: sub.updatedAt,
+        },
+        { onConflict: "id" }
+      );
+      if (!error) savedToSupabase = true;
+    }
+  } catch {
+    // fallback below
+  }
+
+  if (!savedToSupabase) {
+    const list = await readAppConfigArray<UserSubscription>(FALLBACK_SUBS_KEY);
+    list.unshift(sub);
+    await writeAppConfigArray(FALLBACK_SUBS_KEY, list.slice(0, 1000));
+  }
+
+  return sub;
+}
+
+export async function adminUpdateProExpiryServer(params: {
+  subscriptionId: string;
+  userId?: string;
+  userEmail?: string;
+  newExpiresAt: string;
+  packageId?: string;
+  packageTitle?: string;
+  category?: "all" | "course";
+}): Promise<UserSubscription | null> {
+  const nowIso = new Date().toISOString();
+  const newExpiresAtIso = parseAdminExpiryIso(params.newExpiresAt, 30);
+  const nextStatus: UserSubscription["status"] =
+    Date.parse(newExpiresAtIso) > Date.now() ? "active" : "expired";
+
+  // Ensure any other active subscriptions for this user don't override the new expiry date
+  await cancelExistingActiveSubsForUser(params.userId, params.userEmail, params.subscriptionId);
+
+  const patchDb: Record<string, unknown> = {
+    expires_at: newExpiresAtIso,
+    status: nextStatus,
+    updated_at: nowIso,
+  };
+  if (params.packageId) patchDb.package_id = params.packageId;
+  if (params.packageTitle) patchDb.package_title = params.packageTitle;
+  if (params.category) patchDb.category = params.category;
+
+  let updatedSub: UserSubscription | null = null;
+  try {
+    const supabase = getSupabase();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("user_subscriptions")
+        .update(patchDb)
+        .eq("id", params.subscriptionId)
+        .select("*")
+        .maybeSingle();
+      if (!error && data) {
+        updatedSub = mapDbSubscription(data);
+      }
+    }
+  } catch {
+    // fallback below
+  }
+
+  const fbSubs = await readAppConfigArray<UserSubscription>(FALLBACK_SUBS_KEY);
+  let fbChanged = false;
+  const nextFb = fbSubs.map((s) => {
+    if (s.id === params.subscriptionId) {
+      fbChanged = true;
+      const merged: UserSubscription = {
+        ...s,
+        expiresAt: newExpiresAtIso,
+        status: nextStatus,
+        packageId: params.packageId || s.packageId,
+        packageTitle: params.packageTitle || s.packageTitle,
+        category: params.category || s.category,
+        updatedAt: nowIso,
+      };
+      if (!updatedSub) updatedSub = merged;
+      return merged;
+    }
+    return s;
+  });
+  if (fbChanged) {
+    await writeAppConfigArray(FALLBACK_SUBS_KEY, nextFb);
+  }
+
+  return updatedSub;
+}
+
+export async function adminRemoveProUserServer(params: {
+  subscriptionId?: string;
+  userId?: string;
+  userEmail?: string;
+}): Promise<void> {
+  const nowIso = new Date().toISOString();
+  const cleanSubId = (params.subscriptionId || "").trim();
+  const cleanUserId = (params.userId || "").trim();
+  const cleanEmail = (params.userEmail || "").trim().toLowerCase();
+
+  try {
+    const supabase = getSupabase();
+    if (supabase) {
+      if (cleanSubId) {
+        await supabase
+          .from("user_subscriptions")
+          .update({ status: "cancelled", updated_at: nowIso })
+          .eq("id", cleanSubId);
+      }
+      if (cleanUserId) {
+        await supabase
+          .from("user_subscriptions")
+          .update({ status: "cancelled", updated_at: nowIso })
+          .eq("user_id", cleanUserId)
+          .eq("status", "active");
+      }
+      if (cleanEmail) {
+        await supabase
+          .from("user_subscriptions")
+          .update({ status: "cancelled", updated_at: nowIso })
+          .ilike("user_email", cleanEmail)
+          .eq("status", "active");
+      }
+    }
+  } catch {
+    // fallback below
+  }
+
+  const fbSubs = await readAppConfigArray<UserSubscription>(FALLBACK_SUBS_KEY);
+  let changed = false;
+  const updated = fbSubs.map((s) => {
+    const match =
+      (cleanSubId && s.id === cleanSubId) ||
+      (cleanUserId && s.userId === cleanUserId && s.status === "active") ||
+      (cleanEmail && s.userEmail.toLowerCase() === cleanEmail && s.status === "active");
+    if (match) {
+      changed = true;
+      return { ...s, status: "cancelled" as const, updatedAt: nowIso };
+    }
+    return s;
+  });
+  if (changed) {
+    await writeAppConfigArray(FALLBACK_SUBS_KEY, updated);
+  }
 }
