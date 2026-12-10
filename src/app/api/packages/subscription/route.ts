@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  adminApproveManualPaymentServer,
   adminGrantProUserServer,
+  adminRejectManualPaymentServer,
   adminRemoveProUserServer,
   adminUpdateProExpiryServer,
   getAllPaymentsAdminServer,
   getUserSubscriptionDataServer,
   verifyAdminStaffPermissionServer,
 } from "@/src/lib/subscriptions_server";
-import { isBkashConfigured } from "@/src/lib/bkash";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +16,17 @@ export async function GET(req: NextRequest) {
   try {
     const mode = req.nextUrl.searchParams.get("mode");
     if (mode === "admin") {
+      const adminEmail = req.nextUrl.searchParams.get("adminEmail");
+      const adminId = req.nextUrl.searchParams.get("adminId");
+      const isAuthorized = await verifyAdminStaffPermissionServer(adminEmail, adminId);
+      if (!isAuthorized) {
+        return NextResponse.json(
+          { success: false, error: "Unauthorized: Admin permission required." },
+          { status: 403 }
+        );
+      }
       const data = await getAllPaymentsAdminServer();
-      return NextResponse.json({
-        ...data,
-        bkashConfigured: isBkashConfigured(),
-      });
+      return NextResponse.json(data);
     }
 
     const userId = req.nextUrl.searchParams.get("userId");
@@ -29,10 +36,7 @@ export async function GET(req: NextRequest) {
     }
 
     const data = await getUserSubscriptionDataServer(userId, email);
-    return NextResponse.json({
-      ...data,
-      bkashConfigured: isBkashConfigured(),
-    });
+    return NextResponse.json(data);
   } catch (err: any) {
     return NextResponse.json(
       { activeSubscription: null, transactions: [], error: err?.message },
@@ -54,6 +58,46 @@ export async function POST(req: NextRequest) {
         { success: false, error: "Unauthorized: Admin permission required." },
         { status: 403 }
       );
+    }
+
+    if (action === "approve_payment") {
+      const transactionId =
+        typeof body?.transactionId === "string" ? body.transactionId.trim() : "";
+      if (!transactionId) {
+        return NextResponse.json(
+          { success: false, error: "Transaction ID record is required." },
+          { status: 400 }
+        );
+      }
+
+      const { transaction, subscription } = await adminApproveManualPaymentServer(transactionId);
+      const refreshed = await getAllPaymentsAdminServer();
+      return NextResponse.json({
+        success: true,
+        transaction,
+        subscription,
+        ...refreshed,
+      });
+    }
+
+    if (action === "reject_payment") {
+      const transactionId =
+        typeof body?.transactionId === "string" ? body.transactionId.trim() : "";
+      const reason = typeof body?.reason === "string" ? body.reason : undefined;
+      if (!transactionId) {
+        return NextResponse.json(
+          { success: false, error: "Transaction ID record is required." },
+          { status: 400 }
+        );
+      }
+
+      const transaction = await adminRejectManualPaymentServer(transactionId, reason);
+      const refreshed = await getAllPaymentsAdminServer();
+      return NextResponse.json({
+        success: true,
+        transaction,
+        ...refreshed,
+      });
     }
 
     if (action === "grant_pro") {

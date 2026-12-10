@@ -15,6 +15,11 @@ export interface UserSubscription {
   updatedAt?: string;
 }
 
+export type ManualPaymentMethod = "bkash" | "nagad" | "rocket";
+
+export const MANUAL_PAYMENT_TARGET_NUMBER_DISPLAY = "01830-235 681";
+export const MANUAL_PAYMENT_TARGET_NUMBER_RAW = "01830235681";
+
 export interface PaymentTransaction {
   id: string;
   userId: string;
@@ -28,7 +33,7 @@ export interface PaymentTransaction {
   trxId: string | null;
   payerReference: string;
   customerMsisdn?: string | null;
-  status: "pending" | "completed" | "failed" | "cancelled" | "refunded";
+  status: "pending" | "completed" | "failed" | "cancelled" | "refunded" | "rejected";
   statusCode?: string | null;
   statusMessage?: string | null;
   refundTrxId?: string | null;
@@ -56,6 +61,58 @@ const BN_DIGITS_MAP: Record<string, string> = {
 
 export function toEnglishDigits(input: string): string {
   return String(input || "").replace(/[০-৯]/g, (d) => BN_DIGITS_MAP[d] ?? d);
+}
+
+export function normalizeBdPhoneNumber(input: string): string {
+  const digits = toEnglishDigits(input).replace(/[^\d]/g, "");
+  if (digits.startsWith("8801") && digits.length === 13) {
+    return digits.slice(2);
+  }
+  return digits;
+}
+
+export function isValidBdPhoneNumber(input: string): boolean {
+  const normalized = normalizeBdPhoneNumber(input);
+  return /^01[3-9]\d{8}$/.test(normalized);
+}
+
+export function getManualPaymentMethodInfo(method?: string | null): {
+  key: ManualPaymentMethod;
+  bn: string;
+  en: string;
+  badgeClass: string;
+  accentClass: string;
+  logoPath: string;
+} {
+  const normalized = String(method || "").trim().toLowerCase();
+  if (normalized === "nagad" || normalized.includes("নগদ")) {
+    return {
+      key: "nagad",
+      bn: "নগদ",
+      en: "Nagad",
+      badgeClass: "bg-orange-50 text-orange-700 border-orange-200",
+      accentClass: "text-[#F15B29]",
+      logoPath: "/assets/aistudio/nagad-logo_4aa87540.webp",
+    };
+  }
+  if (normalized === "rocket" || normalized.includes("রকেট")) {
+    return {
+      key: "rocket",
+      bn: "রকেট",
+      en: "Rocket",
+      badgeClass: "bg-purple-50 text-purple-700 border-purple-200",
+      accentClass: "text-[#8C3494]",
+      logoPath: "/assets/aistudio/rocket-logo_43fb5b48.webp",
+    };
+  }
+  return {
+    key: "bkash",
+    bn: "বিকাশ",
+    en: "bKash",
+    badgeClass: "bg-pink-50 text-[#E2136E] border-pink-200",
+    accentClass: "text-[#E2136E]",
+    logoPath: "/assets/aistudio/bkash-logo_c340bcfb.webp",
+  };
 }
 
 /**
@@ -200,17 +257,8 @@ export async function fetchActiveUserSubscription(
   }
 }
 
-export const SUBSCRIPTIONS_BKASH_SUPABASE_SQL = `-- JobMaster bKash Payment Gateway & Ad-Free Subscriptions Schema (Non-Destructive)
+export const SUBSCRIPTIONS_SUPABASE_SQL = `-- JobMaster Manual Payment (bKash / Nagad / Rocket) & Ad-Free Subscriptions Schema (Non-Destructive)
 -- Runs safely without deleting any existing tables or records.
-
-CREATE TABLE IF NOT EXISTS public.bkash_tokens (
-  id text PRIMARY KEY,
-  id_token text NOT NULL,
-  refresh_token text NOT NULL,
-  id_token_expires_at timestamptz NOT NULL,
-  refresh_token_expires_at timestamptz NOT NULL,
-  updated_at timestamptz DEFAULT now()
-);
 
 CREATE TABLE IF NOT EXISTS public.payment_transactions (
   id text PRIMARY KEY,
@@ -259,18 +307,11 @@ CREATE TABLE IF NOT EXISTS public.user_subscriptions (
 CREATE INDEX IF NOT EXISTS idx_user_subs_user_id ON public.user_subscriptions(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_subs_email ON public.user_subscriptions(user_email);
 
-ALTER TABLE public.bkash_tokens ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.payment_transactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_subscriptions ENABLE ROW LEVEL SECURITY;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies WHERE tablename = 'bkash_tokens' AND policyname = 'Allow all bkash_tokens'
-  ) THEN
-    CREATE POLICY "Allow all bkash_tokens" ON public.bkash_tokens FOR ALL USING (true) WITH CHECK (true);
-  END IF;
-
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies WHERE tablename = 'payment_transactions' AND policyname = 'Allow all payment_transactions'
   ) THEN

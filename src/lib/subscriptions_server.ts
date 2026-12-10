@@ -2,10 +2,13 @@ import { getSupabase } from "./supabase";
 import { DEFAULT_PACKAGES, PackageItem } from "./packages";
 import { MASTER_ADMIN_EMAIL } from "./admin_auth";
 import {
+  ManualPaymentMethod,
   PaymentTransaction,
   UserSubscription,
   getPackageDurationDays,
   isSubscriptionActive,
+  isValidBdPhoneNumber,
+  normalizeBdPhoneNumber,
   parsePackageAmountBDT,
 } from "./subscriptions";
 
@@ -217,6 +220,99 @@ export async function findTransactionByTrxIdServer(
   return fallback.find((item) => (item.trxId || "").toLowerCase() === cleanTrx.toLowerCase()) || null;
 }
 
+export async function findTransactionByIdServer(
+  id: string
+): Promise<PaymentTransaction | null> {
+  const cleanId = id.trim();
+  if (!cleanId) return null;
+
+  try {
+    const supabase = getSupabase();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("payment_transactions")
+        .select("*")
+        .eq("id", cleanId)
+        .maybeSingle();
+      if (!error && data) {
+        return mapDbTransaction(data);
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  const fallback = await readAppConfigArray<PaymentTransaction>(FALLBACK_TX_KEY);
+  return fallback.find((item) => item.id === cleanId) || null;
+}
+
+export async function submitManualPaymentServer(params: {
+  userId: string;
+  userEmail: string;
+  packageId: string;
+  paymentMethod: ManualPaymentMethod;
+  senderNumber: string;
+  trxId: string;
+}): Promise<PaymentTransaction> {
+  const pkg = await findPackageByIdServer(params.packageId);
+  if (!pkg || pkg.active === false) {
+    const err: any = new Error("নির্বাচিত প্যাকেজটি পাওয়া যায়নি বা নিষ্ক্রিয় রয়েছে।");
+    err.code = "INVALID_PACKAGE";
+    throw err;
+  }
+
+  const amount = parsePackageAmountBDT(pkg.price);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    const err: any = new Error("প্যাকেজের মূল্য সঠিকভাবে নির্ধারিত নয়।");
+    err.code = "INVALID_AMOUNT";
+    throw err;
+  }
+
+  const normalizedPhone = normalizeBdPhoneNumber(params.senderNumber);
+  if (!isValidBdPhoneNumber(normalizedPhone)) {
+    const err: any = new Error("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।");
+    err.code = "INVALID_PHONE";
+    throw err;
+  }
+
+  const cleanTrx = params.trxId.trim();
+  const existingTx = await findTransactionByTrxIdServer(cleanTrx);
+  if (
+    existingTx &&
+    (existingTx.status === "pending" || existingTx.status === "completed")
+  ) {
+    const err: any = new Error(
+      "এই Transaction ID টি ইতিমধ্যে জমা দেওয়া হয়েছে বা ব্যবহৃত হয়েছে।"
+    );
+    err.code = "DUPLICATE_TRX_ID";
+    throw err;
+  }
+
+  const nowIso = new Date().toISOString();
+  const tx: PaymentTransaction = {
+    id: `tx_manual_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    userId: params.userId.trim(),
+    userEmail: params.userEmail.trim().toLowerCase(),
+    packageId: pkg.id,
+    packageTitle: pkg.title,
+    amount,
+    currency: "BDT",
+    merchantInvoiceNumber: `MANUAL-${params.paymentMethod.toUpperCase()}-${Date.now()}`,
+    paymentId: `manual_${params.paymentMethod}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    trxId: cleanTrx,
+    payerReference: params.paymentMethod,
+    customerMsisdn: normalizedPhone,
+    status: "pending",
+    statusCode: "MANUAL_PENDING",
+    statusMessage: "অ্যাডমিন অনুমোদনের অপেক্ষায়",
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+
+  await savePaymentTransactionServer(tx);
+  return tx;
+}
+
 export async function activateSubscriptionForTransaction(
   tx: PaymentTransaction
 ): Promise<UserSubscription> {
@@ -415,7 +511,7 @@ export async function getAllPaymentsAdminServer(): Promise<{
         .from("payment_transactions")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(500);
       if (Array.isArray(txRows)) {
         transactions.push(...txRows.map(mapDbTransaction));
       }
@@ -565,6 +661,8 @@ export async function adminGrantProUserServer(params: {
   expiresAt?: string;
   durationDays?: number;
   amount?: number;
+  paymentId?: string;
+  trxId?: string;
 }): Promise<UserSubscription> {
   const cleanUserId = params.userId.trim();
   const cleanEmail = params.userEmail.trim().toLowerCase();
@@ -598,8 +696,8 @@ export async function adminGrantProUserServer(params: {
     packageId: params.packageId || "admin-pro",
     packageTitle: resolvedTitle,
     category: resolvedCategory,
-    paymentId: `admin_grant_${Date.now()}`,
-    trxId: "ADMIN_GRANTED",
+    paymentId: params.paymentId || `admin_grant_${Date.now()}`,
+    trxId: params.trxId || "ADMIN_GRANTED",
     amount: amountVal,
     status: Date.parse(expiresAtIso) > Date.now() ? "active" : "expired",
     startsAt: nowIso,
@@ -770,4 +868,59 @@ export async function adminRemoveProUserServer(params: {
   if (changed) {
     await writeAppConfigArray(FALLBACK_SUBS_KEY, updated);
   }
+}
+
+export async function adminApproveManualPaymentServer(transactionId: string): Promise<{
+  transaction: PaymentTransaction;
+  subscription: UserSubscription;
+}> {
+  const tx = await findTransactionByIdServer(transactionId);
+  if (!tx) {
+    throw new Error("পেমেন্ট রিকোয়েস্টটি খুঁজে পাওয়া যায়নি।");
+  }
+
+  const nowIso = new Date().toISOString();
+  const updatedTx: PaymentTransaction = {
+    ...tx,
+    status: "completed",
+    statusCode: "MANUAL_APPROVED",
+    statusMessage: "অ্যাডমিন কর্তৃক অনুমোদিত",
+    updatedAt: nowIso,
+  };
+
+  await savePaymentTransactionServer(updatedTx);
+
+  const subscription = await adminGrantProUserServer({
+    userId: tx.userId || tx.userEmail,
+    userEmail: tx.userEmail || tx.userId,
+    packageId: tx.packageId,
+    packageTitle: tx.packageTitle,
+    amount: tx.amount,
+    paymentId: tx.paymentId,
+    trxId: tx.trxId || "MANUAL_APPROVED",
+  });
+
+  return { transaction: updatedTx, subscription };
+}
+
+export async function adminRejectManualPaymentServer(
+  transactionId: string,
+  reason?: string
+): Promise<PaymentTransaction> {
+  const tx = await findTransactionByIdServer(transactionId);
+  if (!tx) {
+    throw new Error("পেমেন্ট রিকোয়েস্টটি খুঁজে পাওয়া যায়নি।");
+  }
+
+  const nowIso = new Date().toISOString();
+  const updatedTx: PaymentTransaction = {
+    ...tx,
+    status: "rejected",
+    statusCode: "MANUAL_REJECTED",
+    statusMessage: (reason || "").trim() || "অ্যাডমিন কর্তৃক বাতিলকৃত",
+    updatedAt: nowIso,
+  };
+
+  await savePaymentTransactionServer(updatedTx);
+  return updatedTx;
 }

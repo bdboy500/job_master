@@ -81,7 +81,8 @@ import {
   Image as ImageIcon,
   ExternalLink,
   Copy,
-  CreditCard
+  CreditCard,
+  CheckCircle2
 } from "lucide-react";
 import Link from "next/link";
 import { QUIZ_QUESTIONS, Question } from "../../data";
@@ -94,7 +95,7 @@ import {
 } from "../../lib/user_profiles";
 import { ExamPaper, fetchExamPapersFromDb, fetchExamPaperById, saveExamPaperToDb, deleteExamPaperFromDb, getExamStatus, sortExamPapersForDisplay, subscribeToExamPapers, isQuestionBankPaper, isQuestionBankSubject, QUESTION_BANK_SUBJECT, QUESTION_BANK_SUBJECT_VARIANTS, QB_MONTH_NAMES, QB_MONTH_NAMES_BN, formatQuestionBankDisplayDate, parseQuestionBankDateInfo, sortQuestionBankPapers, toBanglaDigits, getCachedExamParticipantCounts, fetchExamParticipantCountsFromDb, subscribeToExamParticipantCounts } from "../../lib/exams";
 import { PackageItem, fetchPackagesFromDb, savePackageToDb, deletePackageFromDb, subscribeToPackages, syncAllPackagesToSupabase } from "../../lib/packages";
-import { PaymentTransaction, UserSubscription, SUBSCRIPTIONS_BKASH_SUPABASE_SQL, formatSubscriptionDateBn, isSubscriptionActive, getPackageDurationDays } from "../../lib/subscriptions";
+import { PaymentTransaction, UserSubscription, SUBSCRIPTIONS_SUPABASE_SQL, formatSubscriptionDateBn, getManualPaymentMethodInfo, isSubscriptionActive, getPackageDurationDays } from "../../lib/subscriptions";
 import { AppSettings, DEFAULT_APP_SETTINGS, DEFAULT_POPUP_CONFIG, getCachedAppSettings, fetchAppSettingsFromDb, saveAppSettingsToDb, subscribeToAppSettings } from "../../lib/app_settings";
 import { 
   CourseItem, 
@@ -534,7 +535,7 @@ export default function AdminPage() {
   const [newStaffRole, setNewStaffRole] = useState<AdminRole>("editor");
 
   // Tab navigation states
-  const [activeTab, setActiveTab] = useState<"questions" | "exam_papers" | "question_bank" | "users" | "pro_users" | "offers" | "packages" | "courses" | "prep_hub" | "pro_section" | "job_circulars" | "switches" | "leaderboard" | "notifications" | "staff" | "privacy_policies">("questions");
+  const [activeTab, setActiveTab] = useState<"questions" | "exam_papers" | "question_bank" | "users" | "payment_approvals" | "pro_users" | "offers" | "packages" | "courses" | "prep_hub" | "pro_section" | "job_circulars" | "switches" | "leaderboard" | "notifications" | "staff" | "privacy_policies">("questions");
   const [expandedPrivacyPolicyId, setExpandedPrivacyPolicyId] = useState<"jobmaster" | "brainbox" | null>(null);
   const [copiedPolicyUrl, setCopiedPolicyUrl] = useState<string | null>(null);
 
@@ -586,13 +587,11 @@ export default function AdminPage() {
   const [editingPkgId, setEditingPkgId] = useState<string | null>(null);
   const [adminTransactions, setAdminTransactions] = useState<PaymentTransaction[]>([]);
   const [adminSubscriptions, setAdminSubscriptions] = useState<UserSubscription[]>([]);
-  const [bkashConfiguredStatus, setBkashConfiguredStatus] = useState<boolean>(false);
   const [loadingPayments, setLoadingPayments] = useState<boolean>(false);
-  const [trxSearchInput, setTrxSearchInput] = useState<string>("");
-  const [trxSearchResult, setTrxSearchResult] = useState<Record<string, unknown> | null>(null);
-  const [searchingTrx, setSearchingTrx] = useState<boolean>(false);
-  const [refundingTxId, setRefundingTxId] = useState<string | null>(null);
-  const [showBkashSqlBox, setShowBkashSqlBox] = useState<boolean>(false);
+  const [showPaymentsSqlBox, setShowPaymentsSqlBox] = useState<boolean>(false);
+  const [approvalFilterStatus, setApprovalFilterStatus] = useState<"pending" | "completed" | "rejected" | "all">("pending");
+  const [approvalSearchQuery, setApprovalSearchQuery] = useState<string>("");
+  const [approvalActionLoadingId, setApprovalActionLoadingId] = useState<string | null>(null);
 
   // Pro Users Management State
   const [proListSearchQuery, setProListSearchQuery] = useState<string>("");
@@ -1821,15 +1820,22 @@ export default function AdminPage() {
     });
   };
 
-  const fetchAdminPaymentsData = async () => {
+  const fetchAdminPaymentsData = async (sessionOverride?: { email?: string; id?: string } | null) => {
+    const email = (sessionOverride?.email ?? currentStaffSession?.email ?? "").trim();
+    const id = (sessionOverride?.id ?? currentStaffSession?.id ?? "").trim();
+    if (!email && !id) return;
+
     setLoadingPayments(true);
     try {
-      const res = await fetch("/api/packages/subscription?mode=admin", { cache: "no-store" });
+      const qs = new URLSearchParams({ mode: "admin" });
+      if (email) qs.set("adminEmail", email);
+      if (id) qs.set("adminId", id);
+
+      const res = await fetch(`/api/packages/subscription?${qs.toString()}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         setAdminTransactions(Array.isArray(data.transactions) ? data.transactions : []);
         setAdminSubscriptions(Array.isArray(data.subscriptions) ? data.subscriptions : []);
-        setBkashConfiguredStatus(Boolean(data.bkashConfigured));
       }
     } catch {
       // Ignore network issues
@@ -1839,10 +1845,20 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    if (activeTab === "packages" || activeTab === "pro_users" || activeTab === "users") {
-      fetchAdminPaymentsData();
+    if (
+      currentStaffSession &&
+      (canManageUsers(currentStaffSession) || canManagePackages(currentStaffSession))
+    ) {
+      fetchAdminPaymentsData(currentStaffSession);
     }
-  }, [activeTab]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStaffSession?.id, currentStaffSession?.email, activeTab]);
+
+  const pendingApprovalTransactions = useMemo(
+    () =>
+      adminTransactions.filter((tx) => tx.status === "pending"),
+    [adminTransactions]
+  );
 
   // Helper: format any date/ISO into YYYY-MM-DD in Asia/Dhaka timezone for <input type="date">
   const formatDateInputYMD = (input?: string | Date | number | null): string => {
@@ -2088,67 +2104,68 @@ export default function AdminPage() {
     });
   };
 
-  const handleSearchBkashTrx = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trx = trxSearchInput.trim();
-    if (!trx) return;
-    setSearchingTrx(true);
-    setTrxSearchResult(null);
+  const handleApprovePaymentRequest = async (tx: PaymentTransaction) => {
+    setApprovalActionLoadingId(tx.id);
     try {
-      const res = await fetch("/api/bkash/search", {
+      const res = await fetch("/api/packages/subscription", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ trxID: trx }),
+        body: JSON.stringify({
+          action: "approve_payment",
+          transactionId: tx.id,
+          adminEmail: currentStaffSession?.email || "",
+          adminId: currentStaffSession?.id || "",
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data?.success) {
-        triggerNotification("error", data?.error || "ট্রানজেকশন খুঁজে পাওয়া যায়নি।");
-      } else {
-        setTrxSearchResult(data.transaction || {});
-        triggerNotification("success", "bKash ট্রানজেকশন তথ্য পাওয়া গেছে!");
+        triggerNotification("error", data?.error || "পেমেন্ট অনুমোদন করা যায়নি।");
+        return;
       }
+      if (Array.isArray(data.transactions)) setAdminTransactions(data.transactions);
+      if (Array.isArray(data.subscriptions)) setAdminSubscriptions(data.subscriptions);
+      triggerNotification(
+        "success",
+        `${tx.userEmail} এর পেমেন্ট অনুমোদন করা হয়েছে এবং প্রো অ্যাক্সেস চালু হয়েছে!`
+      );
     } catch (err: any) {
-      triggerNotification("error", err?.message || "সার্চ করতে সমস্যা হয়েছে।");
+      triggerNotification("error", err?.message || "সার্ভার কানেকশনে সমস্যা হয়েছে।");
     } finally {
-      setSearchingTrx(false);
+      setApprovalActionLoadingId(null);
     }
   };
 
-  const handleRefundBkashTransaction = (tx: PaymentTransaction) => {
-    if (!tx.paymentId || !tx.trxId) {
-      triggerNotification("error", "রিফান্ড করার জন্য paymentID এবং trxID উভয়ই প্রয়োজন।");
-      return;
-    }
+  const handleRejectPaymentRequest = (tx: PaymentTransaction) => {
     requestDeleteConfirmation({
-      title: "bKash রিফান্ড সতর্কবার্তা",
-      itemName: `${tx.userEmail} — ৳${tx.amount} (TrxID: ${tx.trxId})`,
-      message: `আপনি কি নিশ্চিত যে ${tx.userEmail} এর ৳${tx.amount} পেমেন্টটি bKash-এ রিফান্ড করতে চান?`,
-      confirmLabel: "হ্যাঁ, রিফান্ড করুন",
+      title: "পেমেন্ট রিকোয়েস্ট বাতিলের নিশ্চিতকরণ",
+      itemName: `${tx.userEmail} — ৳${tx.amount} (TrxID: ${tx.trxId || "—"})`,
+      message: "আপনি কি নিশ্চিত যে এই পেমেন্ট রিকোয়েস্টটি বাতিল (Reject) করতে চান?",
+      confirmLabel: "হ্যাঁ, বাতিল করুন",
       onConfirm: async () => {
-        setRefundingTxId(tx.id);
+        setApprovalActionLoadingId(tx.id);
         try {
-          const res = await fetch("/api/bkash/refund", {
+          const res = await fetch("/api/packages/subscription", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              paymentID: tx.paymentId,
-              trxID: tx.trxId,
-              amount: tx.amount,
-              sku: tx.packageId || "JobMaster-Package",
-              reason: "Admin panel refund request",
+              action: "reject_payment",
+              transactionId: tx.id,
+              adminEmail: currentStaffSession?.email || "",
+              adminId: currentStaffSession?.id || "",
             }),
           });
           const data = await res.json();
           if (!res.ok || !data?.success) {
-            triggerNotification("error", data?.error || "রিফান্ড ব্যর্থ হয়েছে।");
-          } else {
-            triggerNotification("success", "✅ bKash রিফান্ড সফলভাবে সম্পন্ন হয়েছে!");
-            await fetchAdminPaymentsData();
+            triggerNotification("error", data?.error || "রিকোয়েস্ট বাতিল করা যায়নি।");
+            return;
           }
+          if (Array.isArray(data.transactions)) setAdminTransactions(data.transactions);
+          if (Array.isArray(data.subscriptions)) setAdminSubscriptions(data.subscriptions);
+          triggerNotification("success", "পেমেন্ট রিকোয়েস্ট বাতিল করা হয়েছে।");
         } catch (err: any) {
-          triggerNotification("error", err?.message || "রিফান্ড প্রসেস করা যায়নি।");
+          triggerNotification("error", err?.message || "সার্ভার কানেকশনে সমস্যা হয়েছে।");
         } finally {
-          setRefundingTxId(null);
+          setApprovalActionLoadingId(null);
         }
       },
     });
@@ -5250,17 +5267,31 @@ export default function AdminPage() {
             )}
 
             {(canManageUsers(currentStaffSession) || canManagePackages(currentStaffSession)) && (
-              <button
-                onClick={() => setActiveTab("pro_users")}
-                className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
-                  activeTab === "pro_users"
-                    ? "bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-500/30 scale-[1.02]"
-                    : "bg-emerald-50 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100"
-                }`}
-              >
-                <Crown className={`w-4 h-4 ${activeTab === "pro_users" ? "text-white" : "text-emerald-600"}`} />
-                <span>প্রো ইউজার ({activeProUsers.length})</span>
-              </button>
+              <>
+                <button
+                  onClick={() => setActiveTab("payment_approvals")}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
+                    activeTab === "payment_approvals"
+                      ? "bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-500/30 scale-[1.02]"
+                      : "bg-blue-50 text-blue-800 border-blue-200/80 hover:bg-blue-100"
+                  }`}
+                >
+                  <CheckCircle2 className={`w-4 h-4 ${activeTab === "payment_approvals" ? "text-white" : "text-blue-600"}`} />
+                  <span>Approval ({pendingApprovalTransactions.length})</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab("pro_users")}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
+                    activeTab === "pro_users"
+                      ? "bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-500/30 scale-[1.02]"
+                      : "bg-emerald-50 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100"
+                  }`}
+                >
+                  <Crown className={`w-4 h-4 ${activeTab === "pro_users" ? "text-white" : "text-emerald-600"}`} />
+                  <span>প্রো ইউজার ({activeProUsers.length})</span>
+                </button>
+              </>
             )}
 
             {canManageOffers(currentStaffSession) && (
@@ -5484,19 +5515,40 @@ export default function AdminPage() {
               </button>
             )}
 
-            {/* Tab Button 3B: Pro Users Management */}
+            {/* Tab Button 3A & 3B: Payment Approval & Pro Users Management */}
             {(canManageUsers(currentStaffSession) || canManagePackages(currentStaffSession)) && (
-              <button
-                onClick={() => setActiveTab("pro_users")}
-                className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
-                  activeTab === "pro_users"
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "text-slate-600 hover:bg-emerald-50/60 hover:text-emerald-700"
-                }`}
-              >
-                <Crown className="w-4 h-4 text-emerald-600" />
-                <span>প্রো ইউজার ({activeProUsers.length})</span>
-              </button>
+              <>
+                <button
+                  onClick={() => setActiveTab("payment_approvals")}
+                  className={`flex flex-none items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
+                    activeTab === "payment_approvals"
+                      ? "bg-blue-50 text-blue-700"
+                      : "text-slate-600 hover:bg-blue-50/60 hover:text-blue-700"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                    <span>Approval</span>
+                  </span>
+                  {pendingApprovalTransactions.length > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200">
+                      {pendingApprovalTransactions.length}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  onClick={() => setActiveTab("pro_users")}
+                  className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
+                    activeTab === "pro_users"
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "text-slate-600 hover:bg-emerald-50/60 hover:text-emerald-700"
+                  }`}
+                >
+                  <Crown className="w-4 h-4 text-emerald-600" />
+                  <span>প্রো ইউজার ({activeProUsers.length})</span>
+                </button>
+              </>
             )}
 
             {/* Tab Button 4: Offers */}
@@ -8643,6 +8695,245 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
           )}
 
           {/* ========================================================= */}
+          {/* VIEW B1: MANUAL PAYMENT APPROVAL QUEUE                    */}
+          {/* ========================================================= */}
+          {activeTab === "payment_approvals" && (
+            <div className="space-y-6 animate-fade-in text-left">
+              <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shrink-0 border border-blue-200/70">
+                      <CheckCircle2 className="w-4 h-4 stroke-[2.5px]" />
+                    </div>
+                    <div>
+                      <h3 className="font-extrabold text-sm text-slate-800">
+                        Approval • ম্যানুয়াল পেমেন্ট যাচাইকরণ
+                      </h3>
+                      <p className="text-[11px] font-semibold text-slate-500">
+                        বিকাশ, নগদ ও রকেট নাম্বার এবং ট্রানজেকশন আইডি মিলিয়ে Approve করলে ইউজার সাথে সাথে প্রো এক্সেস পাবেন
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => fetchAdminPaymentsData()}
+                    disabled={loadingPayments}
+                    className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer border border-blue-200/70"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${loadingPayments ? "animate-spin" : ""}`} />
+                    <span>রিফ্রেশ</span>
+                  </button>
+                </div>
+
+                {/* Status Filter Pills + Search */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {[
+                      { id: "pending" as const, label: `অপেক্ষমাণ (${adminTransactions.filter((t) => t.status === "pending").length})` },
+                      { id: "completed" as const, label: `অনুমোদিত (${adminTransactions.filter((t) => t.status === "completed").length})` },
+                      { id: "rejected" as const, label: `বাতিল (${adminTransactions.filter((t) => t.status === "rejected" || t.status === "cancelled").length})` },
+                      { id: "all" as const, label: `সকল (${adminTransactions.length})` },
+                    ].map((tabItem) => (
+                      <button
+                        key={tabItem.id}
+                        type="button"
+                        onClick={() => setApprovalFilterStatus(tabItem.id)}
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition-all cursor-pointer border ${
+                          approvalFilterStatus === tabItem.id
+                            ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                            : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                        }`}
+                      >
+                        {tabItem.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="relative flex-1 sm:max-w-xs">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      value={approvalSearchQuery}
+                      onChange={(e) => setApprovalSearchQuery(e.target.value)}
+                      placeholder="নাম্বার, TrxID, ইমেইল বা প্যাকেজ..."
+                      className="w-full pl-8 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-blue-500 outline-none"
+                    />
+                    {approvalSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setApprovalSearchQuery("")}
+                        className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Approval Cards */}
+                {(() => {
+                  const q = approvalSearchQuery.trim().toLowerCase();
+                  const filteredTxs = adminTransactions.filter((tx) => {
+                    if (approvalFilterStatus === "pending" && tx.status !== "pending") return false;
+                    if (approvalFilterStatus === "completed" && tx.status !== "completed") return false;
+                    if (
+                      approvalFilterStatus === "rejected" &&
+                      tx.status !== "rejected" &&
+                      tx.status !== "cancelled"
+                    ) {
+                      return false;
+                    }
+                    if (!q) return true;
+                    const matchedProfile = users.find(
+                      (u) =>
+                        (tx.userId && u.id === tx.userId) ||
+                        (tx.userEmail && u.email.trim().toLowerCase() === tx.userEmail.trim().toLowerCase())
+                    );
+                    return (
+                      tx.userEmail.toLowerCase().includes(q) ||
+                      (tx.customerMsisdn || "").toLowerCase().includes(q) ||
+                      (tx.trxId || "").toLowerCase().includes(q) ||
+                      tx.packageTitle.toLowerCase().includes(q) ||
+                      tx.payerReference.toLowerCase().includes(q) ||
+                      (matchedProfile?.full_name || "").toLowerCase().includes(q)
+                    );
+                  });
+
+                  if (filteredTxs.length === 0) {
+                    return (
+                      <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-8 text-center space-y-2">
+                        <CreditCard className="w-8 h-8 text-slate-300 mx-auto" />
+                        <p className="text-xs font-extrabold text-slate-500">
+                          এই তালিকায় কোনো পেমেন্ট রিকোয়েস্ট নেই।
+                        </p>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                      {filteredTxs.map((tx) => {
+                        const methodInfo = getManualPaymentMethodInfo(tx.payerReference);
+                        const matchedProfile = users.find(
+                          (u) =>
+                            (tx.userId && u.id === tx.userId) ||
+                            (tx.userEmail && u.email.trim().toLowerCase() === tx.userEmail.trim().toLowerCase())
+                        );
+                        const isBusy = approvalActionLoadingId === tx.id;
+
+                        return (
+                          <div
+                            key={tx.id}
+                            className={`rounded-2xl border p-4 space-y-3 transition-all shadow-2xs ${
+                              tx.status === "pending"
+                                ? "bg-amber-50/40 border-amber-200/90"
+                                : tx.status === "completed"
+                                  ? "bg-emerald-50/30 border-emerald-200/80"
+                                  : "bg-slate-50/80 border-slate-200/80"
+                            }`}
+                          >
+                            {/* Header: User & Status */}
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0 space-y-0.5">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-sm font-black text-slate-900 truncate">
+                                    {matchedProfile?.full_name || tx.userEmail || "শিক্ষার্থী"}
+                                  </span>
+                                  <span className={`inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-lg border ${methodInfo.badgeClass}`}>
+                                    <img src={methodInfo.logoPath} alt={methodInfo.en} className="h-3.5 w-auto object-contain" />
+                                    <span>{methodInfo.bn}</span>
+                                  </span>
+                                </div>
+                                <p className="text-[11px] font-semibold text-slate-500 truncate">
+                                  {tx.userEmail || tx.userId}
+                                </p>
+                              </div>
+
+                              <span
+                                className={`shrink-0 text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                                  tx.status === "pending"
+                                    ? "bg-amber-100 text-amber-800 border-amber-200"
+                                    : tx.status === "completed"
+                                      ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                                      : "bg-rose-100 text-rose-800 border-rose-200"
+                                }`}
+                              >
+                                {tx.status === "pending"
+                                  ? "Pending"
+                                  : tx.status === "completed"
+                                    ? "Approved"
+                                    : "Rejected"}
+                              </span>
+                            </div>
+
+                            {/* Key Details: Package, Amount, Sender Number, TrxID */}
+                            <div className="bg-white border border-slate-200/80 rounded-xl p-3 space-y-2 text-xs">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold text-slate-500">প্যাকেজ:</span>
+                                <span className="font-black text-slate-900 text-right truncate">
+                                  {tx.packageTitle}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold text-slate-500">টাকার পরিমাণ:</span>
+                                <span className="text-sm font-black text-[#007AFF] text-right">
+                                  ৳{tx.amount}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                                <span className="text-[11px] font-bold text-slate-500">
+                                  {methodInfo.bn} নাম্বার:
+                                </span>
+                                <span className="font-mono font-black text-slate-900 select-all">
+                                  {tx.customerMsisdn || "—"}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold text-slate-500">Transaction ID:</span>
+                                <span className="font-mono font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded select-all">
+                                  {tx.trxId || "—"}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-semibold pt-1 border-t border-slate-100">
+                                <span>সময়:</span>
+                                <span>{formatSubscriptionDateBn(tx.createdAt)}</span>
+                              </div>
+                            </div>
+
+                            {/* Approve / Reject Controls */}
+                            {tx.status === "pending" && (
+                              <div className="flex items-center gap-2 pt-0.5">
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => handleApprovePaymentRequest(tx)}
+                                  className="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-black text-xs rounded-xl transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-500/20"
+                                >
+                                  <CheckCircle2 className="w-4 h-4" />
+                                  <span>{isBusy ? "প্রসেস হচ্ছে..." : "Approve করুন"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => handleRejectPaymentRequest(tx)}
+                                  className="py-2.5 px-3 bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-700 border border-rose-200 font-black text-xs rounded-xl transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                  <span>Reject</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
           {/* VIEW B2: PRO USERS MANAGEMENT                             */}
           {/* ========================================================= */}
           {activeTab === "pro_users" && (
@@ -8666,7 +8957,7 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                   </div>
                   <button
                     type="button"
-                    onClick={fetchAdminPaymentsData}
+                    onClick={() => fetchAdminPaymentsData()}
                     disabled={loadingPayments}
                     className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer border border-emerald-200/70"
                   >
@@ -9564,44 +9855,48 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                 </div>
               </div>
 
-              {/* Full-width Bottom Panel: bKash Transactions, TrxID Search, Refund & Supabase SQL */}
+              {/* Full-width Bottom Panel: Manual Payments & Subscriptions Log + Supabase SQL */}
               <div className="lg:col-span-12 space-y-4">
                 <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 bg-[#E2136E]/10 text-[#E2136E] rounded-xl flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shrink-0">
                         <CreditCard className="w-4 h-4 stroke-[2.5px]" />
                       </div>
                       <div>
                         <h3 className="font-extrabold text-sm text-slate-800">
-                          Pay with bKash ও অ্যাড-ফ্রি সাবস্ক্রিপশন লগ
+                          পেমেন্ট রিকোয়েস্ট (bKash • Nagad • Rocket) ও সাবস্ক্রিপশন লগ
                         </h3>
                         <p className="text-[11px] font-bold text-slate-500">
-                          গেটওয়ে স্ট্যাটাস:{" "}
-                          <span className={bkashConfiguredStatus ? "text-emerald-600" : "text-blue-600"}>
-                            {bkashConfiguredStatus
-                              ? "অফিশিয়াল bKash API সংযুক্ত"
-                              : "Sandbox Test Simulator সক্রিয় (bKash Env পরে দিলেও চলবে)"}
-                          </span>
-                          {" • "}মোট অ্যাক্টিভ সাবস্ক্রিপশন: {adminSubscriptions.filter((s) => s.status === "active").length} টি
+                          অপেক্ষমাণ Approval: {pendingApprovalTransactions.length} টি{" • "}মোট অ্যাক্টিভ সাবস্ক্রিপশন: {activeProUsers.length} জন
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {pendingApprovalTransactions.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("payment_approvals")}
+                          className="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Approval প্যানেল ({pendingApprovalTransactions.length})</span>
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => setShowBkashSqlBox((v) => !v)}
+                        onClick={() => setShowPaymentsSqlBox((v) => !v)}
                         className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         <Database className="w-3.5 h-3.5" />
-                        <span>{showBkashSqlBox ? "SQL লুকান" : "Supabase SQL দেখুন"}</span>
+                        <span>{showPaymentsSqlBox ? "SQL লুকান" : "Supabase SQL দেখুন"}</span>
                       </button>
                       <button
                         type="button"
-                        onClick={fetchAdminPaymentsData}
+                        onClick={() => fetchAdminPaymentsData()}
                         disabled={loadingPayments}
-                        className="px-3 py-1.5 bg-pink-50 hover:bg-pink-100 text-[#E2136E] font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${loadingPayments ? "animate-spin" : ""}`} />
                         <span>রিফ্রেশ</span>
@@ -9609,7 +9904,7 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                     </div>
                   </div>
 
-                  {showBkashSqlBox && (
+                  {showPaymentsSqlBox && (
                     <div className="bg-slate-900 text-slate-100 rounded-2xl p-4 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] font-bold text-emerald-400">
@@ -9618,7 +9913,7 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                         <button
                           type="button"
                           onClick={() => {
-                            navigator.clipboard?.writeText(SUBSCRIPTIONS_BKASH_SUPABASE_SQL);
+                            navigator.clipboard?.writeText(SUBSCRIPTIONS_SUPABASE_SQL);
                             triggerNotification("success", "SQL কপি করা হয়েছে!");
                           }}
                           className="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer"
@@ -9628,44 +9923,7 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                         </button>
                       </div>
                       <pre className="text-[10px] font-mono overflow-x-auto max-h-56 text-slate-300 leading-relaxed">
-                        {SUBSCRIPTIONS_BKASH_SUPABASE_SQL}
-                      </pre>
-                    </div>
-                  )}
-
-                  {/* bKash Transaction Search (TrxID) */}
-                  <form onSubmit={handleSearchBkashTrx} className="flex flex-wrap items-center gap-2">
-                    <input
-                      type="text"
-                      placeholder="bKash TrxID দিয়ে সার্চ করুন (যেমন: 9F420ABCDE)..."
-                      value={trxSearchInput}
-                      onChange={(e) => setTrxSearchInput(e.target.value)}
-                      className="flex-1 min-w-[220px] bg-slate-50 border border-slate-200 focus:border-[#E2136E] rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none text-slate-800"
-                    />
-                    <button
-                      type="submit"
-                      disabled={searchingTrx}
-                      className="px-4 py-2 bg-[#E2136E] hover:bg-[#c91061] text-white font-extrabold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
-                    >
-                      <Search className="w-3.5 h-3.5" />
-                      <span>{searchingTrx ? "সার্চ হচ্ছে..." : "TrxID সার্চ"}</span>
-                    </button>
-                  </form>
-
-                  {trxSearchResult && (
-                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5 text-[11px]">
-                      <div className="flex items-center justify-between">
-                        <span className="font-black text-slate-800">bKash Search API রেজাল্ট:</span>
-                        <button
-                          type="button"
-                          onClick={() => setTrxSearchResult(null)}
-                          className="text-slate-400 hover:text-slate-700 cursor-pointer"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <pre className="text-[10px] font-mono overflow-x-auto text-slate-700">
-                        {JSON.stringify(trxSearchResult, null, 2)}
+                        {SUBSCRIPTIONS_SUPABASE_SQL}
                       </pre>
                     </div>
                   )}
@@ -9677,53 +9935,48 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                     </h4>
                     {adminTransactions.length === 0 ? (
                       <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-6 text-center text-xs font-semibold text-slate-400">
-                        এখনো কোনো bKash ট্রানজেকশন রেকর্ড পাওয়া যায়নি।
+                        এখনো কোনো পেমেন্ট ট্রানজেকশন রেকর্ড পাওয়া যায়নি।
                       </div>
                     ) : (
                       <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-                        {adminTransactions.map((tx) => (
-                          <div
-                            key={tx.id}
-                            className="bg-slate-50/70 border border-slate-200/70 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs"
-                          >
-                            <div className="space-y-0.5 min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-black text-slate-800">{tx.packageTitle}</span>
-                                <span
-                                  className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${
-                                    tx.status === "completed"
-                                      ? "bg-emerald-100 text-emerald-800"
-                                      : tx.status === "refunded"
-                                        ? "bg-amber-100 text-amber-800"
+                        {adminTransactions.map((tx) => {
+                          const methodInfo = getManualPaymentMethodInfo(tx.payerReference);
+                          return (
+                            <div
+                              key={tx.id}
+                              className="bg-slate-50/70 border border-slate-200/70 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+                            >
+                              <div className="space-y-0.5 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-black text-slate-800">{tx.packageTitle}</span>
+                                  <span className={`text-[9px] font-black px-1.5 py-0.5 rounded border ${methodInfo.badgeClass}`}>
+                                    {methodInfo.bn}
+                                  </span>
+                                  <span
+                                    className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${
+                                      tx.status === "completed"
+                                        ? "bg-emerald-100 text-emerald-800"
                                         : tx.status === "pending"
-                                          ? "bg-blue-100 text-blue-800"
-                                          : "bg-rose-100 text-rose-800"
-                                  }`}
-                                >
-                                  {tx.status}
-                                </span>
+                                          ? "bg-amber-100 text-amber-800"
+                                          : tx.status === "refunded"
+                                            ? "bg-slate-200 text-slate-700"
+                                            : "bg-rose-100 text-rose-800"
+                                    }`}
+                                  >
+                                    {tx.status}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] font-semibold text-slate-600 truncate">
+                                  ইমেইল: {tx.userEmail} • পরিমাণ: ৳{tx.amount}
+                                  {tx.customerMsisdn ? ` • নম্বর: ${tx.customerMsisdn}` : ""}
+                                </p>
+                                <p className="text-[10px] font-mono text-slate-500 truncate">
+                                  {tx.trxId ? `TrxID: ${tx.trxId}` : `PayID: ${tx.paymentId}`}
+                                </p>
                               </div>
-                              <p className="text-[11px] font-semibold text-slate-600 truncate">
-                                ইমেইল: {tx.userEmail} • পরিমাণ: ৳{tx.amount}
-                              </p>
-                              <p className="text-[10px] font-mono text-slate-500 truncate">
-                                PayID: {tx.paymentId} {tx.trxId ? `| TrxID: ${tx.trxId}` : ""}
-                                {tx.refundTrxId ? ` | RefundTrx: ${tx.refundTrxId}` : ""}
-                              </p>
                             </div>
-
-                            {tx.status === "completed" && tx.trxId && (
-                              <button
-                                type="button"
-                                disabled={refundingTxId === tx.id}
-                                onClick={() => handleRefundBkashTransaction(tx)}
-                                className="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-[11px] rounded-xl transition-all cursor-pointer shrink-0"
-                              >
-                                {refundingTxId === tx.id ? "রিফান্ড হচ্ছে..." : "Refund (bKash)"}
-                              </button>
-                            )}
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </div>
