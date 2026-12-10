@@ -106,13 +106,17 @@ import {
   getCachedCourses, 
   getCachedPrepSubjects, 
   getCachedProSection,
+  getCachedQbSubjects,
   fetchCoursesFromDb, 
   fetchPrepSubjectsFromDb, 
   fetchProSectionFromDb,
+  fetchQbSubjectsFromDb,
   saveCoursesToDb, 
   savePrepSubjectsToDb, 
   saveProSectionToDb,
+  saveQbSubjectsToDb,
   subscribeToCoursesAndPrep,
+  subscribeToQbSubjects,
   sanitizeSubSubjects
 } from "../../lib/courses_and_subjects";
 import {
@@ -643,6 +647,10 @@ export default function AdminPage() {
   const [proFormActive, setProFormActive] = useState<boolean>(true);
   const [proFormSubSubjects, setProFormSubSubjects] = useState<SubCategoryItem[]>([]);
 
+  // Standalone Question Bank Subjects Management State
+  const [qbSubjectsList, setQbSubjectsList] = useState<SubCategoryItem[]>(getCachedQbSubjects());
+  const [qbEditingSubId, setQbEditingSubId] = useState<string | null>(null);
+
   // Job Circulars Management State
   const [circularCategories, setCircularCategories] = useState<JobCircularCategory[]>(getCachedJobCircularCategories());
   const [circularPosts, setCircularPosts] = useState<JobCircularPost[]>(getCachedJobCircularPosts());
@@ -821,34 +829,9 @@ export default function AdminPage() {
     }
   });
 
-  proSectionList.forEach(pro => {
-    const cleanProSubs = sanitizeSubSubjects([pro])[0]?.subSubjects || [];
-    const subs: { id: string; name: string }[] = [];
-    cleanProSubs.forEach(sub => {
-      const subName = (sub.name || "").trim();
-      if (!subName) return;
-      subs.push({ id: subName, name: `${subName}${sub.sub ? ` (${sub.sub})` : ""}` });
-      (sub.subCategories2 || []).forEach(sub2 => {
-        const sub2Name = (sub2.name || "").trim();
-        if (sub2Name) {
-          subs.push({ id: sub2Name, name: `└─ ${sub2Name}` });
-        }
-      });
-    });
-
-    if (pro.id) {
-      SUB_SUBJECTS_MAP[pro.id] = subs;
-      SUB_SUBJECTS_MAP[pro.id.toLowerCase()] = subs;
-    }
-    if (pro.name) {
-      SUB_SUBJECTS_MAP[pro.name] = subs;
-      SUB_SUBJECTS_MAP[pro.name.toLowerCase()] = subs;
-    }
-  });
-
-  // Helpers to canonically resolve Course / Prep Subject / Pro Module IDs and Sub-Subject option IDs
+  // Helpers to canonically resolve Course / Prep Subject IDs and Sub-Subject option IDs
   const resolveAdminCourseId = (
-    sectionType: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test",
+    sectionType: "our_course" | "prep_hub" | "weekly_model_test",
     rawCourse?: string
   ): string => {
     const raw = (rawCourse || "").trim();
@@ -867,21 +850,6 @@ export default function AdminPage() {
       return prepSubjectsList[0]?.id || prepSubjectsList[0]?.name || raw || "prep-bangla";
     }
 
-    if (sectionType === "pro_feature") {
-      if (low === "job_solution" || low === "pro-job-solution" || low === "জব সল্যুশন") {
-        return "job_solution";
-      }
-      const matched = proSectionList
-        .filter((p) => p.id !== "pro-question-bank" && p.id !== "pro-job-solution")
-        .find(
-          (p) =>
-            (p.id && p.id.trim().toLowerCase() === low) ||
-            (p.name && p.name.trim().toLowerCase() === low)
-        );
-      if (matched) return matched.id;
-      return "job_solution";
-    }
-
     const matchedCourse = coursesList.find(
       (c) =>
         (c.id && c.id.trim().toLowerCase() === low) ||
@@ -893,7 +861,7 @@ export default function AdminPage() {
   };
 
   const findAdminParentObject = (
-    sectionType: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test",
+    sectionType: "our_course" | "prep_hub" | "weekly_model_test",
     parentId?: string
   ): any | null => {
     const low = (parentId || "").trim().toLowerCase();
@@ -910,18 +878,6 @@ export default function AdminPage() {
       );
     }
 
-    if (sectionType === "pro_feature") {
-      return (
-        proSectionList.find(
-          (p) =>
-            (p.id && p.id.trim().toLowerCase() === low) ||
-            (p.name && p.name.trim().toLowerCase() === low) ||
-            (low === "job_solution" && p.id === "pro-job-solution") ||
-            (low === "question_bank" && p.id === "pro-question-bank")
-        ) || null
-      );
-    }
-
     return (
       coursesList.find(
         (c) =>
@@ -933,7 +889,7 @@ export default function AdminPage() {
   };
 
   const getAdminSubOptions = (
-    sectionType: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test",
+    sectionType: "our_course" | "prep_hub" | "weekly_model_test",
     parentId?: string
   ): { id: string; name: string }[] => {
     if (sectionType === "weekly_model_test") return [];
@@ -954,7 +910,7 @@ export default function AdminPage() {
   };
 
   const resolveAdminSubOptionId = (
-    sectionType: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test",
+    sectionType: "our_course" | "prep_hub" | "weekly_model_test",
     parentId: string,
     rawSub?: string
   ): string => {
@@ -1014,7 +970,7 @@ export default function AdminPage() {
   const [examPaperDisplayLimit, setExamPaperDisplayLimit] = useState<number>(10);
 
   // Dynamic Filtering for Published Exam Papers
-  const [filterPaperCategory, setFilterPaperCategory] = useState<"all" | "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test">("all");
+  const [filterPaperCategory, setFilterPaperCategory] = useState<"all" | "our_course" | "prep_hub" | "weekly_model_test">("all");
   const [filterPaperCourse, setFilterPaperCourse] = useState<string>("all");
   const [filterPaperSubSubject, setFilterPaperSubSubject] = useState<string>("all");
   const [filterPaperExamType, setFilterPaperExamType] = useState<string>("all");
@@ -1024,7 +980,7 @@ export default function AdminPage() {
 
   const resolveFilterSubjectsForEdit = (
     targetPaper: ExamPaper,
-    targetCategory: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test"
+    targetCategory: "our_course" | "prep_hub" | "weekly_model_test"
   ): string[] => {
     if (Array.isArray(targetPaper.filterSubjects)) {
       if (targetCategory !== "prep_hub" && targetPaper.filterSubjects.includes("All")) {
@@ -1068,7 +1024,7 @@ export default function AdminPage() {
     return targetCategory === "prep_hub" ? [] : ["All"];
   };
 
-  const resetExamPaperForm = (overrideCategoryType?: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test") => {
+  const resetExamPaperForm = (overrideCategoryType?: "our_course" | "prep_hub" | "weekly_model_test") => {
     const activeCat = overrideCategoryType ?? paperCategoryType;
     setEditingPaperId(null);
     setPaperTitle("");
@@ -1080,8 +1036,6 @@ export default function AdminPage() {
     const defaultPrepId = prepSubjectsList[0]?.id || prepSubjectsList[0]?.name || "prep-bangla";
     setPaperPrepSubjectId(defaultPrepId);
     setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", defaultPrepId, ""));
-    setPaperProModule("job_solution");
-    setPaperProSubSubject(resolveAdminSubOptionId("pro_feature", "job_solution", ""));
     setPaperQuestions([]);
     setPaperResetUndo(null);
     setPaperResetUndoSeconds(0);
@@ -1096,7 +1050,7 @@ export default function AdminPage() {
   };
 
   // Form states for creating/editing paper
-  const [paperCategoryType, setPaperCategoryType] = useState<"our_course" | "prep_hub" | "pro_feature" | "weekly_model_test">("our_course");
+  const [paperCategoryType, setPaperCategoryType] = useState<"our_course" | "prep_hub" | "weekly_model_test">("our_course");
   const [paperTitle, setPaperTitle] = useState("");
   const [paperCourse, setPaperCourse] = useState<string>(() => coursesList[0]?.id || "bcs");
   const [paperSubSubject, setPaperSubSubject] = useState<string>(() => {
@@ -1110,11 +1064,6 @@ export default function AdminPage() {
   const [paperPrepSubSubject, setPaperPrepSubSubject] = useState<string>(() => {
     const firstId = prepSubjectsList[0]?.id || prepSubjectsList[0]?.name || "prep-bangla";
     const list = SUB_SUBJECTS_MAP[firstId] || SUB_SUBJECTS_MAP["Bangla"] || SUB_SUBJECTS_MAP["bangla"] || [];
-    return list.length > 0 ? list[0].id : "";
-  });
-  const [paperProModule, setPaperProModule] = useState<string>("job_solution");
-  const [paperProSubSubject, setPaperProSubSubject] = useState<string>(() => {
-    const list = SUB_SUBJECTS_MAP["job_solution"] || SUB_SUBJECTS_MAP["pro-job-solution"] || [];
     return list.length > 0 ? list[0].id : "";
   });
   const [paperExamType, setPaperExamType] = useState<string>("model_test");
@@ -1179,19 +1128,8 @@ export default function AdminPage() {
       } else if (opts.length === 0 && paperPrepSubSubject !== "") {
         setPaperPrepSubSubject("");
       }
-    } else if (paperCategoryType === "pro_feature") {
-      const resolvedPro = resolveAdminCourseId("pro_feature", paperProModule);
-      if (resolvedPro !== paperProModule) {
-        setPaperProModule(resolvedPro);
-      }
-      const opts = getAdminSubOptions("pro_feature", resolvedPro);
-      if (opts.length > 0 && !opts.some(o => o.id === paperProSubSubject)) {
-        setPaperProSubSubject(resolveAdminSubOptionId("pro_feature", resolvedPro, paperProSubSubject));
-      } else if (opts.length === 0 && paperProSubSubject !== "") {
-        setPaperProSubSubject("");
-      }
     }
-  }, [paperCategoryType, coursesList, prepSubjectsList, proSectionList]);
+  }, [paperCategoryType, coursesList, prepSubjectsList]);
   
   // Search & filter within question bank for adding to paper
   const [paperSearchQuery, setPaperSearchQuery] = useState("");
@@ -1259,7 +1197,7 @@ export default function AdminPage() {
     // Text search query
     const effectiveQuery = cleanQuery.length >= 2 ? cleanQuery.toLowerCase() : "";
 
-    const cacheKey = `${paperCategoryType}_${paperPrepSubjectId}_${paperProModule}_${paperCourse}_${[...targetSubjects].sort().join(",")}_${normalizeSearchText(effectiveQuery)}_${targetCount}`;
+    const cacheKey = `${paperCategoryType}_${paperPrepSubjectId}_${paperCourse}_${[...targetSubjects].sort().join(",")}_${normalizeSearchText(effectiveQuery)}_${targetCount}`;
 
     if (!overrideForceRefresh && paperQuestionsCacheRef.current.has(cacheKey)) {
       const cached = paperQuestionsCacheRef.current.get(cacheKey)!;
@@ -1648,6 +1586,9 @@ export default function AdminPage() {
     fetchProSectionFromDb(true).then((pro) => {
       if (pro) setProSectionList(pro);
     });
+    fetchQbSubjectsFromDb(true).then((qbSubs) => {
+      if (qbSubs) setQbSubjectsList(qbSubs);
+    });
     fetchJobCircularsFromDb().then(({ categories, posts }) => {
       if (categories && categories.length > 0) {
         setCircularCategories(categories);
@@ -1659,6 +1600,7 @@ export default function AdminPage() {
       if (lbUsers) setAdminLeaderboardUsers(lbUsers);
     });
     const unsubCoursesPrep = subscribeToCoursesAndPrep(setCoursesList, setPrepSubjectsList, setProSectionList);
+    const unsubQbSubjects = subscribeToQbSubjects(setQbSubjectsList);
     const unsubCirculars = subscribeToJobCirculars(setCircularCategories, setCircularPosts);
 
     return () => {
@@ -1669,6 +1611,7 @@ export default function AdminPage() {
       unsubExamParticipants();
       unsubPkgs();
       unsubCoursesPrep();
+      unsubQbSubjects();
       unsubCirculars();
       unsubAppSettings();
     };
@@ -3006,9 +2949,6 @@ export default function AdminPage() {
     } else if (paperCategoryType === "prep_hub") {
       rawTargetCourse = paperPrepSubjectId;
       targetSubSubject = paperPrepSubSubject;
-    } else if (paperCategoryType === "pro_feature") {
-      rawTargetCourse = paperProModule;
-      targetSubSubject = paperProSubSubject;
     }
 
     const targetCourse = resolveAdminCourseId(paperCategoryType, rawTargetCourse);
@@ -3037,12 +2977,6 @@ export default function AdminPage() {
       if (paperCategoryType === "prep_hub") {
         const matched = findAdminParentObject("prep_hub", targetCourse);
         return matched ? (matched.bnName || matched.name) : targetCourse;
-      }
-      if (paperCategoryType === "pro_feature") {
-        if (targetCourse === "question_bank") return "প্রশ্ন ব্যাংক";
-        if (targetCourse === "job_solution") return "জব সল্যুশন";
-        const matched = findAdminParentObject("pro_feature", targetCourse);
-        return matched ? matched.name : targetCourse;
       }
       const matched = findAdminParentObject("our_course", targetCourse);
       return matched ? (matched.name || matched.title) : targetCourse;
@@ -3112,16 +3046,10 @@ export default function AdminPage() {
         ? paper.subSubject.trim()
         : "";
 
-    let targetCategory: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test" = "our_course";
+    let targetCategory: "our_course" | "prep_hub" | "weekly_model_test" = "our_course";
     if (paper.categoryType === "weekly_model_test") {
       targetCategory = "weekly_model_test";
       setPaperCategoryType("weekly_model_test");
-    } else if (paper.categoryType === "pro_feature") {
-      targetCategory = "pro_feature";
-      setPaperCategoryType("pro_feature");
-      const resolvedPro = resolveAdminCourseId("pro_feature", paper.course || "job_solution");
-      setPaperProModule(resolvedPro);
-      setPaperProSubSubject(resolveAdminSubOptionId("pro_feature", resolvedPro, cleanedEditSub));
     } else if (paper.categoryType === "prep_hub") {
       targetCategory = "prep_hub";
       setPaperCategoryType("prep_hub");
@@ -3248,23 +3176,11 @@ export default function AdminPage() {
   };
 
   // ==========================================
-  // DEDICATED QUESTION BANK (প্রশ্ন ব্যাংক) HELPERS & HANDLERS
+  // DEDICATED QUESTION BANK (প্রশ্ন ব্যাংক) HELPERS & HANDLERS (INDEPENDENT OF PRO FEATURE)
   // ==========================================
-  const qbProSectionItem = useMemo(() => {
-    return (
-      proSectionList.find(
-        (p) => p.id === "pro-question-bank" || p.name?.trim() === "প্রশ্ন ব্যাংক"
-      ) ||
-      DEFAULT_PRO_SECTION.find((p) => p.id === "pro-question-bank") ||
-      null
-    );
-  }, [proSectionList]);
-
   const qbSubSubjectsList = useMemo(() => {
-    if (!qbProSectionItem) return [];
-    const cleaned = sanitizeSubSubjects([qbProSectionItem])[0]?.subSubjects || [];
-    return cleaned;
-  }, [qbProSectionItem]);
+    return [...qbSubjectsList].sort((a, b) => (a.serial || 999) - (b.serial || 999));
+  }, [qbSubjectsList]);
 
   useEffect(() => {
     if (!qbSubSubject && qbSubSubjectsList.length > 0) {
@@ -3296,89 +3212,147 @@ export default function AdminPage() {
     setQbBulkJsonOpen(false);
   };
 
+  const handleEditQbSubSubject = (sub: SubCategoryItem) => {
+    setQbEditingSubId(sub.id);
+    setQbNewSubName(sub.name);
+    setQbNewSubDesc(sub.sub || "");
+  };
+
+  const handleCancelEditQbSubSubject = () => {
+    setQbEditingSubId(null);
+    setQbNewSubName("");
+    setQbNewSubDesc("");
+  };
+
   const handleAddQbSubSubject = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = qbNewSubName.trim();
+    const cleanDesc = qbNewSubDesc.trim();
     if (!cleanName) {
-      triggerNotification("error", "সাব-সাবজেক্টের নাম লিখুন (যেমন: বিসিএস / প্রাইমারি প্রধান শিক্ষক নিয়োগ)।");
+      triggerNotification("error", "সাবজেক্টের নাম লিখুন (যেমন: বিসিএস প্রশ্নব্যাংক / প্রাইমারি প্রশ্নব্যাংক)।");
       return;
     }
 
-    const baseList = proSectionList.length > 0 ? [...proSectionList] : [...DEFAULT_PRO_SECTION];
-    let targetIdx = baseList.findIndex(
-      (p) => p.id === "pro-question-bank" || p.name?.trim() === "প্রশ্ন ব্যাংক"
-    );
-    if (targetIdx < 0) {
-      const defItem = DEFAULT_PRO_SECTION.find((p) => p.id === "pro-question-bank") || {
-        id: "pro-question-bank",
-        serial: 1,
-        name: "প্রশ্ন ব্যাংক",
-        sub: "সকল বিগত প্রশ্নপত্র",
-        icon: "Database",
-        bg: "bg-purple-50",
-        text: "text-purple-600",
-        active: true,
-        subSubjects: []
-      };
-      baseList.unshift({ ...defItem, subSubjects: [...(defItem.subSubjects || [])] });
-      targetIdx = 0;
+    const currentSubs = [...qbSubSubjectsList];
+
+    if (qbEditingSubId) {
+      const targetIdx = currentSubs.findIndex((s) => s.id === qbEditingSubId);
+      if (targetIdx < 0) {
+        setQbEditingSubId(null);
+        return;
+      }
+
+      const duplicate = currentSubs.some(
+        (s) => s.id !== qbEditingSubId && s.name?.trim().toLowerCase() === cleanName.toLowerCase()
+      );
+      if (duplicate) {
+        triggerNotification("error", `"${cleanName}" সাবজেক্টটি ইতিমধ্যেই যুক্ত আছে।`);
+        return;
+      }
+
+      const oldName = currentSubs[targetIdx].name;
+      const updatedList = currentSubs.map((s, idx) =>
+        idx === targetIdx
+          ? {
+              ...s,
+              name: cleanName,
+              sub: cleanDesc,
+            }
+          : s
+      );
+
+      setQbSubjectsList(updatedList);
+      await saveQbSubjectsToDb(updatedList);
+
+      // Keep existing Question Bank papers linked if subject was renamed
+      if (oldName && oldName.trim().toLowerCase() !== cleanName.toLowerCase()) {
+        const affectedPapers = questionBankPapers.filter(
+          (p) => (p.subSubject || "").trim().toLowerCase() === oldName.trim().toLowerCase()
+        );
+        for (const p of affectedPapers) {
+          const full = (!p.questions || p.questions.length === 0) ? await fetchExamPaperById(p.id) : p;
+          const sourcePaper = full || p;
+          await saveExamPaperToDb({
+            ...sourcePaper,
+            subSubject: cleanName,
+            subject: cleanName,
+          });
+        }
+        if (qbSubSubject.trim().toLowerCase() === oldName.trim().toLowerCase()) {
+          setQbSubSubject(cleanName);
+        }
+        if (qbFilterSub.trim().toLowerCase() === oldName.trim().toLowerCase()) {
+          setQbFilterSub(cleanName);
+        }
+      }
+
+      setQbEditingSubId(null);
+      setQbNewSubName("");
+      setQbNewSubDesc("");
+      triggerNotification("success", `"${cleanName}" সাবজেক্টটি সফলভাবে আপডেট হয়েছে!`);
+      return;
     }
 
-    const targetItem = { ...baseList[targetIdx] };
-    const currentSubs = [...(targetItem.subSubjects || [])];
     if (currentSubs.some((s) => s.name?.trim().toLowerCase() === cleanName.toLowerCase())) {
-      triggerNotification("error", `"${cleanName}" সাব-সাবজেক্টটি ইতিমধ্যেই যুক্ত আছে।`);
+      triggerNotification("error", `"${cleanName}" সাবজেক্টটি ইতিমধ্যেই যুক্ত আছে।`);
       return;
     }
 
     const newSub: SubCategoryItem = {
       id: `qb_sub_${Date.now()}`,
       name: cleanName,
-      sub: qbNewSubDesc.trim() || "বিগত সালের প্রশ্নপত্র",
+      sub: cleanDesc,
       serial: currentSubs.length + 1,
       subCategories2: []
     };
 
-    targetItem.subSubjects = [...currentSubs, newSub];
-    baseList[targetIdx] = targetItem;
-    const sanitizedList = sanitizeSubSubjects(baseList);
-
-    setProSectionList(sanitizedList);
-    await saveProSectionToDb(sanitizedList);
+    const updatedList = [...currentSubs, newSub].map((s, idx) => ({ ...s, serial: idx + 1 }));
+    setQbSubjectsList(updatedList);
+    await saveQbSubjectsToDb(updatedList);
     setQbSubSubject(cleanName);
     setQbNewSubName("");
     setQbNewSubDesc("");
-    triggerNotification("success", `"${cleanName}" প্রশ্ন ব্যাংকের সাব-সাবজেক্ট হিসেবে যুক্ত হয়েছে!`);
+    triggerNotification("success", `"${cleanName}" প্রশ্ন ব্যাংকের সাবজেক্ট হিসেবে যুক্ত হয়েছে!`);
+  };
+
+  const handleMoveQbSubjectSerial = async (index: number, direction: "up" | "down") => {
+    const targetIdx = direction === "up" ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= qbSubSubjectsList.length) return;
+
+    const newList = [...qbSubSubjectsList];
+    const temp = newList[index];
+    newList[index] = newList[targetIdx];
+    newList[targetIdx] = temp;
+
+    const reindexed = newList.map((s, i) => ({ ...s, serial: i + 1 }));
+    setQbSubjectsList(reindexed);
+    await saveQbSubjectsToDb(reindexed);
+    triggerNotification("success", "প্রশ্ন ব্যাংকের সাবজেক্ট সিরিয়াল আপডেট হয়েছে!");
   };
 
   const handleDeleteQbSubSubject = (subIdOrName: string, displayName?: string) => {
     const label = displayName || subIdOrName;
     requestDeleteConfirmation({
-      title: "প্রশ্ন ব্যাংকের সাব-সাবজেক্ট ডিলেট",
+      title: "প্রশ্ন ব্যাংকের সাবজেক্ট ডিলেট",
       itemName: label,
-      message: `আপনি কি নিশ্চিত যে "${label}" সাব-সাবজেক্টটি প্রশ্ন ব্যাংক থেকে স্থায়ীভাবে ডিলেট করতে চান?`,
+      message: `আপনি কি নিশ্চিত যে "${label}" সাবজেক্টটি প্রশ্ন ব্যাংক থেকে স্থায়ীভাবে ডিলেট করতে চান?`,
       onConfirm: async () => {
-        const baseList = proSectionList.length > 0 ? [...proSectionList] : [...DEFAULT_PRO_SECTION];
-        const targetIdx = baseList.findIndex(
-          (p) => p.id === "pro-question-bank" || p.name?.trim() === "প্রশ্ন ব্যাংক"
-        );
-        if (targetIdx < 0) return;
-
-        const targetItem = { ...baseList[targetIdx] };
-        const updatedSubs = (targetItem.subSubjects || [])
+        const updatedSubs = qbSubSubjectsList
           .filter((s) => s.id !== subIdOrName && s.name !== subIdOrName)
           .map((s, idx) => ({ ...s, serial: idx + 1 }));
 
-        targetItem.subSubjects = updatedSubs;
-        baseList[targetIdx] = targetItem;
-        const sanitizedList = sanitizeSubSubjects(baseList);
-
-        setProSectionList(sanitizedList);
-        await saveProSectionToDb(sanitizedList);
+        setQbSubjectsList(updatedSubs);
+        await saveQbSubjectsToDb(updatedSubs);
+        if (qbEditingSubId === subIdOrName) {
+          handleCancelEditQbSubSubject();
+        }
         if (qbSubSubject === subIdOrName || qbSubSubject === displayName) {
           setQbSubSubject(updatedSubs[0]?.name || "");
         }
-        triggerNotification("success", "সাব-সাবজেক্ট ডিলিট করা হয়েছে।");
+        if (qbFilterSub === displayName || qbFilterSub === subIdOrName) {
+          setQbFilterSub("all");
+        }
+        triggerNotification("success", "সাবজেক্ট ডিলিট করা হয়েছে।");
       },
     });
   };
@@ -3630,7 +3604,7 @@ export default function AdminPage() {
     const qbPaper: ExamPaper = {
       id: qbEditingPaperId || `qb-${Date.now()}`,
       title: qbTitle.trim(),
-      course: qbProSectionItem?.id || "pro-question-bank",
+      course: "question_bank",
       subSubject: qbSubSubject.trim(),
       categoryType: "question_bank",
       examType: "model_test",
@@ -6214,12 +6188,12 @@ export default function AdminPage() {
                 </div>
 
                 <form onSubmit={handlePublishExamPaper} className="space-y-6">
-                  {/* Mode Selector: Our Course vs Preparation Hub vs Pro Feature vs Weekly Model Test */}
+                  {/* Mode Selector: Our Course vs Preparation Hub vs Weekly Model Test */}
                   <div className="p-4 bg-orange-50/60 border border-orange-200/80 rounded-2xl space-y-2">
                     <label className="text-[11px] font-black text-slate-700 uppercase block">
                       প্রশ্নপত্র তৈরির সেকশন সিলেক্ট করুন (Target Section) *
                     </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -6256,25 +6230,6 @@ export default function AdminPage() {
                       >
                         <BookOpen className="w-4 h-4 shrink-0" />
                         <span>প্রেপারেশন হাব (Preparation Hub)</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPaperCategoryType("pro_feature");
-                          setPaperSearchSubjects(prev => prev.filter(s => s !== "All"));
-                          const nextPro = resolveAdminCourseId("pro_feature", paperProModule);
-                          setPaperProModule(nextPro);
-                          setPaperProSubSubject(resolveAdminSubOptionId("pro_feature", nextPro, paperProSubSubject));
-                        }}
-                        className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                          paperCategoryType === "pro_feature"
-                            ? "bg-[#FF6A00] text-white shadow-md shadow-orange-500/20"
-                            : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
-                        }`}
-                      >
-                        <Sparkles className="w-4 h-4 shrink-0" />
-                        <span>প্রো ফিচার (Pro Feature)</span>
                       </button>
 
                       <button
@@ -6377,63 +6332,6 @@ export default function AdminPage() {
                                 value={hasSubs ? paperPrepSubSubject : ""}
                                 disabled={!hasSubs}
                                 onChange={(e) => setPaperPrepSubSubject(e.target.value)}
-                                className={`w-full rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all ${
-                                  hasSubs
-                                    ? "bg-orange-50/50 border border-orange-200/90 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 text-slate-800 cursor-pointer"
-                                    : "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed opacity-60"
-                                }`}
-                                required={hasSubs}
-                              >
-                                {hasSubs ? (
-                                  list.map(s => (
-                                    <option key={s.id} value={s.id}>{s.name}</option>
-                                  ))
-                                ) : (
-                                  <option value="">কোনো সাব-সাবজেক্ট নেই (সরাসরি যুক্ত হবে)</option>
-                                )}
-                              </select>
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    ) : paperCategoryType === "pro_feature" ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
-                        <div className="space-y-1.5">
-                          <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
-                            ৩. প্রো ক্যাটাগরি / মডিউল (Pro Feature Module) *
-                          </label>
-                          <select
-                            value={paperProModule}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setPaperProModule(val);
-                              const list = getAdminSubOptions("pro_feature", val);
-                              setPaperProSubSubject(list.length > 0 ? list[0].id : "");
-                            }}
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
-                          >
-                            <option value="job_solution">💼 জব সল্যুশন (Job Solution)</option>
-                            {proSectionList.filter(p => p.id !== "pro-question-bank" && p.id !== "pro-job-solution").map(p => (
-                              <option key={p.id} value={p.id}>{p.name}</option>
-                            ))}
-                          </select>
-                        </div>
-
-                        {(() => {
-                          const list = getAdminSubOptions("pro_feature", paperProModule);
-                          const hasSubs = list.length > 0;
-
-                          return (
-                            <div className="space-y-1.5">
-                              <label className={`text-[11px] font-extrabold uppercase block pl-1 ${
-                                hasSubs ? "text-[#FF6A00]" : "text-slate-400"
-                              }`}>
-                                ৩.১ বিষয় পেপার / সাব-ক্যাটাগরি (Sub-Subject / Paper) {hasSubs ? "*" : "(প্রযোজ্য নয়)"}
-                              </label>
-                              <select
-                                value={hasSubs ? paperProSubSubject : ""}
-                                disabled={!hasSubs}
-                                onChange={(e) => setPaperProSubSubject(e.target.value)}
                                 className={`w-full rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all ${
                                   hasSubs
                                     ? "bg-orange-50/50 border border-orange-200/90 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 text-slate-800 cursor-pointer"
@@ -7136,7 +7034,6 @@ export default function AdminPage() {
                         <option value="all">সকল ক্যাটাগরি</option>
                         <option value="our_course">আওয়ার কোর্স (Our Course)</option>
                         <option value="prep_hub">প্রিপারেশন হাব (Prep Hub)</option>
-                        <option value="pro_feature">প্রো ফিচার (Pro Feature)</option>
                         <option value="weekly_model_test">সাপ্তাহিক মডেল টেস্ট (Weekly Model Test)</option>
                       </select>
                     </div>
@@ -7164,13 +7061,6 @@ export default function AdminPage() {
                           <optgroup label="── প্রিপারেশন হাব (বিষয়সমূহ) ──">
                             {prepSubjectsList.map(p => (
                               <option key={p.id} value={p.id}>{p.bnName || p.name}</option>
-                            ))}
-                          </optgroup>
-                        )}
-                        {(filterPaperCategory === "all" || filterPaperCategory === "pro_feature") && (
-                          <optgroup label="── প্রো ফিচার মডিউল ──">
-                            {proSectionList.map(pro => (
-                              <option key={pro.id} value={pro.id}>{pro.name}</option>
                             ))}
                           </optgroup>
                         )}
@@ -7505,7 +7395,7 @@ export default function AdminPage() {
           {activeTab === "question_bank" && (
             <div className="space-y-6 animate-fade-in text-left">
 
-              {/* 1. Sub-Subjects Manager for Question Bank */}
+              {/* 1. Standalone Subjects Manager for Question Bank (Add, Edit, Delete, Reorder Up/Down) */}
               <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
@@ -7514,78 +7404,161 @@ export default function AdminPage() {
                     </div>
                     <div>
                       <h3 className="font-extrabold text-sm sm:text-base text-slate-800 tracking-tight">
-                        প্রশ্ন ব্যাংকের সাব-সাবজেক্ট ম্যানেজমেন্ট ({qbSubSubjectsList.length} টি)
+                        প্রশ্ন ব্যাংকের সাবজেক্ট ম্যানেজমেন্ট ({qbSubSubjectsList.length} টি)
                       </h3>
                       <p className="text-[11px] font-bold text-slate-400">
-                        যেমন: বিসিএস, প্রাইমারি প্রধান শিক্ষক নিয়োগ, ব্যাংক নিয়োগ, NTRCA — এসবের ভেতরে পুরনো সালের প্রশ্নপত্র যুক্ত হবে।
+                        এখান থেকেই প্রশ্ন ব্যাংকের সাবজেক্ট যোগ, এডিট, ডিলিট এবং সিরিয়াল উপর-নিচ করতে পারবেন (প্রো ফিচার থেকে সম্পূর্ণ আলাদা)।
                       </p>
                     </div>
                   </div>
                 </div>
 
-                {/* Existing Sub-Subjects Pills */}
-                <div className="flex flex-wrap gap-2">
+                {/* Existing Question Bank Subjects List with Up/Down, Edit, Delete */}
+                <div className="space-y-2">
                   {qbSubSubjectsList.length === 0 ? (
-                    <div className="w-full p-3 bg-orange-50/50 border border-dashed border-orange-200 rounded-2xl text-xs font-bold text-slate-500 text-center">
-                      এখনো কোনো সাব-সাবজেক্ট তৈরি করা হয়নি! নিচের ফর্ম থেকে যুক্ত করুন (যেমন: বিসিএস)।
+                    <div className="w-full p-4 bg-orange-50/50 border border-dashed border-orange-200 rounded-2xl text-xs font-bold text-slate-500 text-center">
+                      এখনো কোনো সাবজেক্ট তৈরি করা হয়নি! নিচের ফর্ম থেকে যুক্ত করুন (যেমন: বিসিএস প্রশ্নব্যাংক)।
                     </div>
                   ) : (
-                    qbSubSubjectsList.map((sub) => {
+                    qbSubSubjectsList.map((sub, idx) => {
                       const paperCnt = questionBankPapers.filter(
                         (p) => (p.subSubject || "").trim().toLowerCase() === (sub.name || "").trim().toLowerCase()
                       ).length;
+                      const isEditingThis = qbEditingSubId === sub.id;
                       return (
                         <div
                           key={sub.id || sub.name}
-                          className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200/90 text-xs font-extrabold text-slate-800"
+                          className={`p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-3 transition-all ${
+                            isEditingThis
+                              ? "bg-orange-50/70 border-[#FF6A00]"
+                              : "bg-slate-50 border-slate-200/80 hover:border-orange-300"
+                          }`}
                         >
-                          <BookOpen className="w-3.5 h-3.5 text-[#FF6A00]" />
-                          <span>{sub.name}</span>
-                          <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-orange-100 text-[#FF6A00]">
-                            {toBanglaDigits(paperCnt)}টি প্রশ্নপত্র
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteQbSubSubject(sub.id || sub.name, sub.name)}
-                            className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all cursor-pointer"
-                            title="সাব-সাবজেক্ট মুছুন"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                            {/* Reorder Up / Down Controls */}
+                            <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200/80 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleMoveQbSubjectSerial(idx, "up")}
+                                disabled={idx === 0}
+                                className="p-1 hover:bg-orange-50 text-slate-600 hover:text-[#FF6A00] disabled:opacity-25 rounded-lg cursor-pointer"
+                                title="উপরে তুলুন"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5 stroke-[2.5px]" />
+                              </button>
+                              <span className="text-[10px] font-black text-slate-700 px-0.5">
+                                #{idx + 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleMoveQbSubjectSerial(idx, "down")}
+                                disabled={idx === qbSubSubjectsList.length - 1}
+                                className="p-1 hover:bg-orange-50 text-slate-600 hover:text-[#FF6A00] disabled:opacity-25 rounded-lg cursor-pointer"
+                                title="নিচে নামান"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5 stroke-[2.5px]" />
+                              </button>
+                            </div>
+
+                            <div className="w-8 h-8 rounded-xl bg-orange-50 text-[#FF6A00] flex items-center justify-center shrink-0">
+                              <BookOpen className="w-4 h-4 stroke-[2.2px]" />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-extrabold text-xs sm:text-sm text-slate-900 truncate">
+                                  {sub.name}
+                                </span>
+                                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-orange-100 text-[#FF6A00] shrink-0">
+                                  {toBanglaDigits(paperCnt)}টি প্রশ্নপত্র
+                                </span>
+                              </div>
+                              {sub.sub && (
+                                <p className="text-[11px] font-semibold text-slate-400 truncate mt-0.5">
+                                  {sub.sub}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleEditQbSubSubject(sub)}
+                              className="px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#FF6A00] border border-orange-200/80 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1"
+                              title="সাবজেক্ট এডিট করুন"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                              <span>এডিট</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteQbSubSubject(sub.id || sub.name, sub.name)}
+                              className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 rounded-xl transition-all cursor-pointer"
+                              title="সাবজেক্ট মুছুন"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
                       );
                     })
                   )}
                 </div>
 
-                {/* Add Sub-Subject Form */}
-                <form onSubmit={handleAddQbSubSubject} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100">
-                  <div className="sm:col-span-5">
-                    <input
-                      type="text"
-                      value={qbNewSubName}
-                      onChange={(e) => setQbNewSubName(e.target.value)}
-                      placeholder="নতুন সাব-সাবজেক্ট (যেমন: বিসিএস / প্রাইমারি প্রধান শিক্ষক নিয়োগ)"
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
-                    />
+                {/* Add / Edit Question Bank Subject Form */}
+                <form onSubmit={handleAddQbSubSubject} className="pt-3 border-t border-slate-100 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-black text-slate-700">
+                      {qbEditingSubId ? "✏️ সাবজেক্ট এডিট করুন:" : "➕ নতুন সাবজেক্ট যুক্ত করুন:"}
+                    </span>
+                    {qbEditingSubId && (
+                      <button
+                        type="button"
+                        onClick={handleCancelEditQbSubSubject}
+                        className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
+                      >
+                        বাতিল করুন
+                      </button>
+                    )}
                   </div>
-                  <div className="sm:col-span-4">
-                    <input
-                      type="text"
-                      value={qbNewSubDesc}
-                      onChange={(e) => setQbNewSubDesc(e.target.value)}
-                      placeholder="সংক্ষিপ্ত বিবরণ (ঐচ্ছিক, যেমন: ১০ম-৫০তম বিসিএস)"
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
-                    />
-                  </div>
-                  <div className="sm:col-span-3">
-                    <button
-                      type="submit"
-                      className="w-full h-full py-2.5 px-4 bg-[#FF6A00] hover:bg-orange-600 text-white font-black text-xs rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm shadow-orange-500/20"
-                    >
-                      <Plus className="w-4 h-4 stroke-[2.5px]" />
-                      <span>সাব-সাবজেক্ট যোগ</span>
-                    </button>
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <div className="sm:col-span-5">
+                      <input
+                        type="text"
+                        value={qbNewSubName}
+                        onChange={(e) => setQbNewSubName(e.target.value)}
+                        placeholder="সাবজেক্টের নাম (যেমন: বিসিএস প্রশ্নব্যাংক)"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <input
+                        type="text"
+                        value={qbNewSubDesc}
+                        onChange={(e) => setQbNewSubDesc(e.target.value)}
+                        placeholder="সংক্ষিপ্ত বিবরণ (ঐচ্ছিক, যেমন: ১০ম-৫০তম বিসিএস)"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <button
+                        type="submit"
+                        className="w-full h-full py-2.5 px-4 bg-[#FF6A00] hover:bg-orange-600 text-white font-black text-xs rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm shadow-orange-500/20"
+                      >
+                        {qbEditingSubId ? (
+                          <>
+                            <Check className="w-4 h-4 stroke-[2.5px]" />
+                            <span>আপডেট করুন</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-4 h-4 stroke-[2.5px]" />
+                            <span>সাবজেক্ট যোগ করুন</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </form>
               </div>

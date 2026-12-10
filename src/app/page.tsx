@@ -88,7 +88,7 @@ import { QUIZ_QUESTIONS, Question, LIVE_QUIZ_ALLOWED_SUBJECTS } from "../data";
 import { getSupabase } from "../lib/supabase";
 import { fetchExamPapersFromDb, fetchExamPaperById, subscribeToExamPapers, ExamPaper, getExamStatus, sortExamPapersForDisplay, DEFAULT_EXAM_PAPERS, getCachedExamPapers, isExamPapersLoadedFromServer, isQuestionBankPaper, isQuestionBankSubject, sortQuestionBankPapers, formatQuestionBankDisplayDate, parseQuestionBankDateInfo, toBanglaDigits, getCachedExamParticipantCounts, fetchExamParticipantCountsFromDb, incrementExamParticipantCount, subscribeToExamParticipantCounts } from "../lib/exams";
 import { PackageItem, fetchPackagesFromDb, subscribeToPackages, DEFAULT_PACKAGES, getCachedPackages, isPackagesLoadedFromServer } from "../lib/packages";
-import { CourseItem, PrepSubjectItem, ProSectionItem, DEFAULT_PRO_SECTION, getCachedCourses, getCachedPrepSubjects, getCachedProSection, fetchCoursesFromDb, fetchPrepSubjectsFromDb, fetchProSectionFromDb, subscribeToCoursesAndPrep, isCoursesLoadedFromServer, isPrepSubjectsLoadedFromServer, isProSectionLoadedFromServer } from "../lib/courses_and_subjects";
+import { CourseItem, PrepSubjectItem, ProSectionItem, SubCategoryItem, DEFAULT_PRO_SECTION, getCachedCourses, getCachedPrepSubjects, getCachedProSection, getCachedQbSubjects, fetchCoursesFromDb, fetchPrepSubjectsFromDb, fetchProSectionFromDb, fetchQbSubjectsFromDb, subscribeToCoursesAndPrep, subscribeToQbSubjects, isCoursesLoadedFromServer, isPrepSubjectsLoadedFromServer, isProSectionLoadedFromServer, isQbSubjectsLoadedFromServer } from "../lib/courses_and_subjects";
 import { JobCircularCategory, JobCircularPost, DEFAULT_JOB_CIRCULAR_CATEGORIES, getCachedJobCircularCategories, getCachedJobCircularPosts, fetchJobCircularCategoriesOnlyFromDb, fetchJobCircularsFromDb, subscribeToJobCirculars, detectCircularFileType, getCircularPreviewUrl, getCircularDownloadUrl, incrementJobCircularViewCount, postMatchesCircularCategory, getCircularPostCategoryIds, formatCircularDeadlineDisplay, getCircularDeadlineStatus, isCircularAutoExpired, getCircularPublicViewDisplay } from "../lib/job_circulars";
 import { AppSettings, getCachedAppSettings, fetchAppSettingsFromDb, subscribeToAppSettings, isAppSettingsLoadedFromServer } from "../lib/app_settings";
 import { questionMatchesSearch } from "../lib/search_normalizer";
@@ -505,6 +505,7 @@ export default function Home() {
   const [prepSubjectSearchQuery, setPrepSubjectSearchQuery] = useState<string>("");
   const [selectedPurchasePkg, setSelectedPurchasePkg] = useState<any | null>(null);
   const [isProSectionActive, setIsProSectionActive] = useState<boolean>(false);
+  const [isQuestionBankActive, setIsQuestionBankActive] = useState<boolean>(false);
   const [activeSubscription, setActiveSubscription] = useState<UserSubscription | null>(null);
   const [userPaymentTransactions, setUserPaymentTransactions] = useState<PaymentTransaction[]>([]);
   const [isInitiatingBkash, setIsInitiatingBkash] = useState<boolean>(false);
@@ -810,6 +811,7 @@ export default function Home() {
   const [coursesList, setCoursesList] = useState<CourseItem[]>([]);
   const [prepSubjectsList, setPrepSubjectsList] = useState<PrepSubjectItem[]>([]);
   const [proSectionList, setProSectionList] = useState<ProSectionItem[]>(getCachedProSection());
+  const [qbSubjectsList, setQbSubjectsList] = useState<SubCategoryItem[]>(() => getCachedQbSubjects());
   const [jobCircularCategories, setJobCircularCategories] = useState<JobCircularCategory[]>(DEFAULT_JOB_CIRCULAR_CATEGORIES);
   const [jobCircularPosts, setJobCircularPosts] = useState<JobCircularPost[]>([]);
   const [isCircularPostsLoading, setIsCircularPostsLoading] = useState<boolean>(false);
@@ -1491,6 +1493,11 @@ export default function Home() {
         setPrepSubjectsList(cachedPrep);
       }
 
+      const cachedQbSubs = getCachedQbSubjects();
+      if (cachedQbSubs) {
+        setQbSubjectsList(cachedQbSubs);
+      }
+
       const cachedCircCats = getCachedJobCircularCategories();
       if (cachedCircCats && cachedCircCats.length > 0) {
         setJobCircularCategories(cachedCircCats);
@@ -1552,12 +1559,20 @@ export default function Home() {
           setProSectionList(pro);
         }
       });
+      fetchQbSubjectsFromDb().then(qbSubs => {
+        if (qbSubs) {
+          setQbSubjectsList(qbSubs);
+        }
+      });
 
       const unsubCoursesPrep = subscribeToCoursesAndPrep(
         (updatedCourses) => setCoursesList(updatedCourses),
         (updatedPrep) => setPrepSubjectsList(updatedPrep),
         (updatedPro) => setProSectionList(updatedPro)
       );
+      const unsubQbSubjects = subscribeToQbSubjects((updatedQb) => {
+        if (updatedQb) setQbSubjectsList(updatedQb);
+      });
 
       const cachedParticipantCounts = getCachedExamParticipantCounts();
       if (Object.keys(cachedParticipantCounts).length > 0) {
@@ -1612,6 +1627,13 @@ export default function Home() {
             })
             .catch(() => {});
         }
+        if (!isQbSubjectsLoadedFromServer()) {
+          fetchQbSubjectsFromDb(true)
+            .then((qbSubs) => {
+              if (isMounted && qbSubs) setQbSubjectsList(qbSubs);
+            })
+            .catch(() => {});
+        }
         if (!isPackagesLoadedFromServer()) {
           fetchPackagesFromDb(true)
             .then((pkgs) => {
@@ -1649,6 +1671,7 @@ export default function Home() {
         if (unsubExamParticipants) unsubExamParticipants();
         if (unsubPkgs) unsubPkgs();
         if (unsubCoursesPrep) unsubCoursesPrep();
+        if (unsubQbSubjects) unsubQbSubjects();
         if (unsubCirculars) unsubCirculars();
         if (unsubAppSettings) unsubAppSettings();
       };
@@ -1737,6 +1760,8 @@ export default function Home() {
       if (parentCourse?.subSubjects) {
         foundInSub = parentCourse.subSubjects.find(subMatches) || null;
       }
+    } else if (isQuestionBankActive || (!isProSectionActive && (selectedPrepSubject || "").trim().toLowerCase().includes("প্রশ্ন ব্যাংক"))) {
+      foundInSub = qbSubjectsList.find(subMatches) || null;
     } else if (isProSectionActive && proSectionList) {
       const normParent = (selectedPrepSubject || "").trim().toLowerCase();
       const parentPro = proSectionList.find(
@@ -1763,7 +1788,7 @@ export default function Home() {
     if (foundInSub && JSON.stringify(foundInSub) !== JSON.stringify(selectedPrepSubSubject)) {
       setSelectedPrepSubSubject(foundInSub);
     }
-  }, [coursesList, prepSubjectsList, proSectionList, selectedCourseDetail, selectedPrepSubject, isProSectionActive, selectedPrepSubSubject]);
+  }, [coursesList, prepSubjectsList, proSectionList, qbSubjectsList, selectedCourseDetail, selectedPrepSubject, isProSectionActive, isQuestionBankActive, selectedPrepSubSubject]);
 
   // 1-second interval tick for live exam elapsed timer
   useEffect(() => {
@@ -2944,13 +2969,29 @@ export default function Home() {
     Film
   }), []);
 
+  const isQuestionBankTarget = useCallback((val?: string | null): boolean => {
+    if (!val) return false;
+    const norm = val.trim().toLowerCase();
+    return (
+      norm === "question_bank" ||
+      norm === "question-bank" ||
+      norm === "pro-question-bank" ||
+      norm === "প্রশ্ন ব্যাংক" ||
+      norm === "প্রশ্নব্যাংক" ||
+      norm.includes("প্রশ্ন ব্যাংক") ||
+      norm.includes("প্রশ্নব্যাংক")
+    );
+  }, []);
+
   const allProSectionData = useMemo(() => {
     const cleanSub = (sub?: string) => {
       if (!sub) return "";
       return /বিষ[য়য়]ভিত্তিক\s+বিশাল\s+প্রশ্ন\s*ব্যাংক/.test(sub.trim()) ? "" : sub;
     };
+    const excludeQb = (s: ProSectionItem) =>
+      s.id !== "pro-question-bank" && s.name?.trim() !== "প্রশ্ন ব্যাংক";
     if (proSectionList && proSectionList.length > 0) {
-      return proSectionList.map(s => ({
+      return proSectionList.filter(excludeQb).map(s => ({
         ...s,
         sub: cleanSub(s.sub),
         icon: ICON_MAP[s.icon || "Briefcase"] || Briefcase,
@@ -2958,7 +2999,7 @@ export default function Home() {
         bg: s.bg || "bg-[#FFF1E6]"
       }));
     }
-    return DEFAULT_PRO_SECTION.map(s => ({
+    return DEFAULT_PRO_SECTION.filter(excludeQb).map(s => ({
       ...s,
       sub: cleanSub(s.sub),
       icon: ICON_MAP[s.icon || "Briefcase"] || Briefcase,
@@ -2968,9 +3009,12 @@ export default function Home() {
   }, [proSectionList, ICON_MAP]);
 
   const isCurrentSubjectProFeature = useMemo(() => {
+    if (isQuestionBankActive) return false;
+    if (!isProSectionActive && isQuestionBankTarget(selectedPrepSubject)) return false;
     if (isProSectionActive) return true;
     if (!selectedPrepSubject) return false;
     const target = selectedPrepSubject.trim().toLowerCase();
+    if (isQuestionBankTarget(target)) return false;
     return (
       (allProSectionData || []).some((p: any) => 
         p.name?.toLowerCase() === target || 
@@ -2978,15 +3022,17 @@ export default function Home() {
         (p.bnName && p.bnName.toLowerCase() === target)
       ) ||
       (proSectionList || []).some((p: any) => 
-        p.name?.toLowerCase() === target || 
-        p.id?.toLowerCase() === target
+        p.id !== "pro-question-bank" &&
+        p.name?.trim() !== "প্রশ্ন ব্যাংক" &&
+        (p.name?.toLowerCase() === target || p.id?.toLowerCase() === target)
       ) ||
       (DEFAULT_PRO_SECTION || []).some((p: any) => 
-        p.name?.toLowerCase() === target || 
-        p.id?.toLowerCase() === target
+        p.id !== "pro-question-bank" &&
+        p.name?.trim() !== "প্রশ্ন ব্যাংক" &&
+        (p.name?.toLowerCase() === target || p.id?.toLowerCase() === target)
       )
     );
-  }, [isProSectionActive, selectedPrepSubject, allProSectionData, proSectionList]);
+  }, [isQuestionBankActive, isProSectionActive, selectedPrepSubject, allProSectionData, proSectionList, isQuestionBankTarget]);
 
   const allCoursesData = useMemo(() => {
     if (coursesList && coursesList.length > 0) {
@@ -3073,6 +3119,8 @@ export default function Home() {
     let parentName = "";
     if (pCat === "weekly_model_test") {
       return "সাপ্তাহিক মডেল টেস্ট";
+    } else if (isQuestionBankPaper(paper) || pCat === "question_bank") {
+      parentName = "প্রশ্ন ব্যাংক";
     } else if (pCat === "pro_feature") {
       parentName =
         matchedPro?.name ||
@@ -3101,6 +3149,14 @@ export default function Home() {
       (pCourse && rawSubLow === pCourse);
 
     if (!isGenericSub) {
+      if (isQuestionBankPaper(paper) || pCat === "question_bank") {
+        const matchedQbSub = qbSubjectsList.find(
+          (sub) =>
+            (sub.id && sub.id.toLowerCase() === rawSubLow) ||
+            (sub.name && sub.name.toLowerCase() === rawSubLow)
+        );
+        if (matchedQbSub) return matchedQbSub.name;
+      }
       const candidateParents = [matchedCourse, matchedPrep, matchedPro].filter(Boolean);
       for (const parent of candidateParents as any[]) {
         const subs = parent?.subSubjects || [];
@@ -3321,17 +3377,60 @@ export default function Home() {
         return true;
       }
 
-      // 5. Preparation Hub Subject Deep Linking (?view=prep-sub&id=... or ?view=prep-sub-detail&id=...&subId=...)
+      // 4.5. Standalone Question Bank Deep Linking (?view=question-bank&subId=...)
+      if (view === "question-bank" || view === "question_bank") {
+        initialDeepLinkHandledRef.current = true;
+        pendingDeepLinkRef.current = null;
+        setSelectedCourseDetail(null);
+        setIsProSectionActive(false);
+        setIsQuestionBankActive(true);
+        setSelectedPrepSubject("প্রশ্ন ব্যাংক");
+
+        const targetQbSub = subId || (id && !isQuestionBankTarget(id) ? id : null);
+        if (targetQbSub) {
+          const normChild = targetQbSub.trim().toLowerCase();
+          const childSub = qbSubjectsList.find(
+            (sc) =>
+              sc.name.toLowerCase() === normChild ||
+              sc.name.includes(targetQbSub) ||
+              (sc.id && sc.id.toLowerCase() === normChild)
+          );
+          if (childSub) {
+            setSelectedPrepSubSubject({
+              id: childSub.id,
+              name: childSub.name,
+              sub: childSub.sub || "বিগত সালের প্রশ্নপত্র ও অনুশীলন",
+              questions: QUIZ_QUESTIONS,
+              subCategories2: childSub.subCategories2 || []
+            });
+            setCurrentScreen("prep-sub-detail");
+            return true;
+          }
+        }
+        setCurrentScreen("prep-sub");
+        return true;
+      }
+
+      // 5. Preparation Hub & Question Bank Subject Deep Linking (?view=prep-sub&id=... or ?view=prep-sub-detail&id=...&subId=...)
       if (view === "prep-sub" || view === "prep_sub") {
         initialDeepLinkHandledRef.current = true;
         pendingDeepLinkRef.current = null;
         if (id) {
           const normSubId = id.trim().toLowerCase();
+          if (isQuestionBankTarget(normSubId)) {
+            setSelectedCourseDetail(null);
+            setIsProSectionActive(false);
+            setIsQuestionBankActive(true);
+            setSelectedPrepSubject("প্রশ্ন ব্যাংক");
+            setCurrentScreen("prep-sub");
+            return true;
+          }
+
           const matchedPro = allProSectionData.find((p) =>
             p.name.toLowerCase() === normSubId ||
             p.id.toLowerCase() === normSubId ||
             p.name.includes(id)
-          ) || DEFAULT_PRO_SECTION.find((p) =>
+          ) || DEFAULT_PRO_SECTION.filter((p) => p.id !== "pro-question-bank").find((p) =>
             p.name.toLowerCase() === normSubId ||
             p.id.toLowerCase() === normSubId ||
             p.name.includes(id)
@@ -3339,6 +3438,7 @@ export default function Home() {
 
           if (matchedPro) {
             setSelectedCourseDetail(null);
+            setIsQuestionBankActive(false);
             setIsProSectionActive(true);
             setSelectedPrepSubject(matchedPro.name);
             setCurrentScreen("prep-sub");
@@ -3358,12 +3458,14 @@ export default function Home() {
             );
 
             setSelectedCourseDetail(null);
+            setIsQuestionBankActive(false);
             setIsProSectionActive(false);
             setSelectedPrepSubject(matchedSub?.name || id);
             setCurrentScreen("prep-sub");
           }
         } else {
           setSelectedCourseDetail(null);
+          setIsQuestionBankActive(false);
           setCurrentScreen("prep-all-subjects");
         }
         return true;
@@ -3374,6 +3476,33 @@ export default function Home() {
         pendingDeepLinkRef.current = null;
         if (id) {
           const normSubId = id.trim().toLowerCase();
+          if (isQuestionBankTarget(normSubId)) {
+            setSelectedCourseDetail(null);
+            setIsProSectionActive(false);
+            setIsQuestionBankActive(true);
+            setSelectedPrepSubject("প্রশ্ন ব্যাংক");
+            if (subId) {
+              const normChild = subId.trim().toLowerCase();
+              const childSub = qbSubjectsList.find(
+                (sc) =>
+                  sc.name.toLowerCase() === normChild ||
+                  sc.name.includes(subId) ||
+                  (sc.id && sc.id.toLowerCase() === normChild)
+              );
+              if (childSub) {
+                setSelectedPrepSubSubject({
+                  id: childSub.id,
+                  name: childSub.name,
+                  sub: childSub.sub || "বিগত সালের প্রশ্নপত্র ও অনুশীলন",
+                  questions: QUIZ_QUESTIONS,
+                  subCategories2: childSub.subCategories2 || []
+                });
+              }
+            }
+            setCurrentScreen("prep-sub-detail");
+            return true;
+          }
+
           const matchedSub = allPrepSubjectsData.find((s: any) => 
             s.id?.toLowerCase() === normSubId ||
             s.name.toLowerCase() === normSubId || 
@@ -3390,6 +3519,7 @@ export default function Home() {
 
           const mainSubName = matchedSub?.name || id;
           setSelectedCourseDetail(null);
+          setIsQuestionBankActive(false);
           setIsProSectionActive(false);
           setSelectedPrepSubject(mainSubName);
 
@@ -3405,6 +3535,7 @@ export default function Home() {
           setCurrentScreen("prep-sub-detail");
         } else {
           setSelectedCourseDetail(null);
+          setIsQuestionBankActive(false);
           setCurrentScreen("prep-all-subjects");
         }
         return true;
@@ -3505,7 +3636,7 @@ export default function Home() {
       console.warn("Deep linking processing error:", e);
     }
     return false;
-  }, [examPapers, packagesList, allCoursesData, allPrepSubjectsData, startQuizFlow]);
+  }, [examPapers, packagesList, allCoursesData, allPrepSubjectsData, allProSectionData, qbSubjectsList, startQuizFlow, isQuestionBankTarget]);
 
   // Execute deep link processing on mount & when dependent datasets update
   useEffect(() => {
@@ -3817,6 +3948,8 @@ export default function Home() {
                   if (activeExamSection) {
                     setActiveExamSection(null);
                   } else {
+                    setIsQuestionBankActive(false);
+                    setIsProSectionActive(false);
                     setCurrentScreen(prepSubjectOrigin || "home");
                   }
                 } else if (currentScreen === "prep-sub-detail") {
@@ -3892,6 +4025,8 @@ export default function Home() {
                 } else {
                   attemptExitQuiz(() => {
                     shouldRestoreNextScrollRef.current = false;
+                    setIsQuestionBankActive(false);
+                    setIsProSectionActive(false);
                     setCurrentScreen("home");
                   });
                 }
@@ -3915,12 +4050,18 @@ export default function Home() {
                       {isProSectionActive ? "Pro" : "Preparation"} <span className="text-[#FF6A00]">{isProSectionActive ? "Features" : "Hub"}</span>
                     </>
                   ) : currentScreen === "prep-sub" ? (
-                    <>
-                      {selectedPrepSubject}{" "}
-                      <span className="text-[#FF6A00]">
-                        {isCurrentSubjectProFeature ? "Pro" : "Hub"}
-                      </span>
-                    </>
+                    isQuestionBankActive || (!isProSectionActive && isQuestionBankTarget(selectedPrepSubject)) ? (
+                      <>
+                        প্রশ্ন <span className="text-[#FF6A00]">ব্যাংক</span>
+                      </>
+                    ) : (
+                      <>
+                        {selectedPrepSubject}{" "}
+                        <span className="text-[#FF6A00]">
+                          {isCurrentSubjectProFeature ? "Pro" : "Hub"}
+                        </span>
+                      </>
+                    )
                   ) : currentScreen === "prep-sub-detail" && selectedPrepSubSubject ? (
                     <>
                       {selectedPrepSubSubject.name.split(" ")[0]} <span className="text-[#FF6A00]">{selectedPrepSubSubject.name.split(" ").slice(1).join(" ")}</span>
@@ -3989,7 +4130,9 @@ export default function Home() {
                     : currentScreen === "prep-all-subjects" 
                     ? (isProSectionActive ? "সকল প্রো ফিচার (ALL PRO FEATURES)" : "সকল বিষয় (ALL SUBJECTS)") 
                     : currentScreen === "prep-sub" 
-                    ? `SELECT ${selectedPrepSubject} SUBJECT` 
+                    ? (isQuestionBankActive || (!isProSectionActive && isQuestionBankTarget(selectedPrepSubject))
+                        ? "SUBJECT-WISE QUESTION BANK"
+                        : `SELECT ${selectedPrepSubject} SUBJECT`) 
                     : currentScreen === "prep-sub-detail" && selectedPrepSubSubject 
                     ? `${selectedPrepSubSubject.name} • ${selectedPrepSubSubject.sub}` 
                     : currentScreen === "quiz" 
@@ -4032,6 +4175,8 @@ export default function Home() {
                 } else {
                   attemptExitQuiz(() => {
                     shouldRestoreNextScrollRef.current = false;
+                    setIsQuestionBankActive(false);
+                    setIsProSectionActive(false);
                     setCurrentScreen("home");
                   });
                 }
@@ -4134,6 +4279,15 @@ export default function Home() {
                   shareId = selectedCourseId || selectedCourseDetail.id;
                   shareTitle = `JobMaster - ${selectedCourseDetail.title || selectedCourseDetail.name}`;
                   shareText = `${selectedCourseDetail.title} এর পূর্ণাঙ্গ প্রস্তুতি নিতে এখনই যোগ দিন!`;
+                } else if (currentScreen === "prep-sub" && (isQuestionBankActive || isQuestionBankTarget(selectedPrepSubject))) {
+                  shareView = "question-bank";
+                  shareTitle = "JobMaster - প্রশ্ন ব্যাংক";
+                  shareText = "প্রশ্ন ব্যাংক এর সকল বিগত সালের প্রশ্নপত্র ও অনুশীলন দেখুন!";
+                } else if (currentScreen === "prep-sub-detail" && (isQuestionBankActive || isQuestionBankTarget(selectedPrepSubject))) {
+                  shareView = "question-bank";
+                  shareSubId = selectedPrepSubSubject?.name || null;
+                  shareTitle = `JobMaster - ${selectedPrepSubSubject?.name || "প্রশ্ন ব্যাংক"}`;
+                  shareText = `${selectedPrepSubSubject?.name || "প্রশ্ন ব্যাংক"} এর সকল বিগত সালের প্রশ্নপত্র দেখুন!`;
                 } else if (currentScreen === "prep-sub" && selectedPrepSubject) {
                   shareView = "prep-sub";
                   shareId = selectedPrepSubject;
@@ -4430,6 +4584,7 @@ export default function Home() {
                       <div 
                         key={course.id}
                         onClick={() => {
+                          setIsQuestionBankActive(false);
                           setIsProSectionActive(false);
                           setSelectedCourseDetail(course);
                           setActiveExamSection(null);
@@ -4671,23 +4826,12 @@ export default function Home() {
                     return pCat === "weekly_model_test";
                   }).length;
 
-                  const proQuestionBankItem =
-                    (allProSectionData || []).find(
-                      (p: any) =>
-                        p.id === "pro-question-bank" ||
-                        p.name?.trim() === "প্রশ্ন ব্যাংক"
-                    ) ||
-                    (DEFAULT_PRO_SECTION || []).find(
-                      (p: any) =>
-                        p.id === "pro-question-bank" ||
-                        p.name?.trim() === "প্রশ্ন ব্যাংক"
-                    );
-                  const qbTargetSubjectName = proQuestionBankItem?.name || "প্রশ্ন ব্যাংক";
                   const openHomeQuestionBank = () => {
                     if (soundEnabled) quizAudio.playClick();
                     setSelectedCourseDetail(null);
-                    setIsProSectionActive(true);
-                    setSelectedPrepSubject(qbTargetSubjectName);
+                    setIsProSectionActive(false);
+                    setIsQuestionBankActive(true);
+                    setSelectedPrepSubject("প্রশ্ন ব্যাংক");
                     setPrepSubjectOrigin("home");
                     setPreviousScreen("home");
                     setCurrentScreen("prep-sub");
@@ -4755,7 +4899,7 @@ export default function Home() {
                         </div>
                       </div>
 
-                      {/* RIGHT SECTION: প্রশ্ন ব্যাংক (Mirrors Pro Feature -> প্রশ্ন ব্যাংক) */}
+                      {/* RIGHT SECTION: প্রশ্ন ব্যাংক (Standalone Question Bank Section) */}
                       <div className="relative p-[2.5px] rounded-2xl sm:rounded-3xl overflow-hidden group shadow-2xs hover:shadow-md transition-shadow h-full">
                         {/* Same clockwise rotating animated glowing border */}
                         <div className="absolute -inset-[150%] bg-[conic-gradient(from_0deg_at_50%_50%,#f59e0b_0deg,#ea580c_90deg,#e11d48_180deg,#facc15_270deg,#f59e0b_360deg)] animate-border-clockwise opacity-90 group-hover:opacity-100 pointer-events-none" />
@@ -4785,10 +4929,9 @@ export default function Home() {
                             onClick={(e) => {
                               e.stopPropagation();
                               handleShareLink({
-                                view: "prep-sub",
-                                id: qbTargetSubjectName,
-                                title: `JobMaster - ${qbTargetSubjectName}`,
-                                text: `${qbTargetSubjectName} এর সকল বিগত সালের প্রশ্নপত্র ও অনুশীলন দেখুন!`
+                                view: "question-bank",
+                                title: "JobMaster - প্রশ্ন ব্যাংক",
+                                text: "প্রশ্ন ব্যাংক এর সকল বিগত সালের প্রশ্নপত্র ও অনুশীলন দেখুন!"
                               });
                             }}
                             title="প্রশ্ন ব্যাংক লিংক কপি / শেয়ার করুন"
@@ -4812,6 +4955,7 @@ export default function Home() {
                   <button 
                     onClick={() => {
                       setSelectedCourseDetail(null);
+                      setIsQuestionBankActive(false);
                       setIsProSectionActive(false);
                       setPreviousScreen("home");
                       setCurrentScreen("prep-all-subjects");
@@ -4831,6 +4975,7 @@ export default function Home() {
                         key={subject.id || idx}
                         onClick={() => {
                           setSelectedCourseDetail(null);
+                          setIsQuestionBankActive(false);
                           setIsProSectionActive(false);
                           setSelectedPrepSubject(subject.name);
                           setPrepSubjectOrigin("home");
@@ -4862,6 +5007,7 @@ export default function Home() {
                     <button 
                       onClick={() => {
                         setSelectedCourseDetail(null);
+                        setIsQuestionBankActive(false);
                         setIsProSectionActive(true);
                         setPreviousScreen("home");
                         setCurrentScreen("prep-all-subjects");
@@ -4885,6 +5031,7 @@ export default function Home() {
                             onClick={() => {
                               if (soundEnabled) quizAudio.playClick();
                               setSelectedCourseDetail(null);
+                              setIsQuestionBankActive(false);
                               setIsProSectionActive(true);
                               setSelectedPrepSubject(subject.name);
                               setPrepSubjectOrigin("home");
@@ -5501,6 +5648,7 @@ export default function Home() {
                       <div 
                         key={course.id}
                         onClick={() => {
+                          setIsQuestionBankActive(false);
                           setIsProSectionActive(false);
                           setSelectedCourseDetail(course);
                           setActiveExamSection(null);
@@ -5551,6 +5699,7 @@ export default function Home() {
                       key={idx}
                       onClick={() => {
                         setSelectedCourseDetail(null);
+                        setIsQuestionBankActive(false);
                         setSelectedPrepSubject(subject.name);
                         setPreviousScreen("prep-all-subjects");
                         setCurrentScreen("prep-sub");
@@ -5606,6 +5755,10 @@ export default function Home() {
                     let subSubjectsList: { id?: string; name: string; sub: string; questions: Question[]; subCategories2?: any[] }[] = [];
 
                     const selNorm = selectedPrepSubject.trim().toLowerCase();
+                    const isQbView =
+                      isQuestionBankActive ||
+                      (!isProSectionActive && isQuestionBankTarget(selNorm));
+
                     const searchAliasMap: Record<string, string> = {
                       bangla: "prep-bangla",
                       english: "prep-english",
@@ -5616,98 +5769,112 @@ export default function Home() {
                     };
                     const aliasedNorm = searchAliasMap[selNorm] || selNorm;
 
-                    const dbMatch = prepSubjectsList.find((s: any) => 
-                      s.name?.trim().toLowerCase() === selNorm || 
-                      (s.bnName && s.bnName.trim().toLowerCase() === selNorm) || 
-                      s.id?.trim().toLowerCase() === selNorm ||
-                      s.id?.trim().toLowerCase() === aliasedNorm
-                    ) || (proSectionList || []).find((s: any) => 
-                      s.name?.trim().toLowerCase() === selNorm || 
-                      s.id?.trim().toLowerCase() === selNorm
-                    ) || (DEFAULT_PRO_SECTION || []).find((s: any) => 
-                      s.name?.trim().toLowerCase() === selNorm || 
-                      s.id?.trim().toLowerCase() === selNorm
-                    );
-
-                    if (dbMatch && dbMatch.subSubjects && dbMatch.subSubjects.length > 0) {
-                      subSubjectsList = dbMatch.subSubjects.map(sub => ({
-                        id: sub.id,
-                        name: sub.name,
-                        sub: sub.sub || "অধ্যায় ভিত্তিক প্রস্তুতি",
-                        questions: QUIZ_QUESTIONS,
-                        subCategories2: sub.subCategories2 || []
-                      }));
+                    if (isQbView) {
+                      subSubjectsList = [...qbSubjectsList]
+                        .sort((a, b) => (a.serial || 999) - (b.serial || 999))
+                        .map(sub => ({
+                          id: sub.id,
+                          name: sub.name,
+                          sub: sub.sub || "বিগত সালের প্রশ্নপত্র ও অনুশীলন",
+                          questions: QUIZ_QUESTIONS,
+                          subCategories2: sub.subCategories2 || []
+                        }));
                     } else {
-                      const DEFAULT_SUB_SUBJECTS_MAP: Record<string, { name: string; sub: string }[]> = {
-                        "বাংলা": [
-                          { name: "বাংলা সাহিত্য", sub: "প্রাচীন, মধ্য ও আধুনিক যুগ" },
-                          { name: "বাংলা ব্যাকরণ", sub: "শব্দ, বাক্য, কারক ও সমাস" }
-                        ],
-                        "english": [
-                          { name: "English Literature", sub: "Authors, Quotations & Periods" },
-                          { name: "English Grammar", sub: "Parts of Speech, Tenses & Idioms" }
-                        ],
-                        "গণিত": [
-                          { name: "পাটিগণিত", sub: "ঐকিক নিয়ম, শতকরা ও লাভ-ক্ষতি" },
-                          { name: "বীজগণিত", sub: "সূচক, লগারিদম ও সমীকরণ" },
-                          { name: "জ্যামিতি", sub: "রেখা, কোণ, ত্রিভুজ ও বৃত্ত" }
-                        ],
-                        "সাধারণ জ্ঞান": [
-                          { name: "বাংলাদেশ বিষয়াবলী", sub: "ইতিহাস, সংবিধান ও অর্থনীতি" },
-                          { name: "আন্তর্জাতিক বিষয়াবলী", sub: "বৈশ্বিক রাজনীতি, সংস্থা ও চুক্তি" }
-                        ],
-                        "প্রযুক্তি": [
-                          { name: "কম্পিউটার প্রযুক্তি", sub: "হার্ডওয়্যার, সফটওয়্যার ও ডাটাবেস" },
-                          { name: "তথ্য প্রযুক্তি & ইন্টারনেট", sub: "নেটওয়ার্কিং, সাইবার সিকিউরিটি ও আইসিটি" }
-                        ],
-                        "সাধারণ বিজ্ঞান": [
-                          { name: "ভৌত বিজ্ঞান", sub: "পদার্থ ও রসায়ন" },
-                          { name: "জীববিজ্ঞান", sub: "উদ্ভিদ ও প্রাণী বিজ্ঞান" },
-                          { name: "আধুনিক বিজ্ঞান", sub: "মহাকাশ, তথ্য ও দৈনন্দিন বিজ্ঞান" }
-                        ],
-                        "ভূগোল": [
-                          { name: "বাংলাদেশ ও আঞ্চলিক ভূগোল", sub: "ভূ-প্রকৃতি, জলবায়ু ও মানচিত্র" },
-                          { name: "পরিবেশ ও দুর্যোগ ব্যবস্থাপনা", sub: "পরিবেশ দূষণ ও প্রাকৃতিক দুর্যোগ" }
-                        ],
-                        "মানসিক দক্ষতা": [
-                          { name: "ভাষাগত ও গাণিতিক যুক্তি", sub: "সিরিজ, কোডিং ও সম্পর্ক" },
-                          { name: "স্থানসংক্রান্ত ও স্থানাঙ্ক যুক্তি", sub: "দিক নির্ণয়, দর্পণ প্রতিফলন ও চিত্র" }
-                        ],
-                        "নৈতিকতা ও সুশাসন": [
-                          { name: "মূল্যবোধ ও নৈতিকতা", sub: "মানবিক মূল্যবোধ ও সামাজিক নীতি" },
-                          { name: "সুশাসন", sub: "সুশাসনের উপাদান, রাষ্ট্র ও নাগরিক" }
-                        ]
-                      };
-
-                      const subjKey = Object.keys(DEFAULT_SUB_SUBJECTS_MAP).find(k => 
-                        k.toLowerCase() === selectedPrepSubject.toLowerCase() ||
-                        selectedPrepSubject.toLowerCase().includes(k.toLowerCase()) ||
-                        k.toLowerCase().includes(selectedPrepSubject.toLowerCase())
+                      const dbMatch = prepSubjectsList.find((s: any) => 
+                        s.name?.trim().toLowerCase() === selNorm || 
+                        (s.bnName && s.bnName.trim().toLowerCase() === selNorm) || 
+                        s.id?.trim().toLowerCase() === selNorm ||
+                        s.id?.trim().toLowerCase() === aliasedNorm
+                      ) || (proSectionList || []).filter((s) => s.id !== "pro-question-bank" && s.name?.trim() !== "প্রশ্ন ব্যাংক").find((s: any) => 
+                        s.name?.trim().toLowerCase() === selNorm || 
+                        s.id?.trim().toLowerCase() === selNorm
+                      ) || (DEFAULT_PRO_SECTION || []).filter((s) => s.id !== "pro-question-bank" && s.name?.trim() !== "প্রশ্ন ব্যাংক").find((s: any) => 
+                        s.name?.trim().toLowerCase() === selNorm || 
+                        s.id?.trim().toLowerCase() === selNorm
                       );
 
-                      if (subjKey && DEFAULT_SUB_SUBJECTS_MAP[subjKey]) {
-                        subSubjectsList = DEFAULT_SUB_SUBJECTS_MAP[subjKey].map(sub => ({
+                      if (dbMatch && dbMatch.subSubjects && dbMatch.subSubjects.length > 0) {
+                        subSubjectsList = dbMatch.subSubjects.map(sub => ({
+                          id: sub.id,
                           name: sub.name,
-                          sub: sub.sub,
+                          sub: sub.sub || "অধ্যায় ভিত্তিক প্রস্তুতি",
                           questions: QUIZ_QUESTIONS,
-                          subCategories2: []
+                          subCategories2: sub.subCategories2 || []
                         }));
+                      } else {
+                        const DEFAULT_SUB_SUBJECTS_MAP: Record<string, { name: string; sub: string }[]> = {
+                          "বাংলা": [
+                            { name: "বাংলা সাহিত্য", sub: "প্রাচীন, মধ্য ও আধুনিক যুগ" },
+                            { name: "বাংলা ব্যাকরণ", sub: "শব্দ, বাক্য, কারক ও সমাস" }
+                          ],
+                          "english": [
+                            { name: "English Literature", sub: "Authors, Quotations & Periods" },
+                            { name: "English Grammar", sub: "Parts of Speech, Tenses & Idioms" }
+                          ],
+                          "গণিত": [
+                            { name: "পাটিগণিত", sub: "ঐকিক নিয়ম, শতকরা ও লাভ-ক্ষতি" },
+                            { name: "বীজগণিত", sub: "সূচক, লগারিদম ও সমীকরণ" },
+                            { name: "জ্যামিতি", sub: "রেখা, কোণ, ত্রিভুজ ও বৃত্ত" }
+                          ],
+                          "সাধারণ জ্ঞান": [
+                            { name: "বাংলাদেশ বিষয়াবলী", sub: "ইতিহাস, সংবিধান ও অর্থনীতি" },
+                            { name: "আন্তর্জাতিক বিষয়াবলী", sub: "বৈশ্বিক রাজনীতি, সংস্থা ও চুক্তি" }
+                          ],
+                          "প্রযুক্তি": [
+                            { name: "কম্পিউটার প্রযুক্তি", sub: "হার্ডওয়্যার, সফটওয়্যার ও ডাটাবেস" },
+                            { name: "তথ্য প্রযুক্তি & ইন্টারনেট", sub: "নেটওয়ার্কিং, সাইবার সিকিউরিটি ও আইসিটি" }
+                          ],
+                          "সাধারণ বিজ্ঞান": [
+                            { name: "ভৌত বিজ্ঞান", sub: "পদার্থ ও রসায়ন" },
+                            { name: "জীববিজ্ঞান", sub: "উদ্ভিদ ও প্রাণী বিজ্ঞান" },
+                            { name: "আধুনিক বিজ্ঞান", sub: "মহাকাশ, তথ্য ও দৈনন্দিন বিজ্ঞান" }
+                          ],
+                          "ভূগোল": [
+                            { name: "বাংলাদেশ ও আঞ্চলিক ভূগোল", sub: "ভূ-প্রকৃতি, জলবায়ু ও মানচিত্র" },
+                            { name: "পরিবেশ ও দুর্যোগ ব্যবস্থাপনা", sub: "পরিবেশ দূষণ ও প্রাকৃতিক দুর্যোগ" }
+                          ],
+                          "মানসিক দক্ষতা": [
+                            { name: "ভাষাগত ও গাণিতিক যুক্তি", sub: "সিরিজ, কোডিং ও সম্পর্ক" },
+                            { name: "স্থানসংক্রান্ত ও স্থানাঙ্ক যুক্তি", sub: "দিক নির্ণয়, দর্পণ প্রতিফলন ও চিত্র" }
+                          ],
+                          "নৈতিকতা ও সুশাসন": [
+                            { name: "মূল্যবোধ ও নৈতিকতা", sub: "মানবিক মূল্যবোধ ও সামাজিক নীতি" },
+                            { name: "সুশাসন", sub: "সুশাসনের উপাদান, রাষ্ট্র ও নাগরিক" }
+                          ]
+                        };
+
+                        const subjKey = Object.keys(DEFAULT_SUB_SUBJECTS_MAP).find(k => 
+                          k.toLowerCase() === selectedPrepSubject.toLowerCase() ||
+                          selectedPrepSubject.toLowerCase().includes(k.toLowerCase()) ||
+                          k.toLowerCase().includes(selectedPrepSubject.toLowerCase())
+                        );
+
+                        if (subjKey && DEFAULT_SUB_SUBJECTS_MAP[subjKey]) {
+                          subSubjectsList = DEFAULT_SUB_SUBJECTS_MAP[subjKey].map(sub => ({
+                            name: sub.name,
+                            sub: sub.sub,
+                            questions: QUIZ_QUESTIONS,
+                            subCategories2: []
+                          }));
+                        }
                       }
                     }
 
                     if (subSubjectsList.length === 0) {
                       const targetLow = selectedPrepSubject.trim().toLowerCase();
                       const matchedProObj =
-                        (allProSectionData || []).find(
-                          (s: any) =>
-                            s.name?.toLowerCase() === targetLow ||
-                            s.id?.toLowerCase() === targetLow
-                        ) ||
-                        (DEFAULT_PRO_SECTION || []).find(
-                          (s: any) =>
-                            s.name?.toLowerCase() === targetLow ||
-                            s.id?.toLowerCase() === targetLow
-                        );
+                        !isQbView
+                          ? (allProSectionData || []).find(
+                              (s: any) =>
+                                s.name?.toLowerCase() === targetLow ||
+                                s.id?.toLowerCase() === targetLow
+                            ) ||
+                            (DEFAULT_PRO_SECTION || []).filter((s) => s.id !== "pro-question-bank").find(
+                              (s: any) =>
+                                s.name?.toLowerCase() === targetLow ||
+                                s.id?.toLowerCase() === targetLow
+                            )
+                          : null;
                       const matchedPrepObj = allPrepSubjectsData.find(
                         (s: any) =>
                           s.name?.trim().toLowerCase() === targetLow ||
@@ -5723,7 +5890,6 @@ export default function Home() {
                           aliasedNorm,
                           matchedProObj?.id?.trim().toLowerCase(),
                           matchedProObj?.name?.trim().toLowerCase(),
-                          matchedProObj?.id === "pro-question-bank" ? "question_bank" : "",
                           matchedProObj?.id === "pro-job-solution" ? "job_solution" : "",
                           (matchedPrepObj as any)?.id?.trim().toLowerCase(),
                           matchedPrepObj?.name?.trim().toLowerCase(),
@@ -5732,11 +5898,7 @@ export default function Home() {
                         ].filter(Boolean) as string[]
                       );
 
-                      const isQbParent =
-                        matchedProObj?.id === "pro-question-bank" ||
-                        targetLow === "pro-question-bank" ||
-                        targetLow === "question_bank" ||
-                        targetLow.includes("প্রশ্ন ব্যাংক");
+                      const isQbParent = isQbView || isQuestionBankTarget(targetLow);
 
                       const matchingPapers = examPapers.filter(p => {
                         const pCat = (p.categoryType || "").trim().toLowerCase();
@@ -5932,16 +6094,18 @@ export default function Home() {
                       // Calculate count of specific exam papers for badge (strict parent & sub-subject match)
                       const selectedNorm = selectedPrepSubject.trim().toLowerCase();
                       const matchedProObj =
-                        (allProSectionData || []).find(
-                          (s: any) =>
-                            s.name?.trim().toLowerCase() === selectedNorm ||
-                            s.id?.trim().toLowerCase() === selectedNorm
-                        ) ||
-                        (DEFAULT_PRO_SECTION || []).find(
-                          (s: any) =>
-                            s.name?.trim().toLowerCase() === selectedNorm ||
-                            s.id?.trim().toLowerCase() === selectedNorm
-                        );
+                        !isQbView
+                          ? (allProSectionData || []).find(
+                              (s: any) =>
+                                s.name?.trim().toLowerCase() === selectedNorm ||
+                                s.id?.trim().toLowerCase() === selectedNorm
+                            ) ||
+                            (DEFAULT_PRO_SECTION || []).filter((s) => s.id !== "pro-question-bank").find(
+                              (s: any) =>
+                                s.name?.trim().toLowerCase() === selectedNorm ||
+                                s.id?.trim().toLowerCase() === selectedNorm
+                            )
+                          : null;
                       const matchedPrepObj = allPrepSubjectsData.find(
                         (s: any) =>
                           s.name?.trim().toLowerCase() === selectedNorm ||
@@ -5956,7 +6120,6 @@ export default function Home() {
                           aliasedNorm,
                           matchedProObj?.id?.trim().toLowerCase(),
                           matchedProObj?.name?.trim().toLowerCase(),
-                          matchedProObj?.id === "pro-question-bank" ? "question_bank" : "",
                           matchedProObj?.id === "pro-job-solution" ? "job_solution" : "",
                           (matchedPrepObj as any)?.id?.trim().toLowerCase(),
                           matchedPrepObj?.name?.trim().toLowerCase(),
@@ -5975,11 +6138,7 @@ export default function Home() {
                         ].filter(Boolean)
                       );
 
-                      const isQbParent =
-                        matchedProObj?.id === "pro-question-bank" ||
-                        selectedNorm === "pro-question-bank" ||
-                        selectedNorm === "question_bank" ||
-                        selectedNorm.includes("প্রশ্ন ব্যাংক");
+                      const isQbParent = isQbView || isQuestionBankTarget(selectedNorm);
 
                       const specificPapersCount = examPapers.filter(p => {
                         const pCat = (p.categoryType || "").trim().toLowerCase();
@@ -5988,7 +6147,6 @@ export default function Home() {
 
                         if (isQbParent) {
                           if (!isQuestionBankPaper(p)) return false;
-                          if (!validParentKeys.has(pCourse) && pCat !== "question_bank") return false;
                         } else if (isCurrentSubjectProFeature) {
                           if (isQuestionBankPaper(p) || pCat !== "pro_feature") return false;
                           if (!validParentKeys.has(pCourse)) return false;
@@ -6136,14 +6294,18 @@ export default function Home() {
                 };
                 const aliasedNorm = searchAliasMap[selectedNorm] || selectedNorm;
 
+                const isQbSubView =
+                  !isCourseOrigin &&
+                  (isQuestionBankActive || isQuestionBankTarget(selectedNorm));
+
                 const matchedProObj =
-                  !isCourseOrigin && isCurrentSubjectProFeature
+                  !isCourseOrigin && !isQbSubView && isCurrentSubjectProFeature
                     ? (allProSectionData || []).find(
                         (s: any) =>
                           s.name?.trim().toLowerCase() === selectedNorm ||
                           s.id?.trim().toLowerCase() === selectedNorm
                       ) ||
-                      (DEFAULT_PRO_SECTION || []).find(
+                      (DEFAULT_PRO_SECTION || []).filter((s) => s.id !== "pro-question-bank").find(
                         (s: any) =>
                           s.name?.trim().toLowerCase() === selectedNorm ||
                           s.id?.trim().toLowerCase() === selectedNorm
@@ -6151,7 +6313,7 @@ export default function Home() {
                     : null;
 
                 const matchedPrepObj =
-                  !isCourseOrigin && !isCurrentSubjectProFeature
+                  !isCourseOrigin && !isQbSubView && !isCurrentSubjectProFeature
                     ? allPrepSubjectsData.find(
                         (s: any) =>
                           s.name?.trim().toLowerCase() === selectedNorm ||
@@ -6170,12 +6332,19 @@ export default function Home() {
                         selectedCourseDetail.title?.trim().toLowerCase(),
                         selectedNorm
                       ]
+                    : isQbSubView
+                    ? [
+                        "question_bank",
+                        "question-bank",
+                        "pro-question-bank",
+                        "প্রশ্ন ব্যাংক",
+                        selectedNorm
+                      ]
                     : isCurrentSubjectProFeature
                     ? [
                         selectedNorm,
                         matchedProObj?.id?.trim().toLowerCase(),
                         matchedProObj?.name?.trim().toLowerCase(),
-                        matchedProObj?.id === "pro-question-bank" ? "question_bank" : "",
                         matchedProObj?.id === "pro-job-solution" ? "job_solution" : ""
                       ]
                     : [
@@ -6202,15 +6371,6 @@ export default function Home() {
                   ].filter(Boolean)
                 );
 
-                const isQbSubView =
-                  !isCourseOrigin &&
-                  (
-                    matchedProObj?.id === "pro-question-bank" ||
-                    selectedNorm === "pro-question-bank" ||
-                    selectedNorm === "question_bank" ||
-                    selectedNorm.includes("প্রশ্ন ব্যাংক")
-                  );
-
                 const subPapers = examPapers.filter(paper => {
                   const pCat = (paper.categoryType || "").trim().toLowerCase();
                   const pCourse = (paper.course || "").trim().toLowerCase();
@@ -6221,7 +6381,6 @@ export default function Home() {
                     if (!validCourseKeys.has(pCourse)) return false;
                   } else if (isQbSubView) {
                     if (!isQuestionBankPaper(paper)) return false;
-                    if (!validCourseKeys.has(pCourse) && pCat !== "question_bank") return false;
                   } else if (isCurrentSubjectProFeature) {
                     if (isQuestionBankPaper(paper) || pCat !== "pro_feature") return false;
                     if (!validCourseKeys.has(pCourse)) return false;
@@ -6445,6 +6604,7 @@ export default function Home() {
                             <div 
                               key={subItem.id || sIdx}
                               onClick={() => {
+                                setIsQuestionBankActive(false);
                                 setIsProSectionActive(false);
                                 setSelectedPrepSubject(selectedCourseDetail.title || selectedCourseDetail.name || "Course");
                                 setSelectedPrepSubSubject(subItem);
@@ -8215,6 +8375,7 @@ export default function Home() {
                           <div
                             key={course.id}
                             onClick={() => {
+                              setIsQuestionBankActive(false);
                               setIsProSectionActive(false);
                               setSelectedCourseDetail(course);
                               setActiveExamSection(null);
@@ -8271,6 +8432,7 @@ export default function Home() {
                                   (s.bnName && s.bnName.toLowerCase() === kLow)
                               );
                               setSelectedCourseDetail(null);
+                              setIsQuestionBankActive(false);
                               setIsProSectionActive(false);
                               setSelectedPrepSubject((matchedPrep?.name || sub.key) as any);
                               setPreviousScreen("search");

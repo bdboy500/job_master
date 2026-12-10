@@ -279,10 +279,12 @@ export const DEFAULT_PREP_SUBJECTS: PrepSubjectItem[] = [
 const COURSES_KEY = "jobmaster_custom_courses_v2";
 const PREP_KEY = "jobmaster_custom_prep_subjects_v2";
 const PRO_SECTION_KEY = "jobmaster_custom_pro_section_v2";
+const QB_SUBJECTS_KEY = "jobmaster_qb_subjects_v1";
 
 const CLOUD_COURSES_KV = "https://kvdb.io/A84N9zB1K2m0P3L4x5Q6/jobmaster_courses_v2";
 const CLOUD_PREP_KV = "https://kvdb.io/A84N9zB1K2m0P3L4x5Q6/jobmaster_prep_subjects_v2";
 const CLOUD_PRO_SECTION_KV = "https://kvdb.io/A84N9zB1K2m0P3L4x5Q6/jobmaster_pro_section_v2";
+const CLOUD_QB_SUBJECTS_KV = "https://kvdb.io/A84N9zB1K2m0P3L4x5Q6/jobmaster_qb_subjects_v1";
 
 export interface ProSectionItem {
   id: string;
@@ -336,6 +338,44 @@ export const DEFAULT_PRO_SECTION: ProSectionItem[] = [
     text: "text-green-600",
     serial: 4,
     active: true
+  }
+];
+
+export const DEFAULT_QB_SUBJECTS: SubCategoryItem[] = [
+  {
+    id: "qb_bcs",
+    name: "বিসিএস প্রশ্নব্যাংক",
+    sub: "",
+    serial: 1,
+    subCategories2: []
+  },
+  {
+    id: "qb_primary",
+    name: "প্রাইমারি প্রশ্নব্যাংক",
+    sub: "",
+    serial: 2,
+    subCategories2: []
+  },
+  {
+    id: "qb_bank",
+    name: "ব্যাংক এক্সামের প্রশ্নব্যাংক",
+    sub: "সংক্ষিপ্ত তথ্য",
+    serial: 3,
+    subCategories2: []
+  },
+  {
+    id: "qb_ntrca",
+    name: "শিক্ষক নিবন্ধন  প্রশ্নব্যাংক (NTRCA)",
+    sub: "",
+    serial: 4,
+    subCategories2: []
+  },
+  {
+    id: "qb_other",
+    name: "অন্যান্য জবের প্রশ্নব্যাংক",
+    sub: "সংক্ষিপ্ত তথ্য",
+    serial: 5,
+    subCategories2: []
   }
 ];
 
@@ -1054,6 +1094,224 @@ export async function saveProSectionToDb(items: ProSectionItem[]): Promise<ProSe
   } catch (e) {}
 
   return sorted;
+}
+
+// ==========================================
+// STANDALONE QUESTION BANK SUBJECTS (প্রশ্ন ব্যাংক)
+// ==========================================
+let qbSubjectsInFlightPromise: Promise<SubCategoryItem[]> | null = null;
+let qbSubjectsMemoryCache: SubCategoryItem[] | null = null;
+let hasRealQbSubjectsLoaded = false;
+
+export function isQbSubjectsLoadedFromServer(): boolean {
+  return hasRealQbSubjectsLoaded;
+}
+
+export function invalidateQbSubjectsCache() {
+  qbSubjectsMemoryCache = null;
+  qbSubjectsInFlightPromise = null;
+  hasRealQbSubjectsLoaded = false;
+}
+
+function sanitizeQbSubjects(items: SubCategoryItem[]): SubCategoryItem[] {
+  return items
+    .filter((s: any) => s && s.name && String(s.name).trim() !== "")
+    .map((s: any, idx: number) => ({
+      id: String(s.id || `qb_sub_${idx + 1}`),
+      name: String(s.name).trim(),
+      sub: String(s.sub || ""),
+      serial: Number(s.serial) || idx + 1,
+      subCategories2: Array.isArray(s.subCategories2) ? s.subCategories2 : []
+    }))
+    .sort((a, b) => (a.serial || 999) - (b.serial || 999));
+}
+
+export function getCachedQbSubjects(): SubCategoryItem[] {
+  if (typeof window !== "undefined") {
+    try {
+      const raw = localStorage.getItem(QB_SUBJECTS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return sanitizeQbSubjects(parsed);
+        }
+      }
+      // Fallback one-time seed from cached pro_section if user hasn't loaded qb_subjects yet
+      const proRaw = localStorage.getItem(PRO_SECTION_KEY);
+      if (proRaw) {
+        const proParsed = JSON.parse(proRaw);
+        if (Array.isArray(proParsed)) {
+          const qbItem = proParsed.find(
+            (p: any) => p.id === "pro-question-bank" || p.name?.trim() === "প্রশ্ন ব্যাংক"
+          );
+          if (qbItem && Array.isArray(qbItem.subSubjects) && qbItem.subSubjects.length > 0) {
+            return sanitizeQbSubjects(qbItem.subSubjects);
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  return DEFAULT_QB_SUBJECTS;
+}
+
+async function fetchQbSubjectsDirectSupabaseFallback(): Promise<SubCategoryItem[] | null> {
+  try {
+    const supabase = getSupabase();
+    if (!supabase) return null;
+    const { data: configData } = await supabase
+      .from("app_config")
+      .select("value")
+      .eq("key", "qb_subjects")
+      .maybeSingle();
+
+    if (configData && Array.isArray(configData.value)) {
+      return sanitizeQbSubjects(configData.value);
+    }
+  } catch (e) {}
+  return null;
+}
+
+export async function fetchQbSubjectsFromDb(forceRefresh = false): Promise<SubCategoryItem[]> {
+  if (!forceRefresh && hasRealQbSubjectsLoaded && qbSubjectsMemoryCache) {
+    return qbSubjectsMemoryCache;
+  }
+
+  if (!forceRefresh && qbSubjectsInFlightPromise) return qbSubjectsInFlightPromise;
+
+  const commitRealQb = (items: SubCategoryItem[]): SubCategoryItem[] => {
+    const clean = sanitizeQbSubjects(items);
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(QB_SUBJECTS_KEY, JSON.stringify(clean));
+      } catch (e) {}
+    }
+    qbSubjectsMemoryCache = clean;
+    hasRealQbSubjectsLoaded = true;
+    return clean;
+  };
+
+  qbSubjectsInFlightPromise = (async () => {
+    try {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
+      const res = await fetch("/api/qb-subjects", {
+        cache: "no-store",
+        ...(controller ? { signal: controller.signal } : {})
+      });
+      if (timer) clearTimeout(timer);
+      if (res.ok) {
+        const data = await res.json();
+        const subjects: SubCategoryItem[] = Array.isArray(data.subjects) ? data.subjects : [];
+        if (data.source === "supabase_app_config" || data.source === "kv") {
+          return commitRealQb(subjects);
+        }
+        const directSb = await fetchQbSubjectsDirectSupabaseFallback();
+        if (directSb) {
+          return commitRealQb(directSb);
+        }
+        return subjects.length > 0 ? sanitizeQbSubjects(subjects) : getCachedQbSubjects();
+      }
+    } catch (e) {} finally {
+      qbSubjectsInFlightPromise = null;
+    }
+
+    const directSb = await fetchQbSubjectsDirectSupabaseFallback();
+    if (directSb) {
+      return commitRealQb(directSb);
+    }
+
+    const fallback = getCachedQbSubjects();
+    if (typeof window !== "undefined" && localStorage.getItem(QB_SUBJECTS_KEY)) {
+      qbSubjectsMemoryCache = fallback;
+    }
+    return fallback;
+  })();
+
+  return qbSubjectsInFlightPromise;
+}
+
+export async function saveQbSubjectsToDb(items: SubCategoryItem[]): Promise<SubCategoryItem[]> {
+  invalidateQbSubjectsCache();
+  const sorted = sanitizeQbSubjects(items).map((item, idx) => ({
+    ...item,
+    serial: idx + 1
+  }));
+
+  if (typeof window !== "undefined") {
+    localStorage.setItem(QB_SUBJECTS_KEY, JSON.stringify(sorted));
+    window.dispatchEvent(new CustomEvent("jobmaster_qb_subjects_updated", { detail: sorted }));
+  }
+
+  try {
+    await fetch("/api/qb-subjects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sorted)
+    });
+  } catch (e) {}
+
+  try {
+    await fetch(CLOUD_QB_SUBJECTS_KV, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sorted)
+    });
+  } catch (e) {}
+
+  try {
+    const supabase = getSupabase();
+    if (supabase) {
+      await supabase.from("app_config").upsert(
+        {
+          key: "qb_subjects",
+          value: sorted,
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: "key" }
+      );
+    }
+  } catch (e) {}
+
+  return sorted;
+}
+
+export function subscribeToQbSubjects(onQbSubjects: (subjects: SubCategoryItem[]) => void) {
+  if (typeof window === "undefined") return () => {};
+
+  const handleUpdate = (e: any) => {
+    if (e?.type === "storage" && e.key && e.key !== QB_SUBJECTS_KEY) return;
+    if (e?.detail && Array.isArray(e.detail)) {
+      onQbSubjects(e.detail);
+    } else {
+      fetchQbSubjectsFromDb().then(onQbSubjects).catch(() => {});
+    }
+  };
+
+  const handleVisibility = () => {
+    if (document.visibilityState === "visible") {
+      fetchQbSubjectsFromDb(!hasRealQbSubjectsLoaded).then(onQbSubjects).catch(() => {});
+    }
+  };
+
+  const handleRecoverOnline = () => {
+    if (!hasRealQbSubjectsLoaded) {
+      fetchQbSubjectsFromDb(true).then(onQbSubjects).catch(() => {});
+    }
+  };
+
+  window.addEventListener("jobmaster_qb_subjects_updated", handleUpdate);
+  window.addEventListener("storage", handleUpdate);
+  window.addEventListener("visibilitychange", handleVisibility);
+  window.addEventListener("online", handleRecoverOnline);
+  window.addEventListener("focus", handleRecoverOnline);
+
+  return () => {
+    window.removeEventListener("jobmaster_qb_subjects_updated", handleUpdate);
+    window.removeEventListener("storage", handleUpdate);
+    window.removeEventListener("visibilitychange", handleVisibility);
+    window.removeEventListener("online", handleRecoverOnline);
+    window.removeEventListener("focus", handleRecoverOnline);
+  };
 }
 
 // Subscription helper for real-time updates across users
