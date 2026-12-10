@@ -75,6 +75,7 @@ import {
   KeyRound,
   EyeOff,
   RotateCw,
+  RotateCcw,
   Smartphone,
   Upload,
   Image as ImageIcon,
@@ -1021,7 +1022,54 @@ export default function AdminPage() {
   const [filterPaperSearch, setFilterPaperSearch] = useState<string>("");
   const [isSyncingPapers, setIsSyncingPapers] = useState<boolean>(false);
 
-  const resetExamPaperForm = () => {
+  const resolveFilterSubjectsForEdit = (
+    targetPaper: ExamPaper,
+    targetCategory: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test"
+  ): string[] => {
+    if (Array.isArray(targetPaper.filterSubjects)) {
+      if (targetCategory !== "prep_hub" && targetPaper.filterSubjects.includes("All")) {
+        return ["All"];
+      }
+      const cleaned = targetPaper.filterSubjects.filter((s) => s && s !== "All");
+      if (targetCategory === "prep_hub") {
+        return cleaned;
+      }
+      return cleaned.length > 0 ? cleaned : ["All"];
+    }
+
+    // Legacy papers saved before filterSubjects existed: infer subjects from attached questions if clear
+    if (Array.isArray(targetPaper.questions) && targetPaper.questions.length > 0) {
+      const inferredSet = new Set<string>();
+      targetPaper.questions.forEach((q) => {
+        const qSub = String(q?.subject || q?.subjectName || "").trim();
+        if (!qSub) return;
+        const directMatch = SUBJECTS.find((s) => {
+          const sLow = s.toLowerCase().trim();
+          const qLow = qSub.toLowerCase();
+          if (sLow === qLow) return true;
+          return getSubjectVariants(s).some((v) => v.toLowerCase().trim() === qLow);
+        });
+        if (directMatch) {
+          inferredSet.add(directMatch);
+        } else {
+          const fuzzyMatches = SUBJECTS.filter((s) => matchesSubject(qSub, [s]));
+          if (fuzzyMatches.length === 1) {
+            inferredSet.add(fuzzyMatches[0]);
+          }
+        }
+      });
+
+      const inferred = Array.from(inferredSet);
+      if (inferred.length > 0 && inferred.length < SUBJECTS.length) {
+        return inferred;
+      }
+    }
+
+    return targetCategory === "prep_hub" ? [] : ["All"];
+  };
+
+  const resetExamPaperForm = (overrideCategoryType?: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test") => {
+    const activeCat = overrideCategoryType ?? paperCategoryType;
     setEditingPaperId(null);
     setPaperTitle("");
     setPaperTopic("");
@@ -1035,8 +1083,12 @@ export default function AdminPage() {
     setPaperProModule("job_solution");
     setPaperProSubSubject(resolveAdminSubOptionId("pro_feature", "job_solution", ""));
     setPaperQuestions([]);
+    setPaperResetUndo(null);
+    setPaperResetUndoSeconds(0);
     setPaperSearchQuery("");
-    setPaperSearchSubjects(paperCategoryType === "prep_hub" ? [] : ["All"]);
+    setPaperAvailableQuestions([]);
+    setPaperHasFetched(false);
+    setPaperSearchSubjects(activeCat === "prep_hub" ? [] : ["All"]);
     setPaperStartDateTime(getNowLocalDateTimeStr());
     setPaperEndDateTime(getTodayEndDateTimeStr());
     setPaperDate(formatDisplayDate(getNowLocalDateTimeStr()));
@@ -1074,6 +1126,34 @@ export default function AdminPage() {
   const [paperStatus, setPaperStatus] = useState<"Live" | "Upcoming" | "Completed" | "Archive">("Upcoming");
   const [paperTargetCount, setPaperTargetCount] = useState<number>(20);
   const [paperQuestions, setPaperQuestions] = useState<Question[]>([]);
+  const [paperResetUndo, setPaperResetUndo] = useState<{ questions: Question[]; expiresAt: number } | null>(null);
+  const [paperResetUndoSeconds, setPaperResetUndoSeconds] = useState<number>(0);
+
+  const clearPaperResetUndo = () => {
+    setPaperResetUndo(null);
+    setPaperResetUndoSeconds(0);
+  };
+
+  useEffect(() => {
+    if (!paperResetUndo) {
+      setPaperResetUndoSeconds(0);
+      return;
+    }
+
+    const updateCountdown = () => {
+      const remaining = Math.max(0, Math.ceil((paperResetUndo.expiresAt - Date.now()) / 1000));
+      if (remaining <= 0) {
+        setPaperResetUndo(null);
+        setPaperResetUndoSeconds(0);
+      } else {
+        setPaperResetUndoSeconds(remaining);
+      }
+    };
+
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 250);
+    return () => clearInterval(timer);
+  }, [paperResetUndo]);
 
   // Keep parent course/subject and sub-subject select values valid whenever lists load or section switches
   useEffect(() => {
@@ -2791,6 +2871,44 @@ export default function AdminPage() {
     });
   };
 
+  const handleResetAllPaperQuestions = () => {
+    if (paperQuestions.length === 0) return;
+    const totalCount = paperQuestions.length;
+    requestDeleteConfirmation({
+      title: "সকল যুক্ত প্রশ্ন রিসেট সতর্কবার্তা",
+      itemName: `মোট ${totalCount} টি যুক্ত প্রশ্ন`,
+      message: "আপনি কি নিশ্চিত যে প্রশ্নপত্রে যুক্ত সকল প্রশ্ন একসাথে মুছে ফেলতে চান? ভুলে মুছে ফেললে পরবর্তী ৩০ সেকেন্ডের মধ্যে নিচ থেকে আনডু (Undo) করতে পারবেন।",
+      confirmLabel: "হ্যাঁ, সব রিসেট করুন",
+      onConfirm: () => {
+        const snapshot = [...paperQuestions];
+        setPaperQuestions([]);
+        setPaperResetUndo({
+          questions: snapshot,
+          expiresAt: Date.now() + 30000,
+        });
+        setPaperResetUndoSeconds(30);
+        triggerNotification("success", `${snapshot.length} টি প্রশ্ন রিসেট করা হয়েছে। ৩০ সেকেন্ডের মধ্যে নিচ থেকে আনডু করতে পারবেন।`);
+      },
+    });
+  };
+
+  const handleUndoResetPaperQuestions = () => {
+    if (!paperResetUndo) return;
+    const snapshot = paperResetUndo.questions;
+    setPaperQuestions((prev) => {
+      if (prev.length === 0) return snapshot;
+      const snapshotKeys = new Set(
+        snapshot.map((q) => String(q.id || q.question || q.questionText || ""))
+      );
+      const newlyAdded = prev.filter(
+        (q) => !snapshotKeys.has(String(q.id || q.question || q.questionText || ""))
+      );
+      return [...snapshot, ...newlyAdded];
+    });
+    clearPaperResetUndo();
+    triggerNotification("success", "রিসেট করা প্রশ্নগুলো সফলভাবে ফিরিয়ে আনা হয়েছে!");
+  };
+
   const handleAutoFillQuestions = async () => {
     const needed = paperTargetCount - paperQuestions.length;
     if (needed <= 0) {
@@ -2940,6 +3058,12 @@ export default function AdminPage() {
 
     const existingPaper = editingPaperId ? examPapers.find(p => p.id === editingPaperId) : null;
     const nowIso = new Date().toISOString();
+    const savedFilterSubjects =
+      paperCategoryType === "prep_hub"
+        ? paperSearchSubjects.filter((s) => s && s !== "All")
+        : paperSearchSubjects.includes("All")
+        ? ["All"]
+        : paperSearchSubjects.filter((s) => s && s !== "All");
 
     const newPaper: ExamPaper = {
       id: editingPaperId || `exam-${Date.now()}`,
@@ -2961,10 +3085,12 @@ export default function AdminPage() {
       endDateTime: finalEndDT,
       status: finalStatus,
       questions: normalizedPaperQuestions,
+      filterSubjects: savedFilterSubjects,
       createdAt: existingPaper?.createdAt || nowIso,
       updatedAt: nowIso
     };
 
+    clearPaperResetUndo();
     const success = await saveExamPaperToDb(newPaper);
 
     if (success) {
@@ -2976,6 +3102,9 @@ export default function AdminPage() {
   };
 
   const handleEditExamPaper = async (paper: ExamPaper) => {
+    clearPaperResetUndo();
+    setPaperHasFetched(false);
+    setPaperAvailableQuestions([]);
     setEditingPaperId(paper.id);
     setPaperTitle(paper.title);
     const cleanedEditSub =
@@ -2983,19 +3112,24 @@ export default function AdminPage() {
         ? paper.subSubject.trim()
         : "";
 
+    let targetCategory: "our_course" | "prep_hub" | "pro_feature" | "weekly_model_test" = "our_course";
     if (paper.categoryType === "weekly_model_test") {
+      targetCategory = "weekly_model_test";
       setPaperCategoryType("weekly_model_test");
     } else if (paper.categoryType === "pro_feature") {
+      targetCategory = "pro_feature";
       setPaperCategoryType("pro_feature");
       const resolvedPro = resolveAdminCourseId("pro_feature", paper.course || "job_solution");
       setPaperProModule(resolvedPro);
       setPaperProSubSubject(resolveAdminSubOptionId("pro_feature", resolvedPro, cleanedEditSub));
     } else if (paper.categoryType === "prep_hub") {
+      targetCategory = "prep_hub";
       setPaperCategoryType("prep_hub");
       const resolvedPrep = resolveAdminCourseId("prep_hub", paper.course);
       setPaperPrepSubjectId(resolvedPrep);
       setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", resolvedPrep, cleanedEditSub));
     } else {
+      targetCategory = "our_course";
       setPaperCategoryType("our_course");
       const resolvedCourse = resolveAdminCourseId("our_course", paper.course);
       setPaperCourse(resolvedCourse);
@@ -3031,7 +3165,11 @@ export default function AdminPage() {
     if (Array.isArray(paper.questions) && paper.questions.length > 0) {
       setPaperTargetCount(paper.questionCount || paper.questions.length || 10);
       setPaperQuestions(paper.questions);
+      setPaperSearchSubjects(resolveFilterSubjectsForEdit(paper, targetCategory));
     } else {
+      if (Array.isArray(paper.filterSubjects)) {
+        setPaperSearchSubjects(resolveFilterSubjectsForEdit(paper, targetCategory));
+      }
       setPaperLoadingQuestions(true);
       setPaperQuestions([]);
       try {
@@ -3039,12 +3177,18 @@ export default function AdminPage() {
         if (fullPaper && Array.isArray(fullPaper.questions) && fullPaper.questions.length > 0) {
           setPaperQuestions(fullPaper.questions);
           setPaperTargetCount(fullPaper.questionCount || fullPaper.questions.length || 10);
+          setPaperSearchSubjects(resolveFilterSubjectsForEdit(fullPaper, targetCategory));
           paper.questions = fullPaper.questions;
+          if (Array.isArray(fullPaper.filterSubjects)) {
+            paper.filterSubjects = fullPaper.filterSubjects;
+          }
         } else {
           setPaperTargetCount(paper.questionCount || 10);
+          setPaperSearchSubjects(resolveFilterSubjectsForEdit(fullPaper || paper, targetCategory));
         }
       } catch (err) {
         console.error("Error loading exam paper questions for edit:", err);
+        setPaperSearchSubjects(resolveFilterSubjectsForEdit(paper, targetCategory));
       } finally {
         setPaperLoadingQuestions(false);
       }
@@ -6822,10 +6966,24 @@ export default function AdminPage() {
 
                   {/* Selected Questions List */}
                   <div className="space-y-3 pt-2">
-                    <h4 className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                      <Check className="w-4 h-4 text-emerald-600" />
-                      <span>৮. প্রশ্নপত্রে যুক্ত প্রশ্নসমূহ ({paperQuestions.length} টি):</span>
-                    </h4>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                        <Check className="w-4 h-4 text-emerald-600" />
+                        <span>৮. প্রশ্নপত্রে যুক্ত প্রশ্নসমূহ ({paperQuestions.length} টি):</span>
+                      </h4>
+
+                      {paperQuestions.length > 0 && !paperLoadingQuestions && (
+                        <button
+                          type="button"
+                          onClick={handleResetAllPaperQuestions}
+                          className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs active:scale-95"
+                          title="সব যুক্ত প্রশ্ন একসাথে মুছুন"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5 stroke-[2.4px]" />
+                          <span>রিসেট করুন</span>
+                        </button>
+                      )}
+                    </div>
 
                     {paperLoadingQuestions ? (
                       <div className="p-6 border-2 border-dashed border-purple-200 bg-purple-50/50 rounded-2xl text-center text-xs font-bold text-purple-700 flex items-center justify-center gap-2">
@@ -14146,6 +14304,57 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* 30-SECOND BOTTOM UNDO BAR FOR RESETTING PAPER QUESTIONS   */}
+        {/* ========================================================= */}
+        {paperResetUndo && activeTab === "exam_papers" && (
+          <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-[115] w-[calc(100%-1.5rem)] max-w-lg animate-fade-in">
+            <div className="bg-slate-900 text-white border border-slate-700/90 shadow-2xl rounded-2xl overflow-hidden">
+              <div className="px-4 py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0">
+                    <RotateCcw className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-black text-white truncate">
+                      {paperResetUndo.questions.length} টি যুক্ত প্রশ্ন মুছে ফেলা হয়েছে
+                    </p>
+                    <p className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5 mt-0.5">
+                      <Clock className="w-3 h-3 text-amber-400 shrink-0" />
+                      <span>ফিরিয়ে আনতে বাকি: <span className="text-amber-400 font-black">{paperResetUndoSeconds} সেকেন্ড</span></span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleUndoResetPaperQuestions}
+                    className="px-3.5 py-2 rounded-xl bg-[#FF6A00] hover:bg-orange-600 text-white font-black text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 stroke-[2.5px]" />
+                    <span>আনডু (Undo)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearPaperResetUndo}
+                    className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                    title="বন্ধ করুন"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+              <div className="h-1 w-full bg-slate-800">
+                <div
+                  className="h-full bg-[#FF6A00] transition-all duration-200"
+                  style={{ width: `${Math.min(100, Math.max(0, (paperResetUndoSeconds / 30) * 100))}%` }}
+                />
+              </div>
             </div>
           </div>
         )}

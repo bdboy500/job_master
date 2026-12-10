@@ -19,6 +19,7 @@ export interface ExamPaper {
   endDateTime?: string;   // YYYY-MM-DDTHH:mm
   status: "Live" | "Upcoming" | "Completed" | "Archive";
   questions: Question[];
+  filterSubjects?: string[];
   createdAt?: string;
   updatedAt?: string;
 }
@@ -647,6 +648,11 @@ export function parseRawExamPaper(item: any): ExamPaper {
     item.subSubject !== undefined ? item.subSubject : item.sub_subject;
   let hasExplicitSubSubject = rawSubSubject !== undefined && rawSubSubject !== null;
   let categoryTypeVal: string | undefined = item.categoryType || item.category_type;
+  let filterSubjectsVal: string[] | undefined = Array.isArray(item.filterSubjects)
+    ? item.filterSubjects
+    : Array.isArray(item.filter_subjects)
+    ? item.filter_subjects
+    : undefined;
   let rawExamDate = item.examDate || item.exam_date || "Today";
   
   // Extract encoded start & end datetime from exam_date tag if present
@@ -671,6 +677,7 @@ export function parseRawExamPaper(item: any): ExamPaper {
           hasExplicitSubSubject = true;
         }
         if (parsed.categoryType) categoryTypeVal = parsed.categoryType;
+        if (Array.isArray(parsed.filterSubjects)) filterSubjectsVal = parsed.filterSubjects;
         startDT = parsed.startDateTime || startDT;
         endDT = parsed.endDateTime || endDT;
         createdAt = parsed.createdAt || createdAt;
@@ -688,6 +695,7 @@ export function parseRawExamPaper(item: any): ExamPaper {
       hasExplicitSubSubject = true;
     }
     if (item.questions.categoryType) categoryTypeVal = item.questions.categoryType;
+    if (Array.isArray(item.questions.filterSubjects)) filterSubjectsVal = item.questions.filterSubjects;
     startDT = item.questions.startDateTime || startDT;
     endDT = item.questions.endDateTime || endDT;
     createdAt = item.questions.createdAt || createdAt;
@@ -717,6 +725,7 @@ export function parseRawExamPaper(item: any): ExamPaper {
     endDateTime: endDT,
     status: item.status || "",
     questions: questionsArr,
+    ...(Array.isArray(filterSubjectsVal) ? { filterSubjects: filterSubjectsVal } : {}),
     createdAt: createdAt || new Date().toISOString(),
     updatedAt: updatedAt || createdAt || new Date().toISOString()
   };
@@ -867,6 +876,9 @@ export async function saveExamPaperToDb(paper: ExamPaper): Promise<boolean> {
         questions: normalizedPaper.questions || [],
         subSubject: normalizedSub,
         categoryType: normalizedPaper.categoryType,
+        ...(Array.isArray(normalizedPaper.filterSubjects)
+          ? { filterSubjects: normalizedPaper.filterSubjects }
+          : {}),
         startDateTime: normalizedPaper.startDateTime,
         endDateTime: normalizedPaper.endDateTime,
         createdAt: normalizedPaper.createdAt,
