@@ -269,6 +269,31 @@ function toDateTimeLocalInput(dateInput?: string | Date | null, fallback?: strin
   }
 }
 
+function formatQuestionShortDateDdMmYy(rawDate?: string | Date | null): string | null {
+  if (!rawDate) return null;
+  const ts = rawDate instanceof Date ? rawDate.getTime() : Date.parse(String(rawDate));
+  if (!Number.isFinite(ts)) return null;
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Dhaka",
+      day: "2-digit",
+      month: "2-digit",
+      year: "2-digit",
+    }).formatToParts(new Date(ts));
+    const d = parts.find((p) => p.type === "day")?.value;
+    const m = parts.find((p) => p.type === "month")?.value;
+    const y = parts.find((p) => p.type === "year")?.value;
+    if (d && m && y) return `${d}-${m}-${y}`;
+  } catch {
+    // Fallback below
+  }
+  const dt = new Date(ts);
+  const dd = String(dt.getDate()).padStart(2, "0");
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const yy = String(dt.getFullYear()).slice(-2);
+  return `${dd}-${mm}-${yy}`;
+}
+
 function normalizeQuestion(q: any): Question {
   if (!q) {
     return {
@@ -4223,7 +4248,8 @@ export default function AdminPage() {
         questionText: newQuestionText.trim(),
         options: [...newOptions],
         correctOptionIndex: correctOptionIdx,
-        explanation: newExplanation.trim() || null
+        explanation: newExplanation.trim() || null,
+        created_at: new Date().toISOString()
       };
       const updated = [fallbackQuestion, ...questions];
       setQuestions(updated);
@@ -6097,13 +6123,14 @@ export default function AdminPage() {
 
                         const correctIdxVal = q.correctOptionIndex !== undefined ? q.correctOptionIndex : (q.correct_option_index !== undefined ? q.correct_option_index : (q.correctIndex !== undefined ? q.correctIndex : 0));
                         const correctIdx = Number(correctIdxVal);
+                        const addedDateLabel = formatQuestionShortDateDdMmYy((q as any).created_at || (q as any).createdAt);
 
                         return (
                           <div key={idVal} className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs relative space-y-3">
                             
-                            {/* Header Row: Subject Badge + Edit Icon on Top Right */}
-                            <div className="flex items-start justify-between gap-2 pr-12">
-                              <div className="flex items-center gap-1.5 flex-wrap">
+                            {/* Header Row: Subject Badge + Date (dd-mm-yy) & Edit Button on Top Right */}
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                                 <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-md">
                                   {typeof idVal === "number" ? `#${idVal}` : `#${String(idVal).slice(0, 6)}`}
                                 </span>
@@ -6111,17 +6138,26 @@ export default function AdminPage() {
                                   {isQuestionBankSubject(subjectLabel) ? "আউটডেটেড" : subjectLabel}
                                 </span>
                               </div>
-                            </div>
 
-                            {/* Top Right Edit Button */}
-                            <button
-                              onClick={() => handleEditClick(q)}
-                              className="absolute top-4 right-4 p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-all active:scale-90 cursor-pointer shadow-2xs flex items-center gap-1 text-xs font-extrabold"
-                              title="Edit Question"
-                            >
-                              <Pencil className="w-4 h-4 text-slate-600" />
-                              <span className="hidden sm:inline">এডিট</span>
-                            </button>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {addedDateLabel && (
+                                  <span
+                                    className="text-[10px] sm:text-[11px] font-mono font-bold text-slate-500 bg-slate-50 border border-slate-200/80 px-2 py-1 rounded-lg whitespace-nowrap"
+                                    title="যুক্ত হওয়ার তারিখ (dd-mm-yy)"
+                                  >
+                                    {addedDateLabel}
+                                  </span>
+                                )}
+                                <button
+                                  onClick={() => handleEditClick(q)}
+                                  className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-all active:scale-90 cursor-pointer shadow-2xs flex items-center gap-1 text-xs font-extrabold"
+                                  title="Edit Question"
+                                >
+                                  <Pencil className="w-4 h-4 text-slate-600" />
+                                  <span className="hidden sm:inline">এডিট</span>
+                                </button>
+                              </div>
+                            </div>
 
                             {/* 1. Question Text */}
                             <div className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug pt-0.5 pr-2">
