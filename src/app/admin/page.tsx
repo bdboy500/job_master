@@ -1392,7 +1392,7 @@ export default function AdminPage() {
   const [totalQuestionsCount, setTotalQuestionsCount] = useState<number>(0);
   
   // Smart SWR Cache for Subject-wise Question Counts (Zero unnecessary egress)
-  const SUBJECT_COUNTS_CACHE_KEY = "job_master_subject_counts_v1";
+  const SUBJECT_COUNTS_CACHE_KEY = "job_master_subject_counts_v2";
   const SUBJECT_COUNTS_TTL = 10 * 60 * 1000; // 10 minutes cache TTL
 
   const [subjectWiseCounts, setSubjectWiseCounts] = useState<Record<string, number>>(() => {
@@ -1402,7 +1402,7 @@ export default function AdminPage() {
     });
     if (typeof window !== "undefined") {
       try {
-        const cached = localStorage.getItem("job_master_subject_counts_v1");
+        const cached = localStorage.getItem(SUBJECT_COUNTS_CACHE_KEY);
         if (cached) {
           const parsed = JSON.parse(cached);
           if (parsed && parsed.counts) {
@@ -1421,7 +1421,7 @@ export default function AdminPage() {
   const [subjectCountsLastUpdated, setSubjectCountsLastUpdated] = useState<number | null>(() => {
     if (typeof window !== "undefined") {
       try {
-        const cached = localStorage.getItem("job_master_subject_counts_v1");
+        const cached = localStorage.getItem(SUBJECT_COUNTS_CACHE_KEY);
         if (cached) {
           const parsed = JSON.parse(cached);
           if (parsed && parsed.timestamp) return parsed.timestamp;
@@ -3838,32 +3838,61 @@ export default function AdminPage() {
       try {
         const supabase = getSupabase();
         if (supabase) {
-          // Query only the indexed subject column to strictly minimize payload and egress
-          const { data, error } = await supabase
-            .from("questions")
-            .select("subjectName");
+          // Paginate in 1,000-row chunks because PostgREST caps unpaginated selects at 1,000 rows
+          const pageSize = 1000;
+          const maxPages = 100;
+          const allRows: { subjectName?: string | null; subject_name?: string | null }[] = [];
+          let fetchError: any = null;
 
-          if (!error && data) {
+          for (let page = 0; page < maxPages; page++) {
+            const from = page * pageSize;
+            const to = from + pageSize - 1;
+            const { data: batch, error } = await supabase
+              .from("questions")
+              .select("subjectName")
+              .order("id", { ascending: true })
+              .range(from, to);
+
+            if (error) {
+              fetchError = error;
+              break;
+            }
+            if (!batch || batch.length === 0) break;
+
+            allRows.push(...batch);
+            if (batch.length < pageSize) break;
+          }
+
+          if (!fetchError) {
             const counts: Record<string, number> = {};
             ALL_ADMIN_MCQ_SUBJECTS.forEach((sub) => {
               counts[sub] = 0;
             });
 
-            data.forEach((row: any) => {
+            const normalizeSubject = (val: string) =>
+              val.replace(/\s+/g, " ").replace(/\s+\)/g, ")").trim().toLowerCase();
+
+            allRows.forEach((row: any) => {
               const rawSub = (row.subjectName || row.subject_name || "Other").trim();
+              const normalizedRaw = normalizeSubject(rawSub);
               const matched = isQuestionBankSubject(rawSub)
                 ? QUESTION_BANK_SUBJECT
-                : ALL_ADMIN_MCQ_SUBJECTS.find(s => s.trim().toLowerCase() === rawSub.toLowerCase());
+                : ALL_ADMIN_MCQ_SUBJECTS.find(
+                    (s) =>
+                      s.trim().toLowerCase() === rawSub.toLowerCase() ||
+                      normalizeSubject(s) === normalizedRaw
+                  );
               const key = matched || rawSub;
               counts[key] = (counts[key] || 0) + 1;
             });
 
-            const total = data.length;
-            const cacheData = { counts, total, timestamp: Date.now() };
+            const total = allRows.length;
+            const updatedAt = Date.now();
+            const cacheData = { counts, total, timestamp: updatedAt };
 
             subjectCountsCacheRef.current = cacheData;
             setSubjectWiseCounts(counts);
-            setSubjectCountsLastUpdated(Date.now());
+            setSubjectCountsLastUpdated(updatedAt);
             if (totalQuestionsCount === 0 && total > 0) {
               setTotalQuestionsCount(total);
             }
