@@ -273,25 +273,42 @@ function formatQuestionShortDateDdMmYy(rawDate?: string | Date | null): string |
   if (!rawDate) return null;
   const ts = rawDate instanceof Date ? rawDate.getTime() : Date.parse(String(rawDate));
   if (!Number.isFinite(ts)) return null;
+  const dateObj = new Date(ts);
   try {
-    const parts = new Intl.DateTimeFormat("en-GB", {
+    const dateParts = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Dhaka",
       day: "2-digit",
       month: "2-digit",
       year: "2-digit",
-    }).formatToParts(new Date(ts));
-    const d = parts.find((p) => p.type === "day")?.value;
-    const m = parts.find((p) => p.type === "month")?.value;
-    const y = parts.find((p) => p.type === "year")?.value;
-    if (d && m && y) return `${d}-${m}-${y}`;
+    }).formatToParts(dateObj);
+    const dd = dateParts.find((p) => p.type === "day")?.value;
+    const mm = dateParts.find((p) => p.type === "month")?.value;
+    const yy = dateParts.find((p) => p.type === "year")?.value;
+
+    const timeParts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Dhaka",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).formatToParts(dateObj);
+    const hh = timeParts.find((p) => p.type === "hour")?.value;
+    const min = timeParts.find((p) => p.type === "minute")?.value;
+    const dayPeriod = (timeParts.find((p) => p.type === "dayPeriod")?.value || "").toUpperCase();
+
+    if (dd && mm && yy && hh && min && dayPeriod) {
+      return `সময়ঃ ${hh}:${min} ${dayPeriod}, তারিখ : ${dd}/${mm}/${yy}`;
+    }
   } catch {
     // Fallback below
   }
-  const dt = new Date(ts);
-  const dd = String(dt.getDate()).padStart(2, "0");
-  const mm = String(dt.getMonth() + 1).padStart(2, "0");
-  const yy = String(dt.getFullYear()).slice(-2);
-  return `${dd}-${mm}-${yy}`;
+  const hours24 = dateObj.getHours();
+  const period = hours24 >= 12 ? "PM" : "AM";
+  const hours12 = String(hours24 % 12 || 12).padStart(2, "0");
+  const mins = String(dateObj.getMinutes()).padStart(2, "0");
+  const dd = String(dateObj.getDate()).padStart(2, "0");
+  const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const yy = String(dateObj.getFullYear()).slice(-2);
+  return `সময়ঃ ${hours12}:${mins} ${period}, তারিখ : ${dd}/${mm}/${yy}`;
 }
 
 function normalizeQuestion(q: any): Question {
@@ -6128,8 +6145,8 @@ export default function AdminPage() {
                         return (
                           <div key={idVal} className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs relative space-y-3">
                             
-                            {/* Header Row: Subject Badge + Date (dd-mm-yy) & Edit Button on Top Right */}
-                            <div className="flex items-start justify-between gap-2">
+                            {/* Header Row: Subject Badge + Time/Date & Edit Button on Top Right */}
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                                 <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-md">
                                   {typeof idVal === "number" ? `#${idVal}` : `#${String(idVal).slice(0, 6)}`}
@@ -6139,18 +6156,18 @@ export default function AdminPage() {
                                 </span>
                               </div>
 
-                              <div className="flex items-center gap-1.5 shrink-0">
+                              <div className="flex items-center gap-1.5 ml-auto max-w-full">
                                 {addedDateLabel && (
                                   <span
-                                    className="text-[10px] sm:text-[11px] font-mono font-bold text-slate-500 bg-slate-50 border border-slate-200/80 px-2 py-1 rounded-lg whitespace-nowrap"
-                                    title="যুক্ত হওয়ার তারিখ (dd-mm-yy)"
+                                    className="text-[10px] sm:text-[11px] font-bold text-slate-600 bg-slate-50 border border-slate-200/80 px-2.5 py-1 rounded-lg leading-tight"
+                                    title="প্রশ্ন এডের সময় ও তারিখ"
                                   >
                                     {addedDateLabel}
                                   </span>
                                 )}
                                 <button
                                   onClick={() => handleEditClick(q)}
-                                  className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-all active:scale-90 cursor-pointer shadow-2xs flex items-center gap-1 text-xs font-extrabold"
+                                  className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-all active:scale-90 cursor-pointer shadow-2xs flex items-center gap-1 text-xs font-extrabold shrink-0"
                                   title="Edit Question"
                                 >
                                   <Pencil className="w-4 h-4 text-slate-600" />
