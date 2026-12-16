@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { X, Clock, HelpCircle, CheckCircle2, AlertTriangle, ShieldCheck, WifiOff, Send, LogOut } from "lucide-react";
 import { ExamPaper, getExamStatus } from "../lib/exams";
 import MathRenderer from "./MathRenderer";
+import QuestionMedia from "./QuestionMedia";
 import { useExamExitProtection } from "../hooks/useBackButton";
 import { triggerAndroidInterstitialAd } from "../lib/android_bridge";
 
@@ -227,8 +228,9 @@ export default function ExamStartModal({
                 <span className="w-7 h-7 rounded-xl bg-orange-100 text-[#FF6A00] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                   {currentQuestionIndex + 1}
                 </span>
-                <div className="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">
+                <div className="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed flex-1 min-w-0">
                   <MathRenderer content={(currentQ as any).questionText || currentQ.question || "প্রশ্ন পাওয়া যায়নি"} />
+                  <QuestionMedia media={(currentQ as any).questionImage || (currentQ as any).question_image} variant="question" />
                 </div>
               </div>
 
@@ -236,6 +238,7 @@ export default function ExamStartModal({
               <div className="grid grid-cols-1 gap-2.5 pt-2">
                 {currentQ.options?.map((opt: string, oIdx: number) => {
                   const isSelected = userAnswers[currentQuestionIndex] === oIdx;
+                  const optImg = (currentQ as any).optionImages?.[oIdx] || (currentQ as any).option_images?.[oIdx];
                   return (
                     <button
                       key={oIdx}
@@ -246,15 +249,18 @@ export default function ExamStartModal({
                           : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className={`w-6 h-6 rounded-lg text-[11px] font-bold flex items-center justify-center ${
+                      <div className="flex items-start gap-3 flex-1 min-w-0">
+                        <span className={`w-6 h-6 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${
                           isSelected ? "bg-[#FF6A00] text-white" : "bg-slate-200 text-slate-600"
                         }`}>
                           {String.fromCharCode(65 + oIdx)}
                         </span>
-                        <span>{opt}</span>
+                        <div className="flex-1 min-w-0">
+                          {opt && opt.trim() !== "" && <MathRenderer content={opt} />}
+                          <QuestionMedia media={optImg} variant="option" alt={`অপশন ${String.fromCharCode(65 + oIdx)}`} />
+                        </div>
                       </div>
-                      {isSelected && <CheckCircle2 className="w-4 h-4 text-[#FF6A00]" />}
+                      {isSelected && <CheckCircle2 className="w-4 h-4 text-[#FF6A00] shrink-0" />}
                     </button>
                   );
                 })}

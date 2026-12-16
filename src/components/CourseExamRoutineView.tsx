@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { ExamPaper, getExamStatus, fetchExamPaperById, toBanglaDigits } from "../lib/exams";
 import MathRenderer from "./MathRenderer";
+import QuestionMedia from "./QuestionMedia";
 import { triggerAndroidInterstitialAd } from "../lib/android_bridge";
 
 interface CourseExamRoutineViewProps {
@@ -824,10 +825,11 @@ export default function CourseExamRoutineView({
                           <span className="w-6 h-6 rounded-full bg-[#FF6A00] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                             {qIdx + 1}
                           </span>
-                          <div className="flex-1 space-y-1">
+                          <div className="flex-1 space-y-1 min-w-0">
                             <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-snug">
                               <MathRenderer content={qText} />
                             </h4>
+                            <QuestionMedia media={q.questionImage || q.question_image} variant="question" />
                             {qSub && (
                               <span className="inline-block text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.2 rounded-md">
                                 {qSub}
@@ -871,8 +873,9 @@ export default function CourseExamRoutineView({
                                   }`}>
                                     {String.fromCharCode(65 + optIdx)}
                                   </span>
-                                  <span className="break-words leading-tight">
-                                    <MathRenderer content={optText} />
+                                  <span className="break-words leading-tight flex-1 min-w-0">
+                                    {optText && optText.trim() !== "" && <MathRenderer content={optText} />}
+                                    <QuestionMedia media={q.optionImages?.[optIdx] || q.option_images?.[optIdx]} variant="option" alt={`অপশন ${String.fromCharCode(65 + optIdx)}`} />
                                   </span>
                                 </span>
 
@@ -933,9 +936,10 @@ export default function CourseExamRoutineView({
                           {isAnswerRevealed && (
                             <div className="p-2.5 sm:p-3 bg-emerald-50/90 border border-emerald-200/90 rounded-2xl text-xs text-emerald-950 animate-fade-in text-left flex items-start gap-2">
                               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                              <div className="font-extrabold text-emerald-800 leading-snug">
+                              <div className="font-extrabold text-emerald-800 leading-snug flex-1 min-w-0">
                                 সঠিক উত্তর: {String.fromCharCode(65 + correctIdx)}.{" "}
-                                <MathRenderer content={optionsList[correctIdx] || ""} />
+                                {optionsList[correctIdx] && <MathRenderer content={optionsList[correctIdx] || ""} />}
+                                <QuestionMedia media={q.optionImages?.[correctIdx] || q.option_images?.[correctIdx]} variant="option" />
                               </div>
                             </div>
                           )}
@@ -946,9 +950,10 @@ export default function CourseExamRoutineView({
                               <span className="font-black text-amber-800 block text-[11px] uppercase tracking-wide">
                                 💡 ব্যাখ্যা:
                               </span>
-                              {explanation ? (
+                              {explanation || q.explanationImage || q.explanation_image ? (
                                 <div className="text-slate-700 leading-relaxed text-[11.5px] font-medium">
-                                  <MathRenderer content={explanation} />
+                                  {explanation && <MathRenderer content={explanation} />}
+                                  <QuestionMedia media={q.explanationImage || q.explanation_image} variant="explanation" alt="ব্যাখ্যার চিত্র" />
                                 </div>
                               ) : (
                                 <p className="text-slate-500 italic text-[11px]">

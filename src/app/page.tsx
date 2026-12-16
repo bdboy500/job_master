@@ -3,6 +3,14 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import MathRenderer from "@/src/components/MathRenderer";
+import QuestionMedia from "@/src/components/QuestionMedia";
+import {
+  QUESTIONS_SELECT_FULL,
+  QUESTIONS_SELECT_BASE,
+  isMissingMediaColumnError,
+  extractQuestionMediaFields,
+  hasAnyOptionImages,
+} from "@/src/lib/question_media";
 import { submitLiveQuizScore } from "@/src/lib/leaderboard";
 import { 
   Play, 
@@ -2625,22 +2633,30 @@ export default function Home() {
         const supabase = getSupabase();
         if (!supabase) return QUIZ_QUESTIONS;
 
-        let query = supabase
-          .from("questions")
-          .select("id, subjectName, questionText, options, correctOptionIndex, explanation, created_at")
-          .not("subjectName", "ilike", "%আউটডেটেড%")
-          .not("subjectName", "ilike", "%outdated%")
-          .not("subjectName", "ilike", "%question bank%")
-          .not("subjectName", "ilike", "%question_bank%")
-          .not("subjectName", "ilike", "%প্রশ্ন ব্যাংক%")
-          .not("subjectName", "ilike", "%প্রশ্নব্যাংক%")
-          .limit(30);
+        const buildQuestionsQuery = (cols: string) => {
+          let q = supabase
+            .from("questions")
+            .select(cols)
+            .not("subjectName", "ilike", "%আউটডেটেড%")
+            .not("subjectName", "ilike", "%outdated%")
+            .not("subjectName", "ilike", "%question bank%")
+            .not("subjectName", "ilike", "%question_bank%")
+            .not("subjectName", "ilike", "%প্রশ্ন ব্যাংক%")
+            .not("subjectName", "ilike", "%প্রশ্নব্যাংক%")
+            .limit(30);
 
-        if (subjectKey !== "all" && subjectKey.trim() !== "") {
-          query = query.ilike("subjectName", `%${subjectKey}%`);
+          if (subjectKey !== "all" && subjectKey.trim() !== "") {
+            q = q.ilike("subjectName", `%${subjectKey}%`);
+          }
+          return q;
+        };
+
+        let { data, error: sbError } = await buildQuestionsQuery(QUESTIONS_SELECT_FULL);
+        if (sbError && isMissingMediaColumnError(sbError)) {
+          const fallbackRes = await buildQuestionsQuery(QUESTIONS_SELECT_BASE);
+          data = fallbackRes.data as any;
+          sbError = fallbackRes.error;
         }
-
-        const { data, error: sbError } = await query;
         if (sbError || !data || data.length === 0) {
           if (typeof window !== "undefined") {
             const localStored = localStorage.getItem(`jobmaster_questions_local_${subjectKey}`);
@@ -2683,12 +2699,18 @@ export default function Home() {
             let correctIndex = Number(q.correctIndex ?? q.correct_index ?? q.correctOptionIndex ?? q.correct_option_index ?? 0);
             if (isNaN(correctIndex) || correctIndex < 0 || correctIndex >= options.length) correctIndex = 0;
 
+            const media = extractQuestionMediaFields(q, options.length);
+
             return {
               id: Number(q.id) || Date.now(),
               question: questionText,
               options,
               correctIndex,
-              subject: q.subject || q.subjectName || q.subject_name
+              subject: q.subject || q.subjectName || q.subject_name,
+              explanation: q.explanation || "",
+              ...(media.questionImage ? { questionImage: media.questionImage } : {}),
+              ...(hasAnyOptionImages(media.optionImages) ? { optionImages: media.optionImages } : {}),
+              ...(media.explanationImage ? { explanationImage: media.explanationImage } : {}),
             };
           })
           .filter((q) => !isQuestionBankSubject(q.subject));
@@ -2769,23 +2791,27 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [currentScreen, quizStarted, loading, isSubmitted, isTimedOut, currentQuestionIndex, isCompleted, showQuitConfirmModal, soundEnabled, isAndroidAdPlaying, isPageHidden]);
 
-  // Helper function to shuffle options for any question
+  // Helper function to shuffle options (preserving optionImages correspondence)
   const shuffleQuestionOptions = (q: Question): Question => {
     if (!q.options || q.options.length === 0) return q;
-    const originalOptions = [...q.options];
-    const correctOptionText = originalOptions[q.correctIndex] ?? originalOptions[0];
+    const hasOptImgs = hasAnyOptionImages(q.optionImages);
+    const items = q.options.map((text, origIdx) => ({
+      text,
+      img: hasOptImgs ? (q.optionImages?.[origIdx] ?? null) : null,
+      origIdx,
+    }));
 
-    const shuffledOptions = [...originalOptions];
-    for (let i = shuffledOptions.length - 1; i > 0; i--) {
+    for (let i = items.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+      [items[i], items[j]] = [items[j], items[i]];
     }
 
-    const newCorrectIndex = shuffledOptions.indexOf(correctOptionText);
+    const newCorrectIndex = items.findIndex((item) => item.origIdx === q.correctIndex);
 
     return {
       ...q,
-      options: shuffledOptions,
+      options: items.map((item) => item.text),
+      ...(hasOptImgs ? { optionImages: items.map((item) => item.img) } : {}),
       correctIndex: newCorrectIndex >= 0 ? newCorrectIndex : 0
     };
   };
@@ -5343,10 +5369,13 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {/* Question Text */}
-                  <h4 className="font-black text-base sm:text-lg text-black leading-snug text-left pt-0.5">
-                    <MathRenderer content={(currentQuestion as any).questionText || currentQuestion.question || (currentQuestion as any).title || "Untitled Question"} />
-                  </h4>
+                  {/* Question Text & Diagram */}
+                  <div className="text-left pt-0.5 space-y-2">
+                    <h4 className="font-black text-base sm:text-lg text-black leading-snug text-left">
+                      <MathRenderer content={(currentQuestion as any).questionText || currentQuestion.question || (currentQuestion as any).title || "Untitled Question"} />
+                    </h4>
+                    <QuestionMedia media={(currentQuestion as any).questionImage || (currentQuestion as any).question_image} variant="question" />
+                  </div>
 
                   {/* Options List */}
                   <div className="space-y-2.5 sm:space-y-3 pt-1">
@@ -5405,13 +5434,18 @@ export default function Home() {
                             !isSubmitted ? "cursor-pointer active:scale-[0.99]" : "cursor-default"
                           }`}
                         >
-                          <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <span className={`w-7 h-7 rounded-xl flex items-center justify-center font-black text-xs shrink-0 transition-colors ${prefixStyle}`}>
+                          <div className="flex items-start gap-3 min-w-0 flex-1">
+                            <span className={`w-7 h-7 rounded-xl flex items-center justify-center font-black text-xs shrink-0 mt-0.5 transition-colors ${prefixStyle}`}>
                               {prefixLetters[index] || String.fromCharCode(65 + index)}
                             </span>
-                            <span className="leading-normal flex-1 font-bold text-black text-sm sm:text-base">
-                              <MathRenderer content={option} />
-                            </span>
+                            <div className="leading-normal flex-1 font-bold text-black text-sm sm:text-base min-w-0">
+                              {option && option.trim() !== "" && <MathRenderer content={option} />}
+                              <QuestionMedia
+                                media={(currentQuestion as any).optionImages?.[index] || (currentQuestion as any).option_images?.[index]}
+                                variant="option"
+                                alt={`অপশন ${prefixLetters[index] || String.fromCharCode(65 + index)}`}
+                              />
+                            </div>
                           </div>
                           {rightIndicator}
                         </button>
@@ -8468,26 +8502,32 @@ export default function Home() {
                         {matchedQuestions.slice(0, 10).map((q, idx) => (
                           <div key={idx} className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-2.5">
                             <div className="flex items-start justify-between gap-2">
-                              <h5 className="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
-                                <span className="font-black text-[#FF6A00] mr-1.5">{idx + 1}.</span>
-                                <MathRenderer content={q.question} />
-                              </h5>
+                              <div className="flex-1 min-w-0">
+                                <h5 className="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+                                  <span className="font-black text-[#FF6A00] mr-1.5">{idx + 1}.</span>
+                                  <MathRenderer content={q.question} />
+                                </h5>
+                                <QuestionMedia media={(q as any).questionImage || (q as any).question_image} variant="question" />
+                              </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-2 text-xs">
                               {q.options.map((opt, oIdx) => (
                                 <div 
                                   key={oIdx} 
-                                  className={`p-2 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 ${
+                                  className={`p-2 rounded-xl border text-[11px] font-semibold flex items-start gap-1.5 ${
                                     oIdx === q.correctIndex 
                                       ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-extrabold" 
                                       : "bg-slate-50 border-slate-100 text-slate-600"
                                   }`}
                                 >
-                                  <span className="w-4 h-4 rounded-full bg-slate-200/80 text-[9px] flex items-center justify-center font-bold text-slate-600 shrink-0">
+                                  <span className="w-4 h-4 rounded-full bg-slate-200/80 text-[9px] flex items-center justify-center font-bold text-slate-600 shrink-0 mt-0.5">
                                     {String.fromCharCode(2453 + oIdx)}
                                   </span>
-                                  <MathRenderer content={opt} />
+                                  <div className="flex-1 min-w-0">
+                                    {opt && opt.trim() !== "" && <MathRenderer content={opt} />}
+                                    <QuestionMedia media={(q as any).optionImages?.[oIdx] || (q as any).option_images?.[oIdx]} variant="option" />
+                                  </div>
                                 </div>
                               ))}
                             </div>
@@ -9803,10 +9843,13 @@ export default function Home() {
                       <div key={idx} className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
                         {/* Question header */}
                         <div className="flex items-start justify-between gap-3">
-                          <h3 className="text-sm sm:text-base font-black text-slate-800 leading-relaxed flex items-start gap-1.5">
-                            <span className="text-[#FF6A00] shrink-0">{idx + 1})</span>
-                            <span><MathRenderer content={qText} /></span>
-                          </h3>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-sm sm:text-base font-black text-slate-800 leading-relaxed flex items-start gap-1.5">
+                              <span className="text-[#FF6A00] shrink-0">{idx + 1})</span>
+                              <span className="min-w-0 flex-1"><MathRenderer content={qText} /></span>
+                            </h3>
+                            <QuestionMedia media={(q as any).questionImage || (q as any).question_image} variant="question" />
+                          </div>
                           {qSubject && (
                             <span className="text-[9px] font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md shrink-0">
                               {qSubject}
@@ -9819,23 +9862,27 @@ export default function Home() {
                           {(q.options || []).map((opt, optIdx) => {
                             const isCorrect = optIdx === correctIdx;
                             const showAsCorrect = isAnswerRevealed && isCorrect;
+                            const optImg = (q as any).optionImages?.[optIdx] || (q as any).option_images?.[optIdx];
 
                             return (
                               <div 
-                                key={optIdx}
-                                className={`p-2.5 rounded-xl border text-sm font-bold transition-all flex items-center gap-2.5 ${
+                                key={optIdx} 
+                                className={`p-2.5 rounded-xl border text-sm font-bold transition-all flex items-start gap-2.5 ${
                                   showAsCorrect 
                                     ? "bg-emerald-50 border-emerald-300 text-emerald-900 font-extrabold" 
                                     : "bg-slate-50 border-slate-200/80 text-slate-700"
                                 }`}
                               >
-                                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+                                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 mt-0.5 ${
                                   showAsCorrect ? "bg-emerald-600 text-white" : "bg-white border border-slate-300 text-slate-600"
                                 }`}>
                                   {optionLetters[optIdx] || optIdx + 1}
                                 </span>
-                                <span className="leading-tight"><MathRenderer content={opt} /></span>
-                                {showAsCorrect && <Check className="w-4 h-4 text-emerald-600 ml-auto shrink-0" />}
+                                <span className="leading-tight flex-1 min-w-0">
+                                  {opt && opt.trim() !== "" && <MathRenderer content={opt} />}
+                                  <QuestionMedia media={optImg} variant="option" alt={`অপশন ${optionLetters[optIdx] || optIdx + 1}`} />
+                                </span>
+                                {showAsCorrect && <Check className="w-4 h-4 text-emerald-600 ml-auto shrink-0 mt-0.5" />}
                               </div>
                             );
                           })}
@@ -9899,12 +9946,13 @@ export default function Home() {
                         {/* Correct Answer Box (Only when "উত্তর দেখুন" is active) */}
                         {isAnswerRevealed && (
                           <div className="p-3 bg-emerald-50/80 border border-emerald-200 rounded-xl text-xs text-emerald-950 font-bold space-y-1 animate-fade-in">
-                            <div className="font-extrabold text-emerald-800 flex items-center gap-1.5">
-                              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                              <span>
+                            <div className="font-extrabold text-emerald-800 flex items-start gap-1.5">
+                              <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                              <div className="flex-1 min-w-0">
                                 সঠিক উত্তর: {optionLetters[correctIdx] || correctIdx + 1}.{" "}
-                                <MathRenderer content={(q.options && q.options[correctIdx]) || ""} />
-                              </span>
+                                {q.options?.[correctIdx] && <MathRenderer content={q.options[correctIdx] || ""} />}
+                                <QuestionMedia media={(q as any).optionImages?.[correctIdx] || (q as any).option_images?.[correctIdx]} variant="option" />
+                              </div>
                             </div>
                           </div>
                         )}
@@ -9913,8 +9961,11 @@ export default function Home() {
                         {isExpRevealed && (
                           <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-xl text-xs text-amber-950 font-semibold space-y-1 animate-fade-in">
                             <div className="font-extrabold text-amber-800">{"\uD83D\uDCCC"} ব্যাখ্যা ও রেফারেন্স:</div>
-                            {q.explanation ? (
-                              <MathRenderer content={q.explanation} />
+                            {q.explanation || (q as any).explanationImage || (q as any).explanation_image ? (
+                              <div>
+                                {q.explanation && <MathRenderer content={q.explanation} />}
+                                <QuestionMedia media={(q as any).explanationImage || (q as any).explanation_image} variant="explanation" alt="ব্যাখ্যার চিত্র" />
+                              </div>
                             ) : (
                               <p className="text-slate-500 italic text-[11px]">
                                 এই প্রশ্নের জন্য কোনো অতিরিক্ত ব্যাখ্যা সংরক্ষিত নেই।
@@ -9996,10 +10047,13 @@ export default function Home() {
                   <div key={qIdx} className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3 text-left">
                     {/* Real Question Text with Answered / Not Answered status on top-right */}
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-sm sm:text-base font-black text-slate-800 leading-relaxed flex items-start gap-1.5 flex-1 min-w-0">
-                        <span className="text-[#FF6A00] shrink-0 font-extrabold">{qIdx + 1}.</span>
-                        <span className="min-w-0 flex-1 break-words"><MathRenderer content={q.question} /></span>
-                      </h3>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-sm sm:text-base font-black text-slate-800 leading-relaxed flex items-start gap-1.5">
+                          <span className="text-[#FF6A00] shrink-0 font-extrabold">{qIdx + 1}.</span>
+                          <span className="min-w-0 flex-1 break-words"><MathRenderer content={q.question} /></span>
+                        </h3>
+                        <QuestionMedia media={(q as any).questionImage || (q as any).question_image} variant="question" />
+                      </div>
 
                       <div className="shrink-0 pt-0.5">
                         {selectedOpt !== undefined ? (
@@ -10020,23 +10074,27 @@ export default function Home() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {q.options.map((opt, oIdx) => {
                         const isChoiceSelected = selectedOpt === oIdx;
+                        const optImg = (q as any).optionImages?.[oIdx] || (q as any).option_images?.[oIdx];
 
                         return (
                           <div
                             key={oIdx}
                             onClick={() => handleOptionSelectExam(qIdx, oIdx)}
-                            className={`p-3 rounded-xl border text-sm font-bold transition-all cursor-pointer flex items-center gap-2.5 ${
+                            className={`p-3 rounded-xl border text-sm font-bold transition-all cursor-pointer flex items-start gap-2.5 ${
                               isChoiceSelected
                                 ? "bg-sky-100 border-2 border-sky-400 text-sky-950 font-black shadow-2xs"
                                 : "bg-slate-50 border-slate-200/80 text-slate-700 hover:bg-slate-100"
                             }`}
                           >
-                            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+                            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 mt-0.5 ${
                               isChoiceSelected ? "bg-sky-500 text-white" : "bg-white border border-slate-300 text-slate-600"
                             }`}>
                               {optionLetters[oIdx] || oIdx + 1}
                             </span>
-                            <span className="leading-tight"><MathRenderer content={opt} /></span>
+                            <span className="leading-tight flex-1 min-w-0">
+                              {opt && opt.trim() !== "" && <MathRenderer content={opt} />}
+                              <QuestionMedia media={optImg} variant="option" alt={`অপশন ${optionLetters[oIdx] || oIdx + 1}`} />
+                            </span>
                           </div>
                         );
                       })}
@@ -10602,10 +10660,13 @@ export default function Home() {
                       >
                         {/* Header with question & status pill */}
                         <div className="flex items-start justify-between gap-3">
-                          <h4 className="text-sm sm:text-base font-black text-slate-800 leading-relaxed flex items-start gap-1.5">
-                            <span className="text-[#FF6A00] shrink-0">{qIdx + 1})</span>
-                            <span><MathRenderer content={q.question} /></span>
-                          </h4>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-sm sm:text-base font-black text-slate-800 leading-relaxed flex items-start gap-1.5">
+                              <span className="text-[#FF6A00] shrink-0">{qIdx + 1})</span>
+                              <span className="min-w-0 flex-1"><MathRenderer content={q.question} /></span>
+                            </h4>
+                            <QuestionMedia media={(q as any).questionImage || (q as any).question_image} variant="question" />
+                          </div>
 
                           {/* Status Badge */}
                           {isCorrect && (
@@ -10633,6 +10694,7 @@ export default function Home() {
                           {(q.options || []).map((opt, optIdx) => {
                             const isThisCorrectOpt = optIdx === correctChoice;
                             const isThisUserSelected = userChoice === optIdx;
+                            const optImg = (q as any).optionImages?.[optIdx] || (q as any).option_images?.[optIdx];
 
                             let optBg = "bg-slate-50 border-slate-200/80 text-slate-700";
                             let badgeBg = "bg-white border border-slate-300 text-slate-600";
@@ -10649,15 +10711,18 @@ export default function Home() {
 
                             return (
                               <div 
-                                key={optIdx}
-                                className={`p-2.5 rounded-xl border text-sm font-bold transition-all flex items-center gap-2.5 ${optBg}`}
+                                key={optIdx} 
+                                className={`p-2.5 rounded-xl border text-sm font-bold transition-all flex items-start gap-2.5 ${optBg}`}
                               >
-                                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${badgeBg}`}>
+                                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 mt-0.5 ${badgeBg}`}>
                                   {optionLetters[optIdx] || optIdx + 1}
                                 </span>
-                                <span className="leading-tight flex-1"><MathRenderer content={opt} /></span>
-                                {isThisCorrectOpt && <Check className="w-4 h-4 text-emerald-600 ml-auto shrink-0 stroke-[3]" />}
-                                {isThisUserSelected && !isThisCorrectOpt && <X className="w-4 h-4 text-rose-600 ml-auto shrink-0 stroke-[3]" />}
+                                <span className="leading-tight flex-1 min-w-0">
+                                  {opt && opt.trim() !== "" && <MathRenderer content={opt} />}
+                                  <QuestionMedia media={optImg} variant="option" alt={`অপশন ${optionLetters[optIdx] || optIdx + 1}`} />
+                                </span>
+                                {isThisCorrectOpt && <Check className="w-4 h-4 text-emerald-600 ml-auto shrink-0 stroke-[3] mt-0.5" />}
+                                {isThisUserSelected && !isThisCorrectOpt && <X className="w-4 h-4 text-rose-600 ml-auto shrink-0 stroke-[3] mt-0.5" />}
                               </div>
                             );
                           })}
@@ -10686,7 +10751,8 @@ export default function Home() {
                                 {"\uD83D\uDCCC"} <span>ব্যাখ্যা ও সমাধান:</span>
                               </div>
                               <div className="text-slate-700 font-medium leading-relaxed">
-                                <MathRenderer content={q.explanation || `সঠিক উত্তর: ${q.options[q.correctIndex]}। বিসিএস ও পিএসসি স্ট্যান্ডার্ড বিষয়ভিত্তিক পর্যালোচনার ভিত্তিতে সমাধান প্রদান করা হয়েছে।`} />
+                                <MathRenderer content={q.explanation || `সঠিক উত্তর: ${q.options[q.correctIndex] || optionLetters[q.correctIndex]}। বিসিএস ও পিএসসি স্ট্যান্ডার্ড বিষয়ভিত্তিক পর্যালোচনার ভিত্তিতে সমাধান প্রদান করা হয়েছে।`} />
+                                <QuestionMedia media={(q as any).explanationImage || (q as any).explanation_image} variant="explanation" alt="ব্যাখ্যার চিত্র" />
                               </div>
                             </div>
                           )}

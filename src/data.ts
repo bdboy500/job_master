@@ -8,6 +8,9 @@ export interface Question {
   questionText?: string;
   subjectName?: string;
   correctOptionIndex?: number;
+  questionImage?: string | null;
+  optionImages?: (string | null)[] | null;
+  explanationImage?: string | null;
 }
 
 export const LIVE_QUIZ_ALLOWED_SUBJECTS = [

@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabase } from "@/src/lib/supabase";
 import { QUIZ_QUESTIONS, Question } from "@/src/data";
 import { isQuestionBankSubject } from "@/src/lib/exams";
+import {
+  QUESTIONS_SELECT_QUIZ_FULL,
+  QUESTIONS_SELECT_QUIZ_BASE,
+  isMissingMediaColumnError,
+  extractQuestionMediaFields,
+  hasAnyOptionImages,
+} from "@/src/lib/question_media";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -69,13 +76,18 @@ function normalizeRawQuestion(q: any): Question {
     correctIndex = 0;
   }
 
+  const media = extractQuestionMediaFields(q, options.length);
+
   return {
     id: q.id || Date.now(),
     question: questionText,
     options,
     correctIndex,
     subject: q.subjectName || q.subject_name || q.subject || "",
-    explanation: q.explanation || ""
+    explanation: q.explanation || "",
+    ...(media.questionImage ? { questionImage: media.questionImage } : {}),
+    ...(hasAnyOptionImages(media.optionImages) ? { optionImages: media.optionImages } : {}),
+    ...(media.explanationImage ? { explanationImage: media.explanationImage } : {}),
   };
 }
 
@@ -91,16 +103,21 @@ function fisherYatesShuffle<T>(items: T[]): T[] {
 
 function shuffleQuestionOptions(q: Question): Question {
   const originalOptions = [...q.options];
-  const correctOptionText = originalOptions[q.correctIndex] ?? originalOptions[0];
+  const hasOptImgs = hasAnyOptionImages(q.optionImages);
+  const items = originalOptions.map((text, origIdx) => ({
+    text,
+    img: hasOptImgs ? (q.optionImages?.[origIdx] ?? null) : null,
+    origIdx,
+  }));
 
-  // Fisher-Yates shuffle options
-  const shuffledOptions = fisherYatesShuffle(originalOptions);
-  const newCorrectIndex = shuffledOptions.indexOf(correctOptionText);
+  const shuffled = fisherYatesShuffle(items);
+  const newCorrectIndex = shuffled.findIndex((item) => item.origIdx === q.correctIndex);
 
   return {
     ...q,
-    options: shuffledOptions,
-    correctIndex: newCorrectIndex >= 0 ? newCorrectIndex : 0
+    options: shuffled.map((item) => item.text),
+    ...(hasOptImgs ? { optionImages: shuffled.map((item) => item.img) } : {}),
+    correctIndex: newCorrectIndex >= 0 ? newCorrectIndex : 0,
   };
 }
 
@@ -145,18 +162,28 @@ export async function GET(req: NextRequest) {
         try {
           const supabase = getSupabase();
           if (supabase) {
-            const { data, error } = await supabase
+            const gkSubjects = [
+              "General Knowledge(GK)",
+              "General Knowledge (GK)",
+              "General Knowledge",
+              "GK",
+              "general knowledge",
+              "gk",
+              "সাধারণ জ্ঞান"
+            ];
+            let { data, error } = await supabase
               .from("questions")
-              .select("id, subjectName, questionText, options, correctOptionIndex, explanation")
-              .in("subjectName", [
-                "General Knowledge(GK)",
-                "General Knowledge (GK)",
-                "General Knowledge",
-                "GK",
-                "general knowledge",
-                "gk",
-                "সাধারণ জ্ঞান"
-              ]);
+              .select(QUESTIONS_SELECT_QUIZ_FULL)
+              .in("subjectName", gkSubjects);
+
+            if (error && isMissingMediaColumnError(error)) {
+              const fallbackRes = await supabase
+                .from("questions")
+                .select(QUESTIONS_SELECT_QUIZ_BASE)
+                .in("subjectName", gkSubjects);
+              data = fallbackRes.data as any;
+              error = fallbackRes.error;
+            }
 
             if (!error && data && data.length > 0) {
               fetchedGk = data
@@ -227,22 +254,30 @@ export async function GET(req: NextRequest) {
         try {
           const supabase = getSupabase();
           if (supabase) {
-            let query = supabase
-              .from("questions")
-              .select("id, subjectName, questionText, options, correctOptionIndex, explanation")
-              .not("subjectName", "ilike", "%আউটডেটেড%")
-              .not("subjectName", "ilike", "%outdated%")
-              .not("subjectName", "ilike", "%question bank%")
-              .not("subjectName", "ilike", "%question_bank%")
-              .not("subjectName", "ilike", "%প্রশ্ন ব্যাংক%")
-              .not("subjectName", "ilike", "%প্রশ্নব্যাংক%")
-              .limit(60);
+            const runSubjectQuery = (cols: string) => {
+              let q = supabase
+                .from("questions")
+                .select(cols)
+                .not("subjectName", "ilike", "%আউটডেটেড%")
+                .not("subjectName", "ilike", "%outdated%")
+                .not("subjectName", "ilike", "%question bank%")
+                .not("subjectName", "ilike", "%question_bank%")
+                .not("subjectName", "ilike", "%প্রশ্ন ব্যাংক%")
+                .not("subjectName", "ilike", "%প্রশ্নব্যাংক%")
+                .limit(60);
 
-            if (subject !== "all" && subject.trim() !== "") {
-              query = query.ilike("subjectName", `%${subject}%`);
+              if (subject !== "all" && subject.trim() !== "") {
+                q = q.ilike("subjectName", `%${subject}%`);
+              }
+              return q;
+            };
+
+            let { data, error } = await runSubjectQuery(QUESTIONS_SELECT_QUIZ_FULL);
+            if (error && isMissingMediaColumnError(error)) {
+              const fallbackRes = await runSubjectQuery(QUESTIONS_SELECT_QUIZ_BASE);
+              data = fallbackRes.data as any;
+              error = fallbackRes.error;
             }
-
-            const { data, error } = await query;
             if (!error && data && data.length > 0) {
               fetched = data
                 .map(normalizeRawQuestion)

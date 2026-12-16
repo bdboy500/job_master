@@ -179,6 +179,17 @@ import {
   filterAndRankQuestions
 } from "../../lib/search_normalizer";
 import AdminPushNotificationTab from "@/src/components/AdminPushNotificationTab";
+import QuestionMedia from "@/src/components/QuestionMedia";
+import QuestionMediaInput from "@/src/components/QuestionMediaInput";
+import {
+  QUESTIONS_SELECT_FULL,
+  QUESTIONS_SELECT_BASE,
+  isMissingMediaColumnError,
+  extractQuestionMediaFields,
+  normalizeMediaValue,
+  normalizeOptionImages,
+  hasAnyOptionImages,
+} from "@/src/lib/question_media";
 
 // Interfaces for local state types
 function renderPrepIcon(iconName?: string, className = "w-5 h-5 stroke-[2.2px]") {
@@ -322,7 +333,10 @@ function normalizeQuestion(q: any): Question {
       options: ["", "", "", ""],
       correctIndex: 0,
       correctOptionIndex: 0,
-      explanation: ""
+      explanation: "",
+      questionImage: null,
+      optionImages: [null, null, null, null],
+      explanationImage: null,
     };
   }
   const qText = String(q.question || q.questionText || q.question_text || q.title || "").trim();
@@ -331,7 +345,8 @@ function normalizeQuestion(q: any): Question {
     ? Number(q.correctIndex) 
     : (q.correctOptionIndex !== undefined && q.correctOptionIndex !== null ? Number(q.correctOptionIndex) : 0);
   const opts = Array.isArray(q.options) ? q.options.map((o: any) => String(o || "")) : ["", "", "", ""];
-  
+  const media = extractQuestionMediaFields(q, opts.length);
+
   return {
     ...q,
     id: q.id || `q_${Math.random()}`,
@@ -342,7 +357,10 @@ function normalizeQuestion(q: any): Question {
     correctIndex: isNaN(cIdx) ? 0 : cIdx,
     correctOptionIndex: isNaN(cIdx) ? 0 : cIdx,
     options: opts,
-    explanation: String(q.explanation || "").trim()
+    explanation: String(q.explanation || "").trim(),
+    questionImage: media.questionImage,
+    optionImages: media.optionImages,
+    explanationImage: media.explanationImage,
   };
 }
 
@@ -1255,33 +1273,39 @@ export default function AdminPage() {
     try {
       const supabase = getSupabase();
       if (supabase) {
-        let query = supabase
-          .from("questions")
-          .select("id, subjectName, questionText, options, correctOptionIndex, explanation, created_at")
-          .order("created_at", { ascending: false })
-          .limit(1000);
+        const buildPaperQuery = (selectCols: string) => {
+          let query = supabase
+            .from("questions")
+            .select(selectCols)
+            .order("created_at", { ascending: false })
+            .limit(1000);
 
-        if (targetSubjects.length > 0 && !targetSubjects.includes("All")) {
-          const allVariants: string[] = [];
-          targetSubjects.forEach(s => {
-            if (!isQuestionBankSubject(s)) {
-              allVariants.push(...getSubjectVariants(s));
+          if (targetSubjects.length > 0 && !targetSubjects.includes("All")) {
+            const allVariants: string[] = [];
+            targetSubjects.forEach(s => {
+              if (!isQuestionBankSubject(s)) {
+                allVariants.push(...getSubjectVariants(s));
+              }
+            });
+            if (allVariants.length > 0) {
+              query = query.in("subjectName", Array.from(new Set(allVariants)));
             }
-          });
-          if (allVariants.length > 0) {
-            query = query.in("subjectName", Array.from(new Set(allVariants)));
+          } else {
+            query = query
+              .not("subjectName", "ilike", "%আউটডেটেড%")
+              .not("subjectName", "ilike", "%outdated%")
+              .not("subjectName", "ilike", "%question bank%")
+              .not("subjectName", "ilike", "%question_bank%")
+              .not("subjectName", "ilike", "%প্রশ্ন ব্যাংক%")
+              .not("subjectName", "ilike", "%প্রশ্নব্যাংক%");
           }
-        } else {
-          query = query
-            .not("subjectName", "ilike", "%আউটডেটেড%")
-            .not("subjectName", "ilike", "%outdated%")
-            .not("subjectName", "ilike", "%question bank%")
-            .not("subjectName", "ilike", "%question_bank%")
-            .not("subjectName", "ilike", "%প্রশ্ন ব্যাংক%")
-            .not("subjectName", "ilike", "%প্রশ্নব্যাংক%");
-        }
+          return query;
+        };
 
-        const { data, error } = await query;
+        let { data, error } = await buildPaperQuery(QUESTIONS_SELECT_FULL);
+        if (error && isMissingMediaColumnError(error)) {
+          ({ data, error } = await buildPaperQuery(QUESTIONS_SELECT_BASE));
+        }
         if (!error && Array.isArray(data) && data.length > 0) {
           fetchedList = data.map(q => normalizeQuestion(q));
         }
@@ -1446,17 +1470,23 @@ export default function AdminPage() {
   // Add Question form states
   const [newSubjectName, setNewSubjectName] = useState<string>("General Knowledge(GK)");
   const [newQuestionText, setNewQuestionText] = useState("");
+  const [newQuestionImage, setNewQuestionImage] = useState("");
   const [newOptions, setNewOptions] = useState<string[]>(["", "", "", ""]);
+  const [newOptionImages, setNewOptionImages] = useState<string[]>(["", "", "", ""]);
   const [correctOptionIdx, setCorrectOptionIdx] = useState<number>(0);
   const [newExplanation, setNewExplanation] = useState("");
+  const [newExplanationImage, setNewExplanationImage] = useState("");
 
   // Edit Question modal state
   const [editingQuestion, setEditingQuestion] = useState<any | null>(null);
   const [editSubjectName, setEditSubjectName] = useState<string>("Bangla Literature");
   const [editQuestionText, setEditQuestionText] = useState("");
+  const [editQuestionImage, setEditQuestionImage] = useState("");
   const [editOptions, setEditOptions] = useState<string[]>(["", "", "", ""]);
+  const [editOptionImages, setEditOptionImages] = useState<string[]>(["", "", "", ""]);
   const [editCorrectOptionIdx, setEditCorrectOptionIdx] = useState<number>(0);
   const [editExplanation, setEditExplanation] = useState("");
+  const [editExplanationImage, setEditExplanationImage] = useState("");
 
   // ==========================================
   // 2. USERS STATE & COMPONENT
@@ -3435,23 +3465,29 @@ export default function AdminPage() {
     try {
       const supabase = getSupabase();
       if (supabase) {
-        let query = supabase
-          .from("questions")
-          .select("id, subjectName, questionText, options, correctOptionIndex, explanation, created_at")
-          .order("created_at", { ascending: false })
-          .limit(2000);
+        const buildQbQuery = (selectCols: string) => {
+          let query = supabase
+            .from("questions")
+            .select(selectCols)
+            .order("created_at", { ascending: false })
+            .limit(2000);
 
-        if (!isAllSubjects) {
-          const allVariants: string[] = [];
-          targetSubjects.forEach((s) => {
-            allVariants.push(...getSubjectVariants(s));
-          });
-          if (allVariants.length > 0) {
-            query = query.in("subjectName", Array.from(new Set(allVariants)));
+          if (!isAllSubjects) {
+            const allVariants: string[] = [];
+            targetSubjects.forEach((s) => {
+              allVariants.push(...getSubjectVariants(s));
+            });
+            if (allVariants.length > 0) {
+              query = query.in("subjectName", Array.from(new Set(allVariants)));
+            }
           }
-        }
+          return query;
+        };
 
-        const { data, error } = await query;
+        let { data, error } = await buildQbQuery(QUESTIONS_SELECT_FULL);
+        if (error && isMissingMediaColumnError(error)) {
+          ({ data, error } = await buildQbQuery(QUESTIONS_SELECT_BASE));
+        }
 
         if (!error && Array.isArray(data) && data.length > 0) {
           fetchedList = data.map((q) => normalizeQuestion(q));
@@ -4156,22 +4192,28 @@ export default function AdminPage() {
 
         // 2. Server query: if searching, fetch a generous candidate batch (up to 500) to allow full math KaTeX normalization
         const fetchLimit = isSearching ? 500 : limitVal;
-        let query = supabase
-          .from("questions")
-          .select("id, subjectName, questionText, options, correctOptionIndex, explanation, created_at")
-          .order("created_at", { ascending: false })
-          .limit(fetchLimit);
+        const buildAdminListQuery = (selectCols: string) => {
+          let query = supabase
+            .from("questions")
+            .select(selectCols)
+            .order("created_at", { ascending: false })
+            .limit(fetchLimit);
 
-        if (subjectVal && subjectVal !== "All") {
-          const variants = getSubjectVariants(subjectVal);
-          if (variants.length === 1) {
-            query = query.eq("subjectName", variants[0]);
-          } else if (variants.length > 1) {
-            query = query.in("subjectName", variants);
+          if (subjectVal && subjectVal !== "All") {
+            const variants = getSubjectVariants(subjectVal);
+            if (variants.length === 1) {
+              query = query.eq("subjectName", variants[0]);
+            } else if (variants.length > 1) {
+              query = query.in("subjectName", variants);
+            }
           }
-        }
+          return query;
+        };
 
-        const { data, error } = await query;
+        let { data, error } = await buildAdminListQuery(QUESTIONS_SELECT_FULL);
+        if (error && isMissingMediaColumnError(error)) {
+          ({ data, error } = await buildAdminListQuery(QUESTIONS_SELECT_BASE));
+        }
 
         if (error) {
           console.warn("Could not load from 'questions' table. Fallback to mock state.", error);
@@ -4237,35 +4279,54 @@ export default function AdminPage() {
   // Handle Add Question to Supabase
   const handleAddQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newQuestionText.trim()) {
-      triggerNotification("error", "দয়া করে প্রশ্নের মূল টেক্সট লিখুন।");
+    const cleanQImg = normalizeMediaValue(newQuestionImage);
+    const cleanOptImgs = normalizeOptionImages(newOptionImages, newOptions.length);
+    const cleanExpImg = normalizeMediaValue(newExplanationImage);
+
+    if (!newQuestionText.trim() && !cleanQImg) {
+      triggerNotification("error", "দয়া করে প্রশ্নের মূল টেক্সট অথবা চিত্র/SVG প্রদান করুন।");
       return;
     }
-    
-    // Check options
-    if (newOptions.some(opt => !opt.trim())) {
-      triggerNotification("error", "দয়া করে সবকয়টি অপশনের মান প্রদান করুন।");
+
+    // Check options (each option needs either text OR image/SVG)
+    if (newOptions.some((opt, idx) => !opt.trim() && !cleanOptImgs[idx])) {
+      triggerNotification("error", "দয়া করে সবকয়টি অপশনের টেক্সট অথবা চিত্র/SVG প্রদান করুন।");
       return;
     }
+
+    const hasAnyMedia = Boolean(cleanQImg || cleanExpImg || hasAnyOptionImages(cleanOptImgs));
 
     try {
       setDbLoading(true);
       const supabase = getSupabase();
 
-      const payload = {
+      const payload: any = {
         subjectName: newSubjectName,
         questionText: newQuestionText.trim(),
-        options: [...newOptions],
+        options: newOptions.map((o) => o.trim()),
         correctOptionIndex: correctOptionIdx,
         explanation: newExplanation.trim() || null
       };
 
-      const { data, error } = await supabase
+      if (hasAnyMedia) {
+        if (cleanQImg) payload.questionImage = cleanQImg;
+        if (hasAnyOptionImages(cleanOptImgs)) payload.optionImages = cleanOptImgs;
+        if (cleanExpImg) payload.explanationImage = cleanExpImg;
+      }
+
+      const { error } = await supabase
         .from("questions")
         .insert([payload])
         .select();
 
       if (error) {
+        if (hasAnyMedia && isMissingMediaColumnError(error)) {
+          triggerNotification(
+            "error",
+            "ইমেজ/SVG সংরক্ষণের জন্য Supabase এ নতুন কলাম যোগ করতে হবে। অনুগ্রহ করে SQL কোডটি রান করুন।"
+          );
+          return;
+        }
         throw error;
       }
 
@@ -4273,9 +4334,12 @@ export default function AdminPage() {
       
       // Reset form fields
       setNewQuestionText("");
+      setNewQuestionImage("");
       setNewOptions(["", "", "", ""]);
+      setNewOptionImages(["", "", "", ""]);
       setCorrectOptionIdx(0);
       setNewExplanation("");
+      setNewExplanationImage("");
 
       // Optimistic instant subject count update (0ms, 0 bytes egress)
       updateOptimisticSubjectCounts("add", { subject: newSubjectName });
@@ -4286,15 +4350,17 @@ export default function AdminPage() {
     } catch (err: any) {
       console.error("Error creating question in Supabase:", err);
       // Fallback local operation if database not synced yet
-      console.log("Adding question to local mockup fallback...");
       const nextId = questions.length > 0 ? Math.max(...questions.map(q => Number(q.id) || 0)) + 1 : 1;
       const fallbackQuestion = {
         id: nextId,
         subjectName: newSubjectName,
         questionText: newQuestionText.trim(),
-        options: [...newOptions],
+        options: newOptions.map((o) => o.trim()),
         correctOptionIndex: correctOptionIdx,
         explanation: newExplanation.trim() || null,
+        questionImage: cleanQImg,
+        optionImages: hasAnyOptionImages(cleanOptImgs) ? cleanOptImgs : null,
+        explanationImage: cleanExpImg,
         created_at: new Date().toISOString()
       };
       const updated = [fallbackQuestion, ...questions];
@@ -4305,9 +4371,12 @@ export default function AdminPage() {
 
       // Reset form fields
       setNewQuestionText("");
+      setNewQuestionImage("");
       setNewOptions(["", "", "", ""]);
+      setNewOptionImages(["", "", "", ""]);
       setCorrectOptionIdx(0);
       setNewExplanation("");
+      setNewExplanationImage("");
     } finally {
       setDbLoading(false);
     }
@@ -4327,6 +4396,11 @@ export default function AdminPage() {
     }
     setEditOptions(opts);
 
+    const media = extractQuestionMediaFields(q, opts.length);
+    setEditQuestionImage(media.questionImage || "");
+    setEditOptionImages([0, 1, 2, 3].map((i) => media.optionImages[i] || ""));
+    setEditExplanationImage(media.explanationImage || "");
+
     const correctIdxVal = q.correctOptionIndex !== undefined ? q.correctOptionIndex : (q.correct_option_index !== undefined ? q.correct_option_index : (q.correctIndex !== undefined ? q.correctIndex : 0));
     setEditCorrectOptionIdx(Number(correctIdxVal));
     setEditExplanation(q.explanation || "");
@@ -4337,16 +4411,26 @@ export default function AdminPage() {
     e.preventDefault();
     if (!editingQuestion) return;
 
-    if (!editQuestionText.trim()) {
-      triggerNotification("error", "দয়া করে প্রশ্নের মূল টেক্সট লিখুন।");
+    const cleanQImg = normalizeMediaValue(editQuestionImage);
+    const cleanOptImgs = normalizeOptionImages(editOptionImages, editOptions.length);
+    const cleanExpImg = normalizeMediaValue(editExplanationImage);
+
+    if (!editQuestionText.trim() && !cleanQImg) {
+      triggerNotification("error", "দয়া করে প্রশ্নের মূল টেক্সট অথবা চিত্র/SVG লিখুন।");
       return;
     }
-    if (editOptions.some(opt => !opt.trim())) {
-      triggerNotification("error", "দয়া করে সবকয়টি অপশনের মান প্রদান করুন।");
+    if (editOptions.some((opt, idx) => !opt.trim() && !cleanOptImgs[idx])) {
+      triggerNotification("error", "দয়া করে সবকয়টি অপশনের টেক্সট অথবা চিত্র/SVG প্রদান করুন।");
       return;
     }
 
     const previousSubject = editingQuestion.subjectName || editingQuestion.subject_name || "Bangla Literature";
+    const hasAnyMedia = Boolean(cleanQImg || cleanExpImg || hasAnyOptionImages(cleanOptImgs));
+    const hadMediaCols =
+      editingQuestion &&
+      ("questionImage" in editingQuestion ||
+        "optionImages" in editingQuestion ||
+        "explanationImage" in editingQuestion);
 
     try {
       setDbLoading(true);
@@ -4357,7 +4441,6 @@ export default function AdminPage() {
       
       const setFieldIfInModel = (standardKey: string, fallbacks: string[], val: any) => {
         let matchedKey = standardKey;
-        // Check editingQuestion keys to find which exact key name is defined in database schema
         for (const key of [standardKey, ...fallbacks]) {
           if (editingQuestion && key in editingQuestion) {
             matchedKey = key;
@@ -4368,7 +4451,7 @@ export default function AdminPage() {
 
       setFieldIfInModel("subjectName", ["subject_name"], editSubjectName);
       setFieldIfInModel("questionText", ["question_text", "question", "text"], editQuestionText.trim());
-      setFieldIfInModel("options", ["choices", "answers", "option_list"], [...editOptions]);
+      setFieldIfInModel("options", ["choices", "answers", "option_list"], editOptions.map((o) => o.trim()));
       setFieldIfInModel("correctOptionIndex", ["correct_option_index", "correctIndex", "correct_index"], editCorrectOptionIdx);
       
       // Explanation field
@@ -4379,12 +4462,25 @@ export default function AdminPage() {
       }
       payload[explanationKey] = editExplanation.trim() || null;
 
+      if (hasAnyMedia || hadMediaCols) {
+        payload.questionImage = cleanQImg;
+        payload.optionImages = hasAnyOptionImages(cleanOptImgs) ? cleanOptImgs : [];
+        payload.explanationImage = cleanExpImg;
+      }
+
       const { error } = await supabase
         .from("questions")
         .update(payload)
         .eq("id", editingQuestion.id);
 
       if (error) {
+        if (hasAnyMedia && isMissingMediaColumnError(error)) {
+          triggerNotification(
+            "error",
+            "ইমেজ/SVG আপডেট করার জন্য Supabase এ নতুন কলাম যোগ করতে হবে। অনুগ্রহ করে SQL কোডটি রান করুন।"
+          );
+          return;
+        }
         throw error;
       }
 
@@ -4405,9 +4501,12 @@ export default function AdminPage() {
             ...q,
             subjectName: editSubjectName,
             questionText: editQuestionText.trim(),
-            options: [...editOptions],
+            options: editOptions.map((o) => o.trim()),
             correctOptionIndex: editCorrectOptionIdx,
-            explanation: editExplanation.trim() || null
+            explanation: editExplanation.trim() || null,
+            questionImage: cleanQImg,
+            optionImages: hasAnyOptionImages(cleanOptImgs) ? cleanOptImgs : null,
+            explanationImage: cleanExpImg,
           };
         }
         return q;
@@ -4516,11 +4615,23 @@ export default function AdminPage() {
     setNewOptions(updated);
   };
 
+  const handleOptionImageChange = (index: number, val: string) => {
+    const updated = [...newOptionImages];
+    updated[index] = val;
+    setNewOptionImages(updated);
+  };
+
   // Handle Edit Option Value Change
   const handleEditOptionChange = (index: number, val: string) => {
     const updated = [...editOptions];
     updated[index] = val;
     setEditOptions(updated);
+  };
+
+  const handleEditOptionImageChange = (index: number, val: string) => {
+    const updated = [...editOptionImages];
+    updated[index] = val;
+    setEditOptionImages(updated);
   };
 
   // Handle Login authentication
@@ -5900,17 +6011,23 @@ export default function AdminPage() {
                     <form onSubmit={handleAddQuestion} className="space-y-4">
                       <div className="space-y-3">
                         {/* Question Text */}
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
                             প্রশ্ন (Question Text in Bangla/English)
                           </label>
                           <input 
                             type="text"
-                            placeholder="যেমন: বাংলাদেশের দীর্ঘতম নদী কোনটি?"
+                            placeholder="যেমন: নিচের কোন চিত্রটি সঠিক?"
                             value={newQuestionText}
                             onChange={(e) => setNewQuestionText(e.target.value)}
                             className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
-                            required
+                          />
+                          <QuestionMediaInput
+                            label="প্রশ্নের চিত্র"
+                            value={newQuestionImage}
+                            onChange={setNewQuestionImage}
+                            folder="questions"
+                            compact
                           />
                         </div>
 
@@ -5938,15 +6055,21 @@ export default function AdminPage() {
                         </label>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {newOptions.map((opt, idx) => (
-                            <div key={idx} className="space-y-1">
+                            <div key={idx} className="space-y-1.5 bg-slate-50/40 p-2 rounded-2xl border border-slate-100">
                               <span className="text-[9px] font-black text-slate-400 pl-1">অপশন {idx + 1}</span>
                               <input 
                                 type="text"
-                                placeholder={`অপশন ${idx + 1} এর মান`}
+                                placeholder={`অপশন ${idx + 1} (টেক্সট বা চিত্র দিন)`}
                                 value={opt}
                                 onChange={(e) => handleOptionChange(idx, e.target.value)}
-                                className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] rounded-2xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none transition-all text-slate-800"
-                                required
+                                className="w-full bg-white border border-slate-200 focus:border-[#FF6A00] rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
+                              />
+                              <QuestionMediaInput
+                                label={`অপশন ${idx + 1} চিত্র`}
+                                value={newOptionImages[idx] || ""}
+                                onChange={(val) => handleOptionImageChange(idx, val)}
+                                folder="options"
+                                compact
                               />
                             </div>
                           ))}
@@ -5972,7 +6095,7 @@ export default function AdminPage() {
                         </div>
 
                         {/* Explanation */}
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
                             বিশ্লেষণ বা ব্যাখ্যা (Explanation - Multi-line auto-expand)
                           </label>
@@ -5986,6 +6109,13 @@ export default function AdminPage() {
                               e.target.style.height = `${e.target.scrollHeight}px`;
                             }}
                             className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 resize-y min-h-[90px] leading-relaxed"
+                          />
+                          <QuestionMediaInput
+                            label="ব্যাখ্যার ডায়াগ্রাম"
+                            value={newExplanationImage}
+                            onChange={setNewExplanationImage}
+                            folder="explanations"
+                            compact
                           />
                         </div>
                       </div>
@@ -6205,49 +6335,66 @@ export default function AdminPage() {
                               </div>
                             </div>
 
-                            {/* 1. Question Text */}
-                            <div className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug pt-0.5 pr-2">
-                              <MathRenderer content={questionText} />
+                            {/* 1. Question Text & Diagram */}
+                            <div className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug pt-0.5 pr-2 space-y-2">
+                              {questionText && <MathRenderer content={questionText} />}
+                              <QuestionMedia media={q.questionImage} variant="question" alt="প্রশ্নের চিত্র" />
                             </div>
 
                             {/* 2. 4 Options Stacked One Below Another */}
                             <div className="space-y-1.5 pt-0.5">
-                              {options.map((opt, oIdx) => (
-                                <div 
-                                  key={oIdx}
-                                  className={`p-2.5 sm:p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all ${
-                                    oIdx === correctIdx 
-                                      ? "bg-emerald-50 text-emerald-800 border-emerald-200 font-bold" 
-                                      : "bg-slate-50 text-slate-700 border-slate-100"
-                                  }`}
-                                >
-                                  <span className={`w-5 h-5 rounded-lg flex items-center justify-center text-[10px] sm:text-xs font-black shrink-0 ${
-                                    oIdx === correctIdx ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-600"
-                                  }`}>
-                                    {oIdx + 1}
-                                  </span>
-                                  <div className="flex-1 min-w-0 leading-tight">
-                                    <MathRenderer content={opt || `অপশন ${oIdx + 1}`} />
+                              {options.map((opt, oIdx) => {
+                                const optImg = q.optionImages?.[oIdx];
+                                return (
+                                  <div 
+                                    key={oIdx}
+                                    className={`p-2.5 sm:p-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-start gap-2.5 transition-all ${
+                                      oIdx === correctIdx 
+                                        ? "bg-emerald-50 text-emerald-800 border-emerald-200 font-bold" 
+                                        : "bg-slate-50 text-slate-700 border-slate-100"
+                                    }`}
+                                  >
+                                    <span className={`w-5 h-5 rounded-lg flex items-center justify-center text-[10px] sm:text-xs font-black shrink-0 mt-0.5 ${
+                                      oIdx === correctIdx ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-600"
+                                    }`}>
+                                      {oIdx + 1}
+                                    </span>
+                                    <div className="flex-1 min-w-0 leading-tight space-y-1.5">
+                                      {(opt || !optImg) && (
+                                        <MathRenderer content={opt || `অপশন ${oIdx + 1}`} />
+                                      )}
+                                      <QuestionMedia media={optImg} variant="option" alt={`অপশন ${oIdx + 1}`} />
+                                    </div>
                                   </div>
-                                </div>
-                              ))}
+                                );
+                              })}
                             </div>
 
                             {/* 3. Correct Answer */}
-                            <div className="p-2.5 sm:p-3 bg-emerald-50/90 border border-emerald-100 rounded-xl text-xs sm:text-sm font-bold text-emerald-800 flex items-center gap-2">
+                            <div className="p-2.5 sm:p-3 bg-emerald-50/90 border border-emerald-100 rounded-xl text-xs sm:text-sm font-bold text-emerald-800 flex items-center gap-2 flex-wrap">
                               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
                               <span>সঠিক উত্তর:</span>
-                              <span className="font-extrabold text-emerald-950">
-                                <MathRenderer content={options[correctIdx] || options[0] || "অপশন ১"} />
+                              <span className="font-extrabold text-emerald-950 flex items-center gap-2 flex-wrap">
+                                {options[correctIdx] ? (
+                                  <MathRenderer content={options[correctIdx]} />
+                                ) : !q.optionImages?.[correctIdx] ? (
+                                  <MathRenderer content={options[0] || "অপশন ১"} />
+                                ) : (
+                                  <span>অপশন {correctIdx + 1}</span>
+                                )}
+                                <QuestionMedia media={q.optionImages?.[correctIdx]} variant="option" alt="সঠিক উত্তর চিত্র" />
                               </span>
                             </div>
 
                             {/* 4. Explanation & Bottom Right Delete Button */}
                             <div className="flex items-start justify-between gap-3 pt-1">
-                              <div className="flex-1 min-w-0 bg-slate-50 border border-slate-100 rounded-xl p-3 text-xs sm:text-sm text-slate-600">
+                              <div className="flex-1 min-w-0 bg-slate-50 border border-slate-100 rounded-xl p-3 text-xs sm:text-sm text-slate-600 space-y-2">
                                 <span className="text-[11px] sm:text-xs font-black text-slate-700 block mb-1">ব্যাখ্যা:</span>
-                                {explanationText ? (
-                                  <MathRenderer content={explanationText} />
+                                {explanationText || q.explanationImage ? (
+                                  <>
+                                    {explanationText && <MathRenderer content={explanationText} />}
+                                    <QuestionMedia media={q.explanationImage} variant="explanation" alt="ব্যাখ্যার চিত্র" />
+                                  </>
                                 ) : (
                                   <span className="text-slate-400 italic">কোন ব্যাখ্যা দেওয়া নেই</span>
                                 )}
@@ -6972,8 +7119,9 @@ export default function AdminPage() {
                                   <span className="text-[10px] font-extrabold text-[#FF6A00] bg-orange-50 px-1.5 py-0.5 rounded mr-1 shrink-0">
                                     {q.subject || q.subjectName || "General"}
                                   </span>
-                                  <span className="inline-block">
+                                  <span className="inline-block space-y-1">
                                     <MathRenderer content={q.question || q.questionText} />
+                                    <QuestionMedia media={q.questionImage} variant="option" alt="প্রশ্নের চিত্র" />
                                   </span>
                                 </div>
 
@@ -7034,7 +7182,10 @@ export default function AdminPage() {
                               <span className="w-5 h-5 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center text-[10px] font-black shrink-0">
                                 {idx + 1}
                               </span>
-                              <MathRenderer content={pq.question || pq.questionText} />
+                              <div className="space-y-1">
+                                <MathRenderer content={pq.question || pq.questionText} />
+                                <QuestionMedia media={pq.questionImage} variant="option" alt="প্রশ্নের চিত্র" />
+                              </div>
                             </div>
 
                             <button
@@ -8066,7 +8217,10 @@ export default function AdminPage() {
                                     <span className="text-[10px] font-extrabold text-[#FF6A00] bg-orange-50 px-1.5 py-0.5 rounded shrink-0">
                                       {isQuestionBankSubject(rawQSub) ? "আউটডেটেড" : rawQSub}
                                     </span>
-                                    <MathRenderer content={q.question || q.questionText} />
+                                    <div className="space-y-1">
+                                      <MathRenderer content={q.question || q.questionText} />
+                                      <QuestionMedia media={q.questionImage} variant="option" alt="প্রশ্নের চিত্র" />
+                                    </div>
                                   </div>
                                   <button
                                     type="button"
@@ -8132,8 +8286,9 @@ export default function AdminPage() {
                               <span className="w-6 h-6 bg-orange-100 text-[#FF6A00] rounded-full flex items-center justify-center text-[10px] font-black shrink-0">
                                 {idx + 1}
                               </span>
-                              <div className="min-w-0 truncate">
+                              <div className="min-w-0 truncate space-y-1">
                                 <MathRenderer content={pq.question || pq.questionText} />
+                                <QuestionMedia media={pq.questionImage} variant="option" alt="প্রশ্নের চিত্র" />
                               </div>
                             </div>
                             <button
@@ -8768,7 +8923,33 @@ DROP POLICY IF EXISTS "Users can upsert own quiz score" ON public.quiz_scores;
 CREATE POLICY "Public quiz scores viewable by all" ON public.quiz_scores FOR SELECT USING (true);
 CREATE POLICY "Users can upsert own quiz score" ON public.quiz_scores FOR ALL USING (true);
 CREATE INDEX IF NOT EXISTS idx_quiz_scores_user_id ON public.quiz_scores(user_id);
-CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_time_score DESC);`}</pre>
+CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_time_score DESC);
+
+-- 6. Questions Table SVG / Diagram / Image Columns, Sequence Sync & Storage Bucket
+ALTER TABLE public.questions
+  ADD COLUMN IF NOT EXISTS "questionImage" TEXT,
+  ADD COLUMN IF NOT EXISTS "optionImages" JSONB DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS "explanationImage" TEXT;
+
+SELECT setval(
+  pg_get_serial_sequence('public.questions', 'id'),
+  COALESCE((SELECT MAX(id) FROM public.questions), 1),
+  true
+);
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('mcq-images', 'mcq-images', true)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Public read mcq-images" ON storage.objects;
+DROP POLICY IF EXISTS "Public upload mcq-images" ON storage.objects;
+DROP POLICY IF EXISTS "Public update mcq-images" ON storage.objects;
+DROP POLICY IF EXISTS "Public delete mcq-images" ON storage.objects;
+
+CREATE POLICY "Public read mcq-images" ON storage.objects FOR SELECT USING (bucket_id = 'mcq-images');
+CREATE POLICY "Public upload mcq-images" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'mcq-images');
+CREATE POLICY "Public update mcq-images" ON storage.objects FOR UPDATE USING (bucket_id = 'mcq-images');
+CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bucket_id = 'mcq-images');`}</pre>
                   </div>
                 </div>
               )}
@@ -14064,18 +14245,24 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
 
               <form onSubmit={handleUpdateQuestion} className="space-y-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Question Text */}
-                  <div className="space-y-1">
+                  {/* Question Text & Media */}
+                  <div className="space-y-1.5">
                     <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
                       প্রশ্ন (Question Text)
                     </label>
                     <input 
                       type="text"
-                      placeholder="যেমন: বাংলাদেশের দীর্ঘতম নদী কোনটি?"
+                      placeholder="যেমন: নিচের কোন চিত্রটি সঠিক?"
                       value={editQuestionText}
                       onChange={(e) => setEditQuestionText(e.target.value)}
                       className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
-                      required
+                    />
+                    <QuestionMediaInput
+                      label="প্রশ্নের চিত্র"
+                      value={editQuestionImage}
+                      onChange={setEditQuestionImage}
+                      folder="questions"
+                      compact
                     />
                   </div>
 
@@ -14103,15 +14290,21 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {editOptions.map((opt, idx) => (
-                      <div key={idx} className="space-y-1">
+                      <div key={idx} className="space-y-1.5 bg-slate-50/40 p-2 rounded-2xl border border-slate-100">
                         <span className="text-[9px] font-black text-slate-400 pl-1 font-sans">অপশন {idx + 1}</span>
                         <input 
                           type="text"
-                          placeholder={`অপশন ${idx + 1} এর মান`}
+                          placeholder={`অপশন ${idx + 1} (টেক্সট বা চিত্র দিন)`}
                           value={opt}
                           onChange={(e) => handleEditOptionChange(idx, e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] rounded-2xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none transition-all text-slate-800"
-                          required
+                          className="w-full bg-white border border-slate-200 focus:border-[#FF6A00] rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
+                        />
+                        <QuestionMediaInput
+                          label={`অপশন ${idx + 1} চিত্র`}
+                          value={editOptionImages[idx] || ""}
+                          onChange={(val) => handleEditOptionImageChange(idx, val)}
+                          folder="options"
+                          compact
                         />
                       </div>
                     ))}
@@ -14136,7 +14329,7 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                 </div>
 
                 {/* Explanation - Full Width across Popup */}
-                <div className="space-y-1 w-full">
+                <div className="space-y-1.5 w-full">
                   <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
                     বিশ্লেষণ বা ব্যাখ্যা (Explanation - Multi-line auto-expand)
                   </label>
@@ -14150,6 +14343,13 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                       e.target.style.height = `${e.target.scrollHeight}px`;
                     }}
                     className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 resize-y min-h-[100px] leading-relaxed"
+                  />
+                  <QuestionMediaInput
+                    label="ব্যাখ্যার ডায়াগ্রাম"
+                    value={editExplanationImage}
+                    onChange={setEditExplanationImage}
+                    folder="explanations"
+                    compact
                   />
                   
                   {/* Live Math / Markdown Preview */}
@@ -14286,10 +14486,13 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                           <span className="w-6 h-6 rounded-full bg-[#1A0B2E] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
                             {qIndex + 1}
                           </span>
-                          <div className="space-y-1 flex-1">
-                            <h4 className="text-sm font-extrabold text-slate-900 leading-snug">
-                              <MathRenderer content={normQ.questionText || normQ.question} />
-                            </h4>
+                          <div className="space-y-2 flex-1">
+                            { (normQ.questionText || normQ.question) && (
+                              <h4 className="text-sm font-extrabold text-slate-900 leading-snug">
+                                <MathRenderer content={normQ.questionText || normQ.question} />
+                              </h4>
+                            )}
+                            <QuestionMedia media={normQ.questionImage} variant="question" alt="প্রশ্নের চিত্র" />
                             {normQ.subjectName && (
                               <span className="inline-block text-[10px] font-extrabold bg-purple-100 text-purple-800 px-2 py-0.5 rounded">
                                 {normQ.subjectName}
@@ -14303,21 +14506,25 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                           {normQ.options.map((opt, optIndex) => {
                             const rawQ = q as any;
                             const isCorrect = optIndex === normQ.correctOptionIndex || optIndex === rawQ?.correctIndex || optIndex === rawQ?.correctOptionIndex || opt === rawQ?.correctAnswer || optIndex.toString() === rawQ?.correctAnswer;
+                            const optImg = normQ.optionImages?.[optIndex];
                             return (
                               <div
                                 key={optIndex}
-                                className={`p-2.5 rounded-xl text-xs font-extrabold border transition-all flex items-center justify-between ${
+                                className={`p-2.5 rounded-xl text-xs font-extrabold border transition-all flex items-start justify-between gap-2 ${
                                   isCorrect
                                     ? "bg-emerald-50 border-emerald-300 text-emerald-900 shadow-2xs font-black"
                                     : "bg-white border-slate-200 text-slate-700 opacity-80"
                                 }`}
                               >
-                                <span className="flex items-center gap-1">
+                                <span className="flex items-start gap-1.5 flex-1 min-w-0">
                                   <span>{String.fromCharCode(65 + optIndex)}.</span>
-                                  <MathRenderer content={opt} />
+                                  <div className="space-y-1 flex-1 min-w-0">
+                                    {opt && <MathRenderer content={opt} />}
+                                    <QuestionMedia media={optImg} variant="option" alt={`অপশন ${optIndex + 1}`} />
+                                  </div>
                                 </span>
                                 {isCorrect && (
-                                  <span className="text-[10px] font-black bg-emerald-600 text-white px-2 py-0.5 rounded-md flex items-center gap-1">
+                                  <span className="text-[10px] font-black bg-emerald-600 text-white px-2 py-0.5 rounded-md flex items-center gap-1 shrink-0">
                                     <Check className="w-3 h-3" /> সঠিক উত্তর
                                   </span>
                                 )}
@@ -14327,10 +14534,11 @@ CREATE INDEX IF NOT EXISTS idx_quiz_scores_all_time ON public.quiz_scores(all_ti
                         </div>
 
                         {/* Explanation */}
-                        {normQ.explanation && (
-                          <div className="ml-8 mt-2 p-3 bg-amber-50/80 border border-amber-200/80 rounded-xl text-xs text-amber-950 space-y-1">
+                        {(normQ.explanation || normQ.explanationImage) && (
+                          <div className="ml-8 mt-2 p-3 bg-amber-50/80 border border-amber-200/80 rounded-xl text-xs text-amber-950 space-y-2">
                             <span className="font-extrabold text-amber-800 block">ব্যাখ্যা:</span>
-                            <p className="leading-relaxed font-medium">{normQ.explanation}</p>
+                            {normQ.explanation && <MathRenderer content={normQ.explanation} />}
+                            <QuestionMedia media={normQ.explanationImage} variant="explanation" alt="ব্যাখ্যার চিত্র" />
                           </div>
                         )}
                       </div>
