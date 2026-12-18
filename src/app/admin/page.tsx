@@ -441,23 +441,27 @@ function matchesSubject(questionSubject: string, targetSubjects: string[]): bool
       return qSub.includes("technology") || qSub.includes("computer") || qSub.includes("ict") || qSub.includes("তথ্যপ্রযুক্তি") || qSub.includes("কম্পিউটার");
     }
 
-    // 8. Mathematics (Arithmetic, Algebra, Geometry, General Math)
-    if (tSub.includes("math") || tSub.includes("গণিত") || tSub.includes("arithmetic") || tSub.includes("algebra") || tSub.includes("geometry") || tSub.includes("বীজগণিত") || tSub.includes("পাটিগণিত") || tSub.includes("জ্যামিতি") || tSub.includes("গাণিতিক যুক্তি")) {
+    // 8. Mathematics (Arithmetic, Algebra, Geometry, Trigonometry, General Math)
+    if (tSub.includes("math") || tSub.includes("গণিত") || tSub.includes("arithmetic") || tSub.includes("algebra") || tSub.includes("geometry") || tSub.includes("trigonometr") || tSub.includes("ত্রিকোণমিতি") || tSub.includes("বীজগণিত") || tSub.includes("পাটিগণিত") || tSub.includes("জ্যামিতি") || tSub.includes("গাণিতিক যুক্তি")) {
       // If the question is generally labeled Mathematics, Math, গণিত, or গাণিতিক যুক্তি, match all math sub-disciplines
       if (qSub === "mathematics" || qSub === "math" || qSub === "গণিত" || qSub === "গাণিতিক যুক্তি" || qSub === "সাধারণ গণিত" || qSub === "general math") {
         return true;
       }
       if (tSub.includes("arithmetic") || tSub.includes("পাটিগণিত")) {
-        if (qSub.includes("algebra") || qSub.includes("geometry") || qSub.includes("বীজগণিত") || qSub.includes("জ্যামিতি")) return false;
+        if (qSub.includes("algebra") || qSub.includes("geometry") || qSub.includes("trigonometr") || qSub.includes("বীজগণিত") || qSub.includes("জ্যামিতি") || qSub.includes("ত্রিকোণমিতি")) return false;
         return qSub.includes("arithmetic") || qSub.includes("পাটিগণিত") || qSub.includes("math") || qSub.includes("গণিত");
       }
       if (tSub.includes("algebra") || tSub.includes("বীজগণিত")) {
-        if (qSub.includes("arithmetic") || qSub.includes("geometry") || qSub.includes("পাটিগণিত") || qSub.includes("জ্যামিতি")) return false;
+        if (qSub.includes("arithmetic") || qSub.includes("geometry") || qSub.includes("trigonometr") || qSub.includes("পাটিগণিত") || qSub.includes("জ্যামিতি") || qSub.includes("ত্রিকোণমিতি")) return false;
         return qSub.includes("algebra") || qSub.includes("বীজগণিত") || qSub.includes("math") || qSub.includes("গণিত");
       }
       if (tSub.includes("geometry") || tSub.includes("জ্যামিতি")) {
-        if (qSub.includes("arithmetic") || qSub.includes("algebra") || qSub.includes("পাটিগণিত") || qSub.includes("বীজগণিত")) return false;
+        if (qSub.includes("arithmetic") || qSub.includes("algebra") || qSub.includes("trigonometr") || qSub.includes("পাটিগণিত") || qSub.includes("বীজগণিত") || qSub.includes("ত্রিকোণমিতি")) return false;
         return qSub.includes("geometry") || qSub.includes("জ্যামিতি") || qSub.includes("math") || qSub.includes("গণিত");
+      }
+      if (tSub.includes("trigonometr") || tSub.includes("ত্রিকোণমিতি")) {
+        if (qSub.includes("arithmetic") || qSub.includes("algebra") || qSub.includes("geometry") || qSub.includes("পাটিগণিত") || qSub.includes("বীজগণিত") || qSub.includes("জ্যামিতি")) return false;
+        return qSub.includes("trigonometr") || qSub.includes("ত্রিকোণমিতি") || qSub.includes("math") || qSub.includes("গণিত");
       }
       return qSub.includes("math") || qSub.includes("গণিত");
     }
@@ -523,6 +527,13 @@ function getSubjectVariants(subject: string): string[] {
     variants.add("Mathematics (Geometry)");
     variants.add("Geometry");
     variants.add("Mathematics(Geometry)");
+  }
+  // Math Trigonometry variants
+  else if (lower.includes("trigonometr") || lower.includes("ত্রিকোণমিতি")) {
+    variants.add("Trigonometry");
+    variants.add("Mathematics (Trigonometry)");
+    variants.add("Mathematics(Trigonometry)");
+    variants.add("ত্রিকোণমিতি");
   }
   // Question Bank variants
   else if (isQuestionBankSubject(lower)) {
@@ -768,6 +779,7 @@ export default function AdminPage() {
     "Mathematics (Arithmetic)",
     "Mathematics (Algebra )",
     "Mathematics (Geometry)",
+    "Trigonometry",
     "Mental Ability",
     "Good Governance",
     "Physics",
@@ -793,6 +805,7 @@ export default function AdminPage() {
     "Mathematics (Arithmetic)": { bn: "গণিত (পাটিগণিত)" },
     "Mathematics (Algebra )": { bn: "গণিত (বীজগণিত)" },
     "Mathematics (Geometry)": { bn: "গণিত (জ্যামিতি)" },
+    "Trigonometry": { bn: "গণিত (ত্রিকোণমিতি)" },
     "Mental Ability": { bn: "মানসিক দক্ষতা" },
     "Good Governance": { bn: "নৈতিকতা ও সুশাসন" },
     "Physics": { bn: "পদার্থবিজ্ঞান" },

@@ -63,12 +63,29 @@ export default function ClientProviders({ children }: { children: React.ReactNod
     if (typeof window === "undefined") return;
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .register("/sw.js", { scope: "/", updateViaCache: "none" })
-        .then((reg) => {
-          reg.update().catch(() => {});
-        })
-        .catch(() => {});
+      const host = window.location.hostname || "";
+      const isDevPreviewHost =
+        host.includes("ais-dev") || host === "localhost" || host === "127.0.0.1";
+
+      if (isDevPreviewHost) {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((reg) => reg.unregister())))
+          .catch(() => {});
+        if ("caches" in window) {
+          caches
+            .keys()
+            .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+            .catch(() => {});
+        }
+      } else {
+        navigator.serviceWorker
+          .register("/sw.js", { scope: "/", updateViaCache: "none" })
+          .then((reg) => {
+            reg.update().catch(() => {});
+          })
+          .catch(() => {});
+      }
     }
 
     const handleWindowError = (event: ErrorEvent) => {

@@ -1,7 +1,7 @@
 // Job Master Performance-First & Offline-Resilient PWA Service Worker
-const SHELL_CACHE = 'jobmaster-shell-v13';
-const STATIC_CACHE = 'jobmaster-static-v13';
-const DATA_CACHE = 'jobmaster-data-v13';
+const SHELL_CACHE = 'jobmaster-shell-v14';
+const STATIC_CACHE = 'jobmaster-static-v14';
+const DATA_CACHE = 'jobmaster-data-v14';
 const VALID_CACHES = [SHELL_CACHE, STATIC_CACHE, DATA_CACHE];
 const IS_DEV_PREVIEW_HOST =
   self.location.hostname.includes('ais-dev') ||
@@ -77,6 +77,7 @@ function fetchWithTimeout(request, timeoutMs, initOverrides) {
 
 // Fetch strategy
 self.addEventListener('fetch', (event) => {
+  if (IS_DEV_PREVIEW_HOST) return;
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
