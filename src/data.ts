@@ -14,7 +14,7 @@ export interface Question {
 }
 
 export const LIVE_QUIZ_ALLOWED_SUBJECTS = [
-  "General Knowledge(GK)"
+  "General Science"
 ];
 
 // All questions are fetched dynamically from Supabase database.

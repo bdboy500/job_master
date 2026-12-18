@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabase } from "@/src/lib/supabase";
-import { QUIZ_QUESTIONS, Question } from "@/src/data";
+import { QUIZ_QUESTIONS, Question, LIVE_QUIZ_ALLOWED_SUBJECTS } from "@/src/data";
 import { isQuestionBankSubject } from "@/src/lib/exams";
 import {
   QUESTIONS_SELECT_QUIZ_FULL,
@@ -150,63 +150,71 @@ export async function GET(req: NextRequest) {
     let candidatePool: Question[] = [];
 
       if (isLiveQuiz) {
-      // 1. Check in-memory server cache for Live Quiz GK questions (0 egress, sub-10ms response)
-      const cacheKey = "v2_live_quiz_gk";
+      // 1. Check in-memory server cache for Live Quiz General Science questions (0 egress, sub-10ms response)
+      const cacheKey = "v3_live_quiz_general_science";
       const cached = serverQuizCache.get(cacheKey);
 
       if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS && cached.questions.length > 0) {
         candidatePool = [...cached.questions];
       } else {
-        // Query Supabase ONLY for GK questions with essential columns (drastically cuts egress)
-        let fetchedGk: Question[] = [];
+        // Query Supabase for all General Science questions with pagination (avoids 1,000-row cap)
+        let fetchedLiveQuiz: Question[] = [];
         try {
           const supabase = getSupabase();
           if (supabase) {
-            const gkSubjects = [
-              "General Knowledge(GK)",
-              "General Knowledge (GK)",
-              "General Knowledge",
-              "GK",
-              "general knowledge",
-              "gk",
-              "সাধারণ জ্ঞান"
-            ];
-            let { data, error } = await supabase
-              .from("questions")
-              .select(QUESTIONS_SELECT_QUIZ_FULL)
-              .in("subjectName", gkSubjects);
+            const liveSubjects = [...LIVE_QUIZ_ALLOWED_SUBJECTS];
+            const PAGE_SIZE = 1000;
+            let useBaseCols = false;
+            let offset = 0;
 
-            if (error && isMissingMediaColumnError(error)) {
-              const fallbackRes = await supabase
+            while (true) {
+              const cols = useBaseCols ? QUESTIONS_SELECT_QUIZ_BASE : QUESTIONS_SELECT_QUIZ_FULL;
+              let { data, error } = await supabase
                 .from("questions")
-                .select(QUESTIONS_SELECT_QUIZ_BASE)
-                .in("subjectName", gkSubjects);
-              data = fallbackRes.data as any;
-              error = fallbackRes.error;
-            }
+                .select(cols)
+                .in("subjectName", liveSubjects)
+                .order("id", { ascending: true })
+                .range(offset, offset + PAGE_SIZE - 1);
 
-            if (!error && data && data.length > 0) {
-              fetchedGk = data
+              if (error && !useBaseCols && isMissingMediaColumnError(error)) {
+                useBaseCols = true;
+                const fallbackRes = await supabase
+                  .from("questions")
+                  .select(QUESTIONS_SELECT_QUIZ_BASE)
+                  .in("subjectName", liveSubjects)
+                  .order("id", { ascending: true })
+                  .range(offset, offset + PAGE_SIZE - 1);
+                data = fallbackRes.data as any;
+                error = fallbackRes.error;
+              }
+
+              if (error || !data || data.length === 0) break;
+
+              const normalizedBatch = data
                 .map(normalizeRawQuestion)
                 .filter(q => !isQuestionBankSubject(q.subject));
+              fetchedLiveQuiz.push(...normalizedBatch);
+
+              if (data.length < PAGE_SIZE) break;
+              offset += PAGE_SIZE;
             }
           }
         } catch (e) {
-          console.warn("Error querying GK questions from Supabase:", e);
+          console.warn("Error querying General Science questions from Supabase:", e);
         }
 
-        const fallbackGkQuestions = QUIZ_QUESTIONS.filter(q => {
+        const fallbackLiveQuizQuestions = QUIZ_QUESTIONS.filter(q => {
           const subj = q.subject || q.subjectName || "";
           if (isQuestionBankSubject(subj)) return false;
-          return isSubjectMatch(subj, "General Knowledge(GK)");
+          return isSubjectMatch(subj, "General Science");
         }).map(normalizeRawQuestion);
 
-        // Merge Supabase questions with fallback GK questions to guarantee a deep pool
+        // Merge Supabase questions with fallback General Science questions to guarantee a deep pool
         const seenIds = new Set<string | number>();
         const seenTexts = new Set<string>();
         const merged: Question[] = [];
 
-        for (const q of fetchedGk) {
+        for (const q of fetchedLiveQuiz) {
           if (isQuestionBankSubject(q.subject)) continue;
           const textKey = q.question.trim().toLowerCase();
           if (!seenIds.has(q.id) && !seenTexts.has(textKey)) {
@@ -216,7 +224,7 @@ export async function GET(req: NextRequest) {
           }
         }
 
-        for (const q of fallbackGkQuestions) {
+        for (const q of fallbackLiveQuizQuestions) {
           if (isQuestionBankSubject(q.subject)) continue;
           const textKey = q.question.trim().toLowerCase();
           if (!seenIds.has(q.id) && !seenTexts.has(textKey)) {
@@ -230,7 +238,7 @@ export async function GET(req: NextRequest) {
           serverQuizCache.set(cacheKey, { questions: merged, timestamp: Date.now() });
           candidatePool = [...merged];
         } else {
-          candidatePool = fallbackGkQuestions;
+          candidatePool = fallbackLiveQuizQuestions;
         }
       }
     } else {

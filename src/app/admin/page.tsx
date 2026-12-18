@@ -488,11 +488,6 @@ function matchesSubject(questionSubject: string, targetSubjects: string[]): bool
       return qSub.includes("recent") || qSub.includes("updated") || qSub.includes("সাম্প্রতিক") || qSub.includes("আপডেট");
     }
 
-    // 13. General Knowledge(GK)
-    if (tSub.includes("general knowledge") || tSub.includes("gk") || tSub.includes("সাধারণ জ্ঞান")) {
-      return qSub.includes("general knowledge") || qSub.includes("gk") || qSub.includes("সাধারণ জ্ঞান");
-    }
-
     return false;
   });
 }
@@ -503,17 +498,8 @@ function getSubjectVariants(subject: string): string[] {
   const variants = new Set<string>([s]);
   const lower = s.toLowerCase();
 
-  // General Knowledge variants
-  if (lower.includes("general knowledge") || lower.includes("gk") || lower.includes("সাধারণ জ্ঞান")) {
-    variants.add("General Knowledge(GK)");
-    variants.add("General Knowledge (GK)");
-    variants.add("General Knowledge");
-    variants.add("GK");
-    variants.add("general knowledge");
-    variants.add("gk");
-  } 
   // Recent & Updated variants
-  else if (lower.includes("recent") || lower.includes("updated") || lower.includes("সাম্প্রতিক") || lower.includes("আপডেট")) {
+  if (lower.includes("recent") || lower.includes("updated") || lower.includes("সাম্প্রতিক") || lower.includes("আপডেট")) {
     variants.add("Recent & Updated");
     variants.add("Recent and Updated");
     variants.add("Recent & updated");
@@ -770,7 +756,6 @@ export default function AdminPage() {
 
   // Predefined Subjects required for Exam MCQ Hub
   const SUBJECTS = [
-    "General Knowledge(GK)",
     "Bangla Literature",
     "Bangla Grammer",
     "English Literature",
@@ -814,7 +799,6 @@ export default function AdminPage() {
     "Chemistry": { bn: "রসায়ন" },
     "Biology": { bn: "জীববিজ্ঞান" },
     "Recent & Updated": { bn: "সাম্প্রতিক ও আপডেটেড" },
-    "General Knowledge(GK)": { bn: "সাধারণ জ্ঞান (GK)" },
     "আউটডেটেড": { bn: "আউটডেটেড" },
     "Question Bank": { bn: "আউটডেটেড" }
   };
@@ -1468,7 +1452,7 @@ export default function AdminPage() {
   const [displayLimit, setDisplayLimit] = useState<number>(10);
 
   // Add Question form states
-  const [newSubjectName, setNewSubjectName] = useState<string>("General Knowledge(GK)");
+  const [newSubjectName, setNewSubjectName] = useState<string>("General Science");
   const [newQuestionText, setNewQuestionText] = useState("");
   const [newQuestionImage, setNewQuestionImage] = useState("");
   const [newOptions, setNewOptions] = useState<string[]>(["", "", "", ""]);
