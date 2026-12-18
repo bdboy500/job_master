@@ -58,19 +58,22 @@ function saveToDiskFile(filePath: string, items: SubCategoryItem[]) {
 }
 
 async function loadFromKvStore(): Promise<SubCategoryItem[] | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1500);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
     const res = await fetch(CLOUD_KV_URL, { cache: "no-store", signal: controller.signal });
-    clearTimeout(timer);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data)) {
         return sanitizeList(data);
       }
     }
-  } catch (e) {
-    console.warn("Error reading qb_subjects from KV store:", e);
+  } catch (e: any) {
+    if (e?.name !== "AbortError") {
+      // Optional KV fallback unavailable; fall back silently to disk/memory/default
+    }
+  } finally {
+    clearTimeout(timer);
   }
   return null;
 }

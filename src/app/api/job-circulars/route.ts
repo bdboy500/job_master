@@ -107,6 +107,11 @@ export async function GET(req: NextRequest) {
 
     // Lightweight categories-only mode for initial Home render (never queries or transfers circular posts)
     if (categoriesOnly) {
+      const memCats = getMemoryCircularsCache();
+      if (memCats && memCats.categories.length > 0) {
+        return NextResponse.json({ categories: memCats.categories, source: "memory_categories_only" });
+      }
+
       try {
         const supabase = getSupabase();
         if (supabase) {
@@ -126,20 +131,18 @@ export async function GET(req: NextRequest) {
         console.warn("Supabase categories-only query note:", sbErr);
       }
 
-      const kvCats = await loadCircularsFromKvStore();
-      if (kvCats && kvCats.categories.length > 0) {
-        return NextResponse.json({ categories: kvCats.categories, source: "kv_categories_only" });
-      }
       const diskCats =
         loadCircularsFromDiskFile(CIRCULAR_TMP_CACHE_FILE) ||
         loadCircularsFromDiskFile(CIRCULAR_PROJECT_DATA_FILE);
       if (diskCats && diskCats.categories.length > 0) {
         return NextResponse.json({ categories: diskCats.categories, source: "disk_categories_only" });
       }
-      const memCats = getMemoryCircularsCache();
-      if (memCats && memCats.categories.length > 0) {
-        return NextResponse.json({ categories: memCats.categories, source: "memory_categories_only" });
+
+      const kvCats = await loadCircularsFromKvStore();
+      if (kvCats && kvCats.categories.length > 0) {
+        return NextResponse.json({ categories: kvCats.categories, source: "kv_categories_only" });
       }
+
       return NextResponse.json({
         categories: DEFAULT_JOB_CIRCULAR_CATEGORIES,
         source: "default_categories_only",

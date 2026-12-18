@@ -4475,7 +4475,7 @@ export default function Home() {
                       <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
                     </span>
                     <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight">
-                      Live Exam ({toBanglaDigits(liveExamsList.length)} টি)
+                      Live Exam (<span className="text-black">{toBanglaDigits(liveExamsList.length)} টি</span>)
                     </h3>
                   </div>
                   <button 

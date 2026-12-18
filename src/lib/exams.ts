@@ -499,8 +499,10 @@ async function fetchExamPapersViaOriginApi(timeoutMs = 8000): Promise<ExamPaper[
         return json.papers.map((item: any) => parseRawExamPaper(item));
       }
     }
-  } catch (e) {
-    console.warn("Origin /api/exam-papers fetch note:", e);
+  } catch (e: any) {
+    if (e?.name !== "AbortError") {
+      console.warn("Origin /api/exam-papers fetch note:", e);
+    }
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -1114,32 +1116,70 @@ function writeLocalExamParticipantCountsCache(counts: Record<string, number>) {
   } catch (e) {}
 }
 
+let participantCountsInFlightPromise: Promise<Record<string, number>> | null = null;
+
+async function fetchExamParticipantCountsDirectSupabase(): Promise<Record<string, number> | null> {
+  try {
+    const supabase = getSupabase();
+    if (!supabase) return null;
+    const { data, error } = await supabase
+      .from("app_config")
+      .select("value")
+      .eq("key", "exam_real_participants_v1")
+      .maybeSingle();
+    if (!error && data?.value && typeof data.value === "object") {
+      return normalizeParticipantCountsMap(data.value);
+    }
+  } catch {}
+  return null;
+}
+
 export async function fetchExamParticipantCountsFromDb(
   forceRefresh = false
 ): Promise<Record<string, number>> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-  try {
-    const res = await fetch(
-      forceRefresh ? "/api/exam-participants?force=1" : "/api/exam-participants",
-      {
-        method: "GET",
-        cache: "no-store",
-        signal: controller.signal,
-      }
-    );
-    if (res.ok) {
-      const data = await res.json();
-      const counts = normalizeParticipantCountsMap(data?.counts);
-      writeLocalExamParticipantCountsCache(counts);
-      return counts;
-    }
-  } catch (err) {
-    console.warn("fetchExamParticipantCountsFromDb note:", err);
-  } finally {
-    clearTimeout(timer);
+  if (!forceRefresh && participantCountsInFlightPromise) {
+    return participantCountsInFlightPromise;
   }
-  return getCachedExamParticipantCounts();
+
+  const run = async (): Promise<Record<string, number>> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(
+        forceRefresh ? "/api/exam-participants?force=1" : "/api/exam-participants",
+        {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal,
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const counts = normalizeParticipantCountsMap(data?.counts);
+        writeLocalExamParticipantCountsCache(counts);
+        return counts;
+      }
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        console.warn("fetchExamParticipantCountsFromDb note:", err);
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const directCounts = await fetchExamParticipantCountsDirectSupabase();
+    if (directCounts) {
+      writeLocalExamParticipantCountsCache(directCounts);
+      return directCounts;
+    }
+
+    return getCachedExamParticipantCounts();
+  };
+
+  participantCountsInFlightPromise = run().finally(() => {
+    participantCountsInFlightPromise = null;
+  });
+  return participantCountsInFlightPromise;
 }
 
 export async function incrementExamParticipantCount(

@@ -660,65 +660,118 @@ function writeLocalCircularsCache(categories?: JobCircularCategory[], posts?: Jo
   } catch (e) {}
 }
 
-export async function fetchJobCircularCategoriesOnlyFromDb(): Promise<JobCircularCategory[]> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+let circularCatsInFlightPromise: Promise<JobCircularCategory[]> | null = null;
+let circularsInFlightPromise: Promise<{
+  categories: JobCircularCategory[];
+  posts: JobCircularPost[];
+}> | null = null;
+
+async function fetchCircularCategoriesDirectSupabase(): Promise<JobCircularCategory[] | null> {
   try {
-    const res = await fetch("/api/job-circulars?categoriesOnly=1", {
-      method: "GET",
-      cache: "no-store",
-      signal: controller.signal,
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const categories =
-        Array.isArray(data?.categories) && data.categories.length > 0
-          ? normalizeCircularCategories(data.categories)
-          : DEFAULT_JOB_CIRCULAR_CATEGORIES;
-      writeLocalCircularsCache(categories, undefined);
-      return categories;
+    const supabase = getSupabase();
+    if (!supabase) return null;
+    const { data, error } = await supabase
+      .from("app_config")
+      .select("value")
+      .eq("key", "job_circular_categories")
+      .maybeSingle();
+    if (!error && data && Array.isArray(data.value) && data.value.length > 0) {
+      return normalizeCircularCategories(data.value);
     }
-  } catch (err) {
-    console.warn("fetchJobCircularCategoriesOnlyFromDb note:", err);
-  } finally {
-    clearTimeout(timer);
+  } catch {}
+  return null;
+}
+
+export async function fetchJobCircularCategoriesOnlyFromDb(): Promise<JobCircularCategory[]> {
+  if (circularCatsInFlightPromise) {
+    return circularCatsInFlightPromise;
   }
-  return getCachedJobCircularCategories();
+
+  circularCatsInFlightPromise = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch("/api/job-circulars?categoriesOnly=1", {
+        method: "GET",
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const categories =
+          Array.isArray(data?.categories) && data.categories.length > 0
+            ? normalizeCircularCategories(data.categories)
+            : DEFAULT_JOB_CIRCULAR_CATEGORIES;
+        writeLocalCircularsCache(categories, undefined);
+        return categories;
+      }
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        console.warn("fetchJobCircularCategoriesOnlyFromDb note:", err);
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const directCats = await fetchCircularCategoriesDirectSupabase();
+    if (directCats) {
+      writeLocalCircularsCache(directCats, undefined);
+      return directCats;
+    }
+
+    return getCachedJobCircularCategories();
+  })().finally(() => {
+    circularCatsInFlightPromise = null;
+  });
+
+  return circularCatsInFlightPromise;
 }
 
 export async function fetchJobCircularsFromDb(): Promise<{
   categories: JobCircularCategory[];
   posts: JobCircularPost[];
 }> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-  try {
-    const res = await fetch("/api/job-circulars", {
-      method: "GET",
-      cache: "no-store",
-      signal: controller.signal,
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const categories =
-        Array.isArray(data?.categories) && data.categories.length > 0
-          ? normalizeCircularCategories(data.categories)
-          : DEFAULT_JOB_CIRCULAR_CATEGORIES;
-      const posts = Array.isArray(data?.posts)
-        ? pruneExpiredCircularPosts(normalizeCircularPosts(data.posts)).keptPosts
-        : [];
-      writeLocalCircularsCache(categories, posts);
-      return { categories, posts };
-    }
-  } catch (err) {
-    console.warn("fetchJobCircularsFromDb note:", err);
-  } finally {
-    clearTimeout(timer);
+  if (circularsInFlightPromise) {
+    return circularsInFlightPromise;
   }
-  return {
-    categories: getCachedJobCircularCategories(),
-    posts: getCachedJobCircularPosts(),
-  };
+
+  circularsInFlightPromise = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch("/api/job-circulars", {
+        method: "GET",
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const categories =
+          Array.isArray(data?.categories) && data.categories.length > 0
+            ? normalizeCircularCategories(data.categories)
+            : DEFAULT_JOB_CIRCULAR_CATEGORIES;
+        const posts = Array.isArray(data?.posts)
+          ? pruneExpiredCircularPosts(normalizeCircularPosts(data.posts)).keptPosts
+          : [];
+        writeLocalCircularsCache(categories, posts);
+        return { categories, posts };
+      }
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        console.warn("fetchJobCircularsFromDb note:", err);
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+    return {
+      categories: getCachedJobCircularCategories(),
+      posts: getCachedJobCircularPosts(),
+    };
+  })().finally(() => {
+    circularsInFlightPromise = null;
+  });
+
+  return circularsInFlightPromise;
 }
 
 export async function saveJobCircularCategoriesToDb(

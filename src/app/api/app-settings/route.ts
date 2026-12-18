@@ -36,22 +36,27 @@ export async function GET() {
 
     // Fallback to Cloud KV
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(CLOUD_KV_URL, { cache: "no-store", signal: controller.signal });
-    clearTimeout(timer);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && typeof data.ourCoursesHomeLimit === "number") {
-        const merged = {
-          ...DEFAULT_APP_SETTINGS,
-          ...data,
-          popupNotification: {
-            ...DEFAULT_POPUP_CONFIG,
-            ...(data.popupNotification || {})
-          }
-        };
-        return NextResponse.json({ settings: merged, source: "kv" }, { headers: NO_STORE_HEADERS });
+    const timer = setTimeout(() => controller.abort(), 1500);
+    try {
+      const res = await fetch(CLOUD_KV_URL, { cache: "no-store", signal: controller.signal });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data.ourCoursesHomeLimit === "number") {
+          const merged = {
+            ...DEFAULT_APP_SETTINGS,
+            ...data,
+            popupNotification: {
+              ...DEFAULT_POPUP_CONFIG,
+              ...(data.popupNotification || {})
+            }
+          };
+          return NextResponse.json({ settings: merged, source: "kv" }, { headers: NO_STORE_HEADERS });
+        }
       }
+    } catch {
+      // Optional KV fallback unavailable
+    } finally {
+      clearTimeout(timer);
     }
   } catch (e) {
     console.error("GET /api/app-settings error:", e);

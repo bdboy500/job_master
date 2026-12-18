@@ -550,15 +550,14 @@ export async function fetchCoursesFromDb(forceRefresh = false): Promise<CourseIt
 
   coursesInFlightPromise = (async () => {
     try {
-      // 1. Try Server API Route (/api/courses) with 10s slow-mobile tolerance
+      // 1. Try Server API Route (/api/courses) with 20s cold-start tolerance
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
       try {
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
         const res = await fetch("/api/courses", {
           cache: "no-store",
           ...(controller ? { signal: controller.signal } : {})
         });
-        if (timer) clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
           const courses: CourseItem[] = data.courses || [];
@@ -590,8 +589,10 @@ export async function fetchCoursesFromDb(forceRefresh = false): Promise<CourseIt
             return commitRealCourses(courses);
           }
         }
-      } catch (e) {
-        console.warn("API courses fetch note:", e);
+      } catch {
+        // Fallback to direct Supabase below
+      } finally {
+        if (timer) clearTimeout(timer);
       }
 
       // 2. Direct Supabase fallback if /api/courses failed or timed out
@@ -745,15 +746,14 @@ export async function fetchPrepSubjectsFromDb(forceRefresh = false): Promise<Pre
 
   prepSubjectsInFlightPromise = (async () => {
     try {
-      // 1. Try Server API Route (/api/prep-subjects) with 10s slow-mobile tolerance
+      // 1. Try Server API Route (/api/prep-subjects) with 20s cold-start tolerance
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
       try {
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
         const res = await fetch("/api/prep-subjects", {
           cache: "no-store",
           ...(controller ? { signal: controller.signal } : {})
         });
-        if (timer) clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
           const prepSubjects: PrepSubjectItem[] = data.prepSubjects || [];
@@ -784,8 +784,10 @@ export async function fetchPrepSubjectsFromDb(forceRefresh = false): Promise<Pre
             return commitRealPrep(prepSubjects);
           }
         }
-      } catch (e) {
-        console.warn("API prep-subjects fetch note:", e);
+      } catch {
+        // Fallback to direct Supabase below
+      } finally {
+        if (timer) clearTimeout(timer);
       }
 
       const directSb = await fetchPrepDirectSupabaseFallback();

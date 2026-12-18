@@ -62,8 +62,13 @@ export function saveCircularsToDiskFile(filePath: string, bundle: JobCircularsBu
 }
 
 export async function loadCircularsFromKvStore(): Promise<JobCircularsBundle | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
   try {
-    const res = await fetch(CLOUD_KV_URL, { cache: "no-store" });
+    const res = await fetch(CLOUD_KV_URL, {
+      cache: "no-store",
+      signal: controller.signal,
+    });
     if (res.ok) {
       const parsed = await res.json();
       if (parsed && Array.isArray(parsed.categories) && parsed.categories.length > 0) {
@@ -73,20 +78,31 @@ export async function loadCircularsFromKvStore(): Promise<JobCircularsBundle | n
         };
       }
     }
-  } catch (e) {
-    console.warn("Error reading job circulars from KV store:", e);
+  } catch (e: any) {
+    if (e?.name !== "AbortError") {
+      console.warn("Error reading job circulars from KV store:", e);
+    }
+  } finally {
+    clearTimeout(timer);
   }
   return null;
 }
 
 export async function saveCircularsToKvStore(bundle: JobCircularsBundle) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
   try {
     await fetch(CLOUD_KV_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(bundle),
+      signal: controller.signal,
     });
-  } catch (e) {
-    console.warn("Error writing job circulars to KV store:", e);
+  } catch (e: any) {
+    if (e?.name !== "AbortError") {
+      console.warn("Error writing job circulars to KV store:", e);
+    }
+  } finally {
+    clearTimeout(timer);
   }
 }

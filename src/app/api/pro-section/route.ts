@@ -45,19 +45,20 @@ function saveToDiskFile(filePath: string, items: ProSectionItem[]) {
 }
 
 async function loadFromKvStore(): Promise<ProSectionItem[] | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1500);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
     const res = await fetch(CLOUD_KV_URL, { cache: "no-store", signal: controller.signal });
-    clearTimeout(timer);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
         return data;
       }
     }
-  } catch (e) {
-    console.warn("Error reading pro section from KV store:", e);
+  } catch {
+    // Optional KV fallback unavailable
+  } finally {
+    clearTimeout(timer);
   }
   return null;
 }
