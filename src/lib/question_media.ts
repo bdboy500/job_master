@@ -72,6 +72,31 @@ export function sanitizeSvgMarkup(raw: string): string {
     svg = svg.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
   }
 
+  // Ensure explicit width/height attributes exist on <svg> when viewBox is present so <img> doesn't collapse tiny
+  svg = svg.replace(/<svg\b([^>]*)>/i, (full, attrs: string) => {
+    const hasW = /(?:^|\s)width\s*=/i.test(attrs);
+    const hasH = /(?:^|\s)height\s*=/i.test(attrs);
+    const hasPAR = /(?:^|\s)preserveAspectRatio\s*=/i.test(attrs);
+    let nextAttrs = attrs;
+    const vbMatch = attrs.match(/viewBox\s*=\s*["']([^"']+)["']/i);
+    if (vbMatch && (!hasW || !hasH)) {
+      const parts = vbMatch[1].trim().split(/[\s,]+/).map(Number);
+      if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+        const vw = parts[2];
+        const vh = parts[3];
+        const scale = Math.max(1.45, Math.min(2.2, 420 / vw, 280 / vh));
+        const targetW = Math.round(vw * Math.min(scale, 480 / vw));
+        const targetH = Math.round(vh * Math.min(scale, 480 / vw));
+        if (!hasW) nextAttrs += ` width="${Math.max(targetW, 180)}"`;
+        if (!hasH) nextAttrs += ` height="${Math.max(targetH, 80)}"`;
+      }
+    }
+    if (!hasPAR) {
+      nextAttrs += ' preserveAspectRatio="xMidYMid meet"';
+    }
+    return `<svg${nextAttrs}>`;
+  });
+
   // Compact whitespace between tags to minimize DB egress
   svg = svg
     .replace(/>\s+</g, "><")
