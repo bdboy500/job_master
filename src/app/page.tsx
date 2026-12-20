@@ -1824,6 +1824,26 @@ export default function Home() {
     return sortExamPapersForDisplay(lives);
   }, [examPapers, liveTick]);
 
+  // Memoized upcoming exams across all courses sorted chronologically by nearest date (max 10 cards)
+  const upcomingExamsList = useMemo(() => {
+    const upcomings = examPapers.filter(
+      p => !isQuestionBankPaper(p) && !isPrepHubPaper(p) && getExamStatus(p) === "Upcoming"
+    );
+    upcomings.sort((a, b) => {
+      const rawA = a.startDateTime || a.examDate || "";
+      const rawB = b.startDateTime || b.examDate || "";
+      const timeA = rawA ? new Date(rawA).getTime() : NaN;
+      const timeB = rawB ? new Date(rawB).getTime() : NaN;
+      const safeA = Number.isNaN(timeA) ? Number.MAX_SAFE_INTEGER : timeA;
+      const safeB = Number.isNaN(timeB) ? Number.MAX_SAFE_INTEGER : timeB;
+      if (safeA !== safeB) return safeA - safeB;
+      const createdA = new Date(a.createdAt || 0).getTime() || 0;
+      const createdB = new Date(b.createdAt || 0).getTime() || 0;
+      return createdA - createdB;
+    });
+    return upcomings.slice(0, 10);
+  }, [examPapers, liveTick]);
+
   // 4-second carousel auto-rotation with continuous left-sliding infinite loop
   useEffect(() => {
     if (liveExamsList.length <= 1 || isLivePaused) return;
@@ -5651,6 +5671,116 @@ export default function Home() {
                       </div>
                     );
                   })}
+                </div>
+              )}
+
+              {/* Upcoming Exams Section (Max 10 cards across all courses sorted by date) */}
+              {!isExamsLoading && upcomingExamsList.length > 0 && (
+                <div className="pt-4 space-y-3">
+                  <div className="pt-1 pb-0.5 flex items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight flex items-center gap-1.5">
+                        <Calendar className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-blue-600 shrink-0" />
+                        <span>আপকামিং পরীক্ষা ({toBanglaDigits(upcomingExamsList.length)} টি)</span>
+                      </h3>
+                      <p className="text-xs font-extrabold text-slate-400">
+                        সকল কোর্স থেকে তারিখ অনুযায়ী পরবর্তী আসন্ন পরীক্ষাসমূহ
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3.5">
+                    {upcomingExamsList.map((upcomingExam, idx) => {
+                      const qCount = upcomingExam.questions?.length || upcomingExam.questionCount || 10;
+                      const mins = Math.ceil((qCount * 36) / 60);
+                      const formattedDate = formatBengaliExamDate(upcomingExam.startDateTime || upcomingExam.examDate);
+
+                      return (
+                        <div
+                          key={upcomingExam.id || idx}
+                          onClick={() => {
+                            if (soundEnabled) quizAudio.playClick();
+                            handleOpenViewPaper(upcomingExam);
+                          }}
+                          className="bg-white border border-blue-200/80 rounded-3xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
+                        >
+                          {/* Top Banner Strip */}
+                          <div className="bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 px-3.5 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between text-white shadow-2xs">
+                            <span className="text-xs font-black tracking-wide flex items-center gap-1.5 truncate max-w-[65%]">
+                              <Briefcase className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
+                              <span className="truncate">{getPaperSubjectDisplayName(upcomingExam)}</span>
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleShareLink({
+                                    view: "exam",
+                                    id: upcomingExam.id,
+                                    title: upcomingExam.title,
+                                    text: `${upcomingExam.title} - JobMaster আসন্ন পরীক্ষা (${formattedDate})`
+                                  });
+                                }}
+                                className="px-2 py-0.5 bg-white/20 hover:bg-white/30 border border-white/40 text-white rounded-lg transition-all active:scale-90 cursor-pointer flex items-center gap-1 text-[10px] font-black"
+                                title="পরীক্ষা লিংক শেয়ার করুন"
+                              >
+                                <Share2 className="w-3 h-3" />
+                                <span>Share</span>
+                              </button>
+                              <span className="bg-white/20 border border-white/40 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-2xs flex items-center gap-1 shrink-0">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0"></span>
+                                <span>Upcoming</span>
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Card Content */}
+                          <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-1.5 sm:space-y-2">
+                            <div>
+                              <h4 className="font-black text-base sm:text-lg text-slate-900 group-hover:text-blue-600 transition-colors leading-snug">
+                                {upcomingExam.title}
+                              </h4>
+                              <p className="text-xs font-bold text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                                <span>প্রশ্ন {qCount} টি</span>
+                                <span className="text-slate-300">•</span>
+                                <span>{mins} মিনিট</span>
+                                {upcomingExam.topic && upcomingExam.topic.trim() !== "" && (
+                                  <>
+                                    <span className="text-slate-300">•</span>
+                                    <span className="text-slate-600 font-semibold">
+                                      <span className="font-extrabold text-[#FF6A00]">টপিক:</span> {upcomingExam.topic}
+                                    </span>
+                                  </>
+                                )}
+                              </p>
+                            </div>
+
+                            {/* Footer Row: Date & View Question Paper Action */}
+                            <div className="pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-extrabold">
+                              <div className="flex items-center gap-1.5 text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100/90 min-w-0">
+                                <Calendar className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate">{formattedDate}</span>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (soundEnabled) quizAudio.playClick();
+                                  handleOpenViewPaper(upcomingExam);
+                                }}
+                                className="px-3 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200/80 rounded-xl text-[11px] font-black transition-all active:scale-95 cursor-pointer flex items-center gap-1 shrink-0"
+                              >
+                                <FileText className="w-3 h-3" />
+                                <span>প্রশ্নপত্র</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
