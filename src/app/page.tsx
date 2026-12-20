@@ -6007,53 +6007,111 @@ export default function Home() {
           {/* SCREEN: SMART CUSTOM EXAM (স্মার্ট কাস্টম এক্সাম)        */}
           {/* ========================================================= */}
           {currentScreen === "smart-custom-exam" && (
-            <div className="px-2 sm:px-3 py-4 sm:py-5 space-y-5 animate-fade-in pb-16 text-left">
-              {/* Top Heading */}
-              <div className="space-y-3">
-                <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight px-0.5">
+            <div className="px-1.5 sm:px-2.5 py-4 sm:py-5 space-y-5 animate-fade-in pb-16 text-left">
+              {/* Top Heading (Centered) */}
+              <div className="space-y-4">
+                <h3 className="text-center text-base sm:text-lg font-black text-slate-900 tracking-tight px-1">
                   বিষয় ও প্রশ্ন সিলেক্ট করুন
                 </h3>
 
-                {/* Screenshot-style Compact Dropdown Selector Boxes */}
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {/* Subject Selector Box */}
+                {/* Full-Width Stacked Unique Selector Boxes (Orange border from start) */}
+                <div className="flex flex-col gap-3 w-full">
+                  {/* Box 1: Subject Selector */}
                   <button
                     type="button"
                     onClick={() => openCustomSheet("subject")}
-                    className={`min-w-0 max-w-full inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all active:scale-[0.98] cursor-pointer shadow-2xs ${
+                    className={`w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border-[1.5px] border-[#FF6A00] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer text-left ${
                       selectedCustomSubject
-                        ? "bg-orange-50/90 border-[#FF6A00] text-[#E54800]"
-                        : "bg-white border-slate-300/90 hover:border-[#FF6A00]/70 text-slate-800"
+                        ? "bg-orange-50/85 ring-2 ring-[#FF6A00]/15 shadow-[0_6px_18px_-6px_rgba(255,106,0,0.28)]"
+                        : "bg-white hover:bg-orange-50/40 shadow-[0_6px_16px_-6px_rgba(255,106,0,0.18)]"
                     }`}
                   >
-                    <span className="truncate max-w-[190px] sm:max-w-[240px]">
-                      {selectedCustomSubject ? selectedCustomSubject.bnName : "সাবজেক্ট সিলেক্ট করুন"}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 shrink-0 transition-transform ${
-                        activeCustomSheet === "subject" && isCustomSheetVisible ? "rotate-180" : ""
-                      } ${selectedCustomSubject ? "text-[#FF6A00]" : "text-slate-500"}`}
-                    />
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div
+                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                          selectedCustomSubject
+                            ? "bg-[#FF6A00] text-white shadow-sm shadow-orange-500/25"
+                            : "bg-orange-50 text-[#FF6A00] border border-orange-200/70"
+                        }`}
+                      >
+                        <BookOpen className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2.2]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className={`block text-sm sm:text-base font-black leading-snug truncate transition-colors ${
+                            selectedCustomSubject ? "text-[#FF6A00]" : "text-slate-950"
+                          }`}
+                        >
+                          {selectedCustomSubject ? selectedCustomSubject.bnName : "সাবজেক্ট সিলেক্ট করুন"}
+                        </span>
+                        <span className="block text-[10.5px] sm:text-[11px] font-semibold text-slate-400 truncate mt-0.5">
+                          {selectedCustomSubject
+                            ? `মোট ${toBanglaDigits(selectedCustomSubject.count)} টি প্রশ্ন রয়েছে`
+                            : "ট্যাপ করে যেকোনো একটি বিষয় বেছে নিন"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        selectedCustomSubject ? "bg-[#FF6A00]/12 text-[#FF6A00]" : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 stroke-[2.5] transition-transform ${
+                          activeCustomSheet === "subject" && isCustomSheetVisible ? "rotate-180" : ""
+                        }`}
+                      />
+                    </div>
                   </button>
 
-                  {/* Question Count Selector Box */}
+                  {/* Box 2: Question Count Selector (Directly below Subject) */}
                   <button
                     type="button"
                     onClick={() => openCustomSheet("count")}
-                    className={`inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all active:scale-[0.98] cursor-pointer shadow-2xs ${
+                    className={`w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border-[1.5px] border-[#FF6A00] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer text-left ${
                       selectedCustomCount
-                        ? "bg-orange-50/90 border-[#FF6A00] text-[#E54800]"
-                        : "bg-white border-slate-300/90 hover:border-[#FF6A00]/70 text-slate-800"
+                        ? "bg-orange-50/85 ring-2 ring-[#FF6A00]/15 shadow-[0_6px_18px_-6px_rgba(255,106,0,0.28)]"
+                        : "bg-white hover:bg-orange-50/40 shadow-[0_6px_16px_-6px_rgba(255,106,0,0.18)]"
                     }`}
                   >
-                    <span className="whitespace-nowrap">
-                      {selectedCustomCount ? `${toBanglaDigits(selectedCustomCount)} টি প্রশ্ন` : "প্রশ্ন সংখ্যা"}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 shrink-0 transition-transform ${
-                        activeCustomSheet === "count" && isCustomSheetVisible ? "rotate-180" : ""
-                      } ${selectedCustomCount ? "text-[#FF6A00]" : "text-slate-500"}`}
-                    />
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div
+                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                          selectedCustomCount
+                            ? "bg-[#FF6A00] text-white shadow-sm shadow-orange-500/25"
+                            : "bg-orange-50 text-[#FF6A00] border border-orange-200/70"
+                        }`}
+                      >
+                        <HelpCircle className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2.2]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className={`block text-sm sm:text-base font-black leading-snug truncate transition-colors ${
+                            selectedCustomCount ? "text-[#FF6A00]" : "text-slate-950"
+                          }`}
+                        >
+                          {selectedCustomCount ? `${toBanglaDigits(selectedCustomCount)} টি প্রশ্ন` : "প্রশ্ন সিলেক্ট করুন"}
+                        </span>
+                        <span className="block text-[10.5px] sm:text-[11px] font-semibold text-slate-400 truncate mt-0.5">
+                          {selectedCustomCount
+                            ? `সময়: ${toBanglaDigits(Math.ceil(((selectedCustomSubject ? Math.min(selectedCustomCount, selectedCustomSubject.count) : selectedCustomCount) * 36) / 60))} মিনিট`
+                            : "১০ / ২০ / ৫০ টি প্রশ্ন বেছে নিন"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        selectedCustomCount ? "bg-[#FF6A00]/12 text-[#FF6A00]" : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 stroke-[2.5] transition-transform ${
+                          activeCustomSheet === "count" && isCustomSheetVisible ? "rotate-180" : ""
+                        }`}
+                      />
+                    </div>
                   </button>
                 </div>
               </div>
