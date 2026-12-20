@@ -892,7 +892,6 @@ export default function Home() {
   const [activeCustomSheet, setActiveCustomSheet] = useState<"subject" | "count" | null>(null);
   const [isCustomSheetVisible, setIsCustomSheetVisible] = useState<boolean>(false);
   const customSheetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [showCustomExamConfirmModal, setShowCustomExamConfirmModal] = useState<boolean>(false);
   const [isStartingCustomExam, setIsStartingCustomExam] = useState<boolean>(false);
   const [isCustomExamSlowLoading, setIsCustomExamSlowLoading] = useState<boolean>(false);
   const customExamSlowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -2687,7 +2686,6 @@ export default function Home() {
   const handleOpenSmartCustomExam = () => {
     if (soundEnabled) quizAudio.playClick();
     setPreviousScreen("home");
-    setShowCustomExamConfirmModal(false);
     setActiveCustomSheet(null);
     setIsCustomSheetVisible(false);
     setCurrentScreen("smart-custom-exam");
@@ -2752,7 +2750,6 @@ export default function Home() {
         customExamSlowTimerRef.current = null;
       }
       setIsCustomExamSlowLoading(false);
-      setShowCustomExamConfirmModal(false);
       await handleOpenTakeExamDirectly(customPaper);
     } catch (err: any) {
       if (err?.name === "AbortError") {
@@ -6044,21 +6041,12 @@ export default function Home() {
                         >
                           {selectedCustomSubject ? selectedCustomSubject.bnName : "সাবজেক্ট সিলেক্ট করুন"}
                         </span>
-                        <span className="block text-[10.5px] sm:text-[11px] font-semibold text-slate-400 truncate mt-0.5">
-                          {selectedCustomSubject
-                            ? `মোট ${toBanglaDigits(selectedCustomSubject.count)} টি প্রশ্ন রয়েছে`
-                            : "ট্যাপ করে যেকোনো একটি বিষয় বেছে নিন"}
-                        </span>
                       </div>
                     </div>
 
-                    <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                        selectedCustomSubject ? "bg-[#FF6A00]/12 text-[#FF6A00]" : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
+                    <div className="w-8 h-8 rounded-xl bg-[#FF6A00] text-white shadow-sm shadow-orange-500/20 flex items-center justify-center shrink-0">
                       <ChevronDown
-                        className={`w-4 h-4 stroke-[2.5] transition-transform ${
+                        className={`w-4 h-4 stroke-[2.8] transition-transform ${
                           activeCustomSheet === "subject" && isCustomSheetVisible ? "rotate-180" : ""
                         }`}
                       />
@@ -6093,21 +6081,12 @@ export default function Home() {
                         >
                           {selectedCustomCount ? `${toBanglaDigits(selectedCustomCount)} টি প্রশ্ন` : "প্রশ্ন সিলেক্ট করুন"}
                         </span>
-                        <span className="block text-[10.5px] sm:text-[11px] font-semibold text-slate-400 truncate mt-0.5">
-                          {selectedCustomCount
-                            ? `সময়: ${toBanglaDigits(Math.ceil(((selectedCustomSubject ? Math.min(selectedCustomCount, selectedCustomSubject.count) : selectedCustomCount) * 36) / 60))} মিনিট`
-                            : "১০ / ২০ / ৫০ টি প্রশ্ন বেছে নিন"}
-                        </span>
                       </div>
                     </div>
 
-                    <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                        selectedCustomCount ? "bg-[#FF6A00]/12 text-[#FF6A00]" : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
+                    <div className="w-8 h-8 rounded-xl bg-[#FF6A00] text-white shadow-sm shadow-orange-500/20 flex items-center justify-center shrink-0">
                       <ChevronDown
-                        className={`w-4 h-4 stroke-[2.5] transition-transform ${
+                        className={`w-4 h-4 stroke-[2.8] transition-transform ${
                           activeCustomSheet === "count" && isCustomSheetVisible ? "rotate-180" : ""
                         }`}
                       />
@@ -6116,8 +6095,8 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Clean Center Preview / Selection Summary */}
-              {(!selectedCustomSubject || !selectedCustomCount) ? (
+              {/* Clean Center Preview / Selection Summary (Shows subject immediately on select) */}
+              {!selectedCustomSubject ? (
                 <div className="py-10 sm:py-12 px-4 text-center space-y-4">
                   <div className="w-24 h-24 rounded-[2rem] bg-orange-50 border border-orange-100/90 flex items-center justify-center mx-auto shadow-inner">
                     <div className="w-14 h-14 rounded-2xl bg-[#FF6A00] text-white flex items-center justify-center shadow-lg shadow-orange-500/25">
@@ -6134,14 +6113,16 @@ export default function Home() {
                   </div>
                 </div>
               ) : (() => {
-                const effectiveCount = Math.min(selectedCustomCount, selectedCustomSubject.count);
-                const durationMins = Math.ceil((effectiveCount * 36) / 60);
+                const effectiveCount = selectedCustomCount
+                  ? Math.min(selectedCustomCount, selectedCustomSubject.count)
+                  : null;
+                const durationMins = effectiveCount ? Math.ceil((effectiveCount * 36) / 60) : null;
                 return (
                   <div className="bg-white border border-orange-200/80 rounded-[1.75rem] p-4 sm:p-5 shadow-2xs space-y-3.5 animate-fade-in">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 space-y-0.5">
                         <span className="text-[10.5px] font-extrabold text-[#FF6A00] uppercase tracking-wider block">
-                          নির্বাচিত পরীক্ষা
+                          নির্বাচিত সাবজেক্ট
                         </span>
                         <h4 className="text-base sm:text-lg font-black text-slate-900 leading-snug truncate">
                           {selectedCustomSubject.bnName}
@@ -6156,55 +6137,81 @@ export default function Home() {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2.5 p-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-xs font-extrabold text-slate-700">
-                      <div className="flex items-center gap-2">
-                        <HelpCircle className="w-4 h-4 text-orange-500 shrink-0" />
-                        <span>প্রশ্ন: {toBanglaDigits(effectiveCount)} টি</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Award className="w-4 h-4 text-emerald-500 shrink-0" />
-                        <span>মোট মার্ক: {toBanglaDigits(effectiveCount)}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
-                        <span>কাট মার্ক: -০.৫০</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Timer className="w-4 h-4 text-purple-500 shrink-0" />
-                        <span>সময়: {toBanglaDigits(durationMins)} মিনিট</span>
-                      </div>
-                    </div>
+                    {selectedCustomCount && effectiveCount !== null && durationMins !== null ? (
+                      <>
+                        <div className="grid grid-cols-2 gap-2.5 p-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-xs font-extrabold text-slate-700">
+                          <div className="flex items-center gap-2">
+                            <HelpCircle className="w-4 h-4 text-orange-500 shrink-0" />
+                            <span>প্রশ্ন: {toBanglaDigits(effectiveCount)} টি</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Award className="w-4 h-4 text-emerald-500 shrink-0" />
+                            <span>মোট মার্ক: {toBanglaDigits(effectiveCount)}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                            <span>কাট মার্ক: -০.৫০</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Timer className="w-4 h-4 text-purple-500 shrink-0" />
+                            <span>সময়: {toBanglaDigits(durationMins)} মিনিট</span>
+                          </div>
+                        </div>
 
-                    {selectedCustomSubject.count < selectedCustomCount && (
-                      <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2 flex items-center gap-1.5">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span>
-                          এই বিষয়ে সর্বোচ্চ {toBanglaDigits(selectedCustomSubject.count)}টি প্রশ্ন রয়েছে — সবগুলো রেন্ডমভাবে আসবে।
-                        </span>
-                      </p>
+                        {selectedCustomSubject.count < selectedCustomCount && (
+                          <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>
+                              এই বিষয়ে সর্বোচ্চ {toBanglaDigits(selectedCustomSubject.count)}টি প্রশ্ন রয়েছে — সবগুলো রেন্ডমভাবে আসবে।
+                            </span>
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <div className="p-3 bg-orange-50/70 border border-orange-100 rounded-2xl text-xs font-bold text-slate-600 flex items-center gap-2">
+                        <HelpCircle className="w-4 h-4 text-[#FF6A00] shrink-0" />
+                        <span>এবার উপরের বক্স থেকে প্রশ্ন সংখ্যা সিলেক্ট করুন।</span>
+                      </div>
                     )}
                   </div>
                 );
               })()}
 
-              {/* Primary Start Exam Button */}
+              {/* Shown ONLY if server takes >=450ms (zero artificial delay) */}
+              {isCustomExamSlowLoading && (
+                <div className="flex items-center justify-center gap-2 text-xs font-extrabold text-[#FF6A00] bg-orange-50/90 border border-orange-200/80 rounded-2xl px-3.5 py-2.5 animate-fade-in">
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                  <span>প্রশ্ন লোড হচ্ছে, একটু অপেক্ষা করুন...</span>
+                </div>
+              )}
+
+              {/* Primary Direct Exam Start Button */}
               <div className="pt-1">
                 <button
                   type="button"
-                  disabled={!selectedCustomSubject || !selectedCustomCount}
+                  disabled={!selectedCustomSubject || !selectedCustomCount || isStartingCustomExam}
                   onClick={() => {
-                    if (!selectedCustomSubject || !selectedCustomCount) return;
+                    if (!selectedCustomSubject || !selectedCustomCount || isStartingCustomExam) return;
                     if (soundEnabled) quizAudio.playClick();
-                    setShowCustomExamConfirmModal(true);
+                    handleStartCustomLiveExam();
                   }}
                   className={`w-full py-3.5 sm:py-4 rounded-2xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-2 ${
                     selectedCustomSubject && selectedCustomCount
-                      ? "bg-gradient-to-r from-[#FF6A00] to-[#FF5500] hover:from-[#FF5500] hover:to-[#E54800] text-white shadow-lg shadow-orange-500/25 active:scale-[0.99] cursor-pointer"
+                      ? "bg-gradient-to-r from-[#FF6A00] to-[#FF5500] hover:from-[#FF5500] hover:to-[#E54800] text-white shadow-lg shadow-orange-500/25 active:scale-[0.99] cursor-pointer disabled:opacity-80"
                       : "bg-slate-200 text-slate-400 cursor-not-allowed"
                   }`}
                 >
-                  <Zap className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current" />
-                  <span>এক্সাম দিন</span>
+                  {isCustomExamSlowLoading ? (
+                    <>
+                      <Loader2 className="w-4.5 h-4.5 animate-spin" />
+                      <span>প্রশ্ন লোড হচ্ছে...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current" />
+                      <span>পরীক্ষা দিন</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -12136,127 +12143,6 @@ export default function Home() {
             </div>
           </div>
         )}
-
-        {/* Smart Custom Exam Confirmation Popup Modal */}
-        {showCustomExamConfirmModal && selectedCustomSubject && selectedCustomCount && (() => {
-          const finalCount = Math.min(selectedCustomCount, selectedCustomSubject.count);
-          const durationMins = Math.ceil((finalCount * 36) / 60);
-          return (
-            <div
-              className="fixed inset-0 z-[105] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
-              onClick={() => {
-                if (!isStartingCustomExam) setShowCustomExamConfirmModal(false);
-              }}
-            >
-              <div
-                className="bg-white rounded-[2rem] p-5 sm:p-6 max-w-sm w-full shadow-2xl border border-slate-100 space-y-4 text-left animate-in zoom-in-95 duration-150"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {/* Header */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-2xl bg-orange-50 border border-orange-200/70 text-[#FF6A00] flex items-center justify-center shrink-0">
-                      <Sparkles className="w-5 h-5 stroke-[2.2]" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-base font-black text-slate-900 leading-tight">
-                        স্মার্ট কাস্টম এক্সাম
-                      </h3>
-                      <p className="text-[11px] font-bold text-slate-400">
-                        পরীক্ষা শুরুর পূর্বে তথ্য নিশ্চিত করুন
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={isStartingCustomExam}
-                    onClick={() => setShowCustomExamConfirmModal(false)}
-                    className="p-1.5 text-slate-400 hover:bg-slate-100 rounded-full transition-all cursor-pointer disabled:opacity-50"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                {/* Selected Subject Highlight */}
-                <div className="p-3.5 bg-orange-50/80 border border-orange-200/80 rounded-2xl space-y-0.5">
-                  <span className="text-[10.5px] font-extrabold text-[#FF6A00] uppercase tracking-wider block">
-                    নির্বাচিত সাবজেক্ট
-                  </span>
-                  <p className="text-sm sm:text-base font-black text-slate-900 leading-snug">
-                    {selectedCustomSubject.bnName}
-                  </p>
-                  {selectedCustomSubject.name !== selectedCustomSubject.bnName && (
-                    <p className="text-[11px] font-bold text-slate-500">
-                      {selectedCustomSubject.name}
-                    </p>
-                  )}
-                </div>
-
-                {/* Exam Specs Grid */}
-                <div className="grid grid-cols-2 gap-2.5 p-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-xs font-extrabold text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <HelpCircle className="w-4 h-4 text-orange-500 shrink-0" />
-                    <span>প্রশ্ন: {toBanglaDigits(finalCount)} টি</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Award className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>মোট মার্ক: {toBanglaDigits(finalCount)}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
-                    <span>কাট মার্ক: -০.৫০</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Timer className="w-4 h-4 text-purple-500 shrink-0" />
-                    <span>সময়: {toBanglaDigits(durationMins)} মিনিট</span>
-                  </div>
-                </div>
-
-                <p className="text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-center">
-                  সার্ভার থেকে {toBanglaDigits(finalCount)}টি রেন্ডম প্রশ্নে লাইভ পরীক্ষা শুরু হবে। প্রতিটি ভুল উত্তরের জন্য ০.৫০ নম্বর কাটা যাবে।
-                </p>
-
-                {/* Shown ONLY if server takes >=450ms (never delays fast responses) */}
-                {isCustomExamSlowLoading && (
-                  <div className="flex items-center justify-center gap-2 text-xs font-extrabold text-[#FF6A00] bg-orange-50/90 border border-orange-200/80 rounded-xl px-3 py-2 animate-fade-in">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                    <span>প্রশ্ন লোড হচ্ছে, একটু অপেক্ষা করুন...</span>
-                  </div>
-                )}
-
-                {/* Action Buttons */}
-                <div className="grid grid-cols-2 gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    disabled={isStartingCustomExam}
-                    onClick={() => setShowCustomExamConfirmModal(false)}
-                    className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold rounded-2xl text-xs sm:text-sm transition-all active:scale-95 cursor-pointer disabled:opacity-50"
-                  >
-                    বাতিল করুন
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isStartingCustomExam}
-                    onClick={handleStartCustomLiveExam}
-                    className="w-full py-3 bg-gradient-to-r from-[#FF6A00] to-[#FF5500] hover:from-[#FF5500] hover:to-[#E54800] text-white font-black rounded-2xl text-xs sm:text-sm shadow-md shadow-orange-500/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-75"
-                  >
-                    {isCustomExamSlowLoading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>প্রশ্ন লোড হচ্ছে...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>লাইভ এক্সাম</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-          );
-        })()}
 
         {/* Logout Confirmation Modal */}
         {showLogoutConfirmModal && (
