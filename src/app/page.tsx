@@ -94,7 +94,7 @@ import {
 import Link from "next/link";
 import { QUIZ_QUESTIONS, Question, LIVE_QUIZ_ALLOWED_SUBJECTS } from "../data";
 import { getSupabase } from "../lib/supabase";
-import { fetchExamPapersFromDb, fetchExamPaperById, subscribeToExamPapers, ExamPaper, getExamStatus, sortExamPapersForDisplay, DEFAULT_EXAM_PAPERS, getCachedExamPapers, isExamPapersLoadedFromServer, isQuestionBankPaper, isQuestionBankSubject, sortQuestionBankPapers, formatQuestionBankDisplayDate, parseQuestionBankDateInfo, toBanglaDigits, getCachedExamParticipantCounts, fetchExamParticipantCountsFromDb, incrementExamParticipantCount, subscribeToExamParticipantCounts } from "../lib/exams";
+import { fetchExamPapersFromDb, fetchExamPaperById, subscribeToExamPapers, ExamPaper, getExamStatus, sortExamPapersForDisplay, DEFAULT_EXAM_PAPERS, getCachedExamPapers, isExamPapersLoadedFromServer, isQuestionBankPaper, isPrepHubPaper, isQuestionBankSubject, sortQuestionBankPapers, formatQuestionBankDisplayDate, parseQuestionBankDateInfo, toBanglaDigits, getCachedExamParticipantCounts, fetchExamParticipantCountsFromDb, incrementExamParticipantCount, subscribeToExamParticipantCounts } from "../lib/exams";
 import { PackageItem, fetchPackagesFromDb, subscribeToPackages, DEFAULT_PACKAGES, getCachedPackages, isPackagesLoadedFromServer } from "../lib/packages";
 import { CourseItem, PrepSubjectItem, ProSectionItem, SubCategoryItem, DEFAULT_PRO_SECTION, getCachedCourses, getCachedPrepSubjects, getCachedProSection, getCachedQbSubjects, fetchCoursesFromDb, fetchPrepSubjectsFromDb, fetchProSectionFromDb, fetchQbSubjectsFromDb, subscribeToCoursesAndPrep, subscribeToQbSubjects, isCoursesLoadedFromServer, isPrepSubjectsLoadedFromServer, isProSectionLoadedFromServer, isQbSubjectsLoadedFromServer } from "../lib/courses_and_subjects";
 import { JobCircularCategory, JobCircularPost, DEFAULT_JOB_CIRCULAR_CATEGORIES, getCachedJobCircularCategories, getCachedJobCircularPosts, fetchJobCircularCategoriesOnlyFromDb, fetchJobCircularsFromDb, subscribeToJobCirculars, detectCircularFileType, getCircularPreviewUrl, getCircularDownloadUrl, incrementJobCircularViewCount, postMatchesCircularCategory, getCircularPostCategoryIds, formatCircularDeadlineDisplay, getCircularDeadlineStatus, isCircularAutoExpired, getCircularPublicViewDisplay } from "../lib/job_circulars";
@@ -1818,9 +1818,9 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  // Memoized current active live exams (instant 0ms filtering & sorting; excludes Question Bank)
+  // Memoized current active live exams (instant 0ms filtering & sorting; excludes Question Bank & Preparation Hub)
   const liveExamsList = useMemo(() => {
-    const lives = examPapers.filter(p => !isQuestionBankPaper(p) && getExamStatus(p) === "Live");
+    const lives = examPapers.filter(p => !isQuestionBankPaper(p) && !isPrepHubPaper(p) && getExamStatus(p) === "Live");
     return sortExamPapersForDisplay(lives);
   }, [examPapers, liveTick]);
 
@@ -6126,32 +6126,80 @@ export default function Home() {
                         );
                       }
 
+                      const prepRootSorted = [...matchingPapers].sort((a, b) => {
+                        const tA = new Date(a.updatedAt || a.createdAt || 0).getTime();
+                        const tB = new Date(b.updatedAt || b.createdAt || 0).getTime();
+                        return tB - tA;
+                      });
+
+                      if (prepRootSorted.length === 0) {
+                        return (
+                          <div className="bg-white border border-orange-100 rounded-[2rem] p-8 text-center space-y-3 shadow-2xs">
+                            <div className="w-12 h-12 bg-orange-50 text-[#FF6A00] rounded-2xl flex items-center justify-center mx-auto">
+                              <BookOpen className="w-6 h-6" />
+                            </div>
+                            <h3 className="text-sm sm:text-base font-black text-slate-800">
+                              {selectedPrepSubject}
+                            </h3>
+                            <p className="text-xs font-bold text-slate-400 max-w-sm mx-auto">
+                              এই সেকশনে এখনো কোনো প্রশ্নপত্র যুক্ত করা হয়নি।
+                            </p>
+                          </div>
+                        );
+                      }
+
                       return (
-                        <div className="pt-0">
-                          <CourseExamRoutineView
-                            key={`prep-root-${selectedPrepSubject}`}
-                            courseName={selectedPrepSubject}
-                            courseTitle={selectedPrepSubject}
-                            papers={matchingPapers}
-                            onStartExam={(paper) => {
-                              setSelectedLiveExamModal(paper);
-                            }}
-                            onSharePaper={(paper) => {
-                              handleShareLink({
-                                view: "live-exam",
-                                id: paper.id,
-                                title: paper.title,
-                                text: `${paper.title} - JobMaster পরীক্ষা`
-                              });
-                            }}
-                            onViewLeaderboard={() => {
-                              setCurrentScreen("rankings");
-                            }}
-                            soundEnabled={soundEnabled}
-                            quizAudio={quizAudio}
-                            formatBengaliExamDate={formatBengaliExamDate}
-                            showRecentArchiveOnEmpty={true}
-                          />
+                        <div className="space-y-3">
+                          {prepRootSorted.map((paper) => {
+                            const qCount = paper.questionCount || paper.questions?.length || 0;
+                            return (
+                              <div
+                                key={paper.id}
+                                onClick={() => handleOpenViewPaper(paper)}
+                                className="bg-white border-[1.5px] border-orange-300/85 hover:border-[#FF6A00] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-5 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.1),0_2px_6px_-1px_rgba(255,106,0,0.08)] hover:shadow-[0_10px_24px_-4px_rgba(255,106,0,0.18)] transition-all cursor-pointer group space-y-3 text-left"
+                              >
+                                <div className="space-y-1">
+                                  <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-[#FF6A00] transition-colors">
+                                    <MathRenderer content={paper.title} />
+                                  </h4>
+                                  {paper.topic && paper.topic.trim() !== "" && (
+                                    <p className="text-[11px] sm:text-xs font-semibold text-slate-600 leading-snug">
+                                      <span className="font-extrabold text-[#FF6A00]">টপিক:</span> {paper.topic}
+                                    </p>
+                                  )}
+                                </div>
+
+                                <div className="flex items-center justify-between gap-2 flex-wrap">
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300/90 bg-emerald-50/70 text-emerald-700 text-[11px] sm:text-xs font-black whitespace-nowrap">
+                                    <span>{toBanglaDigits(qCount)}টি প্রশ্ন</span>
+                                  </span>
+
+                                  <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (soundEnabled) quizAudio.playClick();
+                                        handleOpenTakeExam(paper);
+                                      }}
+                                      className="px-3 py-1.5 bg-[#FF6A00] hover:bg-orange-600 text-white rounded-xl text-[11px] sm:text-xs font-black transition-all active:scale-95 cursor-pointer shadow-xs"
+                                    >
+                                      📝 পরীক্ষা দিন
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (soundEnabled) quizAudio.playClick();
+                                        handleOpenViewPaper(paper);
+                                      }}
+                                      className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 rounded-xl text-[11px] sm:text-xs font-black transition-all active:scale-95 cursor-pointer"
+                                    >
+                                      📄 প্রশ্নপত্র
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       );
                     }
@@ -6615,6 +6663,85 @@ export default function Home() {
                               >
                                 📄 প্রশ্নপত্র
                               </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                }
+
+                if (!isCourseOrigin && !isCurrentSubjectProFeature && !isQbSubView) {
+                  const prepSubSorted = [...subPapers].sort((a, b) => {
+                    const tA = new Date(a.updatedAt || a.createdAt || 0).getTime();
+                    const tB = new Date(b.updatedAt || b.createdAt || 0).getTime();
+                    return tB - tA;
+                  });
+
+                  if (prepSubSorted.length === 0) {
+                    return (
+                      <div className="bg-white border border-orange-100 rounded-[2rem] p-8 text-center space-y-3 shadow-2xs">
+                        <div className="w-12 h-12 bg-orange-50 text-[#FF6A00] rounded-2xl flex items-center justify-center mx-auto">
+                          <BookOpen className="w-6 h-6" />
+                        </div>
+                        <h3 className="text-sm sm:text-base font-black text-slate-800">
+                          {selectedPrepSubSubject.name}
+                        </h3>
+                        <p className="text-xs font-bold text-slate-400 max-w-sm mx-auto">
+                          এই সাব-সাবজেক্টে এখনো কোনো প্রশ্নপত্র যুক্ত করা হয়নি।
+                        </p>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="space-y-3">
+                      {prepSubSorted.map((paper) => {
+                        const qCount = paper.questionCount || paper.questions?.length || 0;
+                        return (
+                          <div
+                            key={paper.id}
+                            onClick={() => handleOpenViewPaper(paper)}
+                            className="bg-white border-[1.5px] border-orange-300/85 hover:border-[#FF6A00] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-5 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.1),0_2px_6px_-1px_rgba(255,106,0,0.08)] hover:shadow-[0_10px_24px_-4px_rgba(255,106,0,0.18)] transition-all cursor-pointer group space-y-3 text-left"
+                          >
+                            <div className="space-y-1">
+                              <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-[#FF6A00] transition-colors">
+                                <MathRenderer content={paper.title} />
+                              </h4>
+                              {paper.topic && paper.topic.trim() !== "" && (
+                                <p className="text-[11px] sm:text-xs font-semibold text-slate-600 leading-snug">
+                                  <span className="font-extrabold text-[#FF6A00]">টপিক:</span> {paper.topic}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300/90 bg-emerald-50/70 text-emerald-700 text-[11px] sm:text-xs font-black whitespace-nowrap">
+                                <span>{toBanglaDigits(qCount)}টি প্রশ্ন</span>
+                              </span>
+
+                              <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (soundEnabled) quizAudio.playClick();
+                                    handleOpenTakeExam(paper);
+                                  }}
+                                  className="px-3 py-1.5 bg-[#FF6A00] hover:bg-orange-600 text-white rounded-xl text-[11px] sm:text-xs font-black transition-all active:scale-95 cursor-pointer shadow-xs"
+                                >
+                                  📝 পরীক্ষা দিন
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (soundEnabled) quizAudio.playClick();
+                                    handleOpenViewPaper(paper);
+                                  }}
+                                  className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 rounded-xl text-[11px] sm:text-xs font-black transition-all active:scale-95 cursor-pointer"
+                                >
+                                  📄 প্রশ্নপত্র
+                                </button>
+                              </div>
                             </div>
                           </div>
                         );
@@ -9591,8 +9718,8 @@ export default function Home() {
               {/* Archived Exam Cards List */}
               {(() => {
                 const archivedPapers = examPapers.filter(p => {
-                  // 0. Exclude Question Bank papers strictly
-                  if (isQuestionBankPaper(p)) return false;
+                  // 0. Exclude Question Bank & Preparation Hub papers strictly
+                  if (isQuestionBankPaper(p) || isPrepHubPaper(p)) return false;
 
                   // 1. Must be calculated as Archive status (or manually marked Archive)
                   const currentStatus = getExamStatus(p);
@@ -9787,9 +9914,11 @@ export default function Home() {
                   <span className="text-[10px] font-black uppercase text-[#FF6A00] bg-orange-50 px-2.5 py-1 rounded-full border border-orange-200/70">
                     {isQuestionBankPaper(viewingPaperModal)
                       ? `প্রশ্ন ব্যাংক${viewingPaperModal.subSubject ? ` • ${viewingPaperModal.subSubject}` : ""}`
+                      : isPrepHubPaper(viewingPaperModal)
+                      ? `প্রিপারেশন হাব${viewingPaperModal.subSubject ? ` • ${viewingPaperModal.subSubject}` : ""}`
                       : `${viewingPaperModal.course.toUpperCase()} • ${viewingPaperModal.examType}`}
                   </span>
-                  {viewingPaperModal.examDate && (
+                  {!isPrepHubPaper(viewingPaperModal) && viewingPaperModal.examDate && (
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500">
                       <Calendar className="w-3.5 h-3.5 text-[#FF6A00]" />
                       <span>{viewingPaperModal.examDate}</span>

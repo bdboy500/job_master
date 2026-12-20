@@ -93,6 +93,12 @@ export function isQuestionBankPaper(paper: Partial<ExamPaper> | null | undefined
   return false;
 }
 
+export function isPrepHubPaper(paper: Partial<ExamPaper> | null | undefined): boolean {
+  if (!paper) return false;
+  const cat = (paper.categoryType || "").trim().toLowerCase();
+  return cat === "prep_hub";
+}
+
 export const QUESTION_BANK_SUBJECT = "আউটডেটেড";
 
 export const QUESTION_BANK_SUBJECT_VARIANTS = [
@@ -269,8 +275,8 @@ export function sortExamPapersForDisplay(papers: ExamPaper[]): ExamPaper[] {
 }
 
 export function getExamStatus(paper: ExamPaper): "Live" | "Upcoming" | "Archive" {
-  // Question bank past papers are always available for immediate practice/exam
-  if (isQuestionBankPaper(paper)) {
+  // Question bank & Preparation Hub papers are always available for immediate practice/exam
+  if (isQuestionBankPaper(paper) || isPrepHubPaper(paper)) {
     return "Live";
   }
 

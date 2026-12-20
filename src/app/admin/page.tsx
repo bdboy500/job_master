@@ -93,7 +93,7 @@ import {
   deleteUserProfileFromDb, 
   UserProfile 
 } from "../../lib/user_profiles";
-import { ExamPaper, fetchExamPapersFromDb, fetchExamPaperById, saveExamPaperToDb, deleteExamPaperFromDb, getExamStatus, sortExamPapersForDisplay, subscribeToExamPapers, isQuestionBankPaper, isQuestionBankSubject, QUESTION_BANK_SUBJECT, QUESTION_BANK_SUBJECT_VARIANTS, QB_MONTH_NAMES, QB_MONTH_NAMES_BN, formatQuestionBankDisplayDate, parseQuestionBankDateInfo, sortQuestionBankPapers, toBanglaDigits, getCachedExamParticipantCounts, fetchExamParticipantCountsFromDb, subscribeToExamParticipantCounts } from "../../lib/exams";
+import { ExamPaper, fetchExamPapersFromDb, fetchExamPaperById, saveExamPaperToDb, deleteExamPaperFromDb, getExamStatus, sortExamPapersForDisplay, subscribeToExamPapers, isQuestionBankPaper, isPrepHubPaper, isQuestionBankSubject, QUESTION_BANK_SUBJECT, QUESTION_BANK_SUBJECT_VARIANTS, QB_MONTH_NAMES, QB_MONTH_NAMES_BN, formatQuestionBankDisplayDate, parseQuestionBankDateInfo, sortQuestionBankPapers, toBanglaDigits, getCachedExamParticipantCounts, fetchExamParticipantCountsFromDb, subscribeToExamParticipantCounts } from "../../lib/exams";
 import { PackageItem, fetchPackagesFromDb, savePackageToDb, deletePackageFromDb, subscribeToPackages, syncAllPackagesToSupabase } from "../../lib/packages";
 import { PaymentTransaction, UserSubscription, SUBSCRIPTIONS_SUPABASE_SQL, formatSubscriptionDateBn, getManualPaymentMethodInfo, isSubscriptionActive, getPackageDurationDays } from "../../lib/subscriptions";
 import { AppSettings, DEFAULT_APP_SETTINGS, DEFAULT_POPUP_CONFIG, getCachedAppSettings, fetchAppSettingsFromDb, saveAppSettingsToDb, subscribeToAppSettings } from "../../lib/app_settings";
@@ -1080,7 +1080,7 @@ export default function AdminPage() {
     return targetCategory === "prep_hub" ? [] : ["All"];
   };
 
-  const resetExamPaperForm = (overrideCategoryType?: "our_course" | "prep_hub" | "weekly_model_test") => {
+  const resetExamPaperForm = (overrideCategoryType?: "our_course" | "weekly_model_test") => {
     const activeCat = overrideCategoryType ?? paperCategoryType;
     setEditingPaperId(null);
     setPaperTitle("");
@@ -1089,24 +1089,24 @@ export default function AdminPage() {
     const defaultCourseId = coursesList[0]?.id || "bcs";
     setPaperCourse(defaultCourseId);
     setPaperSubSubject(resolveAdminSubOptionId("our_course", defaultCourseId, ""));
-    const defaultPrepId = prepSubjectsList[0]?.id || prepSubjectsList[0]?.name || "prep-bangla";
-    setPaperPrepSubjectId(defaultPrepId);
-    setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", defaultPrepId, ""));
     setPaperQuestions([]);
     setPaperResetUndo(null);
     setPaperResetUndoSeconds(0);
     setPaperSearchQuery("");
     setPaperAvailableQuestions([]);
     setPaperHasFetched(false);
-    setPaperSearchSubjects(activeCat === "prep_hub" ? [] : ["All"]);
+    setPaperSearchSubjects(["All"]);
     setPaperStartDateTime(getNowLocalDateTimeStr());
     setPaperEndDateTime(getTodayEndDateTimeStr());
     setPaperDate(formatDisplayDate(getNowLocalDateTimeStr()));
     setPaperStatus("Upcoming");
+    if (activeCat === "weekly_model_test") {
+      setPaperExamType("weekly");
+    }
   };
 
-  // Form states for creating/editing paper
-  const [paperCategoryType, setPaperCategoryType] = useState<"our_course" | "prep_hub" | "weekly_model_test">("our_course");
+  // Form states for creating/editing paper (Our Courses & Weekly Model Test only; Prep Hub lives in its own tab)
+  const [paperCategoryType, setPaperCategoryType] = useState<"our_course" | "weekly_model_test">("our_course");
   const [paperTitle, setPaperTitle] = useState("");
   const [paperCourse, setPaperCourse] = useState<string>(() => coursesList[0]?.id || "bcs");
   const [paperSubSubject, setPaperSubSubject] = useState<string>(() => {
@@ -1160,7 +1160,7 @@ export default function AdminPage() {
     return () => clearInterval(timer);
   }, [paperResetUndo]);
 
-  // Keep parent course/subject and sub-subject select values valid whenever lists load or section switches
+  // Keep parent course and sub-subject select values valid whenever lists load or section switches
   useEffect(() => {
     if (paperCategoryType === "our_course") {
       const resolvedCourse = resolveAdminCourseId("our_course", paperCourse);
@@ -1173,19 +1173,8 @@ export default function AdminPage() {
       } else if (opts.length === 0 && paperSubSubject !== "") {
         setPaperSubSubject("");
       }
-    } else if (paperCategoryType === "prep_hub") {
-      const resolvedPrep = resolveAdminCourseId("prep_hub", paperPrepSubjectId);
-      if (resolvedPrep !== paperPrepSubjectId) {
-        setPaperPrepSubjectId(resolvedPrep);
-      }
-      const opts = getAdminSubOptions("prep_hub", resolvedPrep);
-      if (opts.length > 0 && !opts.some(o => o.id === paperPrepSubSubject)) {
-        setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", resolvedPrep, paperPrepSubSubject));
-      } else if (opts.length === 0 && paperPrepSubSubject !== "") {
-        setPaperPrepSubSubject("");
-      }
     }
-  }, [paperCategoryType, coursesList, prepSubjectsList]);
+  }, [paperCategoryType, coursesList]);
   
   // Search & filter within question bank for adding to paper
   const [paperSearchQuery, setPaperSearchQuery] = useState("");
@@ -1198,6 +1187,7 @@ export default function AdminPage() {
   const adminMainRef = useRef<HTMLElement | null>(null);
   const examPaperBuilderRef = useRef<HTMLDivElement | null>(null);
   const qbBuilderRef = useRef<HTMLDivElement | null>(null);
+  const prepBuilderRef = useRef<HTMLDivElement | null>(null);
 
   const scrollToAdminSection = (targetRef?: React.RefObject<HTMLDivElement | null>) => {
     setTimeout(() => {
@@ -1239,6 +1229,28 @@ export default function AdminPage() {
   const [qbSavingPaper, setQbSavingPaper] = useState<boolean>(false);
   const [qbSyncing, setQbSyncing] = useState<boolean>(false);
 
+  // ==========================================
+  // DEDICATED PREPARATION HUB PAPERS STATE
+  // ==========================================
+  const [prepPaperEditingId, setPrepPaperEditingId] = useState<string | null>(null);
+  const [prepPaperTitle, setPrepPaperTitle] = useState<string>("");
+  const [prepPaperTopic, setPrepPaperTopic] = useState<string>("");
+  const [prepPaperQuestions, setPrepPaperQuestions] = useState<Question[]>([]);
+  const [prepPaperTargetCount, setPrepPaperTargetCount] = useState<number>(20);
+  const [prepPaperSearchQuery, setPrepPaperSearchQuery] = useState<string>("");
+  const [prepPaperSearchSubjects, setPrepPaperSearchSubjects] = useState<string[]>([]);
+  const [prepPaperAvailableQuestions, setPrepPaperAvailableQuestions] = useState<Question[]>([]);
+  const [prepPaperLoadingQuestions, setPrepPaperLoadingQuestions] = useState<boolean>(false);
+  const [prepPaperHasFetched, setPrepPaperHasFetched] = useState<boolean>(false);
+  const [prepPaperBulkJsonOpen, setPrepPaperBulkJsonOpen] = useState<boolean>(false);
+  const [prepPaperBulkJsonText, setPrepPaperBulkJsonText] = useState<string>("");
+  const [prepPaperSaving, setPrepPaperSaving] = useState<boolean>(false);
+  const [prepPaperSyncing, setPrepPaperSyncing] = useState<boolean>(false);
+  const [prepPaperFilterSubject, setPrepPaperFilterSubject] = useState<string>("all");
+  const [prepPaperFilterSub, setPrepPaperFilterSub] = useState<string>("all");
+  const [prepPaperSearchText, setPrepPaperSearchText] = useState<string>("");
+  const [prepPaperDisplayLimit, setPrepPaperDisplayLimit] = useState<number>(20);
+
   const loadPaperQuestionsFromDb = async (
     overrideSubjects?: string[],
     overrideQuery?: string,
@@ -1253,7 +1265,7 @@ export default function AdminPage() {
     // Text search query
     const effectiveQuery = cleanQuery.length >= 2 ? cleanQuery.toLowerCase() : "";
 
-    const cacheKey = `${paperCategoryType}_${paperPrepSubjectId}_${paperCourse}_${[...targetSubjects].sort().join(",")}_${normalizeSearchText(effectiveQuery)}_${targetCount}`;
+    const cacheKey = `${paperCategoryType}_${paperCourse}_${[...targetSubjects].sort().join(",")}_${normalizeSearchText(effectiveQuery)}_${targetCount}`;
 
     if (!overrideForceRefresh && paperQuestionsCacheRef.current.has(cacheKey)) {
       const cached = paperQuestionsCacheRef.current.get(cacheKey)!;
@@ -1366,28 +1378,21 @@ export default function AdminPage() {
   const togglePaperSearchSubject = (sub: string) => {
     let next: string[] = [];
     if (sub === "All") {
-      if (paperCategoryType === "prep_hub") return;
       next = ["All"];
     } else {
-      let prev = paperSearchSubjects.filter(s => s !== "All");
+      const prev = paperSearchSubjects.filter(s => s !== "All");
       if (prev.includes(sub)) {
         next = prev.filter(s => s !== sub);
       } else {
         next = [...prev, sub];
       }
-      if (next.length === 0 && paperCategoryType !== "prep_hub") {
+      if (next.length === 0) {
         next = ["All"];
       }
     }
     setPaperSearchSubjects(next);
     loadPaperQuestionsFromDb(next, paperSearchQuery);
   };
-
-  useEffect(() => {
-    if (paperCategoryType === "prep_hub" && paperSearchSubjects.includes("All")) {
-      setPaperSearchSubjects(prev => prev.filter(s => s !== "All"));
-    }
-  }, [paperCategoryType, paperSearchSubjects]);
 
   useEffect(() => {
     if (!paperHasFetched) return;
@@ -1401,10 +1406,10 @@ export default function AdminPage() {
     if (paperExamType !== "special" && paperSearchSubjects.includes("BCS Health Question")) {
       setPaperSearchSubjects(prev => {
         const filtered = prev.filter(s => s !== "BCS Health Question");
-        return filtered.length === 0 ? (paperCategoryType === "prep_hub" ? [] : ["All"]) : filtered;
+        return filtered.length === 0 ? ["All"] : filtered;
       });
     }
-  }, [paperExamType, paperSearchSubjects, paperCategoryType]);
+  }, [paperExamType, paperSearchSubjects]);
 
   // ==========================================
   // 1. QUESTIONS STATE & COMPONENT
@@ -3032,9 +3037,6 @@ export default function AdminPage() {
     if (paperCategoryType === "weekly_model_test") {
       rawTargetCourse = "weekly_model_test";
       targetSubSubject = "";
-    } else if (paperCategoryType === "prep_hub") {
-      rawTargetCourse = paperPrepSubjectId;
-      targetSubSubject = paperPrepSubSubject;
     }
 
     const targetCourse = resolveAdminCourseId(paperCategoryType, rawTargetCourse);
@@ -3060,10 +3062,6 @@ export default function AdminPage() {
       if (paperCategoryType === "weekly_model_test") {
         return "সাপ্তাহিক মডেল টেস্ট";
       }
-      if (paperCategoryType === "prep_hub") {
-        const matched = findAdminParentObject("prep_hub", targetCourse);
-        return matched ? (matched.bnName || matched.name) : targetCourse;
-      }
       const matched = findAdminParentObject("our_course", targetCourse);
       return matched ? (matched.name || matched.title) : targetCourse;
     })();
@@ -3078,12 +3076,9 @@ export default function AdminPage() {
 
     const existingPaper = editingPaperId ? examPapers.find(p => p.id === editingPaperId) : null;
     const nowIso = new Date().toISOString();
-    const savedFilterSubjects =
-      paperCategoryType === "prep_hub"
-        ? paperSearchSubjects.filter((s) => s && s !== "All")
-        : paperSearchSubjects.includes("All")
-        ? ["All"]
-        : paperSearchSubjects.filter((s) => s && s !== "All");
+    const savedFilterSubjects = paperSearchSubjects.includes("All")
+      ? ["All"]
+      : paperSearchSubjects.filter((s) => s && s !== "All");
 
     const newPaper: ExamPaper = {
       id: editingPaperId || `exam-${Date.now()}`,
@@ -3122,6 +3117,15 @@ export default function AdminPage() {
   };
 
   const handleEditExamPaper = async (paper: ExamPaper) => {
+    if (isPrepHubPaper(paper)) {
+      handleEditPrepPaper(paper);
+      return;
+    }
+    if (isQuestionBankPaper(paper)) {
+      handleEditQbPaper(paper);
+      return;
+    }
+
     clearPaperResetUndo();
     setPaperHasFetched(false);
     setPaperAvailableQuestions([]);
@@ -3132,16 +3136,10 @@ export default function AdminPage() {
         ? paper.subSubject.trim()
         : "";
 
-    let targetCategory: "our_course" | "prep_hub" | "weekly_model_test" = "our_course";
+    let targetCategory: "our_course" | "weekly_model_test" = "our_course";
     if (paper.categoryType === "weekly_model_test") {
       targetCategory = "weekly_model_test";
       setPaperCategoryType("weekly_model_test");
-    } else if (paper.categoryType === "prep_hub") {
-      targetCategory = "prep_hub";
-      setPaperCategoryType("prep_hub");
-      const resolvedPrep = resolveAdminCourseId("prep_hub", paper.course);
-      setPaperPrepSubjectId(resolvedPrep);
-      setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", resolvedPrep, cleanedEditSub));
     } else {
       targetCategory = "our_course";
       setPaperCategoryType("our_course");
@@ -3275,7 +3273,17 @@ export default function AdminPage() {
   }, [qbSubSubjectsList, qbSubSubject]);
 
   const regularExamPapers = useMemo(
-    () => examPapers.filter((p) => !isQuestionBankPaper(p)),
+    () => examPapers.filter((p) => !isQuestionBankPaper(p) && !isPrepHubPaper(p)),
+    [examPapers]
+  );
+
+  const prepHubPapers = useMemo(
+    () =>
+      [...examPapers.filter((p) => isPrepHubPaper(p))].sort((a, b) => {
+        const timeA = new Date(a.updatedAt || a.createdAt || 0).getTime();
+        const timeB = new Date(b.updatedAt || b.createdAt || 0).getTime();
+        return timeB - timeA;
+      }),
     [examPapers]
   );
 
@@ -3761,6 +3769,362 @@ export default function AdminPage() {
         console.error("Failed loading QB paper questions for edit:", err);
       } finally {
         setQbLoadingQuestions(false);
+      }
+    }
+  };
+
+  // ==========================================
+  // DEDICATED PREPARATION HUB PAPER HANDLERS
+  // ==========================================
+  useEffect(() => {
+    const resolvedPrep = resolveAdminCourseId("prep_hub", paperPrepSubjectId);
+    if (resolvedPrep !== paperPrepSubjectId) {
+      setPaperPrepSubjectId(resolvedPrep);
+    }
+    const opts = getAdminSubOptions("prep_hub", resolvedPrep);
+    if (opts.length > 0 && !opts.some((o) => o.id === paperPrepSubSubject)) {
+      setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", resolvedPrep, paperPrepSubSubject));
+    } else if (opts.length === 0 && paperPrepSubSubject !== "") {
+      setPaperPrepSubSubject("");
+    }
+  }, [prepSubjectsList]);
+
+  const resetPrepPaperForm = () => {
+    setPrepPaperEditingId(null);
+    setPrepPaperTitle("");
+    setPrepPaperTopic("");
+    const defaultPrepId = resolveAdminCourseId("prep_hub", paperPrepSubjectId || prepSubjectsList[0]?.id || "");
+    setPaperPrepSubjectId(defaultPrepId);
+    setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", defaultPrepId, ""));
+    setPrepPaperQuestions([]);
+    setPrepPaperTargetCount(20);
+    setPrepPaperSearchQuery("");
+    setPrepPaperSearchSubjects([]);
+    setPrepPaperAvailableQuestions([]);
+    setPrepPaperHasFetched(false);
+    setPrepPaperBulkJsonText("");
+    setPrepPaperBulkJsonOpen(false);
+  };
+
+  const loadPrepPaperQuestionsFromDb = async (
+    overrideSubjects?: string[],
+    overrideQuery?: string,
+    overrideCount?: number
+  ): Promise<Question[]> => {
+    const targetSubjects = overrideSubjects !== undefined ? overrideSubjects : prepPaperSearchSubjects;
+    const targetQuery = overrideQuery !== undefined ? overrideQuery : prepPaperSearchQuery;
+    const targetCount = overrideCount !== undefined ? overrideCount : prepPaperTargetCount;
+    const cleanQuery = targetQuery.trim();
+    const isAllSubjects = !targetSubjects || targetSubjects.length === 0 || targetSubjects.includes("All");
+
+    setPrepPaperLoadingQuestions(true);
+    let fetchedList: Question[] = [];
+
+    try {
+      const supabase = getSupabase();
+      if (supabase) {
+        const buildQuery = (selectCols: string) => {
+          let query = supabase
+            .from("questions")
+            .select(selectCols)
+            .order("created_at", { ascending: false })
+            .limit(1500);
+
+          if (!isAllSubjects) {
+            const allVariants: string[] = [];
+            targetSubjects.forEach((s) => {
+              if (!isQuestionBankSubject(s)) {
+                allVariants.push(...getSubjectVariants(s));
+              }
+            });
+            if (allVariants.length > 0) {
+              query = query.in("subjectName", Array.from(new Set(allVariants)));
+            }
+          } else {
+            query = query
+              .not("subjectName", "ilike", "%আউটডেটেড%")
+              .not("subjectName", "ilike", "%outdated%")
+              .not("subjectName", "ilike", "%question bank%")
+              .not("subjectName", "ilike", "%question_bank%")
+              .not("subjectName", "ilike", "%প্রশ্ন ব্যাংক%")
+              .not("subjectName", "ilike", "%প্রশ্নব্যাংক%");
+          }
+          return query;
+        };
+
+        let { data, error } = await buildQuery(QUESTIONS_SELECT_FULL);
+        if (error && isMissingMediaColumnError(error)) {
+          ({ data, error } = await buildQuery(QUESTIONS_SELECT_BASE));
+        }
+        if (!error && Array.isArray(data) && data.length > 0) {
+          fetchedList = data.map((q) => normalizeQuestion(q));
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load Prep Hub MCQs from Supabase:", err);
+    }
+
+    const combinedMap = new Map<string, Question>();
+    fetchedList.forEach((q) => {
+      const norm = normalizeQuestion(q);
+      const key = String(norm.id || norm.question);
+      if (key) combinedMap.set(key, norm);
+    });
+    QUIZ_QUESTIONS.forEach((raw) => {
+      const norm = normalizeQuestion(raw);
+      const key = String(norm.id || norm.question);
+      if (key && !combinedMap.has(key)) combinedMap.set(key, norm);
+    });
+
+    let merged = Array.from(combinedMap.values()).filter(
+      (q) => !isQuestionBankSubject(q.subject || q.subjectName) && (q.subject || q.subjectName) !== "BCS Health Question"
+    );
+
+    if (!isAllSubjects) {
+      merged = merged.filter((q) => matchesSubject(q.subject || q.subjectName || "", targetSubjects));
+    }
+    if (cleanQuery.length > 0) {
+      merged = filterAndRankQuestions(merged, cleanQuery);
+    }
+
+    const displayList =
+      cleanQuery.length > 0
+        ? merged.slice(0, targetCount)
+        : [...merged].sort(() => 0.5 - Math.random()).slice(0, targetCount);
+
+    setPrepPaperAvailableQuestions(displayList);
+    setPrepPaperHasFetched(true);
+    setPrepPaperLoadingQuestions(false);
+    return merged;
+  };
+
+  const togglePrepPaperSearchSubject = (sub: string) => {
+    let next: string[] = [];
+    if (sub === "All") {
+      next = ["All"];
+    } else {
+      const prev = prepPaperSearchSubjects.filter((s) => s !== "All");
+      next = prev.includes(sub) ? prev.filter((s) => s !== sub) : [...prev, sub];
+    }
+    setPrepPaperSearchSubjects(next);
+    loadPrepPaperQuestionsFromDb(next, prepPaperSearchQuery, prepPaperTargetCount);
+  };
+
+  useEffect(() => {
+    if (!prepPaperHasFetched && !prepPaperSearchQuery.trim()) return;
+    const timer = setTimeout(() => {
+      loadPrepPaperQuestionsFromDb(prepPaperSearchSubjects, prepPaperSearchQuery, prepPaperTargetCount);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [prepPaperSearchQuery]);
+
+  const handleAddQuestionToPrepPaper = (q: Question) => {
+    const normQ = normalizeQuestion(q);
+    if (prepPaperQuestions.some((item) => item.id === normQ.id || (item.question || item.questionText) === normQ.question)) {
+      triggerNotification("error", "এই প্রশ্নটি ইতিমধ্যেই সিলেক্ট করা হয়েছে।");
+      return;
+    }
+    setPrepPaperQuestions((prev) => [...prev, normQ]);
+  };
+
+  const handlePrepPaperSelectAllAvailable = () => {
+    if (prepPaperAvailableQuestions.length === 0) {
+      triggerNotification("error", "যোগ করার জন্য কোনো প্রশ্ন লোড করা নেই! প্রথমে '🔍 প্রশ্ন লোড করুন' ক্লিক করুন।");
+      return;
+    }
+    const unadded = prepPaperAvailableQuestions.filter((q) => {
+      const normQ = normalizeQuestion(q);
+      return !prepPaperQuestions.some((item) => item.id === normQ.id || (item.question || item.questionText) === normQ.question);
+    });
+    if (unadded.length === 0) {
+      triggerNotification("error", "প্রদর্শিত সবকয়টি প্রশ্ন ইতিমধ্যেই যুক্ত আছে।");
+      return;
+    }
+    setPrepPaperQuestions((prev) => [...prev, ...unadded.map(normalizeQuestion)]);
+    triggerNotification("success", `${unadded.length} টি প্রশ্ন এক ক্লিকে প্রশ্নপত্রে যুক্ত হয়েছে!`);
+  };
+
+  const handlePrepPaperAutoFill = async () => {
+    const needed = prepPaperTargetCount - prepPaperQuestions.length;
+    if (needed <= 0) {
+      triggerNotification("error", `প্রশ্নপত্র ইতিমধ্যেই ${prepPaperQuestions.length} টি প্রশ্নে পূর্ণ!`);
+      return;
+    }
+    const pool = await loadPrepPaperQuestionsFromDb(
+      prepPaperSearchSubjects,
+      prepPaperSearchQuery,
+      Math.max(prepPaperTargetCount, 300)
+    );
+    const candidates = pool.filter(
+      (q) => !prepPaperQuestions.some((pq) => pq.id === q.id || (pq.question || pq.questionText) === (q.question || q.questionText))
+    );
+    if (candidates.length === 0) {
+      triggerNotification("error", "সিলেক্টেড সাবজেক্টে নতুন কোনো প্রশ্ন পাওয়া যায়নি।");
+      return;
+    }
+    const shuffled = [...candidates].sort(() => 0.5 - Math.random()).slice(0, needed);
+    setPrepPaperQuestions((prev) => [...prev, ...shuffled]);
+    triggerNotification("success", `${shuffled.length} টি প্রশ্ন স্বয়ংক্রিয়ভাবে প্রশ্নপত্রে যোগ করা হয়েছে!`);
+  };
+
+  const handlePrepPaperBulkJsonImport = (rawInput: string) => {
+    const trimmed = rawInput.trim();
+    if (!trimmed) {
+      triggerNotification("error", "দয়া করে প্রশ্নগুলোর JSON ডাটা পেস্ট করুন অথবা JSON ফাইল আপলোড করুন।");
+      return;
+    }
+    try {
+      const parsed = JSON.parse(trimmed);
+      const rawArray = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed?.questions)
+        ? parsed.questions
+        : null;
+      if (!rawArray || rawArray.length === 0) {
+        triggerNotification("error", "সঠিক JSON অ্যারে পাওয়া যায়নি। কমপক্ষে ১টি প্রশ্ন থাকতে হবে।");
+        return;
+      }
+      const imported: Question[] = [];
+      for (const item of rawArray) {
+        if (!item || typeof item !== "object") continue;
+        const norm = normalizeQuestion(item);
+        if (!norm.question && !norm.questionText) continue;
+        if (!Array.isArray(norm.options) || norm.options.length < 2) continue;
+        const alreadyInPaper = prepPaperQuestions.some(
+          (pq) => (pq.question || pq.questionText) === norm.question
+        );
+        const alreadyInImport = imported.some(
+          (iq) => (iq.question || iq.questionText) === norm.question
+        );
+        if (!alreadyInPaper && !alreadyInImport) {
+          imported.push(norm);
+        }
+      }
+      if (imported.length === 0) {
+        triggerNotification("error", "কোনো নতুন বৈধ প্রশ্ন পাওয়া যায়নি (সবগুলো হয়তো ডুপ্লিকেট বা ফরম্যাট ভুল)।");
+        return;
+      }
+      setPrepPaperQuestions((prev) => [...prev, ...imported]);
+      setPrepPaperBulkJsonText("");
+      setPrepPaperBulkJsonOpen(false);
+      triggerNotification("success", `✅ ${imported.length} টি প্রশ্ন JSON থেকে প্রশ্নপত্রে যুক্ত হয়েছে!`);
+    } catch {
+      triggerNotification("error", "JSON ফরম্যাট সঠিক নয়! কমা, ব্র্যাকেট ও কোটেশন চেক করুন।");
+    }
+  };
+
+  const handleSavePrepPaper = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!prepPaperTitle.trim()) {
+      triggerNotification("error", "দয়া করে প্রশ্নপত্রের শিরোনাম লিখুন।");
+      return;
+    }
+    if (prepPaperQuestions.length === 0) {
+      triggerNotification("error", "দয়া করে অন্তত ১টি প্রশ্ন প্রশ্নপত্রে যোগ করুন।");
+      return;
+    }
+
+    const targetCourse = resolveAdminCourseId("prep_hub", paperPrepSubjectId);
+    const availableSubs = getAdminSubOptions("prep_hub", targetCourse);
+    let targetSubSubject = paperPrepSubSubject;
+
+    if (availableSubs.length > 0) {
+      if (!targetSubSubject || targetSubSubject === "none" || targetSubSubject === "all" || targetSubSubject === "All Subjects" || targetSubSubject.trim() === "") {
+        triggerNotification("error", "এই বিষয়ের সাব-সাবজেক্ট রয়েছে। দয়া করে সাব-ক্যাটাগরি সিলেক্ট করুন।");
+        return;
+      }
+    } else {
+      targetSubSubject = "";
+    }
+
+    const cleanSubSubject =
+      targetSubSubject && targetSubSubject !== "all" && targetSubSubject !== "none" && targetSubSubject !== "All Subjects"
+        ? targetSubSubject.trim()
+        : "";
+    const matchedParent = findAdminParentObject("prep_hub", targetCourse);
+    const resolvedParentName = matchedParent ? (matchedParent.bnName || matchedParent.name) : targetCourse;
+
+    const normalizedQs = prepPaperQuestions.map((q) => normalizeQuestion(q));
+    const totalSeconds = normalizedQs.length * 36;
+    const existingOriginal = prepPaperEditingId
+      ? examPapers.find((p) => p.id === prepPaperEditingId)
+      : undefined;
+    const nowIso = new Date().toISOString();
+
+    const prepPaper: ExamPaper = {
+      id: prepPaperEditingId || `prep-paper-${Date.now()}`,
+      title: prepPaperTitle.trim(),
+      course: targetCourse,
+      subSubject: cleanSubSubject,
+      categoryType: "prep_hub",
+      examType: "subject",
+      subject: cleanSubSubject || resolvedParentName || "",
+      questionCount: normalizedQs.length,
+      timePerQuestionSeconds: 36,
+      totalDurationSeconds: totalSeconds,
+      totalMarks: normalizedQs.length,
+      topic: prepPaperTopic.trim(),
+      examDate: "",
+      startDateTime: undefined,
+      endDateTime: undefined,
+      status: "Live",
+      questions: normalizedQs,
+      filterSubjects: prepPaperSearchSubjects.filter((s) => s && s !== "All"),
+      createdAt: existingOriginal?.createdAt || nowIso,
+      updatedAt: nowIso
+    };
+
+    setPrepPaperSaving(true);
+    const ok = await saveExamPaperToDb(prepPaper);
+    setPrepPaperSaving(false);
+
+    if (ok) {
+      triggerNotification(
+        "success",
+        prepPaperEditingId
+          ? "প্রিপারেশন হাবের প্রশ্নপত্র সফলভাবে আপডেট করা হয়েছে!"
+          : "প্রিপারেশন হাবে নতুন প্রশ্নপত্র সফলভাবে যুক্ত করা হয়েছে!"
+      );
+      resetPrepPaperForm();
+    } else {
+      triggerNotification("error", "লোকাল সেভ হয়েছে, কিন্তু সার্ভারে সেভ করতে সমস্যা হয়েছে।");
+    }
+  };
+
+  const handleEditPrepPaper = async (paper: ExamPaper) => {
+    setPrepPaperEditingId(paper.id);
+    setPrepPaperTitle(paper.title);
+    setPrepPaperTopic(paper.topic || "");
+    const cleanedEditSub =
+      paper.subSubject && paper.subSubject !== "none" && paper.subSubject !== "all" && paper.subSubject !== "All Subjects"
+        ? paper.subSubject.trim()
+        : "";
+    const resolvedPrep = resolveAdminCourseId("prep_hub", paper.course);
+    setPaperPrepSubjectId(resolvedPrep);
+    setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", resolvedPrep, cleanedEditSub));
+    setPrepPaperHasFetched(false);
+    setPrepPaperAvailableQuestions([]);
+    setActiveTab("prep_hub");
+    scrollToAdminSection(prepBuilderRef);
+
+    if (Array.isArray(paper.questions) && paper.questions.length > 0) {
+      setPrepPaperQuestions(paper.questions.map((q) => normalizeQuestion(q)));
+      setPrepPaperTargetCount(Math.max(paper.questions.length, 20));
+      setPrepPaperSearchSubjects(resolveFilterSubjectsForEdit(paper, "prep_hub"));
+    } else {
+      setPrepPaperLoadingQuestions(true);
+      setPrepPaperQuestions([]);
+      try {
+        const fullPaper = await fetchExamPaperById(paper.id, true);
+        if (fullPaper && Array.isArray(fullPaper.questions)) {
+          setPrepPaperQuestions(fullPaper.questions.map((q) => normalizeQuestion(q)));
+          setPrepPaperTargetCount(Math.max(fullPaper.questions.length, 20));
+          setPrepPaperSearchSubjects(resolveFilterSubjectsForEdit(fullPaper, "prep_hub"));
+        }
+      } catch (err) {
+        console.error("Failed loading Prep Hub paper questions for edit:", err);
+      } finally {
+        setPrepPaperLoadingQuestions(false);
       }
     }
   };
@@ -5515,19 +5879,25 @@ export default function AdminPage() {
                   <Compass className={`w-4 h-4 ${activeTab === "courses" ? "text-white" : "text-[#FF6A00]"}`} />
                   <span>কোর্সসমূহ ({coursesList.length})</span>
                 </button>
+              </>
+            )}
 
-                <button
-                  onClick={() => setActiveTab("prep_hub")}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
-                    activeTab === "prep_hub"
-                      ? "bg-[#FF6A00] text-white border-[#FF6A00] shadow-sm shadow-orange-500/30 scale-[1.02]"
-                      : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-orange-50 hover:text-[#FF6A00]"
-                  }`}
-                >
-                  <BookOpen className={`w-4 h-4 ${activeTab === "prep_hub" ? "text-white" : "text-[#FF6A00]"}`} />
-                  <span>প্রিপারেশন হাব ({prepSubjectsList.length})</span>
-                </button>
+            {(canManageCourses(currentStaffSession) || canManageExams(currentStaffSession)) && (
+              <button
+                onClick={() => setActiveTab("prep_hub")}
+                className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
+                  activeTab === "prep_hub"
+                    ? "bg-[#FF6A00] text-white border-[#FF6A00] shadow-sm shadow-orange-500/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-orange-50 hover:text-[#FF6A00]"
+                }`}
+              >
+                <BookOpen className={`w-4 h-4 ${activeTab === "prep_hub" ? "text-white" : "text-[#FF6A00]"}`} />
+                <span>প্রিপারেশন হাব ({prepHubPapers.length})</span>
+              </button>
+            )}
 
+            {canManageCourses(currentStaffSession) && (
+              <>
                 <button
                   onClick={() => setActiveTab("pro_section")}
                   className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
@@ -5775,19 +6145,25 @@ export default function AdminPage() {
                   <Compass className="w-4 h-4" />
                   <span>কোর্সসমূহ ({coursesList.length})</span>
                 </button>
+              </>
+            )}
 
-                <button
-                  onClick={() => setActiveTab("prep_hub")}
-                  className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
-                    activeTab === "prep_hub"
-                      ? "bg-orange-50 text-[#FF6A00]"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>প্রিপারেশন হাব ({prepSubjectsList.length})</span>
-                </button>
+            {(canManageCourses(currentStaffSession) || canManageExams(currentStaffSession)) && (
+              <button
+                onClick={() => setActiveTab("prep_hub")}
+                className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
+                  activeTab === "prep_hub"
+                    ? "bg-orange-50 text-[#FF6A00]"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>প্রিপারেশন হাব ({prepHubPapers.length})</span>
+              </button>
+            )}
 
+            {canManageCourses(currentStaffSession) && (
+              <>
                 <button
                   onClick={() => setActiveTab("pro_section")}
                   className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
@@ -6466,12 +6842,12 @@ export default function AdminPage() {
                 </div>
 
                 <form onSubmit={handlePublishExamPaper} className="space-y-6">
-                  {/* Mode Selector: Our Course vs Preparation Hub vs Weekly Model Test */}
+                  {/* Mode Selector: Our Course vs Weekly Model Test (Prep Hub moved to its own section) */}
                   <div className="p-4 bg-orange-50/60 border border-orange-200/80 rounded-2xl space-y-2">
                     <label className="text-[11px] font-black text-slate-700 uppercase block">
                       প্রশ্নপত্র তৈরির সেকশন সিলেক্ট করুন (Target Section) *
                     </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -6489,25 +6865,6 @@ export default function AdminPage() {
                       >
                         <Compass className="w-4 h-4 shrink-0" />
                         <span>আওয়ার কোর্স (Our Courses)</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPaperCategoryType("prep_hub");
-                          setPaperSearchSubjects(prev => prev.filter(s => s !== "All"));
-                          const nextPrep = resolveAdminCourseId("prep_hub", paperPrepSubjectId);
-                          setPaperPrepSubjectId(nextPrep);
-                          setPaperPrepSubSubject(resolveAdminSubOptionId("prep_hub", nextPrep, paperPrepSubSubject));
-                        }}
-                        className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                          paperCategoryType === "prep_hub"
-                            ? "bg-[#FF6A00] text-white shadow-md shadow-orange-500/20"
-                            : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
-                        }`}
-                      >
-                        <BookOpen className="w-4 h-4 shrink-0" />
-                        <span>প্রেপারেশন হাব (Preparation Hub)</span>
                       </button>
 
                       <button
@@ -6573,63 +6930,7 @@ export default function AdminPage() {
                     </div>
 
                     {/* 3. Target Section Selection (Hidden for Weekly Model Test) */}
-                    {paperCategoryType === "weekly_model_test" ? null : paperCategoryType === "prep_hub" ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
-                        <div className="space-y-1.5">
-                          <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
-                            ৩. প্রেপারেশন সাবজেক্ট (Prep Subject) *
-                          </label>
-                          <select
-                            value={paperPrepSubjectId}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setPaperPrepSubjectId(val);
-                              const list = getAdminSubOptions("prep_hub", val);
-                              setPaperPrepSubSubject(list.length > 0 ? list[0].id : "");
-                            }}
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
-                          >
-                            {prepSubjectsList.map(s => (
-                              <option key={s.id} value={s.id}>{s.bnName || s.name} ({s.sub || "Subject"})</option>
-                            ))}
-                          </select>
-                        </div>
-
-                        {(() => {
-                          const list = getAdminSubOptions("prep_hub", paperPrepSubjectId);
-                          const hasSubs = list.length > 0;
-
-                          return (
-                            <div className="space-y-1.5">
-                              <label className={`text-[11px] font-extrabold uppercase block pl-1 ${
-                                hasSubs ? "text-[#FF6A00]" : "text-slate-400"
-                              }`}>
-                                ৩.১ বিষয় পেপার / সাব-ক্যাটাগরি (Sub-Subject / Paper) {hasSubs ? "*" : "(প্রযোজ্য নয়)"}
-                              </label>
-                              <select
-                                value={hasSubs ? paperPrepSubSubject : ""}
-                                disabled={!hasSubs}
-                                onChange={(e) => setPaperPrepSubSubject(e.target.value)}
-                                className={`w-full rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all ${
-                                  hasSubs
-                                    ? "bg-orange-50/50 border border-orange-200/90 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 text-slate-800 cursor-pointer"
-                                    : "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed opacity-60"
-                                }`}
-                                required={hasSubs}
-                              >
-                                {hasSubs ? (
-                                  list.map(s => (
-                                    <option key={s.id} value={s.id}>{s.name}</option>
-                                  ))
-                                ) : (
-                                  <option value="">কোনো সাব-সাবজেক্ট নেই (সরাসরি যুক্ত হবে)</option>
-                                )}
-                              </select>
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    ) : (
+                    {paperCategoryType === "weekly_model_test" ? null : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
                         <div className="space-y-1.5">
                           <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
@@ -6999,39 +7300,29 @@ export default function AdminPage() {
                         <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 pl-0.5">
                           <span>বিষয় ফিল্টার (একাধিক সাবজেক্ট সিলেক্ট করা যাবে):</span>
                           <span className="text-[#FF6A00] font-extrabold">
-                            {paperCategoryType === "prep_hub" ? (
-                              paperSearchSubjects.length === 0 
-                                ? "কোনো বিষয় সিলেক্ট করা নেই" 
-                                : `সিলেক্টেড: ${paperSearchSubjects.length} টি বিষয়`
-                            ) : (
-                              paperSearchSubjects.includes("All") 
-                                ? "সকল বিষয় (All)" 
-                                : `সিলেক্টেড: ${paperSearchSubjects.length} টি বিষয়`
-                            )}
+                            {paperSearchSubjects.includes("All") 
+                              ? "সকল বিষয় (All)" 
+                              : `সিলেক্টেড: ${paperSearchSubjects.length} টি বিষয়`}
                           </span>
                         </div>
 
                         <div className="flex flex-wrap gap-1.5 p-2 bg-slate-50 border border-slate-200/80 rounded-2xl max-h-32 overflow-y-auto">
-                          {paperCategoryType !== "prep_hub" && (
-                            <button
-                              type="button"
-                              onClick={() => togglePaperSearchSubject("All")}
-                              className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer ${
-                                paperSearchSubjects.includes("All")
-                                   ? "bg-purple-600 text-white shadow-2xs"
-                                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
-                              }`}
-                            >
-                              🌐 সকল বিষয় (All)
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => togglePaperSearchSubject("All")}
+                            className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer ${
+                              paperSearchSubjects.includes("All")
+                                 ? "bg-purple-600 text-white shadow-2xs"
+                                : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                            }`}
+                          >
+                            🌐 সকল বিষয় (All)
+                          </button>
 
                           {SUBJECTS
                             .filter(s => paperExamType === "special" || s !== "BCS Health Question")
                             .map(s => {
-                              const isSelected = paperCategoryType === "prep_hub"
-                                ? paperSearchSubjects.includes(s)
-                                : (!paperSearchSubjects.includes("All") && paperSearchSubjects.includes(s));
+                              const isSelected = !paperSearchSubjects.includes("All") && paperSearchSubjects.includes(s);
                               return (
                                 <button
                                   type="button"
@@ -7315,7 +7606,6 @@ export default function AdminPage() {
                       >
                         <option value="all">সকল ক্যাটাগরি</option>
                         <option value="our_course">আওয়ার কোর্স (Our Course)</option>
-                        <option value="prep_hub">প্রিপারেশন হাব (Prep Hub)</option>
                         <option value="weekly_model_test">সাপ্তাহিক মডেল টেস্ট (Weekly Model Test)</option>
                       </select>
                     </div>
@@ -7336,13 +7626,6 @@ export default function AdminPage() {
                           <optgroup label="── আওয়ার কোর্স ──">
                             {coursesList.map(c => (
                               <option key={c.id} value={c.id}>{c.name} ({c.title})</option>
-                            ))}
-                          </optgroup>
-                        )}
-                        {(filterPaperCategory === "all" || filterPaperCategory === "prep_hub") && (
-                          <optgroup label="── প্রিপারেশন হাব (বিষয়সমূহ) ──">
-                            {prepSubjectsList.map(p => (
-                              <option key={p.id} value={p.id}>{p.bnName || p.name}</option>
                             ))}
                           </optgroup>
                         )}
@@ -10818,7 +11101,8 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
           {/* VIEW G: PREPARATION HUB & SUB-CATEGORIES MANAGEMENT       */}
           {/* ========================================================= */}
           {activeTab === "prep_hub" && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-fade-in text-left">
+            <div className="space-y-6 animate-fade-in text-left">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               
               {/* Left Column: Add/Edit Prep Subject & Multi-Level Sub-Categories Form */}
               <div className="lg:col-span-6 space-y-6">
@@ -11361,6 +11645,682 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     )}
                   </div>
                 </div>
+              </div>
+              </div>
+
+              {/* ========================================================= */}
+              {/* 2. ADD / EDIT PREPARATION HUB QUESTION PAPER              */}
+              {/* ========================================================= */}
+              <div ref={prepBuilderRef} className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-5 scroll-mt-4">
+                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 bg-orange-50 text-[#FF6A00] rounded-xl flex items-center justify-center shrink-0">
+                      <FileText className="w-5 h-5 stroke-[2.2px]" />
+                    </div>
+                    <div>
+                      <h3 className="font-extrabold text-sm sm:text-base text-slate-800 tracking-tight">
+                        {prepPaperEditingId ? "প্রিপারেশন হাবের প্রশ্নপত্র এডিট করুন" : "প্রিপারেশন হাবে নতুন প্রশ্নপত্র তৈরি করুন"}
+                      </h3>
+                      <p className="text-[11px] font-bold text-slate-400">
+                        এখানে তৈরি প্রশ্নপত্র লাইভ/আসন্ন/আর্কাইভ এক্সাম লিস্টে দেখাবে না — শুধুমাত্র প্রিপারেশন হাবের ভেতরে থাকবে (কোনো তারিখ বা সময়সূচির প্রয়োজন নেই)।
+                      </p>
+                    </div>
+                  </div>
+
+                  {prepPaperEditingId && (
+                    <button
+                      type="button"
+                      onClick={resetPrepPaperForm}
+                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                    >
+                      বাতিল করুন
+                    </button>
+                  )}
+                </div>
+
+                <form onSubmit={handleSavePrepPaper} className="space-y-5">
+                  {/* Title & Topic */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
+                        ১. প্রশ্নপত্রের শিরোনাম (Title) *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="যেমন: বাংলা ব্যাকরণ — ধ্বনি ও বর্ণ টেস্ট ০১"
+                        value={prepPaperTitle}
+                        onChange={(e) => setPrepPaperTitle(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
+                        ২. টপিক / বিবরণ (ঐচ্ছিক)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="যেমন: ধ্বনি ও বর্ণ, সন্ধি, সমাস ইত্যাদি"
+                        value={prepPaperTopic}
+                        onChange={(e) => setPrepPaperTopic(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Prep Subject & Sub-Subject */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
+                        ৩. প্রিপারেশন সাবজেক্ট (Prep Subject) *
+                      </label>
+                      <select
+                        value={paperPrepSubjectId}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setPaperPrepSubjectId(val);
+                          const list = getAdminSubOptions("prep_hub", val);
+                          setPaperPrepSubSubject(list.length > 0 ? list[0].id : "");
+                        }}
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
+                        required
+                      >
+                        {prepSubjectsList.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.bnName || s.name} {s.sub ? `(${s.sub})` : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {(() => {
+                      const list = getAdminSubOptions("prep_hub", paperPrepSubjectId);
+                      const hasSubs = list.length > 0;
+                      return (
+                        <div className="space-y-1.5">
+                          <label className={`text-[11px] font-extrabold uppercase block pl-1 ${hasSubs ? "text-[#FF6A00]" : "text-slate-400"}`}>
+                            ৩.১ সাব-সাবজেক্ট / পেপার (Sub-Subject) {hasSubs ? "*" : "(প্রযোজ্য নয়)"}
+                          </label>
+                          <select
+                            value={hasSubs ? paperPrepSubSubject : ""}
+                            disabled={!hasSubs}
+                            onChange={(e) => setPaperPrepSubSubject(e.target.value)}
+                            className={`w-full rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all ${
+                              hasSubs
+                                ? "bg-orange-50/50 border border-orange-200/90 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 text-slate-800 cursor-pointer"
+                                : "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed opacity-60"
+                            }`}
+                            required={hasSubs}
+                          >
+                            {hasSubs ? (
+                              list.map((s) => (
+                                <option key={s.id} value={s.id}>{s.name}</option>
+                              ))
+                            ) : (
+                              <option value="">কোনো সাব-সাবজেক্ট নেই (সরাসরি যুক্ত হবে)</option>
+                            )}
+                          </select>
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Bulk JSON Import Drawer */}
+                  <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Upload className="w-4 h-4 text-[#FF6A00]" />
+                        <span className="text-xs font-black text-slate-800">
+                          ৪. প্রশ্ন যুক্ত করার দ্রুত মাধ্যম (JSON ফাইল / পেস্ট অথবা সার্ভার ব্যাংক)
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPrepPaperBulkJsonOpen(!prepPaperBulkJsonOpen)}
+                        className="px-3 py-1.5 bg-white hover:bg-orange-50 border border-orange-200 text-[#FF6A00] rounded-xl text-xs font-black transition-all cursor-pointer"
+                      >
+                        {prepPaperBulkJsonOpen ? "JSON বক্স বন্ধ করুন" : "📥 JSON দিয়ে একসাথে প্রশ্ন যোগ করুন"}
+                      </button>
+                    </div>
+
+                    {prepPaperBulkJsonOpen && (
+                      <div className="space-y-3 pt-2 border-t border-slate-200">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-slate-500">
+                            ফরম্যাট: <code className="bg-white px-1.5 py-0.5 rounded border border-slate-200">[{"{ question, options: [...], correctIndex: 0, explanation, subject }"}]</code>
+                          </span>
+                          <label className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 rounded-xl text-xs font-black cursor-pointer inline-flex items-center gap-1.5">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>.JSON ফাইল আপলোড</span>
+                            <input
+                              type="file"
+                              accept=".json,application/json"
+                              className="hidden"
+                              onChange={(ev) => {
+                                const file = ev.target.files?.[0];
+                                if (!file) return;
+                                const reader = new FileReader();
+                                reader.onload = () => {
+                                  const content = String(reader.result || "");
+                                  setPrepPaperBulkJsonText(content);
+                                  handlePrepPaperBulkJsonImport(content);
+                                };
+                                reader.readAsText(file);
+                                ev.target.value = "";
+                              }}
+                            />
+                          </label>
+                        </div>
+
+                        <textarea
+                          rows={5}
+                          value={prepPaperBulkJsonText}
+                          onChange={(e) => setPrepPaperBulkJsonText(e.target.value)}
+                          placeholder='[{"question":"বাংলাদেশের রাজধানী কোনটি?","options":["ঢাকা","খুলনা","সিলেট","রাজশাহী"],"correctIndex":0,"explanation":"ঢাকা বাংলাদেশের রাজধানী।"}]'
+                          className="w-full bg-white border border-slate-200 focus:border-[#FF6A00] rounded-xl p-3 text-xs font-mono text-slate-800 focus:outline-none"
+                        />
+
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => handlePrepPaperBulkJsonImport(prepPaperBulkJsonText)}
+                            className="px-4 py-2 bg-[#FF6A00] hover:bg-orange-600 text-white font-black text-xs rounded-xl cursor-pointer"
+                          >
+                            JSON প্রশ্নগুলো যুক্ত করুন
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Question Picker */}
+                  <div className="space-y-3 pt-1">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <h4 className="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                        <Database className="w-4 h-4 text-[#FF6A00]" />
+                        <span>৫. এমসিকিউ ভান্ডার থেকে প্রশ্ন সার্চ ও যোগ করুন:</span>
+                      </h4>
+
+                      <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                        {[10, 20, 50, 100, 200].map((cnt) => (
+                          <button
+                            key={cnt}
+                            type="button"
+                            onClick={() => setPrepPaperTargetCount(cnt)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
+                              prepPaperTargetCount === cnt
+                                ? "bg-slate-800 text-white"
+                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                            }`}
+                          >
+                            {cnt} টি
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => loadPrepPaperQuestionsFromDb(prepPaperSearchSubjects, prepPaperSearchQuery, prepPaperTargetCount)}
+                          disabled={prepPaperLoadingQuestions}
+                          className="px-3 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-extrabold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 ${prepPaperLoadingQuestions ? "animate-spin" : ""}`} />
+                          <span>{prepPaperLoadingQuestions ? "লোড হচ্ছে..." : "🔍 প্রশ্ন লোড করুন"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handlePrepPaperAutoFill}
+                          disabled={prepPaperLoadingQuestions}
+                          className="px-3 py-2 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[#FF6A00] font-extrabold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Auto Fill</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 pl-0.5">
+                        <span>সাবজেক্ট ফিল্টার (একাধিক সাবজেক্ট সিলেক্ট করা যাবে):</span>
+                        <span className="text-[#FF6A00] font-extrabold">
+                          {prepPaperSearchSubjects.length === 0 || prepPaperSearchSubjects.includes("All")
+                            ? "সকল বিষয় (All)"
+                            : `সিলেক্টেড: ${prepPaperSearchSubjects.length} টি বিষয়`}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5 p-2 bg-slate-50 border border-slate-200/80 rounded-2xl max-h-32 overflow-y-auto">
+                        <button
+                          type="button"
+                          onClick={() => togglePrepPaperSearchSubject("All")}
+                          className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer ${
+                            prepPaperSearchSubjects.length === 0 || prepPaperSearchSubjects.includes("All")
+                              ? "bg-purple-600 text-white shadow-2xs"
+                              : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                          }`}
+                        >
+                          🌐 সকল বিষয় (All)
+                        </button>
+
+                        {SUBJECTS.filter((s) => s !== "BCS Health Question").map((s) => {
+                          const isSelected = !prepPaperSearchSubjects.includes("All") && prepPaperSearchSubjects.includes(s);
+                          return (
+                            <button
+                              type="button"
+                              key={s}
+                              onClick={() => togglePrepPaperSearchSubject(s)}
+                              className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer flex items-center gap-1 ${
+                                isSelected
+                                  ? "bg-[#FF6A00] text-white shadow-2xs"
+                                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                              }`}
+                            >
+                              {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                              <span>{s}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      placeholder="প্রশ্ন, গণিত সমীকরণ বা কীওয়ার্ড দিয়ে সার্চ করুন..."
+                      value={prepPaperSearchQuery}
+                      onChange={(e) => setPrepPaperSearchQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          loadPrepPaperQuestionsFromDb(prepPaperSearchSubjects, prepPaperSearchQuery, prepPaperTargetCount);
+                        }
+                      }}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-[#FF6A00]"
+                    />
+
+                    {prepPaperHasFetched && (
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-orange-50/70 border border-orange-200/80 rounded-xl">
+                          <span className="text-xs font-extrabold text-slate-800">
+                            লোডকৃত প্রশ্ন: <strong className="text-[#FF6A00]">{prepPaperAvailableQuestions.length}</strong> টি
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handlePrepPaperSelectAllAvailable}
+                            disabled={prepPaperAvailableQuestions.length === 0}
+                            className="px-3 py-1.5 bg-[#FF6A00] hover:bg-orange-600 disabled:bg-slate-200 text-white font-black text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
+                          >
+                            <CheckSquare className="w-3.5 h-3.5" />
+                            <span>সিলেক্ট অল (সব যোগ করুন)</span>
+                          </button>
+                        </div>
+
+                        <div className="max-h-64 overflow-y-auto border border-slate-100 rounded-2xl bg-slate-50/50 p-2 space-y-1.5">
+                          {prepPaperAvailableQuestions.length === 0 ? (
+                            <div className="p-4 text-center text-xs font-bold text-slate-400">
+                              কোনো প্রশ্ন পাওয়া যায়নি।
+                            </div>
+                          ) : (
+                            prepPaperAvailableQuestions.map((q, idx) => {
+                              const isAdded = prepPaperQuestions.some((pq) => pq.id === q.id || (pq.question || pq.questionText) === q.question);
+                              const rawQSub = q.subject || q.subjectName || "General";
+                              return (
+                                <div key={q.id || idx} className="bg-white p-2.5 rounded-xl border border-slate-100 flex items-center justify-between gap-3 shadow-2xs">
+                                  <div className="text-xs text-slate-800 font-semibold flex-1 flex items-center gap-1.5 flex-wrap">
+                                    <span className="text-[10px] font-extrabold text-[#FF6A00] bg-orange-50 px-1.5 py-0.5 rounded shrink-0">
+                                      {rawQSub}
+                                    </span>
+                                    <div className="space-y-1">
+                                      <MathRenderer content={q.question || q.questionText} />
+                                      <QuestionMedia media={q.questionImage} variant="option" alt="প্রশ্নের চিত্র" />
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAddQuestionToPrepPaper(q)}
+                                    disabled={isAdded}
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-black shrink-0 cursor-pointer ${
+                                      isAdded
+                                        ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                                        : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"
+                                    }`}
+                                  >
+                                    {isAdded ? "যুক্ত আছে ✓" : "+ যোগ করুন"}
+                                  </button>
+                                </div>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Selected Questions Preview */}
+                  <div className="space-y-2.5 pt-2">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                        <Check className="w-4 h-4 text-emerald-600" />
+                        <span>৬. প্রশ্নপত্রে যুক্ত প্রশ্নসমূহ ({toBanglaDigits(prepPaperQuestions.length)} টি):</span>
+                      </h4>
+                      {prepPaperQuestions.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            requestDeleteConfirmation({
+                              title: "সব প্রশ্ন পরিষ্কার করার সতর্কবার্তা",
+                              itemName: `${toBanglaDigits(prepPaperQuestions.length)} টি যুক্ত প্রশ্ন`,
+                              message: "আপনি কি নিশ্চিত যে প্রশ্নপত্র থেকে যুক্ত করা সবগুলো প্রশ্ন একসাথে মুছে ফেলতে চান?",
+                              confirmLabel: "হ্যাঁ, সব মুছুন",
+                              onConfirm: () => setPrepPaperQuestions([]),
+                            });
+                          }}
+                          className="text-[11px] font-extrabold text-rose-600 hover:underline cursor-pointer"
+                        >
+                          সব প্রশ্ন পরিষ্কার করুন
+                        </button>
+                      )}
+                    </div>
+
+                    {prepPaperLoadingQuestions && prepPaperQuestions.length === 0 ? (
+                      <div className="p-6 border-2 border-dashed border-orange-200 bg-orange-50/40 rounded-2xl text-center text-xs font-bold text-[#FF6A00] flex items-center justify-center gap-2">
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <span>প্রশ্নসমূহ লোড হচ্ছে...</span>
+                      </div>
+                    ) : prepPaperQuestions.length === 0 ? (
+                      <div className="p-5 border-2 border-dashed border-slate-200 rounded-2xl text-center text-xs font-bold text-slate-400">
+                        এখনো কোনো প্রশ্ন যুক্ত হয়নি। উপরের JSON ইমপোর্ট অথবা এমসিকিউ ভান্ডার থেকে প্রশ্ন যোগ করুন।
+                      </div>
+                    ) : (
+                      <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        {prepPaperQuestions.map((pq, idx) => (
+                          <div key={idx} className="bg-slate-50/70 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-3">
+                            <div className="text-xs text-slate-800 font-bold flex items-center gap-2 min-w-0">
+                              <span className="w-6 h-6 bg-orange-100 text-[#FF6A00] rounded-full flex items-center justify-center text-[10px] font-black shrink-0">
+                                {idx + 1}
+                              </span>
+                              <div className="min-w-0 truncate space-y-1">
+                                <MathRenderer content={pq.question || pq.questionText} />
+                                <QuestionMedia media={pq.questionImage} variant="option" alt="প্রশ্নের চিত্র" />
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const preview = String(pq.question || pq.questionText || "").replace(/<[^>]+>/g, "").slice(0, 70);
+                                requestDeleteConfirmation({
+                                  title: "প্রশ্ন সরানোর সতর্কবার্তা",
+                                  itemName: preview ? `#${idx + 1}: ${preview}` : `প্রশ্ন #${idx + 1}`,
+                                  message: "আপনি কি নিশ্চিত যে এই প্রশ্নটি প্রশ্নপত্রের তালিকা থেকে সরিয়ে ফেলতে চান?",
+                                  confirmLabel: "হ্যাঁ, সরান",
+                                  onConfirm: () => setPrepPaperQuestions((prev) => prev.filter((_, i) => i !== idx)),
+                                });
+                              }}
+                              className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg shrink-0 cursor-pointer"
+                              title="সরান"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Submit */}
+                  <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                    <button
+                      type="submit"
+                      disabled={prepPaperSaving}
+                      className="bg-[#FF6A00] hover:bg-orange-600 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-8 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-orange-500/20 cursor-pointer flex items-center gap-2"
+                    >
+                      <Plus className="w-4 h-4 stroke-[2.5px]" />
+                      <span>
+                        {prepPaperSaving
+                          ? "সংরক্ষণ হচ্ছে..."
+                          : prepPaperEditingId
+                          ? "প্রশ্নপত্র আপডেট করুন"
+                          : "প্রিপারেশন হাবে যুক্ত করুন"}
+                      </span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              {/* ========================================================= */}
+              {/* 3. SAVED PREPARATION HUB PAPERS LIST                      */}
+              {/* ========================================================= */}
+              <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-[#FF6A00]" />
+                    <h3 className="font-extrabold text-sm text-slate-800 tracking-tight">
+                      প্রিপারেশন হাবের সংরক্ষিত প্রশ্নপত্র ({toBanglaDigits(prepHubPapers.length)} টি)
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setPrepPaperSyncing(true);
+                        try {
+                          const [refreshed, counts] = await Promise.all([
+                            fetchExamPapersFromDb(true),
+                            fetchExamParticipantCountsFromDb(true),
+                          ]);
+                          setExamPapers(refreshed);
+                          if (counts) setExamParticipantCounts(counts);
+                          triggerNotification("success", "✅ সার্ভার থেকে প্রিপারেশন হাব প্রশ্নপত্র সিঙ্ক সম্পন্ন হয়েছে!");
+                        } catch {
+                          triggerNotification("error", "⚠️ সিঙ্ক করতে সমস্যা হয়েছে।");
+                        } finally {
+                          setPrepPaperSyncing(false);
+                        }
+                      }}
+                      disabled={prepPaperSyncing}
+                      className="px-3 py-1.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[#FF6A00] text-xs font-black rounded-xl cursor-pointer flex items-center gap-1.5"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${prepPaperSyncing ? "animate-spin" : ""}`} />
+                      <span>{prepPaperSyncing ? "সিঙ্ক হচ্ছে..." : "সিঙ্ক্রোনাইজ"}</span>
+                    </button>
+
+                    <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200/60">
+                      {[20, 50, 100].map((lim) => (
+                        <button
+                          key={lim}
+                          type="button"
+                          onClick={() => setPrepPaperDisplayLimit(lim)}
+                          className={`px-2 py-1 text-xs font-black rounded-lg cursor-pointer ${
+                            prepPaperDisplayLimit === lim ? "bg-[#FF6A00] text-white" : "text-slate-600 hover:bg-slate-200/60"
+                          }`}
+                        >
+                          {lim}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Filter Bar */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                  <select
+                    value={prepPaperFilterSubject}
+                    onChange={(e) => {
+                      setPrepPaperFilterSubject(e.target.value);
+                      setPrepPaperFilterSub("all");
+                    }}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#FF6A00] cursor-pointer"
+                  >
+                    <option value="all">সকল সাবজেক্ট ({prepHubPapers.length} টি)</option>
+                    {prepSubjectsList.map((s) => (
+                      <option key={s.id} value={s.id}>{s.bnName || s.name}</option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={prepPaperFilterSub}
+                    onChange={(e) => setPrepPaperFilterSub(e.target.value)}
+                    disabled={prepPaperFilterSubject === "all"}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#FF6A00] cursor-pointer disabled:opacity-50"
+                  >
+                    <option value="all">সকল সাব-সাবজেক্ট</option>
+                    {prepPaperFilterSubject !== "all" &&
+                      getAdminSubOptions("prep_hub", prepPaperFilterSubject).map((sub) => (
+                        <option key={sub.id} value={sub.id}>{sub.name}</option>
+                      ))}
+                  </select>
+
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={prepPaperSearchText}
+                      onChange={(e) => setPrepPaperSearchText(e.target.value)}
+                      placeholder="শিরোনাম বা টপিক দিয়ে খুঁজুন..."
+                      className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#FF6A00]"
+                    />
+                    {prepPaperSearchText && (
+                      <button
+                        type="button"
+                        onClick={() => setPrepPaperSearchText("")}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Sorted List (Question Bank style — no Live/Upcoming/Archive, no date) */}
+                {(() => {
+                  const filteredPrep = prepHubPapers.filter((p) => {
+                    if (prepPaperFilterSubject !== "all") {
+                      const matchedSubject = prepSubjectsList.find((s) => s.id === prepPaperFilterSubject);
+                      const validKeys = new Set(
+                        [
+                          prepPaperFilterSubject.toLowerCase(),
+                          matchedSubject?.name?.toLowerCase(),
+                          matchedSubject?.bnName?.toLowerCase()
+                        ].filter(Boolean) as string[]
+                      );
+                      if (!validKeys.has((p.course || "").trim().toLowerCase())) return false;
+                    }
+                    if (prepPaperFilterSub !== "all") {
+                      const subLow = prepPaperFilterSub.trim().toLowerCase();
+                      const pSub = (p.subSubject || p.subject || "").trim().toLowerCase();
+                      if (!pSub.includes(subLow) && pSub !== subLow) return false;
+                    }
+                    if (prepPaperSearchText.trim()) {
+                      const q = prepPaperSearchText.trim().toLowerCase();
+                      const matchTitle = (p.title || "").toLowerCase().includes(q);
+                      const matchTopic = (p.topic || "").toLowerCase().includes(q);
+                      const matchSub = (p.subSubject || "").toLowerCase().includes(q);
+                      if (!matchTitle && !matchTopic && !matchSub) return false;
+                    }
+                    return true;
+                  });
+
+                  const visiblePrep = filteredPrep.slice(0, prepPaperDisplayLimit);
+
+                  if (visiblePrep.length === 0) {
+                    return (
+                      <div className="p-8 text-center text-xs font-bold text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                        প্রিপারেশন হাবে এখনো কোনো প্রশ্নপত্র যুক্ত হয়নি। উপরের ফর্ম থেকে যুক্ত করুন।
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="space-y-3">
+                      {visiblePrep.map((paper) => {
+                        const qCount = paper.questionCount || paper.questions?.length || 0;
+                        const resolvedParentLabel =
+                          prepSubjectsList.find((p) => p.id === paper.course || p.name === paper.course)?.bnName ||
+                          prepSubjectsList.find((p) => p.id === paper.course || p.name === paper.course)?.name ||
+                          paper.course;
+                        const rawSub = (paper.subSubject || "").trim();
+                        const resolvedSubObj = rawSub
+                          ? getAdminSubOptions("prep_hub", resolveAdminCourseId("prep_hub", paper.course)).find(
+                              (o) => o.id.toLowerCase() === rawSub.toLowerCase() || o.name.toLowerCase() === rawSub.toLowerCase()
+                            )
+                          : undefined;
+                        const subLabel = resolvedSubObj?.name || rawSub;
+
+                        return (
+                          <div
+                            key={paper.id}
+                            onClick={() => handleViewExamPaperDetails(paper)}
+                            className="p-4 bg-slate-50/80 border border-slate-200/80 hover:border-orange-300 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all cursor-pointer group"
+                          >
+                            <div className="space-y-1.5 text-left">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-[10px] font-black text-[#FF6A00] bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full">
+                                  প্রিপারেশন হাব
+                                </span>
+                                {resolvedParentLabel && (
+                                  <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                                    {resolvedParentLabel}
+                                  </span>
+                                )}
+                                {subLabel && subLabel !== "all" && subLabel !== "none" && subLabel.toLowerCase() !== (resolvedParentLabel || "").toLowerCase() && (
+                                  <span className="text-[10px] font-extrabold text-slate-700 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
+                                    {subLabel}
+                                  </span>
+                                )}
+                              </div>
+
+                              <h4 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-[#FF6A00] transition-colors">
+                                {paper.title}
+                              </h4>
+
+                              {paper.topic && paper.topic.trim() !== "" && (
+                                <p className="text-[11px] font-semibold text-slate-600 leading-snug">
+                                  <span className="font-extrabold text-[#FF6A00]">টপিক:</span> {paper.topic}
+                                </p>
+                              )}
+
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-[11px] font-black px-2.5 py-0.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700">
+                                  {toBanglaDigits(qCount)}টি প্রশ্ন
+                                </span>
+                                <span className="text-[11px] font-black px-2.5 py-0.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 inline-flex items-center gap-1">
+                                  <Users className="w-3 h-3 shrink-0" />
+                                  <span>রিয়েল দিয়েছে: {toBanglaDigits(examParticipantCounts[paper.id] || 0)} জন</span>
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0 self-end sm:self-center" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                onClick={() => handleViewExamPaperDetails(paper)}
+                                className="px-3 py-2 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[#FF6A00] text-xs font-extrabold rounded-xl transition-all cursor-pointer flex items-center gap-1"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                <span>দেখুন</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleEditPrepPaper(paper)}
+                                className="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold rounded-xl transition-all cursor-pointer flex items-center gap-1"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                                <span>এডিট</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteExamPaper(paper.id, paper.title)}
+                                className="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition-all cursor-pointer"
+                                title="ডিলেট করুন"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
               </div>
 
             </div>
