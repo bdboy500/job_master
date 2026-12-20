@@ -913,11 +913,24 @@ export default function Home() {
   const [isLivePaused, setIsLivePaused] = useState<boolean>(false);
   const [liveAutoPlayKey, setLiveAutoPlayKey] = useState<number>(0);
   const touchStartXRef = useRef<number | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
+  const isHorizontalLiveSwipeRef = useRef<boolean | null>(null);
   const mouseStartXRef = useRef<number | null>(null);
+  const didLiveSwipeRef = useRef<boolean>(false);
+  const liveResumeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [liveDragOffsetPx, setLiveDragOffsetPx] = useState<number>(0);
+
+  const clearLiveResumeTimer = useCallback(() => {
+    if (liveResumeTimeoutRef.current) {
+      clearTimeout(liveResumeTimeoutRef.current);
+      liveResumeTimeoutRef.current = null;
+    }
+  }, []);
 
   const resetLiveAutoPlay = useCallback(() => {
+    clearLiveResumeTimer();
     setLiveAutoPlayKey(prev => prev + 1);
-  }, []);
+  }, [clearLiveResumeTimer]);
 
   // Quick Tools Archive & Modal State
   const [archiveModalOpen, setArchiveModalOpen] = useState<boolean>(false);
@@ -1928,68 +1941,162 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [liveExamsList.length, isLivePaused, liveAutoPlayKey]);
 
-  const handleNextLiveCard = useCallback(() => {
+  // Pause immediately when user interacts; resume auto-scroll from current card 5s after user stops
+  const scheduleLiveAutoResume = useCallback(() => {
+    clearLiveResumeTimer();
+    if (liveExamsList.length <= 1) {
+      setIsLivePaused(false);
+      return;
+    }
+    setIsLivePaused(true);
+    liveResumeTimeoutRef.current = setTimeout(() => {
+      liveResumeTimeoutRef.current = null;
+      setIsLiveTransitioning(true);
+      setActiveLiveExamIndex(prev => (prev >= liveExamsList.length ? 1 : prev + 1));
+      setIsLivePaused(false);
+      setLiveAutoPlayKey(prev => prev + 1);
+    }, 5000);
+  }, [clearLiveResumeTimer, liveExamsList.length]);
+
+  useEffect(() => {
+    return () => {
+      clearLiveResumeTimer();
+    };
+  }, [clearLiveResumeTimer]);
+
+  const handleNextLiveCard = useCallback((delayResume = false) => {
     if (liveExamsList.length <= 1) return;
     setIsLiveTransitioning(true);
-    setActiveLiveExamIndex(prev => prev + 1);
-    resetLiveAutoPlay();
-  }, [liveExamsList.length, resetLiveAutoPlay]);
+    setActiveLiveExamIndex(prev => (prev >= liveExamsList.length ? 1 : prev + 1));
+    if (delayResume) {
+      scheduleLiveAutoResume();
+    } else {
+      resetLiveAutoPlay();
+    }
+  }, [liveExamsList.length, resetLiveAutoPlay, scheduleLiveAutoResume]);
 
-  const handlePrevLiveCard = useCallback(() => {
+  const handlePrevLiveCard = useCallback((delayResume = false) => {
     if (liveExamsList.length <= 1) return;
     setIsLiveTransitioning(true);
     setActiveLiveExamIndex(prev => {
       if (prev <= 0) {
         return liveExamsList.length - 1;
       }
+      if (prev >= liveExamsList.length) {
+        return liveExamsList.length - 1;
+      }
       return prev - 1;
     });
-    resetLiveAutoPlay();
-  }, [liveExamsList.length, resetLiveAutoPlay]);
-
-  const handleLiveTouchStart = (e: React.TouchEvent) => {
-    touchStartXRef.current = e.touches[0].clientX;
-    setIsLivePaused(true);
-  };
-
-  const handleLiveTouchEnd = (e: React.TouchEvent) => {
-    setIsLivePaused(false);
-    if (touchStartXRef.current === null) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchStartXRef.current - touchEndX;
-    touchStartXRef.current = null;
-
-    if (Math.abs(diff) > 30) {
-      if (diff > 0) {
-        handleNextLiveCard();
-      } else {
-        handlePrevLiveCard();
-      }
+    if (delayResume) {
+      scheduleLiveAutoResume();
     } else {
       resetLiveAutoPlay();
     }
-  };
+  }, [liveExamsList.length, resetLiveAutoPlay, scheduleLiveAutoResume]);
 
-  const handleLiveMouseDown = (e: React.MouseEvent) => {
-    mouseStartXRef.current = e.clientX;
+  const handleLiveTouchStart = (e: React.TouchEvent) => {
+    clearLiveResumeTimer();
+    touchStartXRef.current = e.touches[0].clientX;
+    touchStartYRef.current = e.touches[0].clientY;
+    isHorizontalLiveSwipeRef.current = null;
+    didLiveSwipeRef.current = false;
+    setLiveDragOffsetPx(0);
     setIsLivePaused(true);
   };
 
-  const handleLiveMouseUp = (e: React.MouseEvent) => {
-    setIsLivePaused(false);
-    if (mouseStartXRef.current === null) return;
-    const mouseEndX = e.clientX;
-    const diff = mouseStartXRef.current - mouseEndX;
-    mouseStartXRef.current = null;
+  const handleLiveTouchMove = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null || touchStartYRef.current === null) return;
+    const dx = e.touches[0].clientX - touchStartXRef.current;
+    const dy = e.touches[0].clientY - touchStartYRef.current;
 
-    if (Math.abs(diff) > 30) {
+    if (isHorizontalLiveSwipeRef.current === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+      isHorizontalLiveSwipeRef.current = Math.abs(dx) > Math.abs(dy);
+    }
+
+    if (isHorizontalLiveSwipeRef.current) {
+      clearLiveResumeTimer();
+      setIsLivePaused(true);
+      didLiveSwipeRef.current = Math.abs(dx) > 12;
+      setLiveDragOffsetPx(dx);
+    }
+  };
+
+  const handleLiveTouchEnd = (e: React.TouchEvent) => {
+    const startX = touchStartXRef.current;
+    const wasHorizontal = isHorizontalLiveSwipeRef.current !== false;
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
+    isHorizontalLiveSwipeRef.current = null;
+    setLiveDragOffsetPx(0);
+
+    if (startX === null) {
+      scheduleLiveAutoResume();
+      return;
+    }
+
+    const touchEndX = e.changedTouches[0]?.clientX ?? startX;
+    const diff = startX - touchEndX;
+
+    if (wasHorizontal && Math.abs(diff) > 30) {
+      didLiveSwipeRef.current = true;
       if (diff > 0) {
-        handleNextLiveCard();
+        handleNextLiveCard(true);
       } else {
-        handlePrevLiveCard();
+        handlePrevLiveCard(true);
       }
     } else {
-      resetLiveAutoPlay();
+      scheduleLiveAutoResume();
+    }
+  };
+
+  const handleLiveTouchCancel = () => {
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
+    isHorizontalLiveSwipeRef.current = null;
+    setLiveDragOffsetPx(0);
+    scheduleLiveAutoResume();
+  };
+
+  const handleLiveMouseDown = (e: React.MouseEvent) => {
+    clearLiveResumeTimer();
+    mouseStartXRef.current = e.clientX;
+    didLiveSwipeRef.current = false;
+    setLiveDragOffsetPx(0);
+    setIsLivePaused(true);
+  };
+
+  const handleLiveMouseMove = (e: React.MouseEvent) => {
+    if (mouseStartXRef.current === null) return;
+    const dx = e.clientX - mouseStartXRef.current;
+    if (Math.abs(dx) > 6) {
+      clearLiveResumeTimer();
+      setIsLivePaused(true);
+      didLiveSwipeRef.current = Math.abs(dx) > 12;
+      setLiveDragOffsetPx(dx);
+    }
+  };
+
+  const handleLiveMouseUp = (e: React.MouseEvent) => {
+    const startX = mouseStartXRef.current;
+    mouseStartXRef.current = null;
+    setLiveDragOffsetPx(0);
+
+    if (startX === null) {
+      scheduleLiveAutoResume();
+      return;
+    }
+
+    const diff = startX - e.clientX;
+
+    if (Math.abs(diff) > 30) {
+      didLiveSwipeRef.current = true;
+      if (diff > 0) {
+        handleNextLiveCard(true);
+      } else {
+        handlePrevLiveCard(true);
+      }
+    } else {
+      scheduleLiveAutoResume();
     }
   };
 
@@ -4761,7 +4868,19 @@ export default function Home() {
                       <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
                     </span>
                     <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight">
-                      Live Exam (<span className="text-black">{toBanglaDigits(liveExamsList.length)} টি</span>)
+                      Live Exam (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPreviousScreen("home");
+                          setCurrentScreen("all-live-exams");
+                          if (soundEnabled) quizAudio.playClick();
+                        }}
+                        className="text-black hover:text-[#FF6A00] hover:underline active:scale-95 transition-all cursor-pointer font-black inline"
+                      >
+                        {toBanglaDigits(liveExamsList.length)} টি
+                      </button>
+                      )
                     </h3>
                   </div>
                   <button 
@@ -4804,22 +4923,31 @@ export default function Home() {
                       <div>
                         {/* Smooth Sliding Carousel Container with Tap & Hold & Swipe Gesture */}
                         <div 
-                          className="overflow-hidden rounded-3xl w-full select-none"
+                          className="overflow-hidden rounded-3xl w-full select-none touch-pan-y"
                           onMouseDown={handleLiveMouseDown}
+                          onMouseMove={handleLiveMouseMove}
                           onMouseUp={handleLiveMouseUp}
                           onTouchStart={handleLiveTouchStart}
+                          onTouchMove={handleLiveTouchMove}
                           onTouchEnd={handleLiveTouchEnd}
-                          onMouseEnter={() => setIsLivePaused(true)}
+                          onTouchCancel={handleLiveTouchCancel}
+                          onMouseEnter={() => {
+                            clearLiveResumeTimer();
+                            setIsLivePaused(true);
+                          }}
                           onMouseLeave={() => {
-                            setIsLivePaused(false);
-                            resetLiveAutoPlay();
+                            if (mouseStartXRef.current !== null) {
+                              mouseStartXRef.current = null;
+                              setLiveDragOffsetPx(0);
+                            }
+                            scheduleLiveAutoResume();
                           }}
                         >
                           <div 
                             className="flex w-full"
                             style={{ 
-                              transform: `translateX(-${activeLiveExamIndex * 100}%)`,
-                              transition: isLiveTransitioning ? 'transform 500ms cubic-bezier(0.4, 0, 0.2, 1)' : 'none'
+                              transform: `translateX(calc(-${activeLiveExamIndex * 100}% + ${liveDragOffsetPx}px))`,
+                              transition: liveDragOffsetPx !== 0 ? 'none' : (isLiveTransitioning ? 'transform 500ms cubic-bezier(0.4, 0, 0.2, 1)' : 'none')
                             }}
                           >
                             {displayList.map((currentLive, idx) => {
@@ -4832,6 +4960,10 @@ export default function Home() {
                                   {/* Live Exam Apple UI Card */}
                                   <div 
                                     onClick={() => {
+                                      if (didLiveSwipeRef.current) {
+                                        didLiveSwipeRef.current = false;
+                                        return;
+                                      }
                                       setSelectedLiveExamModal(currentLive);
                                       if (soundEnabled) quizAudio.playClick();
                                     }}
@@ -6356,6 +6488,8 @@ export default function Home() {
                 soundEnabled={soundEnabled}
                 quizAudio={quizAudio}
                 formatBengaliExamDate={formatBengaliExamDate}
+                showRecentArchiveOnEmpty={true}
+                showRecentArchiveWhenNoUpcoming={true}
               />
             </div>
           )}

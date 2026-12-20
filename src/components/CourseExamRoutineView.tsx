@@ -39,6 +39,7 @@ interface CourseExamRoutineViewProps {
   quizAudio?: any;
   formatBengaliExamDate: (dateStr?: string) => string;
   showRecentArchiveOnEmpty?: boolean;
+  showRecentArchiveWhenNoUpcoming?: boolean;
 }
 
 function getQuestionCorrectIndex(q: any): number {
@@ -75,6 +76,7 @@ export default function CourseExamRoutineView({
   quizAudio,
   formatBengaliExamDate,
   showRecentArchiveOnEmpty = false,
+  showRecentArchiveWhenNoUpcoming = false,
 }: CourseExamRoutineViewProps) {
   const [activeTab, setActiveTab] = useState<"routine" | "archive" | "results">("routine");
   const [selectedSyllabusPaper, setSelectedSyllabusPaper] = useState<ExamPaper | null>(null);
@@ -370,7 +372,7 @@ export default function CourseExamRoutineView({
                 </p>
               </div>
 
-              {showRecentArchiveOnEmpty && archivedPapers.length > 0 && (
+              {(showRecentArchiveOnEmpty || showRecentArchiveWhenNoUpcoming) && archivedPapers.length > 0 && (
                 <div className="space-y-3 pt-1">
                   <div className="flex items-center justify-between px-1">
                     <div className="flex items-center gap-2">
@@ -583,6 +585,44 @@ export default function CourseExamRoutineView({
                       </div>
                     );
                   })}
+                </div>
+              )}
+
+              {/* When there are no upcoming exams, show up to 5 latest archived papers if enabled */}
+              {showRecentArchiveWhenNoUpcoming && upcomingPapers.length === 0 && archivedPapers.length > 0 && (
+                <div className="space-y-3 pt-2">
+                  <div className="flex items-center justify-between px-1">
+                    <div className="flex items-center gap-2">
+                      <Archive className="w-4 h-4 text-purple-600 shrink-0" />
+                      <span className="text-xs sm:text-sm font-black text-slate-800">
+                        সর্বশেষ আর্কাইভ প্রশ্নপত্র
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-extrabold text-purple-700 bg-purple-50 border border-purple-200/80 px-2.5 py-0.5 rounded-full">
+                      {toBanglaDigits(Math.min(5, archivedPapers.length))} টি
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    {archivedPapers.slice(0, 5).map((paper, idx) => renderArchiveCard(paper, idx))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("archive");
+                      playClick();
+                      if (typeof window !== "undefined") {
+                        requestAnimationFrame(() => {
+                          rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        });
+                      }
+                    }}
+                    className="w-full py-3 px-4 bg-white hover:bg-orange-50/80 border border-orange-200 hover:border-[#FF6A00] text-[#FF6A00] rounded-2xl text-xs sm:text-sm font-black shadow-2xs hover:shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <span>আরো দেখুন</span>
+                    <ChevronRight className="w-4 h-4 stroke-[2.6px]" />
+                  </button>
                 </div>
               )}
             </div>
