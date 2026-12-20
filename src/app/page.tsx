@@ -513,13 +513,13 @@ const ALL_COURSES_DATA = [
 
 export default function Home() {
   // Navigation State
-  const [currentScreen, setCurrentScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test">("home");
+  const [currentScreen, setCurrentScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [selectedCourseDetail, setSelectedCourseDetail] = useState<any | null>(null);
-  const [previousScreen, setPreviousScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test">("home");
+  const [previousScreen, setPreviousScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [courseOriginScreen, setCourseOriginScreen] = useState<"home" | "courses" | "search">("home");
   const [selectedPrepSubject, setSelectedPrepSubject] = useState<string>("");
-  const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test">("home");
+  const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [selectedPrepSubSubject, setSelectedPrepSubSubject] = useState<{ id?: string; name: string; sub: string; questions: Question[]; subCategories2?: any[] } | null>(null);
   const [selectedLevel3Topic, setSelectedLevel3Topic] = useState<string | null>(null);
   const [selectedPrepExamTypeFilter, setSelectedPrepExamTypeFilter] = useState<"daily" | "weekly" | "subject" | null>(null);
@@ -882,6 +882,20 @@ export default function Home() {
   const [showExamNoticeAlert, setShowExamNoticeAlert] = useState<boolean>(true);
   const [examQuestionsDrawerOpen, setExamQuestionsDrawerOpen] = useState<boolean>(false);
   const [showExamSubmitConfirmModal, setShowExamSubmitConfirmModal] = useState<boolean>(false);
+
+  // Smart Custom Exam ("স্মার্ট কাস্টম এক্সাম") State
+  const [customExamSubjects, setCustomExamSubjects] = useState<{ name: string; bnName: string; count: number }[]>([]);
+  const [isLoadingCustomSubjects, setIsLoadingCustomSubjects] = useState<boolean>(false);
+  const [customSubjectsError, setCustomSubjectsError] = useState<string | null>(null);
+  const [selectedCustomSubject, setSelectedCustomSubject] = useState<{ name: string; bnName: string; count: number } | null>(null);
+  const [selectedCustomCount, setSelectedCustomCount] = useState<10 | 20 | 50 | null>(null);
+  const [activeCustomSheet, setActiveCustomSheet] = useState<"subject" | "count" | null>(null);
+  const [isCustomSheetVisible, setIsCustomSheetVisible] = useState<boolean>(false);
+  const customSheetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showCustomExamConfirmModal, setShowCustomExamConfirmModal] = useState<boolean>(false);
+  const [isStartingCustomExam, setIsStartingCustomExam] = useState<boolean>(false);
+  const [isCustomExamSlowLoading, setIsCustomExamSlowLoading] = useState<boolean>(false);
+  const customExamSlowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Detailed Answer Sheet State
   const answerSheetScrollRef = useRef<HTMLDivElement>(null);
@@ -2562,12 +2576,14 @@ export default function Home() {
     };
     saveTakenTests([newLog, ...takenTests]);
 
-    // Increment real participant count for this exam
-    incrementExamParticipantCount(paper.id).then((updatedCounts) => {
-      if (updatedCounts) {
-        setExamParticipantCounts(updatedCounts);
-      }
-    });
+    // Increment real participant count for standard exams (skip ephemeral custom exams)
+    if (!paper.id.startsWith("custom_exam_")) {
+      incrementExamParticipantCount(paper.id).then((updatedCounts) => {
+        if (updatedCounts) {
+          setExamParticipantCounts(updatedCounts);
+        }
+      });
+    }
 
     // Submit exam score to Supabase & Leaderboard
     if (correctCount > 0) {
@@ -2591,6 +2607,167 @@ export default function Home() {
     if (soundEnabled) {
       if (percentage >= 50) quizAudio.playSuccess();
       else quizAudio.playError();
+    }
+  };
+
+  // Smart Custom Exam Handlers (24h localStorage cache to keep egress near-zero)
+  const loadCustomExamSubjects = useCallback(async (forceRefresh: boolean = false) => {
+    if (!forceRefresh && customExamSubjects.length > 0) return;
+    if (!forceRefresh && typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("jobmaster_custom_exam_subjects_v2");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed?.subjects) && parsed.subjects.length > 0 && Date.now() - (parsed.ts || 0) < 24 * 60 * 60 * 1000) {
+            setCustomExamSubjects(parsed.subjects);
+            setCustomSubjectsError(null);
+            return;
+          }
+        }
+      } catch {}
+    }
+
+    setIsLoadingCustomSubjects(true);
+    setCustomSubjectsError(null);
+    try {
+      const res = await fetch(`/api/quiz/subjects${forceRefresh ? "?refresh=1" : ""}`, { cache: forceRefresh ? "no-store" : "default" });
+      if (!res.ok) throw new Error("Failed to load subjects");
+      const data = await res.json();
+      const list = Array.isArray(data?.subjects) ? data.subjects : [];
+      setCustomExamSubjects(list);
+      if (list.length > 0 && typeof window !== "undefined") {
+        try {
+          localStorage.setItem("jobmaster_custom_exam_subjects_v2", JSON.stringify({ subjects: list, ts: Date.now() }));
+        } catch {}
+      }
+      if (list.length === 0) {
+        setCustomSubjectsError("এই মুহূর্তে সার্ভারে কোনো সাবজেক্ট পাওয়া যায়নি।");
+      }
+    } catch {
+      setCustomSubjectsError("সার্ভার থেকে সাবজেক্ট লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করে আবার চেষ্টা করুন।");
+    } finally {
+      setIsLoadingCustomSubjects(false);
+    }
+  }, [customExamSubjects.length]);
+
+  const openCustomSheet = (type: "subject" | "count") => {
+    if (soundEnabled) quizAudio.playClick();
+    if (customSheetTimerRef.current) {
+      clearTimeout(customSheetTimerRef.current);
+      customSheetTimerRef.current = null;
+    }
+    if (type === "subject") {
+      loadCustomExamSubjects(false);
+    }
+    setActiveCustomSheet(type);
+    setIsCustomSheetVisible(false);
+    if (typeof window !== "undefined") {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setIsCustomSheetVisible(true);
+        });
+      });
+    } else {
+      setIsCustomSheetVisible(true);
+    }
+  };
+
+  const closeCustomSheet = () => {
+    if (soundEnabled) quizAudio.playClick();
+    setIsCustomSheetVisible(false);
+    if (customSheetTimerRef.current) {
+      clearTimeout(customSheetTimerRef.current);
+    }
+    customSheetTimerRef.current = setTimeout(() => {
+      setActiveCustomSheet(null);
+      customSheetTimerRef.current = null;
+    }, 300);
+  };
+
+  const handleOpenSmartCustomExam = () => {
+    if (soundEnabled) quizAudio.playClick();
+    setPreviousScreen("home");
+    setShowCustomExamConfirmModal(false);
+    setActiveCustomSheet(null);
+    setIsCustomSheetVisible(false);
+    setCurrentScreen("smart-custom-exam");
+    loadCustomExamSubjects(false);
+  };
+
+  const handleStartCustomLiveExam = async () => {
+    if (!selectedCustomSubject || !selectedCustomCount || isStartingCustomExam) return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      showShareToast("⚠️ ইন্টারনেট কানেকশন নেই! পরীক্ষা দিতে ইন্টারনেট সংযোগ নিশ্চিত করুন।", "offline");
+      return;
+    }
+
+    setIsStartingCustomExam(true);
+    setIsCustomExamSlowLoading(false);
+
+    // Show "প্রশ্ন লোড হচ্ছে..." ONLY if server response actually feels slow (>=450ms), zero artificial delay!
+    if (customExamSlowTimerRef.current) {
+      clearTimeout(customExamSlowTimerRef.current);
+    }
+    customExamSlowTimerRef.current = setTimeout(() => {
+      setIsCustomExamSlowLoading(true);
+    }, 450);
+
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const abortTimeout = controller ? setTimeout(() => controller.abort(), 15000) : null;
+
+    try {
+      const res = await fetch(
+        `/api/quiz/random?mode=custom_exam&subject=${encodeURIComponent(selectedCustomSubject.name)}&limit=${selectedCustomCount}`,
+        { cache: "no-store", ...(controller ? { signal: controller.signal } : {}) }
+      );
+      if (!res.ok) throw new Error("Failed to fetch random questions");
+      const data = await res.json();
+      const fetchedQs: Question[] = Array.isArray(data?.questions) ? data.questions : [];
+      if (fetchedQs.length === 0) {
+        showShareToast("⚠️ নির্বাচিত বিষয়ে পর্যাপ্ত প্রশ্ন পাওয়া যায়নি!", "offline");
+        return;
+      }
+
+      const customPaper: ExamPaper = {
+        id: `custom_exam_${Date.now()}`,
+        title: `স্মার্ট কাস্টম এক্সাম - ${selectedCustomSubject.bnName}`,
+        course: selectedCustomSubject.name,
+        categoryType: "custom_exam",
+        examType: "subject",
+        subject: selectedCustomSubject.name,
+        questionCount: fetchedQs.length,
+        timePerQuestionSeconds: 36,
+        totalDurationSeconds: fetchedQs.length * 36,
+        totalMarks: fetchedQs.length,
+        topic: `${selectedCustomSubject.bnName} (${toBanglaDigits(fetchedQs.length)}টি রেন্ডম প্রশ্ন)`,
+        examDate: "",
+        status: "Live",
+        questions: fetchedQs,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      if (customExamSlowTimerRef.current) {
+        clearTimeout(customExamSlowTimerRef.current);
+        customExamSlowTimerRef.current = null;
+      }
+      setIsCustomExamSlowLoading(false);
+      setShowCustomExamConfirmModal(false);
+      await handleOpenTakeExamDirectly(customPaper);
+    } catch (err: any) {
+      if (err?.name === "AbortError") {
+        showShareToast("⚠️ সার্ভার সাড়া দিতে দেরি হচ্ছে। ইন্টারনেট চেক করে আবার চেষ্টা করুন।", "offline");
+      } else {
+        showShareToast("⚠️ প্রশ্ন লোড করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "offline");
+      }
+    } finally {
+      if (abortTimeout) clearTimeout(abortTimeout);
+      if (customExamSlowTimerRef.current) {
+        clearTimeout(customExamSlowTimerRef.current);
+        customExamSlowTimerRef.current = null;
+      }
+      setIsCustomExamSlowLoading(false);
+      setIsStartingCustomExam(false);
     }
   };
 
@@ -4059,7 +4236,7 @@ export default function Home() {
                 } else if (currentScreen === "job-circulars" && selectedCircularPost) {
                   setDrawerOpen(false);
                   setSelectedCircularPost(null);
-                } else if (currentScreen === "daily-quick-test" || currentScreen === "search" || currentScreen === "routine" || currentScreen === "tests" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "privacy-policy" || currentScreen === "contact") {
+                } else if (currentScreen === "daily-quick-test" || currentScreen === "smart-custom-exam" || currentScreen === "search" || currentScreen === "routine" || currentScreen === "tests" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "privacy-policy" || currentScreen === "contact") {
                   setDrawerOpen(false);
                   setSelectedCircularPost(null);
                   setCurrentScreen("home");
@@ -4071,7 +4248,7 @@ export default function Home() {
               className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 active:scale-95 transition-all z-50 relative cursor-pointer"
               id="menu-toggle-button"
             >
-              {currentScreen === "all-live-exams" || currentScreen === "course-detail" || currentScreen === "courses" || currentScreen === "prep-all-subjects" || currentScreen === "prep-sub" || currentScreen === "prep-sub-detail" || currentScreen === "quiz" || currentScreen === "search" || currentScreen === "profile" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "packages" || currentScreen === "privacy-policy" || currentScreen === "contact" || currentScreen === "auth" || currentScreen === "daily-quick-test" ? (
+              {currentScreen === "all-live-exams" || currentScreen === "course-detail" || currentScreen === "courses" || currentScreen === "prep-all-subjects" || currentScreen === "prep-sub" || currentScreen === "prep-sub-detail" || currentScreen === "quiz" || currentScreen === "search" || currentScreen === "profile" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "packages" || currentScreen === "privacy-policy" || currentScreen === "contact" || currentScreen === "auth" || currentScreen === "daily-quick-test" || currentScreen === "smart-custom-exam" ? (
                 <ArrowLeft className="w-6 h-6 stroke-[2.2px]" />
               ) : drawerOpen ? (
                 <X className="w-6 h-6 stroke-[2.2px] text-orange-600 animate-spin-once" />
@@ -4195,6 +4372,10 @@ export default function Home() {
                     <>
                       সাপ্তাহিক <span className="text-[#FF6A00]">মডেল টেস্ট</span>
                     </>
+                  ) : currentScreen === "smart-custom-exam" ? (
+                    <>
+                      স্মার্ট কাস্টম <span className="text-[#FF6A00]">এক্সাম</span>
+                    </>
                   ) : (
                     <>
                       Job <span className="text-[#FF6A00]">Master</span>
@@ -4236,6 +4417,8 @@ export default function Home() {
                     ? (authModalMode === "signup" ? "CREATE NEW ACCOUNT" : "ACCOUNT LOGIN")
                     : currentScreen === "daily-quick-test"
                     ? "WEEKLY MODEL TEST"
+                    : currentScreen === "smart-custom-exam"
+                    ? "বিষয় ও প্রশ্ন বেছে পরীক্ষা দিন"
                     : "চাকরি আপনার হাতে"}
                 </span>
               </div>
@@ -5074,6 +5257,40 @@ export default function Home() {
                 </div>
               </div>
 
+              {/* Smart Custom Exam Full-Width Card (Above Pro Feature, styled like Live Quiz Game) */}
+              <div className="pt-1.5 sm:pt-2">
+                <div
+                  onClick={handleOpenSmartCustomExam}
+                  className="w-full bg-[#FF6A00] rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 text-white relative overflow-hidden shadow-md shadow-orange-500/15 border border-orange-500/20 flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer active:scale-[0.99] transition-all"
+                >
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white/20 rounded-xl border border-white/30 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white stroke-[2.2]" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm sm:text-base font-black tracking-tight leading-tight text-white truncate">
+                        স্মার্ট কাস্টম এক্সাম
+                      </h3>
+                      <p className="text-[11px] sm:text-xs font-bold text-orange-50/95 leading-snug truncate mt-0.5">
+                        বিষয় ও প্রশ্ন বেছে পরীক্ষা দিন
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenSmartCustomExam();
+                    }}
+                    className="shrink-0 bg-white hover:bg-orange-50 text-[#FF4E00] font-black text-[11px] sm:text-xs px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1 border border-white/80"
+                  >
+                    <span>শুরু করুন</span>
+                    <ChevronRight className="w-3.5 h-3.5 stroke-[2.8]" />
+                  </button>
+                </div>
+              </div>
+
               {/* Pro Feature Section */}
               {appSettings.proSectionActive !== false && (
                 <div className="space-y-2 pt-2 sm:pt-3">
@@ -5783,6 +6000,155 @@ export default function Home() {
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* SCREEN: SMART CUSTOM EXAM (স্মার্ট কাস্টম এক্সাম)        */}
+          {/* ========================================================= */}
+          {currentScreen === "smart-custom-exam" && (
+            <div className="px-2 sm:px-3 py-4 sm:py-5 space-y-5 animate-fade-in pb-16 text-left">
+              {/* Top Heading */}
+              <div className="space-y-3">
+                <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight px-0.5">
+                  বিষয় ও প্রশ্ন সিলেক্ট করুন
+                </h3>
+
+                {/* Screenshot-style Compact Dropdown Selector Boxes */}
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {/* Subject Selector Box */}
+                  <button
+                    type="button"
+                    onClick={() => openCustomSheet("subject")}
+                    className={`min-w-0 max-w-full inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all active:scale-[0.98] cursor-pointer shadow-2xs ${
+                      selectedCustomSubject
+                        ? "bg-orange-50/90 border-[#FF6A00] text-[#E54800]"
+                        : "bg-white border-slate-300/90 hover:border-[#FF6A00]/70 text-slate-800"
+                    }`}
+                  >
+                    <span className="truncate max-w-[190px] sm:max-w-[240px]">
+                      {selectedCustomSubject ? selectedCustomSubject.bnName : "সাবজেক্ট সিলেক্ট করুন"}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform ${
+                        activeCustomSheet === "subject" && isCustomSheetVisible ? "rotate-180" : ""
+                      } ${selectedCustomSubject ? "text-[#FF6A00]" : "text-slate-500"}`}
+                    />
+                  </button>
+
+                  {/* Question Count Selector Box */}
+                  <button
+                    type="button"
+                    onClick={() => openCustomSheet("count")}
+                    className={`inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all active:scale-[0.98] cursor-pointer shadow-2xs ${
+                      selectedCustomCount
+                        ? "bg-orange-50/90 border-[#FF6A00] text-[#E54800]"
+                        : "bg-white border-slate-300/90 hover:border-[#FF6A00]/70 text-slate-800"
+                    }`}
+                  >
+                    <span className="whitespace-nowrap">
+                      {selectedCustomCount ? `${toBanglaDigits(selectedCustomCount)} টি প্রশ্ন` : "প্রশ্ন সংখ্যা"}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform ${
+                        activeCustomSheet === "count" && isCustomSheetVisible ? "rotate-180" : ""
+                      } ${selectedCustomCount ? "text-[#FF6A00]" : "text-slate-500"}`}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              {/* Clean Center Preview / Selection Summary */}
+              {(!selectedCustomSubject || !selectedCustomCount) ? (
+                <div className="py-10 sm:py-12 px-4 text-center space-y-4">
+                  <div className="w-24 h-24 rounded-[2rem] bg-orange-50 border border-orange-100/90 flex items-center justify-center mx-auto shadow-inner">
+                    <div className="w-14 h-14 rounded-2xl bg-[#FF6A00] text-white flex items-center justify-center shadow-lg shadow-orange-500/25">
+                      <Sparkles className="w-7 h-7 stroke-[2.2]" />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 max-w-xs mx-auto">
+                    <p className="text-sm sm:text-base font-extrabold text-slate-800 leading-snug">
+                      উপরের বক্স থেকে সাবজেক্ট ও প্রশ্ন সংখ্যা সিলেক্ট করুন
+                    </p>
+                    <p className="text-xs font-semibold text-slate-400 leading-relaxed">
+                      পছন্দের বিষয় থেকে রেন্ডম প্রশ্নে সাথে সাথেই লাইভ পরীক্ষা দিতে পারবেন।
+                    </p>
+                  </div>
+                </div>
+              ) : (() => {
+                const effectiveCount = Math.min(selectedCustomCount, selectedCustomSubject.count);
+                const durationMins = Math.ceil((effectiveCount * 36) / 60);
+                return (
+                  <div className="bg-white border border-orange-200/80 rounded-[1.75rem] p-4 sm:p-5 shadow-2xs space-y-3.5 animate-fade-in">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 space-y-0.5">
+                        <span className="text-[10.5px] font-extrabold text-[#FF6A00] uppercase tracking-wider block">
+                          নির্বাচিত পরীক্ষা
+                        </span>
+                        <h4 className="text-base sm:text-lg font-black text-slate-900 leading-snug truncate">
+                          {selectedCustomSubject.bnName}
+                        </h4>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openCustomSheet("subject")}
+                        className="text-[11px] font-extrabold text-[#FF6A00] bg-orange-50 hover:bg-orange-100 border border-orange-200/70 px-2.5 py-1 rounded-full shrink-0 cursor-pointer transition-all"
+                      >
+                        পরিবর্তন
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 p-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-xs font-extrabold text-slate-700">
+                      <div className="flex items-center gap-2">
+                        <HelpCircle className="w-4 h-4 text-orange-500 shrink-0" />
+                        <span>প্রশ্ন: {toBanglaDigits(effectiveCount)} টি</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Award className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <span>মোট মার্ক: {toBanglaDigits(effectiveCount)}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                        <span>কাট মার্ক: -০.৫০</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Timer className="w-4 h-4 text-purple-500 shrink-0" />
+                        <span>সময়: {toBanglaDigits(durationMins)} মিনিট</span>
+                      </div>
+                    </div>
+
+                    {selectedCustomSubject.count < selectedCustomCount && (
+                      <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>
+                          এই বিষয়ে সর্বোচ্চ {toBanglaDigits(selectedCustomSubject.count)}টি প্রশ্ন রয়েছে — সবগুলো রেন্ডমভাবে আসবে।
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* Primary Start Exam Button */}
+              <div className="pt-1">
+                <button
+                  type="button"
+                  disabled={!selectedCustomSubject || !selectedCustomCount}
+                  onClick={() => {
+                    if (!selectedCustomSubject || !selectedCustomCount) return;
+                    if (soundEnabled) quizAudio.playClick();
+                    setShowCustomExamConfirmModal(true);
+                  }}
+                  className={`w-full py-3.5 sm:py-4 rounded-2xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-2 ${
+                    selectedCustomSubject && selectedCustomCount
+                      ? "bg-gradient-to-r from-[#FF6A00] to-[#FF5500] hover:from-[#FF5500] hover:to-[#E54800] text-white shadow-lg shadow-orange-500/25 active:scale-[0.99] cursor-pointer"
+                      : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  }`}
+                >
+                  <Zap className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current" />
+                  <span>এক্সাম দিন</span>
+                </button>
+              </div>
             </div>
           )}
 
@@ -11533,6 +11899,306 @@ export default function Home() {
             </div>
           </div>
         )}
+
+        {/* Smart Custom Exam Half-Screen Bottom Sheet (Subject / Question Count) */}
+        {activeCustomSheet && (
+          <div
+            className={`fixed inset-0 z-[115] flex items-end justify-center transition-opacity duration-300 ${
+              isCustomSheetVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+          >
+            {/* Dim Backdrop */}
+            <div
+              className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"
+              onClick={closeCustomSheet}
+            />
+
+            {/* Sliding Sheet Container */}
+            <div
+              className={`relative w-full max-w-lg bg-white rounded-t-[2rem] shadow-2xl border-t border-slate-100 max-h-[76vh] flex flex-col transform transition-transform duration-300 ease-out ${
+                isCustomSheetVisible ? "translate-y-0" : "translate-y-full"
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Drag Handle */}
+              <div className="pt-2.5 pb-1 flex justify-center shrink-0">
+                <div className="w-11 h-1.5 rounded-full bg-slate-300/90" />
+              </div>
+
+              {/* Sheet Header with Top-Right Close (Cross) Button */}
+              <div className="px-4 sm:px-5 pb-3 pt-1 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
+                <div className="min-w-0 text-left">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 leading-tight">
+                    {activeCustomSheet === "subject" ? "সাবজেক্ট সিলেক্ট করুন" : "প্রশ্ন সংখ্যা সিলেক্ট করুন"}
+                  </h3>
+                  <p className="text-[11px] font-bold text-slate-400 mt-0.5">
+                    {activeCustomSheet === "subject"
+                      ? "যেকোনো একটি বিষয় বেছে ক্রস (×) বাটনে ক্লিক করুন"
+                      : "কতটি প্রশ্নে পরীক্ষা দিতে চান বেছে নিন"}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {activeCustomSheet === "subject" && (
+                    <button
+                      type="button"
+                      onClick={() => loadCustomExamSubjects(true)}
+                      disabled={isLoadingCustomSubjects}
+                      title="রিফ্রেশ"
+                      className="p-2 text-slate-500 hover:text-[#FF6A00] hover:bg-orange-50 rounded-full transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-4 h-4 ${isLoadingCustomSubjects ? "animate-spin" : ""}`} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={closeCustomSheet}
+                    aria-label="বন্ধ করুন"
+                    className="p-2 text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-full transition-all active:scale-95 cursor-pointer"
+                  >
+                    <X className="w-4.5 h-4.5 stroke-[2.4]" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Sheet Body */}
+              <div className="p-4 sm:p-5 overflow-y-auto pb-8">
+                {activeCustomSheet === "subject" ? (
+                  isLoadingCustomSubjects ? (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {Array.from({ length: 8 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="h-12 rounded-xl border border-slate-200/80 bg-slate-50 animate-pulse"
+                        />
+                      ))}
+                    </div>
+                  ) : customSubjectsError ? (
+                    <div className="py-6 text-center space-y-3">
+                      <p className="text-xs sm:text-sm font-bold text-slate-600">{customSubjectsError}</p>
+                      <button
+                        type="button"
+                        onClick={() => loadCustomExamSubjects(true)}
+                        className="px-4 py-2 bg-[#FF6A00] hover:bg-orange-600 text-white text-xs font-black rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>আবার চেষ্টা করুন</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {customExamSubjects.map((subj) => {
+                        const isSelected = selectedCustomSubject?.name === subj.name;
+                        return (
+                          <button
+                            key={subj.name}
+                            type="button"
+                            onClick={() => {
+                              if (soundEnabled) quizAudio.playClick();
+                              setSelectedCustomSubject(subj);
+                            }}
+                            className={`px-3 py-3 rounded-xl border text-left transition-all active:scale-[0.98] cursor-pointer flex items-center gap-2.5 min-w-0 ${
+                              isSelected
+                                ? "bg-orange-50/90 border-[#FF6A00] shadow-xs shadow-orange-500/10"
+                                : "bg-white border-slate-200/90 hover:border-orange-300"
+                            }`}
+                          >
+                            {/* Radio Circle */}
+                            <span
+                              className={`w-4.5 h-4.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                                isSelected ? "border-[#FF6A00]" : "border-slate-400"
+                              }`}
+                            >
+                              {isSelected && (
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#FF6A00]" />
+                              )}
+                            </span>
+
+                            <span
+                              className={`text-xs sm:text-[13px] font-bold leading-snug line-clamp-2 min-w-0 flex-1 ${
+                                isSelected ? "text-[#E54800]" : "text-slate-800"
+                              }`}
+                            >
+                              {subj.bnName}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {([10, 20, 50] as const).map((cnt) => {
+                      const isSelected = selectedCustomCount === cnt;
+                      const effectiveCnt = selectedCustomSubject ? Math.min(cnt, selectedCustomSubject.count) : cnt;
+                      const mins = Math.ceil((effectiveCnt * 36) / 60);
+                      return (
+                        <button
+                          key={cnt}
+                          type="button"
+                          onClick={() => {
+                            if (soundEnabled) quizAudio.playClick();
+                            setSelectedCustomCount(cnt);
+                          }}
+                          className={`px-3.5 py-3.5 rounded-xl border text-left transition-all active:scale-[0.98] cursor-pointer flex items-center gap-2.5 min-w-0 ${
+                            isSelected
+                              ? "bg-orange-50/90 border-[#FF6A00] shadow-xs shadow-orange-500/10"
+                              : "bg-white border-slate-200/90 hover:border-orange-300"
+                          }`}
+                        >
+                          {/* Radio Circle */}
+                          <span
+                            className={`w-4.5 h-4.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                              isSelected ? "border-[#FF6A00]" : "border-slate-400"
+                            }`}
+                          >
+                            {isSelected && (
+                              <span className="w-2.5 h-2.5 rounded-full bg-[#FF6A00]" />
+                            )}
+                          </span>
+
+                          <div className="min-w-0 flex-1">
+                            <span
+                              className={`text-xs sm:text-sm font-black block leading-tight ${
+                                isSelected ? "text-[#E54800]" : "text-slate-800"
+                              }`}
+                            >
+                              {toBanglaDigits(cnt)} টি প্রশ্ন
+                            </span>
+                            <span className="text-[10.5px] font-bold text-slate-400 block mt-0.5">
+                              সময়: {toBanglaDigits(mins)} মিনিট
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Smart Custom Exam Confirmation Popup Modal */}
+        {showCustomExamConfirmModal && selectedCustomSubject && selectedCustomCount && (() => {
+          const finalCount = Math.min(selectedCustomCount, selectedCustomSubject.count);
+          const durationMins = Math.ceil((finalCount * 36) / 60);
+          return (
+            <div
+              className="fixed inset-0 z-[105] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+              onClick={() => {
+                if (!isStartingCustomExam) setShowCustomExamConfirmModal(false);
+              }}
+            >
+              <div
+                className="bg-white rounded-[2rem] p-5 sm:p-6 max-w-sm w-full shadow-2xl border border-slate-100 space-y-4 text-left animate-in zoom-in-95 duration-150"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Header */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-10 h-10 rounded-2xl bg-orange-50 border border-orange-200/70 text-[#FF6A00] flex items-center justify-center shrink-0">
+                      <Sparkles className="w-5 h-5 stroke-[2.2]" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-black text-slate-900 leading-tight">
+                        স্মার্ট কাস্টম এক্সাম
+                      </h3>
+                      <p className="text-[11px] font-bold text-slate-400">
+                        পরীক্ষা শুরুর পূর্বে তথ্য নিশ্চিত করুন
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isStartingCustomExam}
+                    onClick={() => setShowCustomExamConfirmModal(false)}
+                    className="p-1.5 text-slate-400 hover:bg-slate-100 rounded-full transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Selected Subject Highlight */}
+                <div className="p-3.5 bg-orange-50/80 border border-orange-200/80 rounded-2xl space-y-0.5">
+                  <span className="text-[10.5px] font-extrabold text-[#FF6A00] uppercase tracking-wider block">
+                    নির্বাচিত সাবজেক্ট
+                  </span>
+                  <p className="text-sm sm:text-base font-black text-slate-900 leading-snug">
+                    {selectedCustomSubject.bnName}
+                  </p>
+                  {selectedCustomSubject.name !== selectedCustomSubject.bnName && (
+                    <p className="text-[11px] font-bold text-slate-500">
+                      {selectedCustomSubject.name}
+                    </p>
+                  )}
+                </div>
+
+                {/* Exam Specs Grid */}
+                <div className="grid grid-cols-2 gap-2.5 p-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-xs font-extrabold text-slate-700">
+                  <div className="flex items-center gap-2">
+                    <HelpCircle className="w-4 h-4 text-orange-500 shrink-0" />
+                    <span>প্রশ্ন: {toBanglaDigits(finalCount)} টি</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Award className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>মোট মার্ক: {toBanglaDigits(finalCount)}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                    <span>কাট মার্ক: -০.৫০</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Timer className="w-4 h-4 text-purple-500 shrink-0" />
+                    <span>সময়: {toBanglaDigits(durationMins)} মিনিট</span>
+                  </div>
+                </div>
+
+                <p className="text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-center">
+                  সার্ভার থেকে {toBanglaDigits(finalCount)}টি রেন্ডম প্রশ্নে লাইভ পরীক্ষা শুরু হবে। প্রতিটি ভুল উত্তরের জন্য ০.৫০ নম্বর কাটা যাবে।
+                </p>
+
+                {/* Shown ONLY if server takes >=450ms (never delays fast responses) */}
+                {isCustomExamSlowLoading && (
+                  <div className="flex items-center justify-center gap-2 text-xs font-extrabold text-[#FF6A00] bg-orange-50/90 border border-orange-200/80 rounded-xl px-3 py-2 animate-fade-in">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    <span>প্রশ্ন লোড হচ্ছে, একটু অপেক্ষা করুন...</span>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={isStartingCustomExam}
+                    onClick={() => setShowCustomExamConfirmModal(false)}
+                    className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold rounded-2xl text-xs sm:text-sm transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                  >
+                    বাতিল করুন
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isStartingCustomExam}
+                    onClick={handleStartCustomLiveExam}
+                    className="w-full py-3 bg-gradient-to-r from-[#FF6A00] to-[#FF5500] hover:from-[#FF5500] hover:to-[#E54800] text-white font-black rounded-2xl text-xs sm:text-sm shadow-md shadow-orange-500/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-75"
+                  >
+                    {isCustomExamSlowLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>প্রশ্ন লোড হচ্ছে...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>লাইভ এক্সাম</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Logout Confirmation Modal */}
         {showLogoutConfirmModal && (

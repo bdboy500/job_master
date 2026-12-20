@@ -241,6 +241,206 @@ export async function GET(req: NextRequest) {
           candidatePool = fallbackLiveQuizQuestions;
         }
       }
+    } else if (mode === "custom_exam") {
+      const subject = (searchParams.get("subject") || "").trim();
+      const safeLimit = Math.min(100, Math.max(1, limit));
+
+      if (!subject || isQuestionBankSubject(subject)) {
+        return NextResponse.json({
+          questions: [],
+          totalPoolCount: 0,
+          unseenCountRemaining: 0,
+          cycleReset: false
+        });
+      }
+
+      const supabase = getSupabase();
+      if (!supabase) {
+        return NextResponse.json({
+          questions: [],
+          totalPoolCount: 0,
+          unseenCountRemaining: 0,
+          cycleReset: false
+        });
+      }
+
+      const normTarget = subject.replace(/\s+/g, " ").replace(/\s+\)/g, ")").trim().toLowerCase();
+
+      // Exact subjectName variants map (matches B-tree index cleanly with zero false cross-matches)
+      const VARIANT_MAP: Record<string, string[]> = {
+        "bangla grammer": ["Bangla Grammer", "Bangla Grammar"],
+        "bangla grammar": ["Bangla Grammer", "Bangla Grammar"],
+        "english grammer": ["English Grammer", "English Grammar"],
+        "english grammar": ["English Grammer", "English Grammar"],
+        "mathematics (algebra)": ["Mathematics (Algebra)", "Mathematics (Algebra )"],
+        "recent & updated": ["Recent & Updated", "Recent & Update"],
+        "recent & update": ["Recent & Updated", "Recent & Update"],
+      };
+
+      const exactVariants = VARIANT_MAP[normTarget] || Array.from(new Set([subject, subject.replace(/\s+\)/g, ")").trim()]));
+
+      // Cache ONLY tiny { count, useExact } metadata per subject for 30 minutes (0 row bytes!)
+      const metaCacheKey = `meta_custom_exam_${normTarget}`;
+      const META_TTL_MS = 30 * 60 * 1000;
+      const cachedMeta = (globalThis as any).__jmCustomExamMetaCache as Map<string, { count: number; useExact: boolean; timestamp: number }> | undefined;
+      const metaCache: Map<string, { count: number; useExact: boolean; timestamp: number }> =
+        cachedMeta || ((globalThis as any).__jmCustomExamMetaCache = new Map());
+      const metaInFlight: Map<string, Promise<{ count: number; useExact: boolean; timestamp: number }>> =
+        (globalThis as any).__jmCustomExamMetaInFlight || ((globalThis as any).__jmCustomExamMetaInFlight = new Map());
+
+      let meta = metaCache.get(metaCacheKey);
+      if (!meta || Date.now() - meta.timestamp > META_TTL_MS) {
+        let p = metaInFlight.get(metaCacheKey);
+        if (!p) {
+          p = (async () => {
+            const { count: exactCount, error: exactErr } = await supabase
+              .from("questions")
+              .select("id", { count: "exact", head: true })
+              .in("subjectName", exactVariants);
+
+            if (!exactErr && typeof exactCount === "number" && exactCount > 0) {
+              const info = { count: exactCount, useExact: true, timestamp: Date.now() };
+              metaCache.set(metaCacheKey, info);
+              return info;
+            }
+
+            // Fallback ilike HEAD count only if exact variants returned 0 (handles custom/renamed subject strings)
+            const ilikePattern = subject.replace(/\s*\)\s*$/, "").trim();
+            const { count: fuzzyCount } = await supabase
+              .from("questions")
+              .select("id", { count: "exact", head: true })
+              .ilike("subjectName", `%${ilikePattern}%`)
+              .not("subjectName", "ilike", "%আউটডেটেড%")
+              .not("subjectName", "ilike", "%outdated%")
+              .not("subjectName", "ilike", "%question bank%")
+              .not("subjectName", "ilike", "%question_bank%")
+              .not("subjectName", "ilike", "%প্রশ্ন ব্যাংক%")
+              .not("subjectName", "ilike", "%প্রশ্নব্যাংক%");
+
+            const info = { count: typeof fuzzyCount === "number" ? fuzzyCount : 0, useExact: false, timestamp: Date.now() };
+            metaCache.set(metaCacheKey, info);
+            return info;
+          })().finally(() => {
+            metaInFlight.delete(metaCacheKey);
+          });
+          metaInFlight.set(metaCacheKey, p);
+        }
+        meta = await p;
+      }
+
+      const totalCount = meta.count;
+      if (totalCount <= 0) {
+        return NextResponse.json({
+          questions: [],
+          totalPoolCount: 0,
+          unseenCountRemaining: 0,
+          cycleReset: false
+        });
+      }
+
+      const ilikePattern = subject.replace(/\s*\)\s*$/, "").trim();
+      let useBaseCols = false;
+
+      // Helper to fetch ONLY a tiny slice [start, start + size - 1] from Supabase
+      const fetchWindow = async (start: number, size: number): Promise<Question[]> => {
+        const end = Math.min(totalCount - 1, start + size - 1);
+        if (end < start) return [];
+
+        const runQuery = (cols: string) => {
+          let q = supabase
+            .from("questions")
+            .select(cols)
+            .order("id", { ascending: true })
+            .range(start, end);
+
+          if (meta!.useExact) {
+            q = q.in("subjectName", exactVariants);
+          } else {
+            q = q
+              .ilike("subjectName", `%${ilikePattern}%`)
+              .not("subjectName", "ilike", "%আউটডেটেড%")
+              .not("subjectName", "ilike", "%outdated%")
+              .not("subjectName", "ilike", "%question bank%")
+              .not("subjectName", "ilike", "%question_bank%")
+              .not("subjectName", "ilike", "%প্রশ্ন ব্যাংক%")
+              .not("subjectName", "ilike", "%প্রশ্নব্যাংক%");
+          }
+          return q;
+        };
+
+        let { data, error } = await runQuery(useBaseCols ? QUESTIONS_SELECT_QUIZ_BASE : QUESTIONS_SELECT_QUIZ_FULL);
+        if (error && !useBaseCols && isMissingMediaColumnError(error)) {
+          useBaseCols = true;
+          const fallbackRes = await runQuery(QUESTIONS_SELECT_QUIZ_BASE);
+          data = fallbackRes.data as any;
+          error = fallbackRes.error;
+        }
+        if (error || !data || data.length === 0) return [];
+        return data.map(normalizeRawQuestion).filter((q) => !isQuestionBankSubject(q.subject));
+      };
+
+      const uniqueCustom: Question[] = [];
+      const seenKeys = new Set<string>();
+      const pushUnique = (items: Question[]) => {
+        for (const q of items) {
+          if (isQuestionBankSubject(q.subject)) continue;
+          const key = `${q.id}:::${q.question.trim().toLowerCase()}`;
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            uniqueCustom.push(q);
+          }
+        }
+      };
+
+      // Ultra-low-egress scattered random offset window sampling:
+      // Even with 30,000+ or 500,000+ rows, transfers only ~15-65 rows total instead of scanning thousands!
+      if (totalCount <= safeLimit * 2) {
+        const allSmall = await fetchWindow(0, totalCount);
+        pushUnique(allSmall);
+      } else {
+        const windowCount = safeLimit <= 10 ? 3 : safeLimit <= 20 ? 4 : 6;
+        const windowSize = Math.ceil((safeLimit * 1.25) / windowCount);
+        const bucketSize = Math.floor(totalCount / windowCount);
+
+        const starts: number[] = [];
+        for (let i = 0; i < windowCount; i++) {
+          const bucketStart = i * bucketSize;
+          const bucketEnd = i === windowCount - 1 ? totalCount : (i + 1) * bucketSize;
+          const maxStart = Math.max(bucketStart, bucketEnd - windowSize);
+          const randomStart = bucketStart + Math.floor(Math.random() * (maxStart - bucketStart + 1));
+          starts.push(randomStart);
+        }
+
+        const batches = await Promise.all(starts.map((s) => fetchWindow(s, windowSize)));
+        batches.forEach(pushUnique);
+
+        // Rare edge-case top-up (at most 1 tiny extra window if duplicates slightly trimmed count)
+        if (uniqueCustom.length < safeLimit) {
+          const extraNeeded = safeLimit - uniqueCustom.length + 5;
+          const maxExtraStart = Math.max(0, totalCount - extraNeeded);
+          const extraStart = Math.floor(Math.random() * (maxExtraStart + 1));
+          const extraBatch = await fetchWindow(extraStart, extraNeeded);
+          pushUnique(extraBatch);
+        }
+      }
+
+      const finalCustomQuestions = fisherYatesShuffle(uniqueCustom)
+        .slice(0, safeLimit)
+        .map(shuffleQuestionOptions);
+
+      return NextResponse.json(
+        {
+          questions: finalCustomQuestions,
+          totalPoolCount: totalCount,
+          unseenCountRemaining: Math.max(0, totalCount - finalCustomQuestions.length),
+          cycleReset: false
+        },
+        {
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        }
+      );
     } else {
       const subject = searchParams.get("subject") || "all";
       if (isQuestionBankSubject(subject)) {
