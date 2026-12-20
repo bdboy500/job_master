@@ -2649,7 +2649,33 @@ export default function Home() {
     }
   }, [customExamSubjects.length]);
 
+  const resetCustomExamSelection = useCallback(() => {
+    setSelectedCustomSubject(null);
+    setSelectedCustomCount(null);
+    setActiveCustomSheet(null);
+    setIsCustomSheetVisible(false);
+    setIsCustomExamSlowLoading(false);
+    if (customSheetTimerRef.current) {
+      clearTimeout(customSheetTimerRef.current);
+      customSheetTimerRef.current = null;
+    }
+    if (customExamSlowTimerRef.current) {
+      clearTimeout(customExamSlowTimerRef.current);
+      customExamSlowTimerRef.current = null;
+    }
+  }, []);
+
+  // Automatically reset Smart Custom Exam selections whenever leaving the screen
+  useEffect(() => {
+    if (currentScreen !== "smart-custom-exam") {
+      resetCustomExamSelection();
+    }
+  }, [currentScreen, resetCustomExamSelection]);
+
   const openCustomSheet = (type: "subject" | "count") => {
+    if (type === "count" && !selectedCustomSubject) {
+      return;
+    }
     if (soundEnabled) quizAudio.playClick();
     if (customSheetTimerRef.current) {
       clearTimeout(customSheetTimerRef.current);
@@ -2685,9 +2711,8 @@ export default function Home() {
 
   const handleOpenSmartCustomExam = () => {
     if (soundEnabled) quizAudio.playClick();
+    resetCustomExamSelection();
     setPreviousScreen("home");
-    setActiveCustomSheet(null);
-    setIsCustomSheetVisible(false);
     setCurrentScreen("smart-custom-exam");
     loadCustomExamSubjects(false);
   };
@@ -6013,54 +6038,78 @@ export default function Home() {
 
                 {/* Full-Width Stacked Unique Selector Boxes (Orange border from start) */}
                 <div className="flex flex-col gap-3 w-full">
-                  {/* Box 1: Subject Selector */}
-                  <button
-                    type="button"
-                    onClick={() => openCustomSheet("subject")}
-                    className={`w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border-[1.5px] border-[#FF6A00] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer text-left ${
-                      selectedCustomSubject
-                        ? "bg-orange-50/85 ring-2 ring-[#FF6A00]/15 shadow-[0_6px_18px_-6px_rgba(255,106,0,0.28)]"
-                        : "bg-white hover:bg-orange-50/40 shadow-[0_6px_16px_-6px_rgba(255,106,0,0.18)]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div
-                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                          selectedCustomSubject
-                            ? "bg-[#FF6A00] text-white shadow-sm shadow-orange-500/25"
-                            : "bg-orange-50 text-[#FF6A00] border border-orange-200/70"
+                  {/* Subject Box Header Row with Compact Reset Button on Right */}
+                  <div className="space-y-1.5">
+                    <div className="flex justify-end px-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (soundEnabled) quizAudio.playClick();
+                          resetCustomExamSelection();
+                        }}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all active:scale-95 cursor-pointer border ${
+                          selectedCustomSubject || selectedCustomCount
+                            ? "bg-orange-50 hover:bg-orange-100 text-[#FF6A00] border-orange-200/80"
+                            : "bg-slate-50 hover:bg-slate-100 text-slate-500 border-slate-200/80"
                         }`}
                       >
-                        <BookOpen className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2.2]" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span
-                          className={`block text-sm sm:text-base font-black leading-snug truncate transition-colors ${
-                            selectedCustomSubject ? "text-[#FF6A00]" : "text-slate-950"
+                        <RotateCcw className="w-3 h-3 stroke-[2.5]" />
+                        <span>রিসেট করুন</span>
+                      </button>
+                    </div>
+
+                    {/* Box 1: Subject Selector */}
+                    <button
+                      type="button"
+                      onClick={() => openCustomSheet("subject")}
+                      className={`w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border-[1.5px] border-[#FF6A00] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer text-left ${
+                        selectedCustomSubject
+                          ? "bg-orange-50/85 ring-2 ring-[#FF6A00]/15 shadow-[0_6px_18px_-6px_rgba(255,106,0,0.28)]"
+                          : "bg-white hover:bg-orange-50/40 shadow-[0_6px_16px_-6px_rgba(255,106,0,0.18)]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div
+                          className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            selectedCustomSubject
+                              ? "bg-[#FF6A00] text-white shadow-sm shadow-orange-500/25"
+                              : "bg-orange-50 text-[#FF6A00] border border-orange-200/70"
                           }`}
                         >
-                          {selectedCustomSubject ? selectedCustomSubject.bnName : "সাবজেক্ট সিলেক্ট করুন"}
-                        </span>
+                          <BookOpen className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2.2]" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span
+                            className={`block text-sm sm:text-base font-black leading-snug truncate transition-colors ${
+                              selectedCustomSubject ? "text-[#FF6A00]" : "text-slate-950"
+                            }`}
+                          >
+                            {selectedCustomSubject ? selectedCustomSubject.bnName : "সাবজেক্ট সিলেক্ট করুন"}
+                          </span>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="w-8 h-8 rounded-xl bg-[#FF6A00] text-white shadow-sm shadow-orange-500/20 flex items-center justify-center shrink-0">
-                      <ChevronDown
-                        className={`w-4 h-4 stroke-[2.8] transition-transform ${
-                          activeCustomSheet === "subject" && isCustomSheetVisible ? "rotate-180" : ""
-                        }`}
-                      />
-                    </div>
-                  </button>
+                      <div className="w-8 h-8 rounded-xl bg-[#FF6A00] text-white shadow-sm shadow-orange-500/20 flex items-center justify-center shrink-0">
+                        <ChevronDown
+                          className={`w-4 h-4 stroke-[2.8] transition-transform ${
+                            activeCustomSheet === "subject" && isCustomSheetVisible ? "rotate-180" : ""
+                          }`}
+                        />
+                      </div>
+                    </button>
+                  </div>
 
-                  {/* Box 2: Question Count Selector (Directly below Subject) */}
+                  {/* Box 2: Question Count Selector (Locked until a subject is selected) */}
                   <button
                     type="button"
+                    disabled={!selectedCustomSubject}
                     onClick={() => openCustomSheet("count")}
-                    className={`w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border-[1.5px] border-[#FF6A00] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer text-left ${
-                      selectedCustomCount
-                        ? "bg-orange-50/85 ring-2 ring-[#FF6A00]/15 shadow-[0_6px_18px_-6px_rgba(255,106,0,0.28)]"
-                        : "bg-white hover:bg-orange-50/40 shadow-[0_6px_16px_-6px_rgba(255,106,0,0.18)]"
+                    className={`w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border-[1.5px] border-[#FF6A00] flex items-center justify-between gap-3 transition-all text-left ${
+                      !selectedCustomSubject
+                        ? "bg-white/75 opacity-55 cursor-not-allowed shadow-none"
+                        : selectedCustomCount
+                        ? "bg-orange-50/85 ring-2 ring-[#FF6A00]/15 shadow-[0_6px_18px_-6px_rgba(255,106,0,0.28)] active:scale-[0.99] cursor-pointer"
+                        : "bg-white hover:bg-orange-50/40 shadow-[0_6px_16px_-6px_rgba(255,106,0,0.18)] active:scale-[0.99] cursor-pointer"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -8411,19 +8460,25 @@ export default function Home() {
                   </p>
 
                   <div className="flex items-center gap-2 pt-0.5 flex-wrap">
-                    {isSubscriptionActive(activeSubscription) ? (
-                      <span className="bg-emerald-100 text-emerald-700 font-black text-[9px] sm:text-[10px] tracking-wide uppercase px-2.5 py-0.5 rounded-full border border-emerald-200 shadow-2xs shrink-0 flex items-center gap-1">
+                    {!isLoggedIn ? (
+                      <span className="bg-slate-100 text-slate-600 font-black text-[9px] sm:text-[10px] tracking-wide px-2.5 py-0.5 rounded-full border border-slate-200/80 shadow-2xs shrink-0">
+                        Guest User
+                      </span>
+                    ) : isSubscriptionActive(activeSubscription) ? (
+                      <span className="bg-emerald-100 text-emerald-700 font-black text-[9px] sm:text-[10px] tracking-wide px-2.5 py-0.5 rounded-full border border-emerald-200 shadow-2xs shrink-0 flex items-center gap-1">
                         <ShieldCheck className="w-3 h-3" />
-                        PRO MEMBER • AD-FREE
+                        Pro Member
                       </span>
                     ) : (
-                      <span className="bg-slate-100 text-slate-600 font-black text-[9px] sm:text-[10px] tracking-wide uppercase px-2.5 py-0.5 rounded-full border border-slate-200/80 shadow-2xs shrink-0">
-                        FREE MEMBER
+                      <span className="bg-slate-100 text-slate-600 font-black text-[9px] sm:text-[10px] tracking-wide px-2.5 py-0.5 rounded-full border border-slate-200/80 shadow-2xs shrink-0">
+                        Free Member
                       </span>
                     )}
-                    <span className="text-[11px] font-extrabold text-slate-400 truncate">
-                      ID: {profileId}
-                    </span>
+                    {isLoggedIn && (profileId || currentUser?.student_id) && (
+                      <span className="text-[11px] font-extrabold text-slate-400 truncate">
+                        Student Id: {profileId || currentUser?.student_id}
+                      </span>
+                    )}
                   </div>
                   {isSubscriptionActive(activeSubscription) && activeSubscription && (
                     <p className="text-[10px] font-bold text-emerald-600 pt-0.5">
@@ -9340,13 +9395,12 @@ export default function Home() {
                 <span className="text-[10px] text-white/80 font-semibold truncate">
                   {isLoggedIn ? (profileEmail || currentUser?.email || "") : "guest@jobmaster.com"}
                 </span>
-                <div className="flex flex-wrap items-center gap-1 mt-1">
-                  <span className={`inline-block text-[8px] font-black w-max px-1.5 py-0.5 rounded uppercase ${
-                    isLoggedIn ? "bg-white/25 text-white" : "bg-black/20 text-white/75"
-                  }`}>
-                    {isLoggedIn ? "Registered Student" : "Guest Account"}
-                  </span>
-                  {isSubscriptionActive(activeSubscription) ? (
+                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                  {!isLoggedIn ? (
+                    <span className="inline-block text-[8px] font-black w-max px-1.5 py-0.5 rounded bg-black/20 text-white/90">
+                      Guest User
+                    </span>
+                  ) : isSubscriptionActive(activeSubscription) ? (
                     <span className="inline-flex items-center gap-0.5 text-[8px] font-black w-max px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 shadow-xs">
                       <ShieldCheck className="w-2.5 h-2.5 stroke-[2.5]" />
                       Pro Member
@@ -9354,6 +9408,11 @@ export default function Home() {
                   ) : (
                     <span className="inline-block text-[8px] font-black w-max px-1.5 py-0.5 rounded bg-white text-[#FF4E00] shadow-xs">
                       Free Member
+                    </span>
+                  )}
+                  {isLoggedIn && (profileId || currentUser?.student_id) && (
+                    <span className="inline-block text-[8px] font-black w-max px-1.5 py-0.5 rounded bg-white/20 text-white">
+                      Student Id: {profileId || currentUser?.student_id}
                     </span>
                   )}
                 </div>
