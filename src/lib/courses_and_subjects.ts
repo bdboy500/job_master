@@ -13,6 +13,110 @@ export interface SubCategoryItem {
   sub: string;
   serial?: number;
   subCategories2?: SubCategory2Item[];
+  // Optional two-part banner card styling (used in Our Courses sub-subjects)
+  bannerTitle?: string;
+  bannerSubtitle?: string;
+  icon?: string;
+  badgeText?: string;
+  badgeColor?: SubSubjectBadgeColor;
+  bgColor?: SubSubjectBgColor;
+}
+
+export type SubSubjectBgColor = "blue" | "indigo" | "orange" | "emerald";
+export type SubSubjectBadgeColor = "red" | "yellow" | "green" | "blue" | "purple" | "orange";
+
+export const SUB_SUBJECT_BG_PRESETS: Array<{
+  key: SubSubjectBgColor;
+  label: string;
+  gradient: string;
+  swatch: string;
+}> = [
+  {
+    key: "blue",
+    label: "রয়্যাল ব্লু",
+    gradient: "linear-gradient(135deg, #2B82F6 0%, #1D5CE0 100%)",
+    swatch: "#2563EB",
+  },
+  {
+    key: "indigo",
+    label: "ইন্ডিগো ভায়োলেট",
+    gradient: "linear-gradient(135deg, #4F46E5 0%, #3730A3 100%)",
+    swatch: "#4F46E5",
+  },
+  {
+    key: "orange",
+    label: "ফ্লেম অরেঞ্জ",
+    gradient: "linear-gradient(135deg, #F97316 0%, #C2410C 100%)",
+    swatch: "#EA580C",
+  },
+  {
+    key: "emerald",
+    label: "এমেরাল্ড গ্রিন",
+    gradient: "linear-gradient(135deg, #10B981 0%, #047857 100%)",
+    swatch: "#059669",
+  },
+];
+
+export const SUB_SUBJECT_BADGE_PRESETS: Array<{
+  key: SubSubjectBadgeColor;
+  label: string;
+  bg: string;
+  text: string;
+}> = [
+  { key: "red", label: "লাল", bg: "#E52421", text: "#FFFFFF" },
+  { key: "yellow", label: "হলুদ", bg: "#FACC15", text: "#111827" },
+  { key: "green", label: "সবুজ", bg: "#16803C", text: "#FFFFFF" },
+  { key: "blue", label: "নীল", bg: "#2563EB", text: "#FFFFFF" },
+  { key: "purple", label: "বেগুনি", bg: "#7C3AED", text: "#FFFFFF" },
+  { key: "orange", label: "কমলা", bg: "#FF6A00", text: "#FFFFFF" },
+];
+
+export const SUB_SUBJECT_BADGE_QUICK_TEXTS = [
+  "New Cycle",
+  "ফ্রি",
+  "HOT Topics",
+  "স্পেশাল",
+  "প্রিমিয়াম",
+  "নতুন",
+];
+
+export const SUB_SUBJECT_ICON_OPTIONS: Array<{
+  key: string;
+  label: string;
+}> = [
+  { key: "GraduationCap", label: "গ্র্যাজুয়েশন" },
+  { key: "Calendar", label: "ক্যালেন্ডার" },
+  { key: "Flame", label: "ফ্লেম" },
+  { key: "BookOpen", label: "বই" },
+  { key: "Award", label: "অ্যাওয়ার্ড" },
+  { key: "Trophy", label: "ট্রফি" },
+  { key: "Sparkles", label: "স্পার্কল" },
+  { key: "Zap", label: "দ্রুত" },
+  { key: "Briefcase", label: "চাকরি" },
+  { key: "Clock", label: "সময়" },
+  { key: "FileText", label: "নোট" },
+  { key: "ShieldCheck", label: "সুরক্ষা" },
+  { key: "Calculator", label: "গণিত" },
+  { key: "Globe", label: "বিশ্ব" },
+  { key: "Users", label: "গ্রুপ" },
+  { key: "TrendingUp", label: "গ্রোথ" },
+  { key: "Compass", label: "কম্পাস" },
+  { key: "Atom", label: "বিজ্ঞান" },
+  { key: "FlaskConical", label: "রসায়ন" },
+  { key: "Layers", label: "লেয়ার" },
+  { key: "Newspaper", label: "সংবাদ" },
+  { key: "Laptop", label: "কম্পিউটার" },
+  { key: "Video", label: "ভিডিও" },
+];
+
+export function resolveSubSubjectBgPreset(key?: string, fallbackIdx = 0) {
+  const found = SUB_SUBJECT_BG_PRESETS.find((p) => p.key === key);
+  if (found) return found;
+  return SUB_SUBJECT_BG_PRESETS[Math.abs(fallbackIdx) % SUB_SUBJECT_BG_PRESETS.length];
+}
+
+export function resolveSubSubjectBadgePreset(key?: string) {
+  return SUB_SUBJECT_BADGE_PRESETS.find((p) => p.key === key) || SUB_SUBJECT_BADGE_PRESETS[0];
 }
 
 export interface CourseItem {

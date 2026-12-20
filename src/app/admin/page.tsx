@@ -118,8 +118,15 @@ import {
   saveQbSubjectsToDb,
   subscribeToCoursesAndPrep,
   subscribeToQbSubjects,
-  sanitizeSubSubjects
+  sanitizeSubSubjects,
+  SUB_SUBJECT_BG_PRESETS,
+  SUB_SUBJECT_BADGE_PRESETS,
+  SUB_SUBJECT_BADGE_QUICK_TEXTS,
+  SUB_SUBJECT_ICON_OPTIONS,
+  resolveSubSubjectBgPreset,
+  resolveSubSubjectBadgePreset
 } from "../../lib/courses_and_subjects";
+import CourseSubSubjectCard, { renderCourseSubIcon } from "@/src/components/CourseSubSubjectCard";
 import {
   JobCircularCategory,
   JobCircularPost,
@@ -222,6 +229,44 @@ function renderPrepIcon(iconName?: string, className = "w-5 h-5 stroke-[2.2px]")
   };
   const IconComp = (iconName && iconMap[iconName]) || BookOpen;
   return <IconComp className={className} />;
+}
+
+const ADMIN_ACTIVE_TAB_KEY = "jobmaster_admin_active_tab_v1";
+const VALID_ADMIN_TABS = [
+  "questions",
+  "exam_papers",
+  "question_bank",
+  "users",
+  "payment_approvals",
+  "pro_users",
+  "offers",
+  "packages",
+  "courses",
+  "prep_hub",
+  "pro_section",
+  "job_circulars",
+  "switches",
+  "leaderboard",
+  "notifications",
+  "staff",
+  "privacy_policies",
+] as const;
+type AdminDashboardTab = (typeof VALID_ADMIN_TABS)[number];
+
+function isValidAdminTab(value: string | null | undefined): value is AdminDashboardTab {
+  return Boolean(value && (VALID_ADMIN_TABS as readonly string[]).includes(value));
+}
+
+function readPersistedAdminTab(): AdminDashboardTab | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlTab = params.get("tab");
+    if (isValidAdminTab(urlTab)) return urlTab;
+    const savedTab = localStorage.getItem(ADMIN_ACTIVE_TAB_KEY);
+    if (isValidAdminTab(savedTab)) return savedTab;
+  } catch {}
+  return null;
 }
 
 function formatDisplayDate(dateTimeStr: string): string {
@@ -591,8 +636,23 @@ export default function AdminPage() {
   const [showNewStaffPassword, setShowNewStaffPassword] = useState(false);
   const [newStaffRole, setNewStaffRole] = useState<AdminRole>("editor");
 
-  // Tab navigation states
-  const [activeTab, setActiveTab] = useState<"questions" | "exam_papers" | "question_bank" | "users" | "payment_approvals" | "pro_users" | "offers" | "packages" | "courses" | "prep_hub" | "pro_section" | "job_circulars" | "switches" | "leaderboard" | "notifications" | "staff" | "privacy_policies">("questions");
+  // Tab navigation states (persisted across page refresh)
+  const [activeTab, setActiveTab] = useState<AdminDashboardTab>("questions");
+  const hasRestoredAdminTabRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (!hasRestoredAdminTabRef.current) return;
+    try {
+      if (typeof window !== "undefined") {
+        localStorage.setItem(ADMIN_ACTIVE_TAB_KEY, activeTab);
+        const url = new URL(window.location.href);
+        if (url.searchParams.get("tab") !== activeTab) {
+          url.searchParams.set("tab", activeTab);
+          window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+        }
+      }
+    } catch {}
+  }, [activeTab]);
   const [expandedPrivacyPolicyId, setExpandedPrivacyPolicyId] = useState<"jobmaster" | "brainbox" | null>(null);
   const [copiedPolicyUrl, setCopiedPolicyUrl] = useState<string | null>(null);
 
@@ -1540,7 +1600,13 @@ export default function AdminPage() {
       setIsAuthenticated(true);
       if (session.role === "editor") {
         setActiveTab("questions");
+      } else {
+        const persistedTab = readPersistedAdminTab();
+        if (persistedTab) {
+          setActiveTab(persistedTab);
+        }
       }
+      hasRestoredAdminTabRef.current = true;
       // Strictly cross-check against database to make sure user was not removed or suspended
       validateAdminSessionAgainstDb(session).then((validated) => {
         if (!validated) {
@@ -1552,6 +1618,7 @@ export default function AdminPage() {
         }
       });
     } else {
+      hasRestoredAdminTabRef.current = true;
       setIsAuthenticated(false);
       setCurrentStaffSession(null);
     }
@@ -2286,7 +2353,13 @@ export default function AdminPage() {
         ...s,
         name: s.name.trim(),
         sub: (s.sub || "").trim(),
-        serial: idx + 1
+        serial: idx + 1,
+        bannerTitle: (s.bannerTitle || "").trim(),
+        bannerSubtitle: (s.bannerSubtitle || "").trim(),
+        icon: s.icon || "GraduationCap",
+        badgeText: (s.badgeText || "").trim(),
+        badgeColor: s.badgeColor || "red",
+        bgColor: s.bgColor || SUB_SUBJECT_BG_PRESETS[idx % SUB_SUBJECT_BG_PRESETS.length].key,
       }));
 
     const newCourse: CourseItem = {
@@ -5012,7 +5085,13 @@ export default function AdminPage() {
       setIsAuthenticated(true);
       if (result.user.role === "editor") {
         setActiveTab("questions");
+      } else {
+        const persistedTab = readPersistedAdminTab();
+        if (persistedTab) {
+          setActiveTab(persistedTab);
+        }
       }
+      hasRestoredAdminTabRef.current = true;
       setLoginIdentifier("");
       setLoginPassword("");
       // Refresh staff list
@@ -10737,10 +10816,17 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <button
                           type="button"
                           onClick={() => {
+                            const defaultBgPreset = SUB_SUBJECT_BG_PRESETS[courseFormSubSubjects.length % SUB_SUBJECT_BG_PRESETS.length];
                             const newSub: SubCategoryItem = {
                               id: `course_sub_${Date.now()}`,
-                              name: "নতুন সাব-সাবজেক্ট",
-                              sub: "সংক্ষিপ্ত বিবরণ",
+                              name: "",
+                              sub: "",
+                              bannerTitle: "",
+                              bannerSubtitle: "",
+                              icon: "GraduationCap",
+                              badgeText: "",
+                              badgeColor: "red",
+                              bgColor: defaultBgPreset.key,
                               serial: courseFormSubSubjects.length + 1,
                               subCategories2: []
                             };
@@ -10753,15 +10839,15 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         </button>
                       </div>
 
-                      <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+                      <div className="space-y-3.5 max-h-[680px] overflow-y-auto pr-1">
                         {courseFormSubSubjects.length === 0 ? (
                           <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-4 text-center text-slate-400 text-xs font-semibold">
                             কোনো সাব-সাবজেক্ট যুক্ত করা হয়নি। প্রয়োজন হলে উপরের &apos;+ সাব-সাবজেক্ট&apos; বাটনে ক্লিক করুন।
                           </div>
                         ) : (
                           courseFormSubSubjects.map((subItem, sIdx) => (
-                            <div key={subItem.id || sIdx} className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
-                              {/* Header: Up/Down Serial Move + Index + Name + Delete */}
+                            <div key={subItem.id || sIdx} className="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-3">
+                              {/* Header: Up/Down Serial Move + Index + Main Title + Delete */}
                               <div className="flex items-center gap-1.5">
                                 <div className="flex flex-col gap-0.5 bg-white border border-slate-200 rounded-lg p-0.5 shrink-0">
                                   <button
@@ -10806,7 +10892,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
 
                                 <input
                                   type="text"
-                                  placeholder="সাব-সাবজেক্টের নাম"
+                                  placeholder="মেইন টাইটেল (যেমন: ৫২ তম বিসিএস প্রস্তুতি)"
                                   value={subItem.name}
                                   onChange={(e) => {
                                     const updated = [...courseFormSubSubjects];
@@ -10838,18 +10924,203 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                 </button>
                               </div>
 
-                              {/* Subtitle */}
-                              <input
-                                type="text"
-                                placeholder="ছোট বিবরণ / সাব-টাইটেল (যেমন: অধ্যায় ও মডেল টেস্ট)"
-                                value={subItem.sub || ""}
-                                onChange={(e) => {
-                                  const updated = [...courseFormSubSubjects];
-                                  updated[sIdx] = { ...updated[sIdx], sub: e.target.value };
-                                  setCourseFormSubSubjects(updated);
-                                }}
-                                className="w-full bg-white border border-slate-200 focus:border-[#FF6A00] rounded-xl px-3 py-1.5 text-xs text-slate-600 focus:outline-none"
-                              />
+                              {/* Live Card Preview */}
+                              <div className="bg-white/80 border border-slate-200/70 rounded-2xl p-2.5 flex flex-col gap-1.5">
+                                <span className="text-[10px] font-extrabold text-slate-500 pl-0.5">
+                                  লাইভ কার্ড প্রিভিউ:
+                                </span>
+                                <div className="max-w-[230px]">
+                                  <CourseSubSubjectCard subItem={subItem} index={sIdx} preview />
+                                </div>
+                              </div>
+
+                              {/* Banner Title & Banner Subtitle */}
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div className="space-y-1">
+                                  <label className="text-[10px] font-extrabold text-slate-500 block pl-0.5">
+                                    ব্যানার টাইটেল (উপরের সাদা লেখা)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    placeholder="যেমন: ৫২ তম"
+                                    value={subItem.bannerTitle || ""}
+                                    onChange={(e) => {
+                                      const updated = [...courseFormSubSubjects];
+                                      updated[sIdx] = { ...updated[sIdx], bannerTitle: e.target.value };
+                                      setCourseFormSubSubjects(updated);
+                                    }}
+                                    className="w-full bg-white border border-slate-200 focus:border-[#FF6A00] rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none"
+                                  />
+                                </div>
+                                <div className="space-y-1">
+                                  <label className="text-[10px] font-extrabold text-slate-500 block pl-0.5">
+                                    ব্যানার সাব-টাইটেল (ছোট সাদা লেখা)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    placeholder="যেমন: বিসিএস প্রস্তুতি"
+                                    value={subItem.bannerSubtitle ?? subItem.sub ?? ""}
+                                    onChange={(e) => {
+                                      const updated = [...courseFormSubSubjects];
+                                      updated[sIdx] = {
+                                        ...updated[sIdx],
+                                        bannerSubtitle: e.target.value,
+                                        sub: e.target.value,
+                                      };
+                                      setCourseFormSubSubjects(updated);
+                                    }}
+                                    className="w-full bg-white border border-slate-200 focus:border-[#FF6A00] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none"
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Badge Text + Quick Presets */}
+                              <div className="space-y-1.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <label className="text-[10px] font-extrabold text-slate-500 pl-0.5">
+                                    ব্যাজ টেক্সট (উপরের কোণায়)
+                                  </label>
+                                  {subItem.badgeText && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const updated = [...courseFormSubSubjects];
+                                        updated[sIdx] = { ...updated[sIdx], badgeText: "" };
+                                        setCourseFormSubSubjects(updated);
+                                      }}
+                                      className="text-[10px] font-bold text-rose-500 hover:text-rose-600 cursor-pointer"
+                                    >
+                                      ব্যাজ মুছুন
+                                    </button>
+                                  )}
+                                </div>
+                                <input
+                                  type="text"
+                                  placeholder="যেমন: New Cycle, ফ্রি, HOT Topics"
+                                  value={subItem.badgeText || ""}
+                                  onChange={(e) => {
+                                    const updated = [...courseFormSubSubjects];
+                                    updated[sIdx] = { ...updated[sIdx], badgeText: e.target.value };
+                                    setCourseFormSubSubjects(updated);
+                                  }}
+                                  className="w-full bg-white border border-slate-200 focus:border-[#FF6A00] rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none"
+                                />
+                                <div className="flex flex-wrap gap-1">
+                                  {SUB_SUBJECT_BADGE_QUICK_TEXTS.map((quickText) => (
+                                    <button
+                                      key={quickText}
+                                      type="button"
+                                      onClick={() => {
+                                        const updated = [...courseFormSubSubjects];
+                                        updated[sIdx] = { ...updated[sIdx], badgeText: quickText };
+                                        setCourseFormSubSubjects(updated);
+                                      }}
+                                      className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
+                                        subItem.badgeText === quickText
+                                          ? "bg-slate-900 text-white border-slate-900"
+                                          : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
+                                      }`}
+                                    >
+                                      {quickText}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* Badge Color Picker (6 distinct colors) */}
+                              <div className="space-y-1.5">
+                                <label className="text-[10px] font-extrabold text-slate-500 block pl-0.5">
+                                  ব্যাজ কালার (৬টি অপশন)
+                                </label>
+                                <div className="grid grid-cols-6 gap-1.5">
+                                  {SUB_SUBJECT_BADGE_PRESETS.map((badge) => {
+                                    const isSelected = (subItem.badgeColor || "red") === badge.key;
+                                    return (
+                                      <button
+                                        key={badge.key}
+                                        type="button"
+                                        onClick={() => {
+                                          const updated = [...courseFormSubSubjects];
+                                          updated[sIdx] = { ...updated[sIdx], badgeColor: badge.key };
+                                          setCourseFormSubSubjects(updated);
+                                        }}
+                                        style={{ backgroundColor: badge.bg, color: badge.text }}
+                                        className={`h-8 rounded-xl text-[9px] font-black transition-all cursor-pointer flex items-center justify-center shadow-2xs ${
+                                          isSelected
+                                            ? "ring-2 ring-offset-2 ring-slate-900 scale-[1.03]"
+                                            : "opacity-80 hover:opacity-100"
+                                        }`}
+                                        title={badge.label}
+                                      >
+                                        {badge.label}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+
+                              {/* Banner Background Color Picker (4 distinct gradient colors) */}
+                              <div className="space-y-1.5">
+                                <label className="text-[10px] font-extrabold text-slate-500 block pl-0.5">
+                                  ব্যানার ব্যাকগ্রাউন্ড কালার (৪টি অপশন)
+                                </label>
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                  {SUB_SUBJECT_BG_PRESETS.map((bg) => {
+                                    const currentKey = resolveSubSubjectBgPreset(subItem.bgColor, sIdx).key;
+                                    const isSelected = currentKey === bg.key;
+                                    return (
+                                      <button
+                                        key={bg.key}
+                                        type="button"
+                                        onClick={() => {
+                                          const updated = [...courseFormSubSubjects];
+                                          updated[sIdx] = { ...updated[sIdx], bgColor: bg.key };
+                                          setCourseFormSubSubjects(updated);
+                                        }}
+                                        style={{ background: bg.gradient }}
+                                        className={`h-9 rounded-xl text-[10px] font-black text-white px-2 transition-all cursor-pointer flex items-center justify-center shadow-2xs ${
+                                          isSelected
+                                            ? "ring-2 ring-offset-2 ring-slate-900 scale-[1.02]"
+                                            : "opacity-85 hover:opacity-100"
+                                        }`}
+                                      >
+                                        {bg.label}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+
+                              {/* Icon Picker (used on left box & background watermark) */}
+                              <div className="space-y-1.5">
+                                <label className="text-[10px] font-extrabold text-slate-500 block pl-0.5">
+                                  আইকন সিলেক্ট (ব্যানারের বামে ও পেছনে হালকা দেখাবে)
+                                </label>
+                                <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5 bg-white border border-slate-200/80 rounded-xl p-2 max-h-[120px] overflow-y-auto">
+                                  {SUB_SUBJECT_ICON_OPTIONS.map((opt) => {
+                                    const isSelected = (subItem.icon || "GraduationCap") === opt.key;
+                                    return (
+                                      <button
+                                        key={opt.key}
+                                        type="button"
+                                        onClick={() => {
+                                          const updated = [...courseFormSubSubjects];
+                                          updated[sIdx] = { ...updated[sIdx], icon: opt.key };
+                                          setCourseFormSubSubjects(updated);
+                                        }}
+                                        title={opt.label}
+                                        className={`h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer border ${
+                                          isSelected
+                                            ? "bg-[#FF6A00] text-white border-[#FF6A00] shadow-xs"
+                                            : "bg-slate-50 text-slate-600 border-slate-200/70 hover:bg-orange-50 hover:text-[#FF6A00]"
+                                        }`}
+                                      >
+                                        {renderCourseSubIcon(opt.key, "w-4 h-4 stroke-[2.2px]")}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
 
                               {/* Level 3 Topics inside Course Sub-Subject */}
                               <div className="bg-white border border-slate-200/60 rounded-xl p-2 space-y-2">
@@ -11060,7 +11331,24 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                   >
                                     <div className="flex items-center gap-2 min-w-0">
                                       <span className="text-[10px] font-mono text-slate-400 shrink-0">#{sIdx + 1}</span>
+                                      <span
+                                        style={{ background: resolveSubSubjectBgPreset(subItem.bgColor, sIdx).gradient }}
+                                        className="w-5 h-5 rounded-md flex items-center justify-center text-white shrink-0"
+                                      >
+                                        {renderCourseSubIcon(subItem.icon || "GraduationCap", "w-3 h-3 stroke-[2.2px]")}
+                                      </span>
                                       <span className="truncate">{subItem.name}</span>
+                                      {subItem.badgeText && (
+                                        <span
+                                          style={{
+                                            backgroundColor: resolveSubSubjectBadgePreset(subItem.badgeColor).bg,
+                                            color: resolveSubSubjectBadgePreset(subItem.badgeColor).text,
+                                          }}
+                                          className="text-[9px] font-black px-1.5 py-0.5 rounded-md shrink-0"
+                                        >
+                                          {subItem.badgeText}
+                                        </span>
+                                      )}
                                     </div>
                                     <div className="flex items-center gap-0.5 shrink-0">
                                       <button

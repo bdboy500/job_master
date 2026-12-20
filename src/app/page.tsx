@@ -141,6 +141,7 @@ const AuthModal = dynamic(() => import("../components/AuthModal"), { ssr: false 
 const ExamStartModal = dynamic(() => import("../components/ExamStartModal"), { ssr: false });
 const IntroOffer = dynamic(() => import("../components/intro-offer"), { ssr: false });
 const PushPermissionModal = dynamic(() => import("../components/PushPermissionModal"), { ssr: false });
+import CourseSubSubjectCard from "../components/CourseSubSubjectCard";
 const CvMakerView = dynamic(() => import("../components/CvMakerView"), {
   loading: () => (
     <div className="bg-white border border-purple-100 rounded-[2rem] p-8 flex flex-col items-center justify-center gap-3 shadow-2xs">
@@ -543,6 +544,66 @@ export default function Home() {
   const [selectedLanguage, setSelectedLanguage] = useState<"BN" | "EN">("BN");
   const [activeDrawerModal, setActiveDrawerModal] = useState<"none" | "package" | "bookstore" | "language" | "settings" | "ourapps" | "contact">("none");
   const [showInstallAppButton, setShowInstallAppButton] = useState<boolean>(false);
+
+  // Prevent browser refresh & mobile pull-to-refresh ONLY while the drawer is open
+  useEffect(() => {
+    if (!drawerOpen || typeof window === "undefined") return;
+
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+    const prevHtmlOverscroll = htmlEl.style.overscrollBehaviorY;
+    const prevBodyOverscroll = bodyEl.style.overscrollBehaviorY;
+    htmlEl.style.overscrollBehaviorY = "none";
+    bodyEl.style.overscrollBehaviorY = "none";
+
+    let touchStartY = 0;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0]?.clientY ?? 0;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const target = e.target as HTMLElement | null;
+      const scrollContainer = target?.closest("#drawer-menu-scroll") as HTMLElement | null;
+      if (scrollContainer) {
+        const currentY = e.touches[0]?.clientY ?? 0;
+        const pullingDown = currentY > touchStartY;
+        if (pullingDown && scrollContainer.scrollTop <= 0) {
+          e.preventDefault();
+        }
+        return;
+      }
+      e.preventDefault();
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const isReloadKey =
+        e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r");
+      if (isReloadKey) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+
+    document.addEventListener("touchstart", handleTouchStart, { passive: true });
+    document.addEventListener("touchmove", handleTouchMove, { passive: false });
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      htmlEl.style.overscrollBehaviorY = prevHtmlOverscroll;
+      bodyEl.style.overscrollBehaviorY = prevBodyOverscroll;
+      document.removeEventListener("touchstart", handleTouchStart);
+      document.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("keydown", handleKeyDown, { capture: true });
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [drawerOpen]);
 
   // Detect mobile & tablet browser environment (hide on desktop browsers and inside Android app/WebView)
   useEffect(() => {
@@ -7396,68 +7457,27 @@ export default function Home() {
           {currentScreen === "course-detail" && selectedCourseDetail && (
             <div className="px-1.5 sm:px-2.5 pt-1 sm:pt-1.5 pb-10 animate-fade-in text-left space-y-2.5 sm:space-y-3">
               
-                  {/* Other Courses & Sub-Subjects Section */}
+                  {/* Other Courses & Sub-Subjects Section (Two-Part Banner Cards) */}
                   {selectedCourseDetail.subSubjects && selectedCourseDetail.subSubjects.length > 0 && (
                     <div className="space-y-2.5 pt-0.5">
-                      <div className="grid grid-cols-1 gap-2.5 sm:gap-3">
-                        {selectedCourseDetail.subSubjects.map((subItem: any, sIdx: number) => {
-                          const sub2List = subItem.subCategories2 || [];
-
-                          return (
-                            <div 
-                              key={subItem.id || sIdx}
-                              onClick={() => {
-                                setIsQuestionBankActive(false);
-                                setIsProSectionActive(false);
-                                setSelectedPrepSubject(selectedCourseDetail.title || selectedCourseDetail.name || "Course");
-                                setSelectedPrepSubSubject(subItem);
-                                setSelectedLevel3Topic(null);
-                                setPreviousScreen("course-detail");
-                                setCurrentScreen("prep-sub-detail");
-                                if (soundEnabled) quizAudio.playClick();
-                              }}
-                              className="w-full bg-white border border-slate-200/90 hover:border-orange-400 rounded-2xl sm:rounded-3xl p-4 sm:p-4.5 flex flex-col gap-3 shadow-2xs hover:shadow-md transition-all active:scale-[0.98] cursor-pointer group"
-                            >
-                              <div className="flex items-center justify-between gap-3 w-full">
-                                {/* Left side: Icon + Title + Desc */}
-                                <div className="flex items-center gap-3.5 min-w-0">
-                                  <div className="w-11 h-11 rounded-2xl bg-orange-50 text-[#FF6A00] group-hover:bg-[#FF6A00] group-hover:text-white transition-colors flex items-center justify-center text-lg font-black shrink-0 shadow-2xs">
-                                    {"\uD83D\uDCDA"}
-                                  </div>
-                                  <div className="space-y-0.5 truncate text-left">
-                                    <h4 className="font-black text-base sm:text-lg text-slate-900 group-hover:text-[#FF6A00] transition-colors truncate">
-                                      {subItem.name}
-                                    </h4>
-                                    <p className="text-[11px] font-bold text-slate-400 truncate">
-                                      {subItem.sub || "অধ্যায় ও বিষয়ভিত্তিক স্পেশাল কুইজ ও এক্সাম"}
-                                    </p>
-                                  </div>
-                                </div>
-
-                                {/* Right side: Arrow only */}
-                                <div className="flex items-center gap-2 shrink-0">
-                                  <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-orange-50 group-hover:text-[#FF6A00] flex items-center justify-center text-slate-400 transition-colors">
-                                    <ChevronRight className="w-4 h-4 stroke-[2.5px]" />
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Level 3 Sub-Topics */}
-                              {sub2List.length > 0 && (
-                                <div className="pt-2 border-t border-slate-100/80 flex flex-wrap items-center gap-1.5 text-left">
-                                  <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 border border-purple-200/80 px-2 py-0.5 rounded-lg shrink-0">
-                                    {"\uD83C\uDFF7"}️ লেভেল ৩ ({sub2List.length}টি টপিক):
-                                  </span>
-                                  {sub2List.map((sub2: any, sub2Idx: number) => (
-                                    <span key={sub2Idx} className="text-[10px] font-bold text-slate-700 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-lg">
-                                      {"\uD83D\uDD39"} {sub2.name}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3.5">
+                        {selectedCourseDetail.subSubjects.map((subItem: any, sIdx: number) => (
+                          <CourseSubSubjectCard
+                            key={subItem.id || sIdx}
+                            subItem={subItem}
+                            index={sIdx}
+                            onClick={() => {
+                              setIsQuestionBankActive(false);
+                              setIsProSectionActive(false);
+                              setSelectedPrepSubject(selectedCourseDetail.title || selectedCourseDetail.name || "Course");
+                              setSelectedPrepSubSubject(subItem);
+                              setSelectedLevel3Topic(null);
+                              setPreviousScreen("course-detail");
+                              setCurrentScreen("prep-sub-detail");
+                              if (soundEnabled) quizAudio.playClick();
+                            }}
+                          />
+                        ))}
                       </div>
                     </div>
                   )}
@@ -9354,7 +9374,7 @@ export default function Home() {
             setDrawerOpen(false);
             if (soundEnabled) quizAudio.playClick();
           }}
-          className={`absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 transition-all duration-300 ease-in-out ${
+          className={`absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 transition-all duration-300 ease-in-out overscroll-none ${
             drawerOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
           }`}
           id="drawer-backdrop"
@@ -9362,7 +9382,7 @@ export default function Home() {
 
         {/* Drawer Panel */}
         <div 
-          className={`absolute top-0 left-0 bottom-0 h-full bg-white shadow-2xl z-50 transition-all duration-300 ease-in-out transform ${
+          className={`absolute top-0 left-0 bottom-0 h-full bg-white shadow-2xl z-50 transition-all duration-300 ease-in-out transform overscroll-none ${
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           } w-[280px] flex flex-col border-r border-slate-100`}
           id="app-drawer-panel"
@@ -9421,7 +9441,7 @@ export default function Home() {
           </div>
 
           {/* Drawer Menu Items */}
-          <div className="flex-1 overflow-y-auto py-3 px-3.5 space-y-2 bg-slate-50/50">
+          <div id="drawer-menu-scroll" className="flex-1 overflow-y-auto overscroll-none py-3 px-3.5 space-y-2 bg-slate-50/50">
             {/* 0. Home */}
             <button
               onClick={() => {
