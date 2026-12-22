@@ -4567,9 +4567,9 @@ export default function Home() {
                       স্মার্ট কাস্টম <span className="text-[#FF6A00]">এক্সাম</span>
                     </>
                   ) : (
-                    <>
+                    <span className="text-[22px] sm:text-[25px] md:text-[28px] leading-none tracking-tight">
                       Job <span className="text-[#FF6A00]">Master</span>
-                    </>
+                    </span>
                   )}
                 </span>
               </div>
