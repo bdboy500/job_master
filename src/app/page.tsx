@@ -5224,49 +5224,60 @@ export default function Home() {
                 </div>
 
                 {/* Dynamic Course Grid on Home Screen */}
-                <div className="grid grid-cols-2 gap-2 sm:gap-2.5 items-stretch">
-                  {allCoursesData.slice(0, appSettings.ourCoursesHomeLimit || 5).map((course) => {
-                    const CourseIcon = course.icon || BookOpen;
-                    return (
-                      <div 
-                        key={course.id}
-                        onClick={() => {
-                          setIsQuestionBankActive(false);
-                          setIsProSectionActive(false);
-                          setSelectedCourseDetail(course);
-                          setActiveExamSection(null);
-                          setCourseOriginScreen("home");
-                          setPreviousScreen("home");
-                          setCurrentScreen("course-detail");
-                          if (soundEnabled) quizAudio.playClick();
-                        }}
-                        className="bg-white border border-slate-100 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-2 sm:gap-2.5 shadow-xs hover:shadow-md hover:border-slate-200 transition-all cursor-pointer active:scale-95 min-w-0 h-full"
-                      >
-                        <div className={`w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-8.5 sm:h-8.5 ${course.bg || "bg-orange-50"} rounded-lg min-[360px]:rounded-xl flex items-center justify-center ${course.iconColor || "text-orange-600"} shrink-0 self-center`}>
-                          <CourseIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
-                        </div>
-                        <span className="text-[12px] min-[360px]:text-[12.5px] min-[480px]:text-[13px] sm:text-[13.5px] lg:text-[14px] font-semibold text-[#334155] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0 flex-1 text-left">
-                          {course.name || course.title}
-                        </span>
-                      </div>
-                    );
-                  })}
+                {(() => {
+                  const displayedHomeCourses = allCoursesData.slice(0, appSettings.ourCoursesHomeLimit || 5);
+                  const showAllCoursesCard = appSettings.showAllCoursesCard !== false;
+                  const isEvenCoursesCount = displayedHomeCourses.length % 2 === 0;
+                  return (
+                    <div className="grid grid-cols-2 gap-2 sm:gap-2.5 items-stretch">
+                      {displayedHomeCourses.map((course) => {
+                        const CourseIcon = course.icon || BookOpen;
+                        return (
+                          <div 
+                            key={course.id}
+                            onClick={() => {
+                              setIsQuestionBankActive(false);
+                              setIsProSectionActive(false);
+                              setSelectedCourseDetail(course);
+                              setActiveExamSection(null);
+                              setCourseOriginScreen("home");
+                              setPreviousScreen("home");
+                              setCurrentScreen("course-detail");
+                              if (soundEnabled) quizAudio.playClick();
+                            }}
+                            className="bg-white border border-slate-100 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-2 sm:gap-2.5 shadow-xs hover:shadow-md hover:border-slate-200 transition-all cursor-pointer active:scale-95 min-w-0 h-full"
+                          >
+                            <div className={`w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-8.5 sm:h-8.5 ${course.bg || "bg-orange-50"} rounded-lg min-[360px]:rounded-xl flex items-center justify-center ${course.iconColor || "text-orange-600"} shrink-0 self-center`}>
+                              <CourseIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
+                            </div>
+                            <span className="text-[12px] min-[360px]:text-[12.5px] min-[480px]:text-[13px] sm:text-[13.5px] lg:text-[14px] font-semibold text-[#334155] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0 flex-1 text-left">
+                              {course.name || course.title}
+                            </span>
+                          </div>
+                        );
+                      })}
 
-                  {/* Grid Item: All Job / সকল কোর্স দেখুন (Light Orange background, centered icon and text) */}
-                  <div 
-                    onClick={() => {
-                      setPreviousScreen("home");
-                      setCurrentScreen("courses");
-                      if (soundEnabled) quizAudio.playClick();
-                    }}
-                    className="bg-orange-100/90 hover:bg-orange-200/80 border border-orange-200/90 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center justify-center gap-2 sm:gap-2.5 shadow-2xs transition-all cursor-pointer active:scale-95 text-[#FF6A00] min-w-0 h-full text-center"
-                  >
-                    <div className="w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-8.5 sm:h-8.5 bg-[#FF6A00]/10 rounded-lg min-[360px]:rounded-xl flex items-center justify-center text-[#FF6A00] shrink-0 self-center">
-                      <Briefcase className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5px]" />
+                      {/* Grid Item: All Job / সকল কোর্স দেখুন (Centered when even courses count, right column when odd) */}
+                      {showAllCoursesCard && (
+                        <div 
+                          onClick={() => {
+                            setPreviousScreen("home");
+                            setCurrentScreen("courses");
+                            if (soundEnabled) quizAudio.playClick();
+                          }}
+                          className={`bg-orange-100/90 hover:bg-orange-200/80 border border-orange-200/90 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center justify-center gap-2 sm:gap-2.5 shadow-2xs transition-all cursor-pointer active:scale-95 text-[#FF6A00] min-w-0 h-full text-center ${
+                            isEvenCoursesCount ? "col-span-2 justify-self-center w-[calc(50%-0.25rem)] sm:w-[calc(50%-0.3125rem)]" : ""
+                          }`}
+                        >
+                          <div className="w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-8.5 sm:h-8.5 bg-[#FF6A00]/10 rounded-lg min-[360px]:rounded-xl flex items-center justify-center text-[#FF6A00] shrink-0 self-center">
+                            <Briefcase className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5px]" />
+                          </div>
+                          <span className="text-[12px] min-[360px]:text-[12.5px] min-[480px]:text-[13px] sm:text-[13.5px] lg:text-[14px] font-semibold text-[#FF6A00] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0">সকল কোর্স দেখুন</span>
+                        </div>
+                      )}
                     </div>
-                    <span className="text-[12px] min-[360px]:text-[12.5px] min-[480px]:text-[13px] sm:text-[13.5px] lg:text-[14px] font-semibold text-[#FF6A00] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0">সকল কোর্স দেখুন</span>
-                  </div>
-                </div>
+                  );
+                })()}
               </div>
 
               {/* চাকরির বিজ্ঞপ্তি (Job Circulars Horizontal Scroll Section - Directly below Our Courses) */}
@@ -9850,21 +9861,21 @@ export default function Home() {
             </button>
 
             {/* Profile Avatar inside Drawer */}
-            <div className="flex items-center gap-3 mt-2">
+            <div className="flex flex-col items-center text-center gap-2.5 mt-2">
               <ProfileImage
                 src={isLoggedIn ? profileAvatarUrl : ""}
                 fallbackName={isLoggedIn ? profileName : "Guest User"}
-                size={48}
-                className="rounded-full shadow-inner"
+                size={64}
+                className="rounded-full shadow-inner ring-2 ring-white/40"
               />
-              <div className="flex flex-col min-w-0">
-                <span className="font-extrabold text-sm tracking-tight leading-tight truncate">
+              <div className="flex flex-col items-center min-w-0 w-full">
+                <span className="font-extrabold text-sm tracking-tight leading-tight truncate max-w-full">
                   {isLoggedIn ? (profileName || currentUser?.full_name || "শিক্ষার্থী") : "Guest User"}
                 </span>
-                <span className="text-[10px] text-white/80 font-semibold truncate">
+                <span className="text-[10px] text-white/80 font-semibold truncate max-w-full">
                   {isLoggedIn ? (profileEmail || currentUser?.email || "") : "guest@jobmaster.com"}
                 </span>
-                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                <div className="flex flex-wrap items-center justify-center gap-1.5 mt-1.5">
                   {!isLoggedIn ? (
                     <span className="inline-block text-[8px] font-black w-max px-1.5 py-0.5 rounded bg-black/20 text-white/90">
                       Guest User

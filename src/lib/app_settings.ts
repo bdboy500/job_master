@@ -26,6 +26,7 @@ export interface AppSettings {
   prepHubHomeLimit: number;   // 1 - 12
   proSectionHomeLimit?: number; // 1 - 12
   proSectionActive?: boolean;
+  showAllCoursesCard?: boolean;
   popupNotification?: PopupNotificationConfig;
   pwaAssetLinks?: PwaAssetLinksConfig;
 }
@@ -53,6 +54,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   prepHubHomeLimit: 4,
   proSectionHomeLimit: 4,
   proSectionActive: true,
+  showAllCoursesCard: true,
   popupNotification: DEFAULT_POPUP_CONFIG,
   pwaAssetLinks: {
     packageName: "com.bd.jobmaster.app",

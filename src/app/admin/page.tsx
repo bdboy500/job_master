@@ -11312,6 +11312,59 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
 
               {/* Right Column: List of All Courses */}
               <div className="lg:col-span-7 space-y-4">
+                {/* Toggle Card for "সকল কোর্স দেখুন" Card on Home Screen */}
+                <div className="bg-white border border-slate-100 rounded-[2rem] p-4 sm:p-5 shadow-sm flex items-center justify-between gap-4">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Briefcase className="w-4 h-4 text-[#FF6A00] shrink-0" />
+                      <h3 className="font-extrabold text-xs sm:text-sm text-slate-800">
+                        হোমে &ldquo;সকল কোর্স দেখুন&rdquo; কার্ড দেখান
+                      </h3>
+                      <span
+                        className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                          appSettings.showAllCoursesCard !== false
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-slate-100 text-slate-500 border border-slate-200"
+                        }`}
+                      >
+                        {appSettings.showAllCoursesCard !== false ? "চালু" : "বন্ধ"}
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-semibold text-slate-500 leading-snug">
+                      {appSettings.showAllCoursesCard !== false
+                        ? "হোম স্ক্রিনে কোর্স গ্রিডের নিচে 'সকল কোর্স দেখুন' কার্ড শো করছে (জোড় কোর্সে সেন্টারে, বিজোড় কোর্সে ডান পাশে)।"
+                        : "হোম স্ক্রিন থেকে 'সকল কোর্স দেখুন' কার্ড হাইড করা আছে, তাই জোড় কোর্সে নিচে কোনো ফাঁকা জায়গা থাকবে না।"}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={appSettings.showAllCoursesCard !== false}
+                    onClick={() => {
+                      const nextValue = !(appSettings.showAllCoursesCard !== false);
+                      const newSettings = { ...appSettings, showAllCoursesCard: nextValue };
+                      setAppSettings(newSettings);
+                      saveAppSettingsToDb(newSettings);
+                      triggerNotification(
+                        "success",
+                        nextValue
+                          ? "'সকল কোর্স দেখুন' কার্ড হোম স্ক্রিনে চালু করা হয়েছে।"
+                          : "'সকল কোর্স দেখুন' কার্ড হোম স্ক্রিন থেকে হাইড করা হয়েছে।"
+                      );
+                    }}
+                    className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors cursor-pointer focus:outline-none ${
+                      appSettings.showAllCoursesCard !== false ? "bg-emerald-500" : "bg-slate-300"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
+                        appSettings.showAllCoursesCard !== false ? "translate-x-6" : "translate-x-1"
+                      }`}
+                    />
+                  </button>
+                </div>
+
                 <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2">
@@ -14347,7 +14400,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     </div>
 
                     <p className="text-[11px] font-bold text-slate-400 bg-white p-2.5 rounded-xl border border-slate-100">
-                      {"\uD83D\uDCA1"} তথ্য: বর্তমানে হোমে {appSettings.ourCoursesHomeLimit || 5} টি কোর্স কার্ড + ১ টি কমলা রঙের &apos;সকল কোর্স&apos; বাটন প্রদর্শিত হবে।
+                      {"\uD83D\uDCA1"} তথ্য: বর্তমানে হোমে {appSettings.ourCoursesHomeLimit || 5} টি কোর্স কার্ড{appSettings.showAllCoursesCard !== false ? " + ১ টি কমলা রঙের 'সকল কোর্স দেখুন' কার্ড" : ""} প্রদর্শিত হবে।
                     </p>
                   </div>
 
