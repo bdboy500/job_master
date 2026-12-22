@@ -660,17 +660,17 @@ export default function AuthView({
       disabled={isLoading}
       className={
         className ||
-        "w-full py-3.5 px-4 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm sm:text-[15px] rounded-2xl border border-slate-200 shadow-xs hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-3 disabled:opacity-60"
+        "w-full py-3.5 sm:py-4 px-5 bg-white hover:bg-slate-50 text-slate-800 font-bold text-[16px] sm:text-[17px] rounded-2xl border border-slate-200 shadow-xs hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-3.5 disabled:opacity-60"
       }
     >
       {isGoogleLoading ? (
         <>
-          <div className="w-4.5 h-4.5 border-2 border-[#FF6A00] border-t-transparent rounded-full animate-spin" />
+          <div className="w-5 h-5 border-2 border-[#FF6A00] border-t-transparent rounded-full animate-spin" />
           <span className="text-[#FF6A00] font-bold">Connecting with Google...</span>
         </>
       ) : (
         <>
-          <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+          <svg className="w-6 h-6 sm:w-6.5 sm:h-6.5 shrink-0" viewBox="0 0 24 24">
             <path
               fill="#4285F4"
               d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -706,7 +706,7 @@ export default function AuthView({
     >
       {/* Top Site Logo & Tagline */}
       <div className="flex flex-col items-center text-center mb-6 sm:mb-7">
-        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white shadow-md border border-slate-100 p-1 flex items-center justify-center overflow-hidden mb-3.5">
+        <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-white shadow-md border border-slate-100 p-1 flex items-center justify-center overflow-hidden mb-4">
           <img
             src="/api/icons/icon-192.png"
             alt="Job Master Logo"
@@ -722,7 +722,8 @@ export default function AuthView({
         </div>
         {mode === "signin" ? (
           <h2 className="text-[14.5px] sm:text-[15.5px] font-normal text-slate-600 leading-relaxed max-w-[340px] mx-auto px-2">
-            সহজে সাইন ইন করতে Sign in With Google ক্লিক করুন
+            <span className="block">সহজে সাইন ইন করতে</span>
+            <span className="block">Sign in With Google ক্লিক করুন</span>
           </h2>
         ) : (
           <p className="text-xs sm:text-[13px] font-semibold text-slate-500 mt-1">
@@ -748,7 +749,7 @@ export default function AuthView({
 
       {/* Primary Sign In Choice Buttons (Always shown first on Sign In screen) */}
       {mode === "signin" && (
-        <div className="space-y-3 mb-4">
+        <div className="space-y-4 sm:space-y-4.5 mb-4">
           {renderGoogleButton()}
 
           {oauthPopupUrl && (
@@ -782,13 +783,13 @@ export default function AuthView({
               });
             }}
             disabled={isGoogleLoading}
-            className={`w-full py-3.5 px-4 rounded-2xl border font-bold text-sm sm:text-[15px] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-3 shadow-xs disabled:opacity-60 ${
+            className={`w-full py-3.5 sm:py-4 px-5 rounded-2xl border font-bold text-[16px] sm:text-[17px] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-3.5 shadow-xs disabled:opacity-60 ${
               showEmailSignInForm
                 ? "bg-[#FF6A00] border-[#FF6A00] text-white shadow-orange-500/20"
                 : "bg-white hover:bg-orange-50/60 border-orange-200 text-slate-800"
             }`}
           >
-            <Mail className={`w-5 h-5 shrink-0 ${showEmailSignInForm ? "text-white" : "text-[#FF6A00]"}`} />
+            <Mail className={`w-5.5 h-5.5 sm:w-6 sm:h-6 shrink-0 ${showEmailSignInForm ? "text-white" : "text-[#FF6A00]"}`} />
             <span>Sign in With Email</span>
           </button>
         </div>
@@ -1241,11 +1242,26 @@ export default function AuthView({
 
       {/* Helpline Footer */}
       <div className="mt-7 pt-4 border-t border-slate-200/80 text-center">
+        <p className="text-[11px] sm:text-xs font-normal text-slate-500 mb-1.5">
+          সাইন ইন করতে সমস্যা হলে WhatsApp নাম্বারে মেসেজ দিন
+        </p>
         <a
-          href="tel:01830235681"
-          className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-semibold text-slate-600 hover:text-[#FF6A00] transition-colors"
+          href="https://wa.me/8801830235681"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-semibold text-slate-700 hover:text-[#1DA851] transition-colors"
         >
-          <Phone className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
+          <svg
+            viewBox="0 0 32 32"
+            className="w-4 h-4 shrink-0"
+            aria-hidden="true"
+          >
+            <circle cx="16" cy="16" r="15" fill="#25D366" />
+            <path
+              fill="#FFFFFF"
+              d="M23.5 18.9c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.5-.6-2.9-1.8-1.1-.9-1.8-2.1-2-2.5-.2-.4 0-.6.2-.8.2-.2.4-.4.5-.6.2-.2.2-.4.3-.6.1-.2 0-.4-.1-.6-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.4-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.7 5.8 5.2.8.3 1.5.5 2 .7.8.2 1.6.2 2.2.1.7-.1 2.2-.9 2.5-1.7.3-.9.3-1.6.2-1.7-.1-.2-.3-.3-.7-.5z"
+            />
+          </svg>
           <span>হেল্পলাইনঃ 01830-235681 (10Am-11PM)</span>
         </a>
       </div>

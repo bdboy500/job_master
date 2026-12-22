@@ -2563,6 +2563,10 @@ export default function Home() {
   };
 
   const handleCloseAuthScreen = () => {
+    if (authModalMode === "signup") {
+      setAuthModalMode("signin");
+      return;
+    }
     shouldRestoreNextScrollRef.current = true;
     const dest = previousScreen && previousScreen !== "auth" ? previousScreen : "home";
     setCurrentScreen(dest);
