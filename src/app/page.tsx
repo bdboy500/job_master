@@ -12698,12 +12698,12 @@ export default function Home() {
         {/* Guest Welcome Login Popup (Shown once per app session for unregistered users) */}
         {showWelcomeLoginPopup && !isLoggedIn && (
           <div
-            className="fixed inset-0 z-[1500] bg-black/45 flex items-center justify-center px-5 py-6 animate-welcome-backdrop"
+            className="fixed inset-0 z-[1500] bg-black/45 flex items-center justify-center px-3 sm:px-4 py-6 animate-welcome-backdrop"
             role="dialog"
             aria-modal="true"
             aria-labelledby="welcome-login-popup-title"
           >
-            <div className="bg-white rounded-[8px] sm:rounded-[10px] w-full max-w-[360px] px-6 pt-8 pb-7 shadow-[0_12px_40px_rgba(0,0,0,0.22)] text-center animate-welcome-card">
+            <div className="bg-white rounded-[8px] sm:rounded-[10px] w-full max-w-[440px] sm:max-w-[460px] px-5 sm:px-8 pt-8 pb-7 shadow-[0_12px_40px_rgba(0,0,0,0.22)] text-center animate-welcome-card">
               {/* Animated Info Icon (SweetAlert style) */}
               <div className="relative mx-auto mb-5 w-[84px] h-[84px] flex items-center justify-center">
                 <svg
@@ -12751,27 +12751,27 @@ export default function Home() {
 
               <h2
                 id="welcome-login-popup-title"
-                className="text-[27px] sm:text-[30px] font-bold text-[#545454] leading-tight mb-3 tracking-tight"
+                className="text-[28px] sm:text-[31px] font-bold text-[#545454] leading-tight mb-3 tracking-tight"
               >
                 স্বাগতম!
               </h2>
 
-              <p className="text-[15.5px] sm:text-[16.5px] font-normal text-[#545454] leading-[1.6] mb-6 px-1">
+              <p className="text-[15.5px] sm:text-[17px] font-normal text-[#545454] leading-[1.6] mb-7 px-1 sm:px-2">
                 অ্যাপের প্রিমিয়াম সব ফিচার উপভোগ করতে অনুগ্রহ করে আপনার ই-মেইল অথবা মোবাইল নম্বর দিয়ে লগইন করুন।
               </p>
 
-              <div className="flex items-center justify-center gap-2.5 sm:gap-3">
+              <div className="flex items-center justify-center gap-3 sm:gap-3.5 relative z-10">
                 <button
                   type="button"
                   onClick={handleDismissWelcomeLoginPopup}
-                  className="bg-[#6E7881] hover:bg-[#5E6770] text-white font-medium text-[14.5px] sm:text-[15px] px-5 py-2.5 rounded-[4px] transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs"
+                  className="bg-[#6E7881] hover:bg-[#5E6770] text-white font-medium text-[15px] sm:text-[15.5px] min-w-[122px] sm:min-w-[136px] px-6 py-2.5 sm:py-3 rounded-[5px] transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs pointer-events-auto"
                 >
                   বাতিল করুন
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmWelcomeLoginPopup}
-                  className="bg-[#7066E0] hover:bg-[#5F55D4] text-white font-medium text-[14.5px] sm:text-[15px] px-5 py-2.5 rounded-[4px] transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs"
+                  className="bg-[#7066E0] hover:bg-[#5F55D4] text-white font-medium text-[15px] sm:text-[15.5px] min-w-[122px] sm:min-w-[136px] px-6 py-2.5 sm:py-3 rounded-[5px] transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs pointer-events-auto"
                 >
                   লগইন করুন
                 </button>
