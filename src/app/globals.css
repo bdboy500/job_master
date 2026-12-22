@@ -234,3 +234,18 @@ h1, h2, h3, h4, h5, h6 {
   animation: clockwiseSpin 3.5s linear infinite;
 }
 
+@keyframes loginGhostRing {
+  0% {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16), 0 0 0 0 rgba(255, 255, 255, 0.72);
+  }
+  55% {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), 0 0 0 9px rgba(255, 255, 255, 0);
+  }
+  100% {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16), 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+.animate-login-ghost {
+  animation: loginGhostRing 1.9s ease-in-out infinite;
+}

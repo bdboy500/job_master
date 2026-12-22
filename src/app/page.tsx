@@ -5033,11 +5033,37 @@ export default function Home() {
                 )}
               </div>
 
+              {/* Guest Login CTA Banner (visible only when user is NOT logged in) */}
+              {!isLoggedIn && (
+                <div
+                  onClick={() => {
+                    if (soundEnabled) quizAudio.playClick();
+                    openAuthScreen("signin");
+                  }}
+                  className="w-full bg-gradient-to-r from-[#FF6A00] via-[#FF5A00] to-[#E54800] rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 shadow-sm shadow-orange-500/20 cursor-pointer active:scale-[0.99] transition-all"
+                >
+                  <p className="text-white font-extrabold text-[12px] min-[380px]:text-[13px] sm:text-sm leading-snug text-left min-w-0">
+                    অ্যাপের সকল ফিচার উপভোগ করতে লগিন করুন
+                  </p>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (soundEnabled) quizAudio.playClick();
+                      openAuthScreen("signin");
+                    }}
+                    className="animate-login-ghost animate-shimmer-dark bg-[#1A93FF] hover:bg-[#0D82EB] text-white font-normal text-xs sm:text-[13px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl shrink-0 transition-colors active:scale-95 cursor-pointer whitespace-nowrap"
+                  >
+                    লগিন করুন
+                  </button>
+                </div>
+              )}
+
               {/* Our Courses Section */}
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-1.5">
-                    <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-[#FF6A00] stroke-[2.4] shrink-0" />
+                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                    <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
                     <span>Our Courses</span>
                   </h3>
                   <button 
@@ -5182,8 +5208,8 @@ export default function Home() {
                 return (
                   <div className="space-y-1.5 pt-1">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-1.5">
-                        <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-[#FF6A00] stroke-[2.4] shrink-0" />
+                      <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                        <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
                         <span>চাকরির বিজ্ঞপ্তি</span>
                       </h3>
                     </div>
@@ -5426,8 +5452,8 @@ export default function Home() {
               {/* Preparation Hub Section */}
               <div className="space-y-2 pt-2 sm:pt-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-1.5">
-                    <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-[#FF6A00] stroke-[2.4] shrink-0" />
+                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
                     <span>Preparation Hub</span>
                   </h3>
                   <button 
