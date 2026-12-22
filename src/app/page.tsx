@@ -5025,7 +5025,7 @@ export default function Home() {
                 <div className="flex items-center justify-between">
                   <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
                     <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
-                    <span>Our Courses</span>
+                    <span>আমাদের কোর্স সমূহ</span>
                   </h3>
                   <button 
                     onClick={() => {
@@ -5415,7 +5415,7 @@ export default function Home() {
                 <div className="flex items-center justify-between">
                   <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
                     <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
-                    <span>Preparation Hub</span>
+                    <span>প্রিপারেশন হাব</span>
                   </h3>
                   <button 
                     onClick={() => {
@@ -5500,8 +5500,9 @@ export default function Home() {
               {appSettings.proSectionActive !== false && (
                 <div className="space-y-2 pt-2 sm:pt-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight">
-                      Pro Feature
+                    <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                      <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
+                      <span>অন্যান্য ফিচার</span>
                     </h3>
                     <button 
                       onClick={() => {
@@ -5529,13 +5530,7 @@ export default function Home() {
                             key={subject.id || idx}
                             onClick={() => {
                               if (soundEnabled) quizAudio.playClick();
-                              setSelectedCourseDetail(null);
-                              setIsQuestionBankActive(false);
-                              setIsProSectionActive(true);
-                              setSelectedPrepSubject(subject.name);
-                              setPrepSubjectOrigin("home");
-                              setPreviousScreen("home");
-                              setCurrentScreen("prep-sub");
+                              showShareToast(`${subject.name} — Coming Soon!`, "info");
                             }}
                             className="bg-white border border-purple-100/80 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-2 sm:gap-2.5 shadow-xs hover:shadow-md hover:border-purple-300 transition-all cursor-pointer active:scale-95 min-w-0 h-full"
                           >
@@ -6632,7 +6627,7 @@ export default function Home() {
             <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-12">
               <div className="pt-1 pb-1 text-center">
                 <h3 className="font-extrabold text-base sm:text-lg text-[#FF6A00] tracking-tight">
-                  Our Courses
+                  আমাদের কোর্স সমূহ
                 </h3>
               </div>
 
@@ -6682,10 +6677,10 @@ export default function Home() {
               
               <div className="pt-1 pb-1">
                 <h3 className="font-black text-base sm:text-lg text-slate-900 tracking-tight">
-                  {isProSectionActive ? "প্রো ফিচারসমূহ (Pro Features)" : "বিষয়সমূহ সিলেক্ট করুন (Select Subject)"}
+                  {isProSectionActive ? "অন্যান্য ফিচার" : "বিষয়সমূহ সিলেক্ট করুন (Select Subject)"}
                 </h3>
                 <p className="text-xs font-extrabold text-slate-400">
-                  {isProSectionActive ? "নিচের যেকোনো প্রো ফিচার সিলেক্ট করে কুইজ ও প্রশ্নপত্র প্র্যাকটিস করুন" : "নিচের যেকোনো বিষয় সিলেক্ট করে কুইজ ও প্রশ্নপত্র প্র্যাকটিস করুন"}
+                  {isProSectionActive ? "এই ফিচারগুলো শীঘ্রই আসছে (Coming Soon)" : "নিচের যেকোনো বিষয় সিলেক্ট করে কুইজ ও প্রশ্নপত্র প্র্যাকটিস করুন"}
                 </p>
               </div>
 
@@ -6699,12 +6694,16 @@ export default function Home() {
                     <div 
                       key={idx}
                       onClick={() => {
+                        if (soundEnabled) quizAudio.playClick();
+                        if (isProSectionActive) {
+                          showShareToast(`${subject.name} — Coming Soon!`, "info");
+                          return;
+                        }
                         setSelectedCourseDetail(null);
                         setIsQuestionBankActive(false);
                         setSelectedPrepSubject(subject.name);
                         setPreviousScreen("prep-all-subjects");
                         setCurrentScreen("prep-sub");
-                        if (soundEnabled) quizAudio.playClick();
                       }}
                       className="h-full bg-white border border-slate-100 hover:border-[#FF6A00]/40 rounded-2xl pl-1.5 pr-2 min-[360px]:pl-2 min-[360px]:pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-1.5 min-[360px]:gap-1.5 sm:gap-2 shadow-xs hover:shadow-md transition-all cursor-pointer active:scale-95 group text-left min-w-0"
                     >
