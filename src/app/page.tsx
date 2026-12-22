@@ -5036,8 +5036,9 @@ export default function Home() {
               {/* Our Courses Section */}
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight">
-                    Our Courses
+                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-1.5">
+                    <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-[#FF6A00] stroke-[2.4] shrink-0" />
+                    <span>Our Courses</span>
                   </h3>
                   <button 
                     onClick={() => {
@@ -5181,8 +5182,9 @@ export default function Home() {
                 return (
                   <div className="space-y-1.5 pt-1">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight">
-                        চাকরির বিজ্ঞপ্তি
+                      <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-1.5">
+                        <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-[#FF6A00] stroke-[2.4] shrink-0" />
+                        <span>চাকরির বিজ্ঞপ্তি</span>
                       </h3>
                     </div>
 
@@ -5424,8 +5426,9 @@ export default function Home() {
               {/* Preparation Hub Section */}
               <div className="space-y-2 pt-2 sm:pt-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight">
-                    Preparation Hub
+                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-1.5">
+                    <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-[#FF6A00] stroke-[2.4] shrink-0" />
+                    <span>Preparation Hub</span>
                   </h3>
                   <button 
                     onClick={() => {
