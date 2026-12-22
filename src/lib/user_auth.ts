@@ -199,27 +199,24 @@ export async function saveUserAccountsToDb(accounts: UserAccount[]): Promise<boo
 // ==========================================
 export interface RegisterParams {
   fullName: string;
-  phoneNumber: string;
+  phoneNumber?: string;
   email: string;
   password: string;
 }
 
 export async function registerUserAccount({
   fullName,
-  phoneNumber,
+  phoneNumber = "",
   email,
   password,
 }: RegisterParams): Promise<{ success: boolean; user?: UserProfile; error?: string }> {
   const cleanEmail = email.trim().toLowerCase();
-  const cleanPhone = phoneNumber.trim();
+  const cleanPhone = (phoneNumber || "").trim();
   const cleanName = fullName.trim();
   const cleanPass = password.trim();
 
   if (!cleanName) {
     return { success: false, error: "অনুগ্রহ করে আপনার সম্পূর্ণ নাম লিখুন।" };
-  }
-  if (!cleanPhone) {
-    return { success: false, error: "অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন।" };
   }
   if (!cleanEmail || !cleanEmail.includes("@")) {
     return { success: false, error: "অনুগ্রহ করে সঠিক ইমেইল এড্রেস লিখুন।" };
@@ -240,13 +237,15 @@ export async function registerUserAccount({
     };
   }
 
-  // 3. Check for duplicate phone
-  const existingByPhone = accounts.find((a) => isPhoneMatch(a.phone_number, cleanPhone));
-  if (existingByPhone) {
-    return {
-      success: false,
-      error: "এই মোবাইল নম্বর দিয়ে ইতিমধ্যে একাউন্ট খোলা আছে। অনুগ্রহ করে লগইন করুন।",
-    };
+  // 3. Check for duplicate phone only if a phone number was provided
+  if (cleanPhone) {
+    const existingByPhone = accounts.find((a) => a.phone_number && isPhoneMatch(a.phone_number, cleanPhone));
+    if (existingByPhone) {
+      return {
+        success: false,
+        error: "এই মোবাইল নম্বর দিয়ে ইতিমধ্যে একাউন্ট খোলা আছে। অনুগ্রহ করে লগইন করুন।",
+      };
+    }
   }
 
   // 4. Create new account

@@ -468,10 +468,6 @@ export default function AuthModal({
       setErrorMsg("অনুগ্রহ করে আপনার সম্পূর্ণ নাম লিখুন।");
       return;
     }
-    if (!phoneNumber.trim()) {
-      setErrorMsg("অনুগ্রহ করে আপনার মোবাইল নম্বর লিখুন।");
-      return;
-    }
     if (!email.trim()) {
       setErrorMsg("অনুগ্রহ করে একটি সঠিক ইমেইল এড্রেস দিন।");
       return;
@@ -1014,24 +1010,6 @@ export default function AuthModal({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Enter your full name"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
-                  />
-                </div>
-              </div>
-
-              {/* Mobile Number */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-extrabold text-slate-600 uppercase block pl-1">
-                  Mobile Number *
-                </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                  <input
-                    type="tel"
-                    required
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="017XXXXXXXX"
                     className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
                   />
                 </div>

@@ -472,10 +472,6 @@ export default function AuthView({
       setErrorMsg("Please enter your full name.");
       return;
     }
-    if (!phoneNumber.trim()) {
-      setErrorMsg("Please enter your mobile phone number.");
-      return;
-    }
     if (!email.trim()) {
       setErrorMsg("Please enter a valid email address.");
       return;
@@ -698,8 +694,16 @@ export default function AuthView({
     </button>
   );
 
+  const isCenteredSignIn = mode === "signin" && !showEmailSignInForm;
+
   return (
-    <div className="w-full max-w-md mx-auto px-2 sm:px-3 pt-4 sm:pt-6 pb-10 selection:bg-orange-500 selection:text-white animate-fade-in text-left">
+    <div
+      className={`w-full max-w-md mx-auto px-2 sm:px-3 selection:bg-orange-500 selection:text-white animate-fade-in text-left flex flex-col transition-all duration-300 ${
+        isCenteredSignIn
+          ? "min-h-[calc(100dvh-195px)] sm:min-h-[calc(100dvh-210px)] md:min-h-[calc(100dvh-135px)] justify-center py-6"
+          : "justify-start pt-4 sm:pt-6 pb-10"
+      }`}
+    >
       {/* Top Site Logo & Tagline */}
       <div className="flex flex-col items-center text-center mb-6 sm:mb-7">
         <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white shadow-md border border-slate-100 p-1 flex items-center justify-center overflow-hidden mb-3.5">
@@ -716,10 +720,11 @@ export default function AuthView({
             }}
           />
         </div>
-        <h2 className="text-[14.5px] sm:text-[15.5px] font-normal text-slate-600 leading-relaxed max-w-[340px] mx-auto px-2">
-          Job Master অ্যাপের ফুল এক্সেস পেতে এবং এক ক্লিকে সাইন ইন করতে Sign in With Google ক্লিক করুন
-        </h2>
-        {mode === "signup" && (
+        {mode === "signin" ? (
+          <h2 className="text-[14.5px] sm:text-[15.5px] font-normal text-slate-600 leading-relaxed max-w-[340px] mx-auto px-2">
+            সহজে সাইন ইন করতে Sign in With Google ক্লিক করুন
+          </h2>
+        ) : (
           <p className="text-xs sm:text-[13px] font-semibold text-slate-500 mt-1">
             নতুন অ্যাকাউন্ট তৈরি করুন — সাথে সাথেই অটো লগইন হবে
           </p>
@@ -1097,23 +1102,6 @@ export default function AuthView({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter your full name"
-                className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-black text-slate-700 uppercase tracking-wider block pl-1">
-              Mobile Number *
-            </label>
-            <div className="relative">
-              <Phone className="w-4 h-4 text-slate-400 absolute left-4 top-3.5" />
-              <input
-                type="tel"
-                required
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                placeholder="017XXXXXXXX"
                 className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
               />
             </div>
