@@ -5713,32 +5713,7 @@ export default function Home() {
                       </span>
                     </a>
 
-                    {/* 3. ফেসবুক গ্রুপ (Coming Soon) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (soundEnabled) quizAudio.playClick();
-                        showShareToast("ফেসবুক গ্রুপ — Coming Soon!", "info");
-                      }}
-                      className="flex flex-col items-center justify-start gap-1.5 py-1 rounded-xl hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group"
-                    >
-                      <div className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
-                        <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
-                          <circle cx="24" cy="24" r="20" fill="#0EA5E9" />
-                          <circle cx="24" cy="18.5" r="4.2" fill="#FFFFFF" />
-                          <path d="M16.2 31.5c0-3.8 3.5-6.6 7.8-6.6s7.8 2.8 7.8 6.6v1.2H16.2v-1.2z" fill="#FFFFFF" />
-                          <circle cx="14.2" cy="21" r="2.9" fill="#E0F2FE" />
-                          <path d="M9.8 31.5c0-2.6 2-4.6 4.7-4.8-.4 1-.6 2.1-.6 3.3v1.5H9.8z" fill="#E0F2FE" />
-                          <circle cx="33.8" cy="21" r="2.9" fill="#E0F2FE" />
-                          <path d="M38.2 31.5h-4.1V30c0-1.2-.2-2.3-.6-3.3 2.7.2 4.7 2.2 4.7 4.8z" fill="#E0F2FE" />
-                        </svg>
-                      </div>
-                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#FF6A00] leading-tight text-center">
-                        ফেসবুক গ্রুপ
-                      </span>
-                    </button>
-
-                    {/* 4. মেসেঞ্জার */}
+                    {/* 3. মেসেঞ্জার */}
                     <a
                       href="https://m.me/jobmasterApp"
                       target="_blank"
@@ -5768,6 +5743,31 @@ export default function Home() {
                         মেসেঞ্জার
                       </span>
                     </a>
+
+                    {/* 4. ফেসবুক গ্রুপ (Coming Soon) */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) quizAudio.playClick();
+                        showShareToast("ফেসবুক গ্রুপ — Coming Soon!", "info");
+                      }}
+                      className="flex flex-col items-center justify-start gap-1.5 py-1 rounded-xl hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group"
+                    >
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+                          <circle cx="24" cy="24" r="20" fill="#0EA5E9" />
+                          <circle cx="24" cy="18.5" r="4.2" fill="#FFFFFF" />
+                          <path d="M16.2 31.5c0-3.8 3.5-6.6 7.8-6.6s7.8 2.8 7.8 6.6v1.2H16.2v-1.2z" fill="#FFFFFF" />
+                          <circle cx="14.2" cy="21" r="2.9" fill="#E0F2FE" />
+                          <path d="M9.8 31.5c0-2.6 2-4.6 4.7-4.8-.4 1-.6 2.1-.6 3.3v1.5H9.8z" fill="#E0F2FE" />
+                          <circle cx="33.8" cy="21" r="2.9" fill="#E0F2FE" />
+                          <path d="M38.2 31.5h-4.1V30c0-1.2-.2-2.3-.6-3.3 2.7.2 4.7 2.2 4.7 4.8z" fill="#E0F2FE" />
+                        </svg>
+                      </div>
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#FF6A00] leading-tight text-center">
+                        ফেসবুক গ্রুপ
+                      </span>
+                    </button>
 
                     {/* 5. টেলিগ্রাম (Coming Soon) */}
                     <button
