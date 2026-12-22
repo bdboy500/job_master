@@ -5003,7 +5003,7 @@ export default function Home() {
                   }}
                   className="w-full bg-gradient-to-r from-[#FF6A00] via-[#FF5A00] to-[#E54800] rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 shadow-sm shadow-orange-500/20 cursor-pointer active:scale-[0.99] transition-all"
                 >
-                  <p className="text-white font-extrabold text-[12px] min-[380px]:text-[13px] sm:text-sm leading-snug text-left min-w-0">
+                  <p className="text-white font-normal text-[12px] min-[380px]:text-[13px] sm:text-sm leading-snug text-left min-w-0">
                     অ্যাপের সকল ফিচার উপভোগ করতে লগিন করুন
                   </p>
                   <button
@@ -5337,7 +5337,7 @@ export default function Home() {
                                 setPreviousScreen("home");
                                 setCurrentScreen("daily-quick-test");
                               }}
-                              className="px-2.5 sm:px-4 py-1.5 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl sm:rounded-2xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black shadow-sm shadow-orange-500/20 self-center mx-auto"
+                              className="px-2.5 sm:px-4 py-1.5 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl sm:rounded-2xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1 text-[11px] sm:text-xs font-normal shadow-sm shadow-orange-500/20 self-center mx-auto"
                             >
                               <span>পরীক্ষা দিন</span>
                               <ChevronRight className="w-3.5 h-3.5 stroke-[2.6px]" />
@@ -5380,7 +5380,7 @@ export default function Home() {
                                 e.stopPropagation();
                                 openHomeQuestionBank();
                               }}
-                              className="px-3 sm:px-4 py-2 sm:py-2.5 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl sm:rounded-2xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1 text-[12px] min-[380px]:text-[13px] sm:text-sm font-black shadow-sm shadow-orange-500/20 max-w-full"
+                              className="px-3 sm:px-4 py-2 sm:py-2.5 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl sm:rounded-2xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1 text-[12px] min-[380px]:text-[13px] sm:text-sm font-normal shadow-sm shadow-orange-500/20 max-w-full"
                             >
                               <span className="truncate">প্রশ্ন ব্যাংক</span>
                               <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.6px] shrink-0" />
@@ -5473,10 +5473,10 @@ export default function Home() {
                       <Sparkles className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white stroke-[2.2]" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-sm sm:text-base font-black tracking-tight leading-tight text-white truncate">
+                      <h3 className="text-sm sm:text-base font-normal tracking-tight leading-tight text-white truncate">
                         স্মার্ট কাস্টম এক্সাম
                       </h3>
-                      <p className="text-[11px] sm:text-xs font-bold text-orange-50/95 leading-snug truncate mt-0.5">
+                      <p className="text-[11px] sm:text-xs font-normal text-orange-50/95 leading-snug truncate mt-0.5">
                         বিষয় ও প্রশ্ন বেছে পরীক্ষা দিন
                       </p>
                     </div>
@@ -5488,7 +5488,7 @@ export default function Home() {
                       e.stopPropagation();
                       handleOpenSmartCustomExam();
                     }}
-                    className="shrink-0 bg-white hover:bg-orange-50 text-[#FF4E00] font-black text-[11px] sm:text-xs px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1 border border-white/80"
+                    className="shrink-0 bg-white hover:bg-orange-50 text-[#FF4E00] font-normal text-[11px] sm:text-xs px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1 border border-white/80"
                   >
                     <span>শুরু করুন</span>
                     <ChevronRight className="w-3.5 h-3.5 stroke-[2.8]" />
