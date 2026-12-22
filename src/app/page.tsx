@@ -541,6 +541,9 @@ export default function Home() {
   // Drawer & Overlay States
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  const [authHydrated, setAuthHydrated] = useState<boolean>(false);
+  const [showWelcomeLoginPopup, setShowWelcomeLoginPopup] = useState<boolean>(false);
+  const welcomePopupCheckedRef = useRef<boolean>(false);
   const [selectedLanguage, setSelectedLanguage] = useState<"BN" | "EN">("BN");
   const [activeDrawerModal, setActiveDrawerModal] = useState<"none" | "package" | "bookstore" | "language" | "settings" | "ourapps" | "contact">("none");
   const [showInstallAppButton, setShowInstallAppButton] = useState<boolean>(false);
@@ -956,6 +959,99 @@ export default function Home() {
   const [showExamNoticeAlert, setShowExamNoticeAlert] = useState<boolean>(true);
   const [examQuestionsDrawerOpen, setExamQuestionsDrawerOpen] = useState<boolean>(false);
   const [showExamSubmitConfirmModal, setShowExamSubmitConfirmModal] = useState<boolean>(false);
+
+  // Show Welcome Login Popup once per app session for unregistered users
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (authHydrated) return;
+    const fallbackTimer = setTimeout(() => {
+      setAuthHydrated(true);
+    }, 650);
+    return () => clearTimeout(fallbackTimer);
+  }, [authHydrated]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!authHydrated || welcomePopupCheckedRef.current) return;
+    try {
+      if (sessionStorage.getItem("jobmaster_welcome_login_popup_dismissed") === "true") {
+        welcomePopupCheckedRef.current = true;
+        return;
+      }
+    } catch {}
+
+    // Never show if already logged in or cached valid user exists
+    if (isLoggedIn || currentUser) {
+      welcomePopupCheckedRef.current = true;
+      return;
+    }
+    try {
+      const cachedRaw = localStorage.getItem("job_master_current_user");
+      if (cachedRaw) {
+        const parsed = JSON.parse(cachedRaw);
+        if (parsed && parsed.status !== "Banned") {
+          welcomePopupCheckedRef.current = true;
+          return;
+        }
+      }
+    } catch {}
+
+    // Avoid interrupting auth/quiz deep links or OAuth callbacks
+    const search = window.location.search || "";
+    const hash = window.location.hash || "";
+    if (
+      currentScreen === "auth" ||
+      currentScreen === "quiz" ||
+      showAuthModal ||
+      takingExamModal !== null ||
+      search.includes("code=") ||
+      hash.includes("access_token=") ||
+      search.includes("view=live-quiz") ||
+      search.includes("view=quiz") ||
+      search.includes("view=live_quiz") ||
+      search.includes("view=exam") ||
+      search.includes("view=auth")
+    ) {
+      welcomePopupCheckedRef.current = true;
+      return;
+    }
+
+    const showTimer = setTimeout(() => {
+      welcomePopupCheckedRef.current = true;
+      try {
+        if (sessionStorage.getItem("jobmaster_welcome_login_popup_dismissed") === "true") {
+          return;
+        }
+      } catch {}
+      setShowWelcomeLoginPopup(true);
+    }, 250);
+
+    return () => clearTimeout(showTimer);
+  }, [authHydrated, isLoggedIn, currentUser, currentScreen, showAuthModal, takingExamModal]);
+
+  // Immediately close welcome popup if user logs in or opens auth screen
+  useEffect(() => {
+    if (showWelcomeLoginPopup && (isLoggedIn || currentUser || currentScreen === "auth")) {
+      setShowWelcomeLoginPopup(false);
+    }
+  }, [showWelcomeLoginPopup, isLoggedIn, currentUser, currentScreen]);
+
+  const handleDismissWelcomeLoginPopup = () => {
+    if (soundEnabled) quizAudio.playClick();
+    try {
+      sessionStorage.setItem("jobmaster_welcome_login_popup_dismissed", "true");
+    } catch {}
+    setShowWelcomeLoginPopup(false);
+  };
+
+  const handleConfirmWelcomeLoginPopup = () => {
+    if (soundEnabled) quizAudio.playClick();
+    try {
+      sessionStorage.setItem("jobmaster_welcome_login_popup_dismissed", "true");
+    } catch {}
+    setShowWelcomeLoginPopup(false);
+    openAuthScreen("signin");
+  };
 
   // Smart Custom Exam ("স্মার্ট কাস্টম এক্সাম") State
   const [customExamSubjects, setCustomExamSubjects] = useState<{ name: string; bnName: string; count: number }[]>([]);
@@ -1559,8 +1655,12 @@ export default function Home() {
 
         supabase.auth.getSession().then(({ data: { session } }) => {
           if (session?.user) {
-            syncUserFromSession(session);
+            syncUserFromSession(session).finally(() => setAuthHydrated(true));
+          } else {
+            setAuthHydrated(true);
           }
+        }).catch(() => {
+          setAuthHydrated(true);
         });
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -12590,14 +12690,99 @@ export default function Home() {
         {appSettings?.popupNotification?.enabled !== false && (
           <IntroOffer 
             config={appSettings?.popupNotification}
-            disabled={currentScreen === "quiz" || takingExamModal !== null || (typeof window !== "undefined" && (window.location.search.includes("quiz") || window.location.search.includes("live-quiz")))} 
+            disabled={showWelcomeLoginPopup || currentScreen === "quiz" || takingExamModal !== null || (typeof window !== "undefined" && (window.location.search.includes("quiz") || window.location.search.includes("live-quiz")))} 
             onAction={(targetScreen) => setCurrentScreen((targetScreen as any) || "all-live-exams")} 
           />
         )}
 
+        {/* Guest Welcome Login Popup (Shown once per app session for unregistered users) */}
+        {showWelcomeLoginPopup && !isLoggedIn && (
+          <div
+            className="fixed inset-0 z-[1500] bg-black/45 flex items-center justify-center px-5 py-6 animate-welcome-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="welcome-login-popup-title"
+          >
+            <div className="bg-white rounded-[8px] sm:rounded-[10px] w-full max-w-[360px] px-6 pt-8 pb-7 shadow-[0_12px_40px_rgba(0,0,0,0.22)] text-center animate-welcome-card">
+              {/* Animated Info Icon (SweetAlert style) */}
+              <div className="relative mx-auto mb-5 w-[84px] h-[84px] flex items-center justify-center">
+                <svg
+                  viewBox="0 0 84 84"
+                  className="w-[84px] h-[84px] overflow-visible"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="42"
+                    cy="42"
+                    r="36"
+                    stroke="#9DE0F6"
+                    strokeWidth="3.5"
+                    className="animate-welcome-info-pulse"
+                  />
+                  <circle
+                    cx="42"
+                    cy="42"
+                    r="36"
+                    stroke="#9DE0F6"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    className="animate-welcome-info-ring"
+                  />
+                  <circle
+                    cx="42"
+                    cy="25.5"
+                    r="2.6"
+                    fill="#3FC3EE"
+                    className="animate-welcome-info-dot"
+                  />
+                  <line
+                    x1="42"
+                    y1="34.5"
+                    x2="42"
+                    y2="57.5"
+                    stroke="#3FC3EE"
+                    strokeWidth="3.8"
+                    strokeLinecap="round"
+                    className="animate-welcome-info-stem"
+                  />
+                </svg>
+              </div>
+
+              <h2
+                id="welcome-login-popup-title"
+                className="text-[27px] sm:text-[30px] font-bold text-[#545454] leading-tight mb-3 tracking-tight"
+              >
+                স্বাগতম!
+              </h2>
+
+              <p className="text-[15.5px] sm:text-[16.5px] font-normal text-[#545454] leading-[1.6] mb-6 px-1">
+                অ্যাপের প্রিমিয়াম সব ফিচার উপভোগ করতে অনুগ্রহ করে আপনার ই-মেইল অথবা মোবাইল নম্বর দিয়ে লগইন করুন।
+              </p>
+
+              <div className="flex items-center justify-center gap-2.5 sm:gap-3">
+                <button
+                  type="button"
+                  onClick={handleDismissWelcomeLoginPopup}
+                  className="bg-[#6E7881] hover:bg-[#5E6770] text-white font-medium text-[14.5px] sm:text-[15px] px-5 py-2.5 rounded-[4px] transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs"
+                >
+                  বাতিল করুন
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmWelcomeLoginPopup}
+                  className="bg-[#7066E0] hover:bg-[#5F55D4] text-white font-medium text-[14.5px] sm:text-[15px] px-5 py-2.5 rounded-[4px] transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs"
+                >
+                  লগইন করুন
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Soft-Prompt Push Notification Modal */}
         <PushPermissionModal
-          isOpen={showSoftPrompt && currentScreen !== "quiz" && !showAuthModal}
+          isOpen={showSoftPrompt && currentScreen !== "quiz" && !showAuthModal && !showWelcomeLoginPopup}
           onAccept={handleAcceptSoftPrompt}
           onDismiss={handleDismissSoftPrompt}
         />

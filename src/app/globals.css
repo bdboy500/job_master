@@ -249,3 +249,131 @@ h1, h2, h3, h4, h5, h6 {
 .animate-login-ghost {
   animation: loginGhostRing 1.9s ease-in-out infinite;
 }
+
+@keyframes welcomePopupBackdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes welcomePopupCardIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(10px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.02) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes welcomeInfoRingDraw {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-55deg);
+    stroke-dashoffset: 226.2;
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.05) rotate(8deg);
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes welcomeInfoStemDraw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 26;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 1;
+  }
+  75% {
+    stroke-dashoffset: 0;
+    transform: translateY(-1.5px);
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transform: translateY(0);
+  }
+}
+
+@keyframes welcomeInfoDotPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1.5px) scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes welcomeInfoPulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.36);
+  }
+}
+
+.animate-welcome-backdrop {
+  animation: welcomePopupBackdropIn 0.22s ease-out forwards;
+}
+
+.animate-welcome-card {
+  animation: welcomePopupCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-welcome-info-ring {
+  transform-origin: center;
+  stroke-dasharray: 226.2;
+  stroke-dashoffset: 226.2;
+  animation: welcomeInfoRingDraw 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+.animate-welcome-info-stem {
+  transform-origin: center;
+  transform-box: fill-box;
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  opacity: 0;
+  animation: welcomeInfoStemDraw 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards;
+}
+
+.animate-welcome-info-dot {
+  transform-origin: center;
+  transform-box: fill-box;
+  opacity: 0;
+  animation: welcomeInfoDotPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) 0.48s forwards;
+}
+
+.animate-welcome-info-pulse {
+  transform-origin: center;
+  opacity: 0;
+  animation: welcomeInfoPulse 0.9s ease-out 0.68s 1 forwards;
+}
+
