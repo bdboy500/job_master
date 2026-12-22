@@ -651,6 +651,8 @@ export default function Home() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<"signin" | "signup">("signin");
+  const [authViewRefreshKey, setAuthViewRefreshKey] = useState<number>(0);
+  const [isRefreshingAuthView, setIsRefreshingAuthView] = useState<boolean>(false);
   const [authModalCustomTitle, setAuthModalCustomTitle] = useState<string>("");
   const [authModalCustomSubtitle, setAuthModalCustomSubtitle] = useState<string>("");
   const [pendingExamAction, setPendingExamAction] = useState<(() => void) | null>(null);
@@ -4775,6 +4777,25 @@ export default function Home() {
 
           {/* Right side: Share, Search, Notification, and Settings icons */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0 lg:ml-6 xl:ml-10">
+            {/* Sign In Page Only: Refresh Sign In View Button */}
+            {currentScreen === "auth" && authModalMode === "signin" && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) quizAudio.playClick();
+                  setIsRefreshingAuthView(true);
+                  setAuthViewRefreshKey((k) => k + 1);
+                  mainScrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+                  setTimeout(() => setIsRefreshingAuthView(false), 600);
+                }}
+                className="p-1.5 sm:p-2 rounded-xl border border-slate-200/80 bg-white hover:bg-orange-50 text-slate-700 hover:text-[#FF6A00] active:scale-95 transition-all cursor-pointer flex items-center justify-center shadow-2xs"
+                title="সাইন ইন পেজ রিফ্রেশ করুন"
+                aria-label="Refresh Sign In Page"
+              >
+                <RefreshCw className={`w-4 h-4 stroke-[2.3px] ${isRefreshingAuthView ? "animate-spin text-[#FF6A00]" : ""}`} />
+              </button>
+            )}
+
             {/* Quick Share Link Button */}
             <button 
               onClick={() => {
@@ -9727,6 +9748,7 @@ export default function Home() {
           {/* ========================================================= */}
           {currentScreen === "auth" && (
             <AuthView
+              key={authViewRefreshKey}
               onBack={handleCloseAuthScreen}
               onAuthSuccess={handleAuthSuccess}
               initialMode={authModalMode}
