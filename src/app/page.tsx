@@ -4483,7 +4483,7 @@ export default function Home() {
               <div className="bg-[#FF6A00] p-1.5 sm:p-2 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
                 <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <div className="flex flex-col min-w-0 flex-1">
+              <div className="flex flex-col justify-center min-w-0 flex-1">
                 <span className="font-black text-[#1E293B] text-base sm:text-lg md:text-xl tracking-tight leading-snug truncate">
                   {currentScreen === "course-detail" && selectedCourseDetail ? (
                     <>
@@ -4571,45 +4571,6 @@ export default function Home() {
                       Job <span className="text-[#FF6A00]">Master</span>
                     </>
                   )}
-                </span>
-                <span className="text-[10px] sm:text-xs font-bold tracking-[0.05em] text-[#94A3B8] uppercase mt-0.5 truncate">
-                  {currentScreen === "course-detail" && selectedCourseDetail 
-                    ? `${selectedCourseDetail.name} Course Details` 
-                    : currentScreen === "prep-all-subjects" 
-                    ? (isProSectionActive ? "সকল প্রো ফিচার (ALL PRO FEATURES)" : "সকল বিষয় (ALL SUBJECTS)") 
-                    : currentScreen === "prep-sub" 
-                    ? (isQuestionBankActive || (!isProSectionActive && isQuestionBankTarget(selectedPrepSubject))
-                        ? "SUBJECT-WISE QUESTION BANK"
-                        : `SELECT ${selectedPrepSubject} SUBJECT`) 
-                    : currentScreen === "prep-sub-detail" && selectedPrepSubSubject 
-                    ? `${selectedPrepSubSubject.name} • ${selectedPrepSubSubject.sub}` 
-                    : currentScreen === "quiz" 
-                    ? (activeQuizSubtitle || "Live Exam") 
-                    : currentScreen === "all-live-exams"
-                    ? "সকল লাইভ পরীক্ষা (ALL LIVE EXAMS)"
-                    : currentScreen === "packages"
-                    ? "PRICING & MEMBERSHIP"
-                    : currentScreen === "profile"
-                    ? "STUDENT ACCOUNT & STATS"
-                    : currentScreen === "rankings"
-                    ? "TOP PERFORMERS & RANKINGS"
-                    : currentScreen === "notice"
-                    ? "NOTICES & ANNOUNCEMENTS"
-                    : currentScreen === "job-circulars"
-                    ? (jobCircularCategories.find((c) => c.id === selectedCircularCategoryId)?.name || "সকল চাকরির বিজ্ঞপ্তি")
-                    : currentScreen === "cv-maker"
-                    ? "PROFESSIONAL RESUME BUILDER"
-                    : currentScreen === "privacy-policy"
-                    ? "গোপনীয়তা নীতি ও ডেটা সুরক্ষা"
-                    : currentScreen === "contact"
-                    ? "যোগাযোগ ও কাস্টমার কেয়ার"
-                    : currentScreen === "auth"
-                    ? (authModalMode === "signup" ? "CREATE NEW ACCOUNT" : "ACCOUNT LOGIN")
-                    : currentScreen === "daily-quick-test"
-                    ? "WEEKLY MODEL TEST"
-                    : currentScreen === "smart-custom-exam"
-                    ? "বিষয় ও প্রশ্ন বেছে পরীক্ষা দিন"
-                    : "চাকরি আপনার হাতে"}
                 </span>
               </div>
             </button>

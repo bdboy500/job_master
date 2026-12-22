@@ -9022,7 +9022,7 @@ export default function AdminPage() {
                                   </span>
                                 </div>
                                 <span className="text-[10px] text-slate-500 font-semibold truncate mt-0.5">
-                                  ✉ {sug.email} {sug.phone_number ? `• 📱 ${sug.phone_number}` : ""}
+                                  ✉ {sug.email} {sug.phone_number ? `• 📱 ${sug.phone_number}` : ""} {sug.created_at ? `• 📅 ${sug.created_at}` : ""}
                                 </span>
                               </div>
                               <span className={`text-[9px] font-black px-2 py-0.5 rounded-full border shrink-0 ${
@@ -9047,6 +9047,7 @@ export default function AdminPage() {
                         <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center w-36 whitespace-nowrap">স্টুডেন্ট ID</th>
                         <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider">ইউজারের নাম ও ইমেইল</th>
                         <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider w-32">মোবাইল নম্বর</th>
+                        <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider w-32 text-center whitespace-nowrap">নিবন্ধনের তারিখ</th>
                         <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider w-28 text-center">ভূমিকা</th>
                         <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider w-28 text-center">স্ট্যাটাস</th>
                         <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center w-44">অ্যাকশন</th>
@@ -9069,7 +9070,7 @@ export default function AdminPage() {
                         if (list.length === 0) {
                           return (
                             <tr>
-                              <td colSpan={6} className="p-8 text-center text-xs font-bold text-slate-400">
+                              <td colSpan={7} className="p-8 text-center text-xs font-bold text-slate-400">
                                 🔍 কোনো ইউজার পাওয়া যায়নি। অন্য কিছু লিখে খুঁজুন।
                               </td>
                             </tr>
@@ -9107,6 +9108,21 @@ export default function AdminPage() {
                             </td>
                             <td className="p-3.5 text-xs font-semibold text-slate-700">
                               {user.phone_number || "—"}
+                            </td>
+                            <td className="p-3.5 text-center whitespace-nowrap">
+                              <span className="text-[11px] font-bold text-slate-600 bg-slate-50 border border-slate-200/70 px-2.5 py-1 rounded-lg inline-block">
+                                {(() => {
+                                  const raw = user.created_at;
+                                  if (!raw) return "—";
+                                  if (/\d{4}-\d{2}-\d{2}/.test(raw)) {
+                                    const d = new Date(raw);
+                                    if (!Number.isNaN(d.getTime())) {
+                                      return d.toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka" });
+                                    }
+                                  }
+                                  return raw;
+                                })()}
+                              </span>
                             </td>
                             <td className="p-3.5 text-center">
                               <span className="text-[10px] font-extrabold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full border border-slate-200/60 inline-block">
