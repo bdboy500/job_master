@@ -3071,6 +3071,101 @@ export default function Home() {
   const questionsCacheRef = useRef<Record<string, Question[]>>({});
   const questionsInFlightRef = useRef<Record<string, Promise<Question[]>>>({});
 
+  // Lightweight Live Quiz prefetch buffer (for instant start & Play Again with zero extra egress on idle Home visits)
+  const liveQuizPrefetchRef = useRef<{ questions: Question[]; cycleReset: boolean; fetchedAt: number } | null>(null);
+  const liveQuizPrefetchInFlightRef = useRef<Promise<{ questions: Question[]; cycleReset: boolean } | null> | null>(null);
+
+  const readSeenLiveQuizIds = useCallback((): string[] => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = localStorage.getItem("jobmaster_seen_live_quiz_ids");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.map(String);
+      }
+    } catch (e) {}
+    return [];
+  }, []);
+
+  const fetchLiveQuizBatchRaw = useCallback(async (extraExcludeIds: string[] = []): Promise<{ questions: Question[]; cycleReset: boolean } | null> => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) return null;
+    try {
+      const seenIds = readSeenLiveQuizIds();
+      const mergedExclude = extraExcludeIds.length > 0
+        ? Array.from(new Set([...seenIds, ...extraExcludeIds])).slice(-300)
+        : seenIds;
+      const excludeParam = mergedExclude.length > 0
+        ? `&excludeIds=${encodeURIComponent(mergedExclude.join(","))}`
+        : "";
+      const res = await fetch(`/api/quiz/random?mode=live_quiz${excludeParam}`, { cache: "no-store" });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (Array.isArray(data.questions) && data.questions.length > 0) {
+        return { questions: data.questions, cycleReset: Boolean(data.cycleReset) };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }, [readSeenLiveQuizIds]);
+
+  const prefetchLiveQuizBatch = useCallback((extraExcludeIds: string[] = []) => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) return;
+    const cached = liveQuizPrefetchRef.current;
+    if (cached && Date.now() - cached.fetchedAt < 2 * 60 * 1000 && cached.questions.length > 0) return;
+    if (liveQuizPrefetchInFlightRef.current) return;
+
+    const p = fetchLiveQuizBatchRaw(extraExcludeIds)
+      .then((batch) => {
+        if (batch && batch.questions.length > 0) {
+          liveQuizPrefetchRef.current = { ...batch, fetchedAt: Date.now() };
+        }
+        return batch;
+      })
+      .finally(() => {
+        liveQuizPrefetchInFlightRef.current = null;
+      });
+    liveQuizPrefetchInFlightRef.current = p;
+  }, [fetchLiveQuizBatchRaw]);
+
+  const consumeOrFetchLiveQuiz = useCallback(async (): Promise<Question[]> => {
+    let batch: { questions: Question[]; cycleReset: boolean } | null = null;
+    const cached = liveQuizPrefetchRef.current;
+    if (cached && Date.now() - cached.fetchedAt < 2 * 60 * 1000 && cached.questions.length > 0) {
+      batch = { questions: cached.questions, cycleReset: cached.cycleReset };
+      liveQuizPrefetchRef.current = null;
+    } else if (liveQuizPrefetchInFlightRef.current) {
+      batch = await liveQuizPrefetchInFlightRef.current;
+      liveQuizPrefetchRef.current = null;
+    }
+
+    if (!batch || batch.questions.length === 0) {
+      batch = await fetchLiveQuizBatchRaw();
+    }
+    if (!batch || batch.questions.length === 0) {
+      throw new Error("Empty response");
+    }
+
+    const selected = batch.questions.map((q) => shuffleQuestionOptions(q));
+    const newIds = selected.map((q) => String(q.id));
+    if (typeof window !== "undefined") {
+      try {
+        const seenIds = readSeenLiveQuizIds();
+        const combined = batch.cycleReset
+          ? newIds
+          : Array.from(new Set([...seenIds, ...newIds])).slice(-300);
+        localStorage.setItem("jobmaster_seen_live_quiz_ids", JSON.stringify(combined));
+      } catch (e) {}
+    }
+
+    // Silently prefetch the next round in background so "Play Again" is instant (0ms)
+    setTimeout(() => {
+      prefetchLiveQuizBatch(newIds);
+    }, 300);
+
+    return selected;
+  }, [fetchLiveQuizBatchRaw, prefetchLiveQuizBatch, readSeenLiveQuizIds]);
+
   // On-demand questions fetcher with local caching and explicit column selection
   const fetchQuestionsOnDemand = useCallback(async (subjectKey: string = "all"): Promise<Question[]> => {
     if (isQuestionBankSubject(subjectKey)) {
@@ -3343,37 +3438,7 @@ export default function Home() {
 
         if (title === "Live Quiz Game") {
           try {
-            let seenIds: string[] = [];
-            if (typeof window !== "undefined") {
-              try {
-                const raw = localStorage.getItem("jobmaster_seen_live_quiz_ids");
-                if (raw) seenIds = JSON.parse(raw);
-              } catch (e) {}
-            }
-
-            const excludeParam = Array.isArray(seenIds) && seenIds.length > 0 
-              ? `&excludeIds=${encodeURIComponent(seenIds.join(","))}` 
-              : "";
-
-            const res = await fetch(`/api/quiz/random?mode=live_quiz${excludeParam}`, { cache: "no-store" });
-            if (!res.ok) throw new Error("Fetch failed");
-            const data = await res.json();
-            if (Array.isArray(data.questions) && data.questions.length > 0) {
-              selectedQuestions = data.questions.map(q => shuffleQuestionOptions(q));
-
-              // Store seen IDs so future games get completely new questions
-              if (typeof window !== "undefined") {
-                try {
-                  const newIds = selectedQuestions.map(q => String(q.id));
-                  const combined = data.cycleReset 
-                    ? newIds 
-                    : Array.from(new Set([...seenIds, ...newIds])).slice(-300);
-                  localStorage.setItem("jobmaster_seen_live_quiz_ids", JSON.stringify(combined));
-                } catch (e) {}
-              }
-            } else {
-              throw new Error("Empty response");
-            }
+            selectedQuestions = await consumeOrFetchLiveQuiz();
           } catch (err) {
             triggerOfflineWarning();
             quizDataReadyRef.current = false;
@@ -4324,14 +4389,8 @@ export default function Home() {
       }
 
       try {
-        const res = await fetch("/api/quiz/random?mode=live_quiz", { cache: "no-store" });
-        if (!res.ok) throw new Error("Fetch failed");
-        const data = await res.json();
-        if (Array.isArray(data.questions) && data.questions.length > 0) {
-          setQuestions(data.questions.map(q => shuffleQuestionOptions(q)));
-        } else {
-          throw new Error("Empty response");
-        }
+        const nextQuestions = await consumeOrFetchLiveQuiz();
+        setQuestions(nextQuestions);
       } catch (err) {
         triggerOfflineWarning();
         setWaitingForQuizAd(false);
@@ -5342,6 +5401,8 @@ export default function Home() {
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch my-1.5 sm:my-2">
                 {/* LEFT CARD: Live Quiz Game */}
                 <div
+                  onMouseEnter={() => prefetchLiveQuizBatch()}
+                  onTouchStart={() => prefetchLiveQuizBatch()}
                   onClick={() => startQuizFlow("Live Quiz Game", "লাইভ কুইজ")}
                   className="bg-[#FF6A00] rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-white relative overflow-hidden shadow-md shadow-orange-500/15 border border-orange-500/20 flex items-center justify-between gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.98] transition-all"
                 >

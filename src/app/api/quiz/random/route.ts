@@ -150,97 +150,182 @@ export async function GET(req: NextRequest) {
     let candidatePool: Question[] = [];
 
       if (isLiveQuiz) {
-      // 1. Check in-memory server cache for Live Quiz General Science questions (0 egress, sub-10ms response)
-      const cacheKey = "v3_live_quiz_general_science";
-      const cached = serverQuizCache.get(cacheKey);
+      const safeLimit = Math.min(50, Math.max(1, limit));
+      const liveSubjects = [...LIVE_QUIZ_ALLOWED_SUBJECTS];
+      const metaCacheKey = "v4_live_quiz_meta";
+      const META_TTL_MS = 30 * 60 * 1000; // 30 minutes
+      const g = globalThis as any;
+      const metaCache: Map<string, { count: number; timestamp: number }> =
+        g.__jmLiveQuizMetaCache || (g.__jmLiveQuizMetaCache = new Map());
+      const metaInFlight: Map<string, Promise<number>> =
+        g.__jmLiveQuizMetaInFlight || (g.__jmLiveQuizMetaInFlight = new Map());
 
-      if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS && cached.questions.length > 0) {
-        candidatePool = [...cached.questions];
-      } else {
-        // Query Supabase for all General Science questions with pagination (avoids 1,000-row cap)
-        let fetchedLiveQuiz: Question[] = [];
+      const supabase = getSupabase();
+      let totalCount = 0;
+
+      if (supabase) {
         try {
-          const supabase = getSupabase();
-          if (supabase) {
-            const liveSubjects = [...LIVE_QUIZ_ALLOWED_SUBJECTS];
-            const PAGE_SIZE = 1000;
-            let useBaseCols = false;
-            let offset = 0;
-
-            while (true) {
-              const cols = useBaseCols ? QUESTIONS_SELECT_QUIZ_BASE : QUESTIONS_SELECT_QUIZ_FULL;
-              let { data, error } = await supabase
-                .from("questions")
-                .select(cols)
-                .in("subjectName", liveSubjects)
-                .order("id", { ascending: true })
-                .range(offset, offset + PAGE_SIZE - 1);
-
-              if (error && !useBaseCols && isMissingMediaColumnError(error)) {
-                useBaseCols = true;
-                const fallbackRes = await supabase
+          const cachedMeta = metaCache.get(metaCacheKey);
+          if (cachedMeta && Date.now() - cachedMeta.timestamp < META_TTL_MS) {
+            totalCount = cachedMeta.count;
+          } else {
+            let countPromise = metaInFlight.get(metaCacheKey);
+            if (!countPromise) {
+              countPromise = (async () => {
+                const { count, error } = await supabase
                   .from("questions")
-                  .select(QUESTIONS_SELECT_QUIZ_BASE)
-                  .in("subjectName", liveSubjects)
-                  .order("id", { ascending: true })
-                  .range(offset, offset + PAGE_SIZE - 1);
-                data = fallbackRes.data as any;
-                error = fallbackRes.error;
-              }
+                  .select("id", { count: "exact", head: true })
+                  .in("subjectName", liveSubjects);
+                const resolved = !error && typeof count === "number" ? count : 0;
+                if (!error) {
+                  metaCache.set(metaCacheKey, { count: resolved, timestamp: Date.now() });
+                }
+                return resolved;
+              })().finally(() => {
+                metaInFlight.delete(metaCacheKey);
+              });
+              metaInFlight.set(metaCacheKey, countPromise);
+            }
+            totalCount = await countPromise;
+          }
+        } catch (e) {
+          console.warn("Error fetching Live Quiz count from Supabase:", e);
+        }
+      }
 
-              if (error || !data || data.length === 0) break;
+      const fetchLiveWindow = async (start: number, size: number): Promise<Question[]> => {
+        if (!supabase || totalCount <= 0) return [];
+        const end = Math.min(totalCount - 1, start + size - 1);
+        if (end < start) return [];
 
-              const normalizedBatch = data
-                .map(normalizeRawQuestion)
-                .filter(q => !isQuestionBankSubject(q.subject));
-              fetchedLiveQuiz.push(...normalizedBatch);
+        const runQuery = (cols: string) =>
+          supabase
+            .from("questions")
+            .select(cols)
+            .in("subjectName", liveSubjects)
+            .order("id", { ascending: true })
+            .range(start, end);
 
-              if (data.length < PAGE_SIZE) break;
-              offset += PAGE_SIZE;
+        let useBaseCols = Boolean(g.__jmQuestionsUseBaseCols);
+        let { data, error } = await runQuery(useBaseCols ? QUESTIONS_SELECT_QUIZ_BASE : QUESTIONS_SELECT_QUIZ_FULL);
+        if (error && !useBaseCols && isMissingMediaColumnError(error)) {
+          g.__jmQuestionsUseBaseCols = true;
+          const fallbackRes = await runQuery(QUESTIONS_SELECT_QUIZ_BASE);
+          data = fallbackRes.data as any;
+          error = fallbackRes.error;
+        }
+        if (error || !data || data.length === 0) return [];
+        return data.map(normalizeRawQuestion).filter((q) => !isQuestionBankSubject(q.subject));
+      };
+
+      const uniqueLive: Question[] = [];
+      const seenKeys = new Set<string>();
+      const pushUniqueLive = (items: Question[]) => {
+        for (const q of items) {
+          if (isQuestionBankSubject(q.subject)) continue;
+          const key = `${q.id}:::${q.question.trim().toLowerCase()}`;
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            uniqueLive.push(q);
+          }
+        }
+      };
+
+      const getUnseenFromPool = (pool: Question[]) =>
+        pool.filter((q) => {
+          const idStr = String(q.id);
+          const text = q.question.trim().toLowerCase();
+          return !excludeIds.has(idStr) && !excludeIds.has(text);
+        });
+
+      const sampleParallelWindows = async (windowCount: number, windowSize: number) => {
+        const bucketSize = Math.floor(totalCount / windowCount);
+        const starts: number[] = [];
+        for (let i = 0; i < windowCount; i++) {
+          const bucketStart = i * bucketSize;
+          const bucketEnd = i === windowCount - 1 ? totalCount : (i + 1) * bucketSize;
+          const maxStart = Math.max(bucketStart, bucketEnd - windowSize);
+          starts.push(bucketStart + Math.floor(Math.random() * (maxStart - bucketStart + 1)));
+        }
+        const batches = await Promise.all(starts.map((s) => fetchLiveWindow(s, windowSize)));
+        batches.forEach(pushUniqueLive);
+      };
+
+      if (supabase && totalCount > 0) {
+        try {
+          if (totalCount <= Math.max(40, safeLimit * 3)) {
+            const allSmall = await fetchLiveWindow(0, totalCount);
+            pushUniqueLive(allSmall);
+          } else {
+            // Fast parallel scattered sampling (~32 rows total instead of full-table scan)
+            const windowCount = 4;
+            const windowSize = Math.max(8, Math.ceil((safeLimit * 2.4) / windowCount));
+            await sampleParallelWindows(windowCount, windowSize);
+
+            // If heavy repeat exclusions leave fewer unseen questions than needed, do 1 quick parallel top-up
+            if (getUnseenFromPool(uniqueLive).length < safeLimit && uniqueLive.length < totalCount) {
+              await sampleParallelWindows(4, Math.max(10, Math.ceil((safeLimit * 3) / 4)));
             }
           }
         } catch (e) {
-          console.warn("Error querying General Science questions from Supabase:", e);
+          console.warn("Error sampling Live Quiz questions from Supabase:", e);
         }
+      }
 
-        const fallbackLiveQuizQuestions = QUIZ_QUESTIONS.filter(q => {
+      if (uniqueLive.length === 0) {
+        const fallbackLiveQuizQuestions = QUIZ_QUESTIONS.filter((q) => {
           const subj = q.subject || q.subjectName || "";
           if (isQuestionBankSubject(subj)) return false;
           return isSubjectMatch(subj, "General Science");
         }).map(normalizeRawQuestion);
-
-        // Merge Supabase questions with fallback General Science questions to guarantee a deep pool
-        const seenIds = new Set<string | number>();
-        const seenTexts = new Set<string>();
-        const merged: Question[] = [];
-
-        for (const q of fetchedLiveQuiz) {
-          if (isQuestionBankSubject(q.subject)) continue;
-          const textKey = q.question.trim().toLowerCase();
-          if (!seenIds.has(q.id) && !seenTexts.has(textKey)) {
-            seenIds.add(q.id);
-            seenTexts.add(textKey);
-            merged.push(q);
-          }
-        }
-
-        for (const q of fallbackLiveQuizQuestions) {
-          if (isQuestionBankSubject(q.subject)) continue;
-          const textKey = q.question.trim().toLowerCase();
-          if (!seenIds.has(q.id) && !seenTexts.has(textKey)) {
-            seenIds.add(q.id);
-            seenTexts.add(textKey);
-            merged.push(q);
-          }
-        }
-
-        if (merged.length > 0) {
-          serverQuizCache.set(cacheKey, { questions: merged, timestamp: Date.now() });
-          candidatePool = [...merged];
-        } else {
-          candidatePool = fallbackLiveQuizQuestions;
-        }
+        pushUniqueLive(fallbackLiveQuizQuestions);
       }
+
+      const unseenLive = getUnseenFromPool(uniqueLive);
+      const seenLive = uniqueLive.filter((q) => {
+        const idStr = String(q.id);
+        const text = q.question.trim().toLowerCase();
+        return excludeIds.has(idStr) || excludeIds.has(text);
+      });
+
+      const shuffledUnseen = fisherYatesShuffle(unseenLive);
+      const shuffledSeen = fisherYatesShuffle(seenLive);
+
+      let selectedLive: Question[] = [];
+      let cycleReset = false;
+
+      if (shuffledUnseen.length >= safeLimit) {
+        selectedLive = shuffledUnseen.slice(0, safeLimit);
+      } else {
+        selectedLive = [
+          ...shuffledUnseen,
+          ...shuffledSeen.slice(0, Math.max(0, safeLimit - shuffledUnseen.length)),
+        ];
+        cycleReset = true;
+      }
+
+      if (selectedLive.length < safeLimit && uniqueLive.length > 0) {
+        const pickedIds = new Set(selectedLive.map((q) => q.id));
+        const extra = fisherYatesShuffle(uniqueLive.filter((q) => !pickedIds.has(q.id)));
+        selectedLive = [...selectedLive, ...extra.slice(0, safeLimit - selectedLive.length)];
+      }
+
+      const finalLiveQuestions = selectedLive.map(shuffleQuestionOptions);
+      const effectiveTotal = Math.max(totalCount, uniqueLive.length);
+
+      return NextResponse.json(
+        {
+          questions: finalLiveQuestions,
+          totalPoolCount: effectiveTotal,
+          unseenCountRemaining: Math.max(0, effectiveTotal - excludeIds.size - finalLiveQuestions.length),
+          cycleReset,
+        },
+        {
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        }
+      );
     } else if (mode === "custom_exam") {
       const subject = (searchParams.get("subject") || "").trim();
       const safeLimit = Math.min(100, Math.max(1, limit));
