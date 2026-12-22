@@ -47,6 +47,7 @@ export default function AuthView({
   onModeChange,
 }: AuthViewProps) {
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
+  const [showEmailSignInForm, setShowEmailSignInForm] = useState<boolean>(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -84,6 +85,9 @@ export default function AuthView({
 
   useEffect(() => {
     setMode(initialMode);
+    setShowEmailSignInForm(false);
+    setIsResetPasswordView(false);
+    setResetStep("request");
     setErrorMsg("");
     setSuccessMsg("");
     setIsSubmitting(false);
@@ -501,11 +505,15 @@ export default function AuthView({
         return;
       }
 
-      setSuccessMsg("Account created successfully!");
-      setTimeout(() => {
-        onAuthSuccess(regResult.user!);
-        setIsSubmitting(false);
-      }, 600);
+      // Persist & auto-login immediately upon successful signup
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("job_master_current_user", JSON.stringify(regResult.user));
+        } catch {}
+      }
+      setSuccessMsg("অ্যাকাউন্ট তৈরি হয়েছে! অটো লগইন হচ্ছে...");
+      onAuthSuccess(regResult.user);
+      setIsSubmitting(false);
     } catch (err: any) {
       setErrorMsg(err?.message || "Account creation error occurred. Please try again.");
       setIsSubmitting(false);
@@ -632,6 +640,9 @@ export default function AuthView({
 
   const handleModeSwitch = (newMode: "signin" | "signup") => {
     setMode(newMode);
+    if (newMode === "signin") {
+      setShowEmailSignInForm(false);
+    }
     setIsResetPasswordView(false);
     setResetStep("request");
     setResetOtpCode("");
@@ -646,33 +657,73 @@ export default function AuthView({
     onModeChange?.(newMode);
   };
 
-  return (
-    <div className="w-full max-w-md mx-auto px-1.5 sm:px-2.5 pt-3 sm:pt-4 pb-10 selection:bg-orange-500 selection:text-white animate-fade-in text-left">
-      {/* Clean Segmented Tab Switch (Sign In / Sign Up) - Directly below Top App Bar */}
-      <div className="flex bg-slate-200/80 p-1.5 rounded-2xl mb-5">
-        <button
-          type="button"
-          onClick={() => handleModeSwitch("signin")}
-          className={`flex-1 py-2.5 text-xs sm:text-sm font-black rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-            mode === "signin"
-              ? "bg-white text-[#FF6A00] shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          Sign In
-        </button>
+  const renderGoogleButton = (className?: string) => (
+    <button
+      type="button"
+      onClick={handleGoogleSignIn}
+      disabled={isLoading}
+      className={
+        className ||
+        "w-full py-3.5 px-4 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm sm:text-[15px] rounded-2xl border border-slate-200 shadow-xs hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-3 disabled:opacity-60"
+      }
+    >
+      {isGoogleLoading ? (
+        <>
+          <div className="w-4.5 h-4.5 border-2 border-[#FF6A00] border-t-transparent rounded-full animate-spin" />
+          <span className="text-[#FF6A00] font-bold">Connecting with Google...</span>
+        </>
+      ) : (
+        <>
+          <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+            <path
+              fill="#4285F4"
+              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+            />
+          </svg>
+          <span>Sign in With Google</span>
+        </>
+      )}
+    </button>
+  );
 
-        <button
-          type="button"
-          onClick={() => handleModeSwitch("signup")}
-          className={`flex-1 py-2.5 text-xs sm:text-sm font-black rounded-xl transition-all flex items-center justify-center cursor-pointer ${
-            mode === "signup"
-              ? "bg-white text-[#FF6A00] shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          Sign Up
-        </button>
+  return (
+    <div className="w-full max-w-md mx-auto px-2 sm:px-3 pt-4 sm:pt-6 pb-10 selection:bg-orange-500 selection:text-white animate-fade-in text-left">
+      {/* Top Site Logo & Tagline */}
+      <div className="flex flex-col items-center text-center mb-6 sm:mb-7">
+        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white shadow-md border border-slate-100 p-1 flex items-center justify-center overflow-hidden mb-3.5">
+          <img
+            src="/api/icons/icon-192.png"
+            alt="Job Master Logo"
+            className="w-full h-full object-contain rounded-full"
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (!target.dataset.fallback) {
+                target.dataset.fallback = "1";
+                target.src = "/icon.svg";
+              }
+            }}
+          />
+        </div>
+        <h2 className="text-[14.5px] sm:text-[15.5px] font-normal text-slate-600 leading-relaxed max-w-[340px] mx-auto px-2">
+          Job Master অ্যাপের ফুল এক্সেস পেতে এবং এক ক্লিকে সাইন ইন করতে Sign in With Google ক্লিক করুন
+        </h2>
+        {mode === "signup" && (
+          <p className="text-xs sm:text-[13px] font-semibold text-slate-500 mt-1">
+            নতুন অ্যাকাউন্ট তৈরি করুন — সাথে সাথেই অটো লগইন হবে
+          </p>
+        )}
       </div>
 
       {/* Alert messages */}
@@ -690,8 +741,56 @@ export default function AuthView({
         </div>
       )}
 
+      {/* Primary Sign In Choice Buttons (Always shown first on Sign In screen) */}
+      {mode === "signin" && (
+        <div className="space-y-3 mb-4">
+          {renderGoogleButton()}
+
+          {oauthPopupUrl && (
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-2xl text-center animate-fade-in">
+              <p className="text-xs text-amber-900 font-bold mb-2">
+                Popup window blocked. Click below to continue:
+              </p>
+              <a
+                href={oauthPopupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#FF6A00] hover:bg-[#e55f00] text-white text-xs font-black rounded-xl transition-all"
+                onClick={() => setIsGoogleLoading(true)}
+              >
+                Open Google Sign In Window
+              </a>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setErrorMsg("");
+              setSuccessMsg("");
+              setShowEmailSignInForm((prev) => {
+                const next = !prev;
+                if (!next) {
+                  setIsResetPasswordView(false);
+                }
+                return next;
+              });
+            }}
+            disabled={isGoogleLoading}
+            className={`w-full py-3.5 px-4 rounded-2xl border font-bold text-sm sm:text-[15px] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-3 shadow-xs disabled:opacity-60 ${
+              showEmailSignInForm
+                ? "bg-[#FF6A00] border-[#FF6A00] text-white shadow-orange-500/20"
+                : "bg-white hover:bg-orange-50/60 border-orange-200 text-slate-800"
+            }`}
+          >
+            <Mail className={`w-5 h-5 shrink-0 ${showEmailSignInForm ? "text-white" : "text-[#FF6A00]"}`} />
+            <span>Sign in With Email</span>
+          </button>
+        </div>
+      )}
+
       {/* FORGOT / RESET PASSWORD VIEW (SECURE OTP VERIFICATION) */}
-      {isResetPasswordView && mode === "signin" && (
+      {showEmailSignInForm && isResetPasswordView && mode === "signin" && (
         <div className="space-y-4 animate-fade-in">
           <div className="flex items-center justify-between pb-1">
             <div className="flex items-center gap-2">
@@ -890,9 +989,10 @@ export default function AuthView({
         </div>
       )}
 
-      {/* SIGN IN FORM */}
-      {!isResetPasswordView && mode === "signin" && (
-        <form onSubmit={handleSignIn} className="space-y-4">
+      {/* SIGN IN FORM (Collapsed until "Sign in With Email" is clicked) */}
+      {showEmailSignInForm && !isResetPasswordView && mode === "signin" && (
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs animate-fade-in">
+          <form onSubmit={handleSignIn} className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs font-black text-slate-700 uppercase tracking-wider block pl-1">
               Email or Phone
@@ -964,7 +1064,22 @@ export default function AuthView({
               <span>Sign In</span>
             )}
           </button>
-        </form>
+          </form>
+
+          {/* Don't have an account? Sign Up (Shown inside expanded email section) */}
+          <div className="mt-5 pt-4 border-t border-slate-200 text-center text-xs sm:text-sm font-semibold text-slate-600">
+            <p>
+              Don&apos;t have an account?{" "}
+              <button
+                type="button"
+                onClick={() => handleModeSwitch("signup")}
+                className="text-[#FF6A00] font-black hover:underline cursor-pointer ml-1"
+              >
+                Sign Up
+              </button>
+            </p>
+          </div>
+        </div>
       )}
 
       {/* SIGN UP FORM */}
@@ -1090,95 +1205,61 @@ export default function AuthView({
         </form>
       )}
 
-      {/* Divider */}
-      <div className="relative my-6">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-slate-200" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase font-extrabold">
-          <span className="bg-slate-50 px-3 text-slate-400">OR</span>
-        </div>
-      </div>
+      {/* Sign Up mode extras: Divider + Google button + Already have an account */}
+      {mode === "signup" && (
+        <>
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-200" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase font-extrabold">
+              <span className="bg-slate-50 px-3 text-slate-400">OR</span>
+            </div>
+          </div>
 
-      {/* Google Sign In Button */}
-      <button
-        type="button"
-        onClick={handleGoogleSignIn}
-        disabled={isLoading}
-        className="w-full py-3 px-4 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-sm rounded-2xl border border-slate-200 active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-3 disabled:opacity-60"
-      >
-        {isGoogleLoading ? (
-          <>
-            <div className="w-4 h-4 border-2 border-[#FF6A00] border-t-transparent rounded-full animate-spin" />
-            <span className="text-[#FF6A00] font-bold">Connecting with Google...</span>
-          </>
-        ) : (
-          <>
-            <svg className="w-4.5 h-4.5" viewBox="0 0 24 24">
-              <path
-                fill="#4285F4"
-                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-              />
-            </svg>
-            <span>Continue with Google</span>
-          </>
-        )}
-      </button>
+          {renderGoogleButton()}
 
-      {oauthPopupUrl && (
-        <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-2xl text-center animate-fade-in">
-          <p className="text-xs text-amber-900 font-bold mb-2">
-            Popup window blocked. Click below to continue:
-          </p>
-          <a
-            href={oauthPopupUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#FF6A00] hover:bg-[#e55f00] text-white text-xs font-black rounded-xl transition-all"
-            onClick={() => setIsGoogleLoading(true)}
-          >
-            Open Google Sign In Window
-          </a>
-        </div>
+          {oauthPopupUrl && (
+            <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-2xl text-center animate-fade-in">
+              <p className="text-xs text-amber-900 font-bold mb-2">
+                Popup window blocked. Click below to continue:
+              </p>
+              <a
+                href={oauthPopupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#FF6A00] hover:bg-[#e55f00] text-white text-xs font-black rounded-xl transition-all"
+                onClick={() => setIsGoogleLoading(true)}
+              >
+                Open Google Sign In Window
+              </a>
+            </div>
+          )}
+
+          <div className="mt-6 pt-5 border-t border-slate-200 text-center text-xs sm:text-sm font-semibold text-slate-600">
+            <p>
+              Already have an account?{" "}
+              <button
+                type="button"
+                onClick={() => handleModeSwitch("signin")}
+                className="text-[#FF6A00] font-black hover:underline cursor-pointer ml-1"
+              >
+                Sign In
+              </button>
+            </p>
+          </div>
+        </>
       )}
 
-      {/* Footer toggle switch */}
-      <div className="mt-6 pt-5 border-t border-slate-200 text-center text-xs sm:text-sm font-semibold text-slate-600">
-        {mode === "signin" ? (
-          <p>
-            Don&apos;t have an account?{" "}
-            <button
-              type="button"
-              onClick={() => handleModeSwitch("signup")}
-              className="text-[#FF6A00] font-black hover:underline cursor-pointer ml-1"
-            >
-              Sign Up
-            </button>
-          </p>
-        ) : (
-          <p>
-            Already have an account?{" "}
-            <button
-              type="button"
-              onClick={() => handleModeSwitch("signin")}
-              className="text-[#FF6A00] font-black hover:underline cursor-pointer ml-1"
-            >
-              Sign In
-            </button>
-          </p>
-        )}
+      {/* Helpline Footer */}
+      <div className="mt-7 pt-4 border-t border-slate-200/80 text-center">
+        <a
+          href="tel:01830235681"
+          className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-semibold text-slate-600 hover:text-[#FF6A00] transition-colors"
+        >
+          <Phone className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
+          <span>হেল্পলাইনঃ 01830-235681 (10Am-11PM)</span>
+        </a>
       </div>
     </div>
   );
