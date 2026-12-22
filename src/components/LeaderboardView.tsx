@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ArrowLeft, Crown, Trophy, Sparkles, RefreshCw, Award, CheckCircle2, ChevronDown, GraduationCap, Users, ListFilter } from "lucide-react";
+import { ArrowLeft, Crown, Trophy, Sparkles, RefreshCw, Award, CheckCircle2, ChevronDown, GraduationCap, Users } from "lucide-react";
 import { LeaderboardUser, fetchLeaderboard } from "@/src/lib/leaderboard";
 import { getSupabase } from "@/src/lib/supabase";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
@@ -25,13 +25,9 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
   const [userScore, setUserScore] = useState<number | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(10);
 
-  const [lastUpdatedTime, setLastUpdatedTime] = useState<string>("");
-
   const loadData = async (force = false) => {
     setIsLoading(true);
     try {
-      const nowBd = new Date().toLocaleTimeString("en-US", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", hour12: true });
-      setLastUpdatedTime(nowBd);
 
       // Always load comprehensive server store & DB aggregated leaderboard users
       const users = await fetchLeaderboard(force);
@@ -521,42 +517,10 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
                 </div>
               </div>
             </div>
-
-            {/* Footer Note */}
-            <p className="text-center text-[10px] sm:text-xs font-semibold text-slate-400 tracking-wide pt-1.5">
-              র‍্যাঙ্কিং প্রতি ৩০ মিনিটে স্বয়ংক্রিয়ভাবে আপডেট হয় {lastUpdatedTime ? `(সর্বশেষ: ${lastUpdatedTime})` : ""}
-            </p>
           </div>
         ) : null}
 
         <div className="bg-white rounded-3xl p-3.5 sm:p-5 shadow-xl border border-slate-100/80 space-y-3">
-          
-          {/* Display Limit Buttons Filter (10 / 20 / 30 / 40 / 50) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-            <div className="flex items-center gap-1.5 text-xs font-black text-slate-700">
-              <ListFilter className="w-3.5 h-3.5 text-[#FF6A00]" />
-              <span>সর্বোচ্চ তালিকা সংখ্যা:</span>
-            </div>
-            <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60">
-              {[10, 20, 30, 40, 50].map((num) => {
-                const isSelected = visibleCount === num;
-                return (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => setVisibleCount(num)}
-                    className={`px-3 py-1 text-xs font-extrabold rounded-xl transition-all cursor-pointer ${
-                      isSelected
-                        ? "bg-[#FF6A00] text-white shadow-sm shadow-orange-500/30 scale-105"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white/80"
-                    }`}
-                  >
-                    {num}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-100 text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
             <span>র‍্যাঙ্ক ও প্রতিযোগী</span>
@@ -641,7 +605,7 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
           )}
 
           {/* Load More Button (up to max 50 items) */}
-          {visibleCount < 50 && visibleCount < sortedUsers.length && (
+          {visibleCount < 50 && visibleCount < activeCompetitors.length && (
             <div className="pt-3 pb-1 text-center border-t border-slate-100 mt-2">
               <button
                 onClick={() => setVisibleCount((prev) => Math.min(50, prev + 10))}
@@ -651,7 +615,7 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
                 <ChevronDown className="w-4 h-4 text-[#FF6A00]" />
               </button>
               <p className="text-[10px] font-bold text-slate-400 mt-1.5">
-                সর্বোচ্চ ৫০ জন পর্যন্ত প্রদর্শন করা হবে ({Math.min(visibleCount, sortedUsers.length)}/50)
+                সর্বোচ্চ ৫০ জন পর্যন্ত প্রদর্শন করা হবে ({Math.min(visibleCount, activeCompetitors.length)}/50)
               </p>
             </div>
           )}

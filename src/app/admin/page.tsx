@@ -286,6 +286,46 @@ function formatDisplayDate(dateTimeStr: string): string {
   }
 }
 
+function formatAdminExamDateTime(raw?: string | null): string | null {
+  if (!raw || !String(raw).trim()) return null;
+  const trimmed = String(raw).trim();
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const localMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::\d{2})?$/);
+  if (localMatch) {
+    const year = Number(localMatch[1]);
+    const monthIdx = Number(localMatch[2]) - 1;
+    const day = Number(localMatch[3]);
+    let hour = Number(localMatch[4]);
+    const minute = localMatch[5];
+    const ampm = hour >= 12 ? "PM" : "AM";
+    hour = hour % 12 || 12;
+    const monthName = months[monthIdx] || localMatch[2];
+    return `${day} ${monthName} ${year}, ${hour}:${minute} ${ampm}`;
+  }
+  const d = new Date(trimmed);
+  if (isNaN(d.getTime())) return trimmed;
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Dhaka",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).formatToParts(d);
+    const day = parts.find((p) => p.type === "day")?.value || "";
+    const month = parts.find((p) => p.type === "month")?.value || "";
+    const year = parts.find((p) => p.type === "year")?.value || "";
+    const hour = parts.find((p) => p.type === "hour")?.value || "";
+    const minute = parts.find((p) => p.type === "minute")?.value || "";
+    const dayPeriod = parts.find((p) => p.type === "dayPeriod")?.value || "";
+    return `${day} ${month} ${year}, ${hour}:${minute} ${dayPeriod}`;
+  } catch {
+    return trimmed;
+  }
+}
+
 function getNowLocalDateTimeStr(): string {
   const now = new Date();
   const year = now.getFullYear();
@@ -7872,7 +7912,14 @@ export default function AdminPage() {
                     return true;
                   });
 
-                  const sortedAdminPapers = sortExamPapersForDisplay(filteredList);
+                  const sortedAdminPapers = [...filteredList].sort((a, b) => {
+                    const timeA = new Date(a.updatedAt || a.createdAt || 0).getTime();
+                    const timeB = new Date(b.updatedAt || b.createdAt || 0).getTime();
+                    if (timeB !== timeA) return timeB - timeA;
+                    const createdA = new Date(a.createdAt || 0).getTime();
+                    const createdB = new Date(b.createdAt || 0).getTime();
+                    return createdB - createdA;
+                  });
                   const visibleAdminPapers = sortedAdminPapers.slice(0, examPaperDisplayLimit);
 
                   return (
@@ -7968,7 +8015,27 @@ export default function AdminPage() {
                               <div className="text-[11px] font-bold text-slate-500 flex flex-wrap items-center gap-3 pt-0.5">
                                 <span>প্রশ্ন: {paper.questionCount} টি</span>
                                 <span>সময়: {Math.floor(paper.totalDurationSeconds / 60)} মিনিট</span>
-                                <span>তারিখ: {paper.examDate}</span>
+                                {(() => {
+                                  const startLabel = formatAdminExamDateTime(paper.startDateTime);
+                                  const endLabel = formatAdminExamDateTime(paper.endDateTime);
+                                  if (startLabel || endLabel) {
+                                    return (
+                                      <>
+                                        {startLabel && (
+                                          <span className="text-blue-700 bg-blue-50/80 border border-blue-100 px-2 py-0.5 rounded-md">
+                                            শুরু: {startLabel}
+                                          </span>
+                                        )}
+                                        {endLabel && (
+                                          <span className="text-rose-700 bg-rose-50/80 border border-rose-100 px-2 py-0.5 rounded-md">
+                                            শেষ: {endLabel}
+                                          </span>
+                                        )}
+                                      </>
+                                    );
+                                  }
+                                  return <span>তারিখ: {paper.examDate}</span>;
+                                })()}
                                 <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
                                   <Users className="w-3 h-3 text-emerald-600 shrink-0" />
                                   <span>রিয়েল পরীক্ষা দিয়েছে: {toBanglaDigits(examParticipantCounts[paper.id] || 0)} জন</span>

@@ -8444,7 +8444,7 @@ export default function Home() {
                           )}
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-orange-50/60 border border-orange-100 rounded-xl p-3 text-xs font-bold">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-orange-50/60 border border-orange-100 rounded-xl p-3 text-xs font-bold">
                           {(() => {
                             const detailDeadlineStatus = getCircularDeadlineStatus(activeDetailPost.deadline);
                             return (
@@ -8474,17 +8474,7 @@ export default function Home() {
                               </span>
                             </div>
                           )}
-                          <div className="text-slate-600 flex items-center gap-1.5">
-                            <Eye className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span>মোট ভিউঃ {getCircularPublicViewDisplay(activeDetailPost.publishedAt, activeDetailPost.views || 0, liveTick)}</span>
-                          </div>
                         </div>
-
-                        {activeDetailPost.description && (
-                          <p className="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed whitespace-pre-line bg-slate-50/70 rounded-xl p-3 border border-slate-100">
-                            {activeDetailPost.description}
-                          </p>
-                        )}
 
                         <div className="flex flex-wrap items-center gap-2.5 pt-1">
                           {downloadHref && (
@@ -8595,7 +8585,7 @@ export default function Home() {
                               ) : (
                                 <FileText className="w-4 h-4 text-[#FF6A00]" />
                               )}
-                              <span>সার্কুলার প্রিভিউ</span>
+                              <span>সার্কুলার এর ছবি</span>
                             </div>
                             {downloadHref && (
                               <a
@@ -8608,7 +8598,7 @@ export default function Home() {
                                 className="text-[11px] font-extrabold text-[#FF6A00] hover:underline flex items-center gap-1"
                               >
                                 <Download className="w-3 h-3" />
-                                <span>ডাউনলোড</span>
+                                <span>ডাউনলোড করুন</span>
                               </a>
                             )}
                           </div>
@@ -8631,6 +8621,14 @@ export default function Home() {
 
                           <p className="text-[11px] font-semibold text-slate-500 text-center">
                             ফাইল প্রিভিউ লোড হতে দেরি হলে উপরের &ldquo;১ ক্লিকে ডাউনলোড করুন&rdquo; বাটনে ক্লিক করুন।
+                          </p>
+                        </div>
+                      )}
+
+                      {activeDetailPost.description && (
+                        <div className="bg-white border border-orange-100 rounded-2xl p-4 sm:p-5 shadow-xs">
+                          <p className="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed whitespace-pre-line bg-slate-50/70 rounded-xl p-3 border border-slate-100">
+                            {activeDetailPost.description}
                           </p>
                         </div>
                       )}
