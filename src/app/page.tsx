@@ -3318,10 +3318,10 @@ export default function Home() {
 
   // Global Notification Toast Engine State
   const [shareToastMessage, setShareToastMessage] = useState<string | null>(null);
-  const [toastType, setToastType] = useState<"success" | "error" | "offline">("success");
+  const [toastType, setToastType] = useState<"success" | "error" | "offline" | "info">("success");
   const shareToastTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const showShareToast = (msg: string, type: "success" | "error" | "offline" = "success") => {
+  const showShareToast = (msg: string, type: "success" | "error" | "offline" | "info" = "success") => {
     if (shareToastTimerRef.current) clearTimeout(shareToastTimerRef.current);
     setToastType(type);
     setShareToastMessage(msg);
@@ -5004,7 +5004,7 @@ export default function Home() {
                   className="w-full bg-gradient-to-r from-[#FF6A00] via-[#FF5A00] to-[#E54800] rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 shadow-sm shadow-orange-500/20 cursor-pointer active:scale-[0.99] transition-all"
                 >
                   <p className="text-white font-normal text-[12px] min-[380px]:text-[13px] sm:text-sm leading-snug text-left min-w-0">
-                    অ্যাপের সকল ফিচার উপভোগ করতে লগিন করুন
+                    অ্যাপের সকল ফিচার উপভোগ করতে লগইন করুন
                   </p>
                   <button
                     type="button"
@@ -5015,7 +5015,7 @@ export default function Home() {
                     }}
                     className="animate-login-ghost animate-shimmer-dark bg-[#1A93FF] hover:bg-[#0D82EB] text-white font-normal text-xs sm:text-[13px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl shrink-0 transition-colors active:scale-95 cursor-pointer whitespace-nowrap"
                   >
-                    লগিন করুন
+                    লগইন করুন
                   </button>
                 </div>
               )}
@@ -5473,7 +5473,7 @@ export default function Home() {
                       <Sparkles className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white stroke-[2.2]" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-sm sm:text-base font-normal tracking-tight leading-tight text-white truncate">
+                      <h3 className="text-[17px] sm:text-[19px] font-normal tracking-tight leading-tight text-white truncate">
                         স্মার্ট কাস্টম এক্সাম
                       </h3>
                       <p className="text-[11px] sm:text-xs font-normal text-orange-50/95 leading-snug truncate mt-0.5">
@@ -5558,6 +5558,147 @@ export default function Home() {
                   </div>
                 </div>
               )}
+
+              {/* Community Section (কমিউনিটি) */}
+              <div className="space-y-2 pt-2 sm:pt-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                    <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
+                    <span>কমিউনিটি</span>
+                  </h3>
+                </div>
+
+                <div className="bg-white border border-slate-200/80 rounded-2xl px-1.5 py-3 sm:px-4 sm:py-4 shadow-2xs">
+                  <div className="grid grid-cols-5 gap-1 sm:gap-2 items-start">
+                    {/* 1. অ্যাপ রিভিউ (Google Play Store) */}
+                    <a
+                      href="https://play.google.com/store/apps/details?id=com.bd.jobmaster.app"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        if (soundEnabled) quizAudio.playClick();
+                      }}
+                      className="flex flex-col items-center justify-start gap-1.5 py-1 rounded-xl hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group"
+                    >
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+                          <path d="M24 6l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6L24 6z" fill="#F59E0B" />
+                          <path d="M13 11l1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4L13 11z" fill="#FBBF24" />
+                          <path d="M35 11l1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4L35 11z" fill="#FBBF24" />
+                          <path d="M14 27h5v14h-5a2 2 0 01-2-2V29a2 2 0 012-2z" fill="#60A5FA" />
+                          <path d="M19 28l5.3-7.6a2.3 2.3 0 014.1 1.4V27h5.2a3.4 3.4 0 013.3 4.2l-1.9 7.8a3.2 3.2 0 01-3.1 2.5H19V28z" fill="#FDE68A" stroke="#F59E0B" strokeWidth="1.2" strokeLinejoin="round" />
+                        </svg>
+                      </div>
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#FF6A00] leading-tight text-center">
+                        অ্যাপ রিভিউ
+                      </span>
+                    </a>
+
+                    {/* 2. ফেসবুক পেজ */}
+                    <a
+                      href="https://www.facebook.com/jobmasterApp/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        if (soundEnabled) quizAudio.playClick();
+                      }}
+                      className="flex flex-col items-center justify-start gap-1.5 py-1 rounded-xl hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group"
+                    >
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+                          <circle cx="24" cy="24" r="20" fill="#1877F2" />
+                          <path
+                            d="M27.3 43.7V27.6h5.4l.8-6.3h-6.2v-4c0-1.8.5-3.1 3.1-3.1h3.3V8.6c-.6-.1-2.5-.2-4.8-.2-4.8 0-8 2.9-8 8.3v4.6h-5.4v6.3h5.4v16.1a20.1 20.1 0 006.4 0z"
+                            fill="#FFFFFF"
+                          />
+                        </svg>
+                      </div>
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#FF6A00] leading-tight text-center">
+                        ফেসবুক পেজ
+                      </span>
+                    </a>
+
+                    {/* 3. ফেসবুক গ্রুপ (Coming Soon) */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) quizAudio.playClick();
+                        showShareToast("ফেসবুক গ্রুপ — Coming Soon!", "info");
+                      }}
+                      className="flex flex-col items-center justify-start gap-1.5 py-1 rounded-xl hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group"
+                    >
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+                          <circle cx="24" cy="24" r="20" fill="#0EA5E9" />
+                          <circle cx="24" cy="18.5" r="4.2" fill="#FFFFFF" />
+                          <path d="M16.2 31.5c0-3.8 3.5-6.6 7.8-6.6s7.8 2.8 7.8 6.6v1.2H16.2v-1.2z" fill="#FFFFFF" />
+                          <circle cx="14.2" cy="21" r="2.9" fill="#E0F2FE" />
+                          <path d="M9.8 31.5c0-2.6 2-4.6 4.7-4.8-.4 1-.6 2.1-.6 3.3v1.5H9.8z" fill="#E0F2FE" />
+                          <circle cx="33.8" cy="21" r="2.9" fill="#E0F2FE" />
+                          <path d="M38.2 31.5h-4.1V30c0-1.2-.2-2.3-.6-3.3 2.7.2 4.7 2.2 4.7 4.8z" fill="#E0F2FE" />
+                        </svg>
+                      </div>
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#FF6A00] leading-tight text-center">
+                        ফেসবুক গ্রুপ
+                      </span>
+                    </button>
+
+                    {/* 4. মেসেঞ্জার */}
+                    <a
+                      href="https://m.me/jobmasterApp"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        if (soundEnabled) quizAudio.playClick();
+                      }}
+                      className="flex flex-col items-center justify-start gap-1.5 py-1 rounded-xl hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group"
+                    >
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+                          <defs>
+                            <linearGradient id="jmMessengerGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                              <stop offset="0%" stopColor="#0099FF" />
+                              <stop offset="55%" stopColor="#A033FF" />
+                              <stop offset="100%" stopColor="#FF5280" />
+                            </linearGradient>
+                          </defs>
+                          <circle cx="24" cy="24" r="20" fill="url(#jmMessengerGrad)" />
+                          <path
+                            d="M24 12.5c-6.8 0-12 4.9-12 11.4 0 3.4 1.4 6.4 3.8 8.5.2.2.3.4.3.7l.1 2.2c0 .7.7 1.1 1.3.9l2.4-1.1c.2-.1.4-.1.6-.1 1.1.3 2.3.5 3.5.5 6.8 0 12-4.9 12-11.6S30.8 12.5 24 12.5zm7.2 8.7l-3.5 5.6c-.6.9-1.8 1.1-2.6.5l-2.8-2.1c-.3-.2-.6-.2-.9 0l-3.8 2.9c-.5.4-1.2-.2-.8-.8l3.5-5.6c.6-.9 1.8-1.1 2.6-.5l2.8 2.1c.3.2.6.2.9 0l3.8-2.9c.5-.4 1.2.2.8.8z"
+                            fill="#FFFFFF"
+                          />
+                        </svg>
+                      </div>
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#FF6A00] leading-tight text-center">
+                        মেসেঞ্জার
+                      </span>
+                    </a>
+
+                    {/* 5. টেলিগ্রাম (Coming Soon) */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (soundEnabled) quizAudio.playClick();
+                        showShareToast("টেলিগ্রাম — Coming Soon!", "info");
+                      }}
+                      className="flex flex-col items-center justify-start gap-1.5 py-1 rounded-xl hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group"
+                    >
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+                          <circle cx="24" cy="24" r="20" fill="#229ED9" />
+                          <path
+                            d="M33.6 15.6l-3.7 17.5c-.3 1.2-1 1.5-2 .9l-5.6-4.1-2.7 2.6c-.3.3-.5.5-1.1.5l.4-5.7 10.4-9.4c.5-.4-.1-.6-.7-.2l-12.9 8.1-5.5-1.7c-1.2-.4-1.2-1.2.3-1.8l21.5-8.3c1-.4 1.9.2 1.6 1.6z"
+                            fill="#FFFFFF"
+                          />
+                        </svg>
+                      </div>
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#FF6A00] leading-tight text-center">
+                        টেলিগ্রাম
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
 
             </div>
             </>
@@ -12475,6 +12616,8 @@ export default function Home() {
               <WifiOff className="w-4.5 h-4.5 text-amber-400 shrink-0 animate-pulse" />
             ) : toastType === "error" ? (
               <AlertCircle className="w-4.5 h-4.5 text-rose-400 shrink-0" />
+            ) : toastType === "info" ? (
+              <Clock className="w-4.5 h-4.5 text-sky-400 shrink-0" />
             ) : (
               <Check className="w-4 h-4 text-emerald-400 shrink-0" />
             )}
