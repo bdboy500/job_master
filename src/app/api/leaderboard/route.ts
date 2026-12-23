@@ -13,6 +13,10 @@ import {
 } from "@/src/lib/leaderboard";
 
 const CLOUD_KV_URL = "https://kvdb.io/A84N9zB1K2m0P3L4x5Q6/jobmaster_leaderboard_v2";
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isValidUuid(value?: string | null): boolean {
+  return Boolean(value && UUID_REGEX.test(value.trim()));
+}
 
 // In-memory cache for server persistence & lightning-fast SWR caching (Strategy 4)
 let globalLeaderboardStore: LeaderboardUser[] = [...INITIAL_LEADERBOARD_USERS];
@@ -459,10 +463,16 @@ export async function PUT(req: NextRequest) {
         if (studentId) scorePayload.student_id = studentId;
         if (avatarUrl) scorePayload.avatar_url = avatarUrl;
 
-        await supabase
-          .from("quiz_scores")
-          .update(scorePayload)
-          .or(`user_id.eq.${userId}${studentId ? `,student_id.eq.${studentId}` : ""}${oldStudentId ? `,student_id.eq.${oldStudentId}` : ""}`);
+        const filters: string[] = [];
+        if (isValidUuid(userId)) filters.push(`user_id.eq.${userId}`);
+        if (studentId) filters.push(`student_id.eq.${studentId}`);
+        if (oldStudentId) filters.push(`student_id.eq.${oldStudentId}`);
+        if (filters.length > 0) {
+          await supabase
+            .from("quiz_scores")
+            .update(scorePayload)
+            .or(filters.join(","));
+        }
       }
     } catch (dbErr) {
       console.warn("DB quiz_scores sync warning:", dbErr);
@@ -541,7 +551,7 @@ export async function POST(req: NextRequest) {
     // Save & update in Supabase quiz_scores table directly with 4 scores
     try {
       const supabase = getSupabase();
-      if (supabase && userId) {
+      if (supabase && isValidUuid(userId)) {
         const { data: existingRows } = await supabase
           .from("quiz_scores")
           .select("id, user_id, today_score, week_score, month_score, all_time_score, score, updated_at, created_at")
@@ -718,7 +728,7 @@ export async function PATCH(req: NextRequest) {
     // Also update Supabase quiz_scores table if configured
     try {
       const supabase = getSupabase();
-      if (supabase && userId) {
+      if (supabase && isValidUuid(userId)) {
         const u = currentUsers.find((user) => user.id === userId);
         if (u) {
           const updatePayload: any = {

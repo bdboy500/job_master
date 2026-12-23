@@ -999,19 +999,20 @@ export default function Home() {
       }
     } catch {}
 
-    // Avoid interrupting auth/quiz deep links or OAuth callbacks
+    // Avoid interrupting auth/privacy/contact or OAuth callbacks
     const search = window.location.search || "";
     const hash = window.location.hash || "";
     if (
       currentScreen === "auth" ||
       currentScreen === "quiz" ||
+      currentScreen === "privacy-policy" ||
+      currentScreen === "contact" ||
       showAuthModal ||
       takingExamModal !== null ||
       search.includes("code=") ||
       hash.includes("access_token=") ||
-      search.includes("view=live-quiz") ||
-      search.includes("view=quiz") ||
-      search.includes("view=live_quiz") ||
+      search.includes("view=privacy") ||
+      search.includes("view=contact") ||
       search.includes("view=exam") ||
       search.includes("view=auth")
     ) {
@@ -1025,9 +1026,14 @@ export default function Home() {
         if (sessionStorage.getItem("jobmaster_welcome_login_popup_dismissed") === "true") {
           return;
         }
+        sessionStorage.setItem("jobmaster_welcome_login_popup_dismissed", "true");
       } catch {}
-      setShowWelcomeLoginPopup(true);
-    }, 250);
+      setShowWelcomeLoginPopup(false);
+      setPreviousScreen(currentScreen);
+      setAuthModalMode("signin");
+      setCurrentScreen("auth");
+      setShowAuthModal(false);
+    }, 120);
 
     return () => clearTimeout(showTimer);
   }, [authHydrated, isLoggedIn, currentUser, currentScreen, showAuthModal, takingExamModal]);
@@ -1377,20 +1383,12 @@ export default function Home() {
       saveTakenTests([newTestLog, ...takenTests]);
     }
 
-    if (activeQuizTitle === "Live Quiz Game" && scoreObtained > 0) {
-      let effectiveUserId = currentUser?.id || profileId;
-      if (!effectiveUserId && typeof window !== "undefined") {
-        effectiveUserId = localStorage.getItem("jobmaster_device_user_id") || "";
-        if (!effectiveUserId) {
-          effectiveUserId = "user_" + Math.random().toString(36).substring(2, 9) + "_" + Date.now();
-          localStorage.setItem("jobmaster_device_user_id", effectiveUserId);
-        }
-      }
+    if (activeQuizTitle === "Live Quiz Game" && scoreObtained > 0 && currentUser?.id) {
       submitLiveQuizScore({
-        userId: effectiveUserId || "user_" + Date.now(),
-        userName: profileName || currentUser?.full_name || "শিক্ষার্থী",
-        studentId: profileId || currentUser?.student_id || undefined,
-        avatarUrl: profileAvatarUrl || currentUser?.avatar_url || "",
+        userId: currentUser.id,
+        userName: profileName || currentUser.full_name || "শিক্ষার্থী",
+        studentId: profileId || currentUser.student_id || undefined,
+        avatarUrl: profileAvatarUrl || currentUser.avatar_url || "",
         score: scoreObtained
       });
     }
@@ -2405,7 +2403,7 @@ export default function Home() {
       if (pendingIntent === "exams" || pendingIntent === "all-live-exams" || pendingIntent === "model_test") {
         setCurrentScreen("all-live-exams");
       } else if (pendingIntent === "live_quiz" || pendingIntent === "quiz") {
-        setCurrentScreen("quiz");
+        startQuizFlow("Live Quiz Game", "লাইভ কুইজ", undefined, true);
       } else if (pendingIntent === "packages") {
         setCurrentScreen("packages");
       }
@@ -2569,6 +2567,14 @@ export default function Home() {
     if (authModalMode === "signup") {
       setAuthModalMode("signin");
       return;
+    }
+    setAuthModalCustomTitle("");
+    setAuthModalCustomSubtitle("");
+    if (typeof window !== "undefined") {
+      const pendingIntent = localStorage.getItem("job_master_pending_intent");
+      if (pendingIntent === "quiz" || pendingIntent === "live_quiz") {
+        localStorage.removeItem("job_master_pending_intent");
+      }
     }
     shouldRestoreNextScrollRef.current = true;
     const dest = previousScreen && previousScreen !== "auth" ? previousScreen : "home";
@@ -2859,21 +2865,13 @@ export default function Home() {
       });
     }
 
-    // Submit exam score to Supabase & Leaderboard
-    if (correctCount > 0) {
-      let effectiveUserId = currentUser?.id || profileId;
-      if (!effectiveUserId && typeof window !== "undefined") {
-        effectiveUserId = localStorage.getItem("jobmaster_device_user_id") || "";
-        if (!effectiveUserId) {
-          effectiveUserId = "user_" + Math.random().toString(36).substring(2, 9) + "_" + Date.now();
-          localStorage.setItem("jobmaster_device_user_id", effectiveUserId);
-        }
-      }
+    // Submit exam score to Supabase & Leaderboard for registered users
+    if (correctCount > 0 && currentUser?.id) {
       submitLiveQuizScore({
-        userId: effectiveUserId || "user_" + Date.now(),
-        userName: profileName || currentUser?.full_name || "শিক্ষার্থী",
-        studentId: profileId || currentUser?.student_id || undefined,
-        avatarUrl: profileAvatarUrl || currentUser?.avatar_url || "",
+        userId: currentUser.id,
+        userName: profileName || currentUser.full_name || "শিক্ষার্থী",
+        studentId: profileId || currentUser.student_id || undefined,
+        avatarUrl: profileAvatarUrl || currentUser.avatar_url || "",
         score: correctCount
       });
     }
@@ -3405,9 +3403,40 @@ export default function Home() {
     };
   };
 
-  // Handle start quiz action (Immediately navigates to quiz screen with skeleton loader)
-  const startQuizFlow = (title: string, subtitle: string, customQuestionSet?: Question[]) => {
+  // Handle start quiz action (Live Quiz Game requires sign-in/registration)
+  const startQuizFlow = (title: string, subtitle: string, customQuestionSet?: Question[], skipAuthCheck: boolean = false) => {
     if (soundEnabled) quizAudio.playClick();
+
+    // Enforce mandatory registration/login for Live Quiz Game
+    if (title === "Live Quiz Game" && !skipAuthCheck) {
+      let hasAuthedSession = Boolean(isLoggedIn && currentUser?.id);
+      if (!hasAuthedSession && typeof window !== "undefined") {
+        try {
+          const cachedRaw = localStorage.getItem("job_master_current_user");
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw);
+            if (parsed && parsed.id && parsed.status !== "Banned") {
+              hasAuthedSession = true;
+            }
+          }
+        } catch {}
+      }
+
+      if (!hasAuthedSession) {
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem("job_master_pending_intent", "live_quiz");
+            sessionStorage.setItem("jobmaster_welcome_login_popup_dismissed", "true");
+          } catch {}
+        }
+        setShowWelcomeLoginPopup(false);
+        setAuthModalCustomSubtitle("লাইভ কুইজ গেম খেলতে অনুগ্রহ করে প্রথমে সাইন ইন বা রেজিস্ট্রেশন করুন।");
+        setPendingExamAction(() => () => startQuizFlow(title, subtitle, customQuestionSet, true));
+        openAuthScreen("signin");
+        showShareToast("লাইভ কুইজ গেম খেলতে রেজিস্ট্রেশন বা সাইন ইন করুন।", "info");
+        return;
+      }
+    }
 
     // Check offline beforehand for live quiz
     if (title === "Live Quiz Game" && typeof navigator !== "undefined" && !navigator.onLine) {
@@ -3432,7 +3461,6 @@ export default function Home() {
     setIsTimedOut(false);
     setCurrentScreen("quiz");
 
-    // Any user can play live quiz games without logging in!
     (async () => {
       try {
         let selectedQuestions: Question[] = [];
@@ -4342,20 +4370,12 @@ export default function Home() {
       const updatedHistory = [newTestLog, ...takenTests];
       saveTakenTests(updatedHistory);
 
-      if (scoreObtained > 0) {
-        let effectiveUserId = currentUser?.id || profileId;
-        if (!effectiveUserId && typeof window !== "undefined") {
-          effectiveUserId = localStorage.getItem("jobmaster_device_user_id") || "";
-          if (!effectiveUserId) {
-            effectiveUserId = "user_" + Math.random().toString(36).substring(2, 9) + "_" + Date.now();
-            localStorage.setItem("jobmaster_device_user_id", effectiveUserId);
-          }
-        }
+      if (scoreObtained > 0 && currentUser?.id) {
         submitLiveQuizScore({
-          userId: effectiveUserId || "user_" + Date.now(),
-          userName: profileName || currentUser?.full_name || "শিক্ষার্থী",
-          studentId: profileId || currentUser?.student_id || undefined,
-          avatarUrl: profileAvatarUrl || currentUser?.avatar_url || "",
+          userId: currentUser.id,
+          userName: profileName || currentUser.full_name || "শিক্ষার্থী",
+          studentId: profileId || currentUser.student_id || undefined,
+          avatarUrl: profileAvatarUrl || currentUser.avatar_url || "",
           score: scoreObtained
         });
       }
@@ -4366,20 +4386,25 @@ export default function Home() {
 
   // Handle restart quiz with fresh random questions from allowed subjects
   const handleRestart = async () => {
-    if (score > 0) {
-      let effectiveUserId = currentUser?.id || profileId;
-      if (!effectiveUserId && typeof window !== "undefined") {
-        effectiveUserId = localStorage.getItem("jobmaster_device_user_id") || "";
-        if (!effectiveUserId) {
-          effectiveUserId = "user_" + Math.random().toString(36).substring(2, 9) + "_" + Date.now();
-          localStorage.setItem("jobmaster_device_user_id", effectiveUserId);
-        }
+    if (activeQuizTitle === "Live Quiz Game" && (!isLoggedIn || !currentUser?.id)) {
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("job_master_pending_intent", "live_quiz");
+        } catch {}
       }
+      setAuthModalCustomSubtitle("লাইভ কুইজ গেম খেলতে অনুগ্রহ করে প্রথমে সাইন ইন বা রেজিস্ট্রেশন করুন।");
+      setPendingExamAction(() => () => startQuizFlow("Live Quiz Game", "লাইভ কুইজ", undefined, true));
+      openAuthScreen("signin");
+      showShareToast("লাইভ কুইজ গেম খেলতে রেজিস্ট্রেশন বা সাইন ইন করুন।", "info");
+      return;
+    }
+
+    if (score > 0 && currentUser?.id) {
       submitLiveQuizScore({
-        userId: effectiveUserId || "user_" + Date.now(),
-        userName: profileName || currentUser?.full_name || "শিক্ষার্থী",
-        studentId: profileId || currentUser?.student_id || undefined,
-        avatarUrl: profileAvatarUrl || currentUser?.avatar_url || "",
+        userId: currentUser.id,
+        userName: profileName || currentUser.full_name || "শিক্ষার্থী",
+        studentId: profileId || currentUser.student_id || undefined,
+        avatarUrl: profileAvatarUrl || currentUser.avatar_url || "",
         score: score
       });
     }
@@ -9877,6 +9902,7 @@ export default function Home() {
               onAuthSuccess={handleAuthSuccess}
               initialMode={authModalMode}
               onModeChange={(newMode) => setAuthModalMode(newMode)}
+              noticeMessage={authModalCustomSubtitle || undefined}
             />
           )}
 
@@ -12840,7 +12866,7 @@ export default function Home() {
         {appSettings?.popupNotification?.enabled !== false && (
           <IntroOffer 
             config={appSettings?.popupNotification}
-            disabled={showWelcomeLoginPopup || currentScreen === "quiz" || takingExamModal !== null || (typeof window !== "undefined" && (window.location.search.includes("quiz") || window.location.search.includes("live-quiz")))} 
+            disabled={showWelcomeLoginPopup || currentScreen === "auth" || currentScreen === "quiz" || takingExamModal !== null || (typeof window !== "undefined" && (window.location.search.includes("quiz") || window.location.search.includes("live-quiz")))} 
             onAction={(targetScreen) => setCurrentScreen((targetScreen as any) || "all-live-exams")} 
           />
         )}
@@ -12932,7 +12958,7 @@ export default function Home() {
 
         {/* Soft-Prompt Push Notification Modal */}
         <PushPermissionModal
-          isOpen={showSoftPrompt && currentScreen !== "quiz" && !showAuthModal && !showWelcomeLoginPopup}
+          isOpen={showSoftPrompt && currentScreen !== "auth" && currentScreen !== "quiz" && !showAuthModal && !showWelcomeLoginPopup}
           onAccept={handleAcceptSoftPrompt}
           onDismiss={handleDismissSoftPrompt}
         />

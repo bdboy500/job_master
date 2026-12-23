@@ -38,6 +38,7 @@ interface AuthViewProps {
   onAuthSuccess: (user: UserProfile) => void;
   initialMode?: "signin" | "signup";
   onModeChange?: (mode: "signin" | "signup") => void;
+  noticeMessage?: string;
 }
 
 export default function AuthView({
@@ -45,6 +46,7 @@ export default function AuthView({
   onAuthSuccess,
   initialMode = "signin",
   onModeChange,
+  noticeMessage,
 }: AuthViewProps) {
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [showEmailSignInForm, setShowEmailSignInForm] = useState<boolean>(false);
@@ -729,6 +731,12 @@ export default function AuthView({
           <p className="text-xs sm:text-[13px] font-semibold text-slate-500 mt-1">
             নতুন অ্যাকাউন্ট তৈরি করুন — সাথে সাথেই অটো লগইন হবে
           </p>
+        )}
+        {noticeMessage && (
+          <div className="mt-3 px-3.5 py-2 rounded-2xl bg-orange-50 border border-orange-200/80 text-orange-800 text-xs font-extrabold leading-snug max-w-[340px] shadow-2xs flex items-center justify-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
+            <span>{noticeMessage}</span>
+          </div>
         )}
       </div>
 
