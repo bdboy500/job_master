@@ -1800,6 +1800,10 @@ export default function AdminPage() {
   const lastSessionCheckRef = useRef<number>(0);
   const lastPaymentsFetchRef = useRef<number>(0);
   const hasLoadedAdminDataRef = useRef<boolean>(false);
+  const packagesFetchedRef = useRef<boolean>(false);
+  const coursesFetchedRef = useRef<boolean>(false);
+  const prepSubjectsFetchedRef = useRef<boolean>(false);
+  const offersLoadedRef = useRef<boolean>(false);
 
   // Remember last known counts in localStorage so dashboard & tab badges show instantly with zero egress
   const ADMIN_LAST_COUNTS_KEY = "job_master_admin_last_counts_v1";
@@ -1807,7 +1811,6 @@ export default function AdminPage() {
     totalQuestions?: number;
     regularExamPapers?: number;
     questionBankPapers?: number;
-    prepHubPapers?: number;
     users?: number;
     pendingApprovals?: number;
     proUsers?: number;
@@ -1862,12 +1865,6 @@ export default function AdminPage() {
       setIsAuthenticated(false);
       setCurrentStaffSession(null);
     }
-
-    // Load cached offers immediately (zero DB cost)
-    try {
-      const cachedOffers = localStorage.getItem("job_master_admin_offers");
-      if (cachedOffers) setOffers(JSON.parse(cachedOffers));
-    } catch {}
   }, []);
 
   // Throttled session validator (every 5 minutes when tab is visible; focus throttled to 2 min)
@@ -1909,6 +1906,10 @@ export default function AdminPage() {
   useEffect(() => {
     if (!isAuthenticated) {
       hasLoadedAdminDataRef.current = false;
+      packagesFetchedRef.current = false;
+      coursesFetchedRef.current = false;
+      prepSubjectsFetchedRef.current = false;
+      offersLoadedRef.current = false;
       return;
     }
     if (hasLoadedAdminDataRef.current) return;
@@ -1957,16 +1958,6 @@ export default function AdminPage() {
       }
     });
     const unsubExamParticipants = subscribeToExamParticipantCounts(setExamParticipantCounts);
-
-    // Fetch packages (payments load lazily when opening payment/pro/package/user tabs)
-    fetchPackagesFromDb().then((pkgs) => {
-      setPackagesList(pkgs);
-      setPkgFormOrder(pkgs.length + 1);
-      if (pkgs.length > 0) {
-        const firstPkg = pkgs.find((p) => p.active !== false) || pkgs[0];
-        setGrantProPkgId((prev) => prev || firstPkg.id);
-      }
-    });
     const unsubPkgs = subscribeToPackages(setPackagesList);
 
     // Fetch app settings, courses, prep subjects, QB subjects & circulars respecting cache
@@ -1998,12 +1989,6 @@ export default function AdminPage() {
         setAssetLinksShaInput(fps.join("\n"));
       }
     });
-    fetchCoursesFromDb(false).then((courses) => {
-      setCoursesList(courses);
-    });
-    fetchPrepSubjectsFromDb(false).then((prep) => {
-      setPrepSubjectsList(prep);
-    });
     fetchQbSubjectsFromDb(false).then((qbSubs) => {
       if (qbSubs) setQbSubjectsList(qbSubs);
     });
@@ -2028,6 +2013,45 @@ export default function AdminPage() {
       unsubAppSettings();
     };
   }, [isAuthenticated]);
+
+  // Lazy-load offers, packages, courses, and prep subjects only when their tabs are opened
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    if (activeTab === "offers" && !offersLoadedRef.current) {
+      offersLoadedRef.current = true;
+      try {
+        const cachedOffers = localStorage.getItem("job_master_admin_offers");
+        if (cachedOffers) setOffers(JSON.parse(cachedOffers));
+      } catch {}
+    }
+
+    if ((activeTab === "packages" || activeTab === "pro_users") && !packagesFetchedRef.current) {
+      packagesFetchedRef.current = true;
+      fetchPackagesFromDb().then((pkgs) => {
+        setPackagesList(pkgs);
+        setPkgFormOrder(pkgs.length + 1);
+        if (pkgs.length > 0) {
+          const firstPkg = pkgs.find((p) => p.active !== false) || pkgs[0];
+          setGrantProPkgId((prev) => prev || firstPkg.id);
+        }
+      });
+    }
+
+    if ((activeTab === "courses" || activeTab === "exam_papers") && !coursesFetchedRef.current) {
+      coursesFetchedRef.current = true;
+      fetchCoursesFromDb(false).then((courses) => {
+        setCoursesList(courses);
+      });
+    }
+
+    if ((activeTab === "prep_hub" || activeTab === "exam_papers") && !prepSubjectsFetchedRef.current) {
+      prepSubjectsFetchedRef.current = true;
+      fetchPrepSubjectsFromDb(false).then((prep) => {
+        setPrepSubjectsList(prep);
+      });
+    }
+  }, [isAuthenticated, activeTab]);
 
   // Auto-set default serial for new course or new prep subject (Issue 2)
   useEffect(() => {
@@ -3557,7 +3581,6 @@ export default function AdminPage() {
       if (examPapersLoaded) {
         updateField("regularExamPapers", regularExamPapers.length);
         updateField("questionBankPapers", questionBankPapers.length);
-        updateField("prepHubPapers", prepHubPapers.length);
       }
       if (usersLoaded) {
         updateField("users", users.length);
@@ -3583,7 +3606,6 @@ export default function AdminPage() {
     examPapersLoaded,
     regularExamPapers.length,
     questionBankPapers.length,
-    prepHubPapers.length,
     usersLoaded,
     users.length,
     paymentsLoaded,
@@ -3601,9 +3623,6 @@ export default function AdminPage() {
   const displayQuestionBankCount = examPapersLoaded
     ? questionBankPapers.length
     : (lastAdminCounts.questionBankPapers ?? questionBankPapers.length);
-  const displayPrepHubCount = examPapersLoaded
-    ? prepHubPapers.length
-    : (lastAdminCounts.prepHubPapers ?? prepHubPapers.length);
   const displayUsersCount = usersLoaded
     ? users.length
     : (lastAdminCounts.users ?? 0);
@@ -6180,7 +6199,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Megaphone className={`w-4 h-4 ${activeTab === "offers" ? "text-white" : "text-[#FF6A00]"}`} />
-                <span>ব্যানার ও অফার ({offers.length})</span>
+                <span>ব্যানার ও অফার</span>
               </button>
             )}
 
@@ -6194,7 +6213,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Package className={`w-4 h-4 ${activeTab === "packages" ? "text-white" : "text-[#FF6A00]"}`} />
-                <span>প্যাকেজ কন্ট্রোল ({packagesList.length})</span>
+                <span>প্যাকেজ কন্ট্রোল</span>
               </button>
             )}
 
@@ -6209,7 +6228,7 @@ export default function AdminPage() {
                   }`}
                 >
                   <Compass className={`w-4 h-4 ${activeTab === "courses" ? "text-white" : "text-[#FF6A00]"}`} />
-                  <span>কোর্সসমূহ ({coursesList.length})</span>
+                  <span>কোর্সসমূহ</span>
                 </button>
               </>
             )}
@@ -6224,7 +6243,7 @@ export default function AdminPage() {
                 }`}
               >
                 <BookOpen className={`w-4 h-4 ${activeTab === "prep_hub" ? "text-white" : "text-[#FF6A00]"}`} />
-                <span>প্রিপারেশন হাব ({displayPrepHubCount})</span>
+                <span>প্রিপারেশন হাব</span>
               </button>
             )}
 
@@ -6432,7 +6451,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Megaphone className="w-4 h-4" />
-                <span>ব্যানার ও অফার ({offers.length})</span>
+                <span>ব্যানার ও অফার</span>
               </button>
             )}
 
@@ -6447,7 +6466,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Package className="w-4 h-4" />
-                <span>প্যাকেজ কন্ট্রোল ({packagesList.length})</span>
+                <span>প্যাকেজ কন্ট্রোল</span>
               </button>
             )}
 
@@ -6463,7 +6482,7 @@ export default function AdminPage() {
                   }`}
                 >
                   <Compass className="w-4 h-4" />
-                  <span>কোর্সসমূহ ({coursesList.length})</span>
+                  <span>কোর্সসমূহ</span>
                 </button>
               </>
             )}
@@ -6478,7 +6497,7 @@ export default function AdminPage() {
                 }`}
               >
                 <BookOpen className="w-4 h-4" />
-                <span>প্রিপারেশন হাব ({displayPrepHubCount})</span>
+                <span>প্রিপারেশন হাব</span>
               </button>
             )}
 
