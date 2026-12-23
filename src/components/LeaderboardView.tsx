@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { ArrowLeft, Crown, Trophy, Sparkles, RefreshCw, Award, CheckCircle2, ChevronDown, GraduationCap, Users } from "lucide-react";
 import { LeaderboardUser, fetchLeaderboard } from "@/src/lib/leaderboard";
 import { getSupabase } from "@/src/lib/supabase";
+import { isValidUuid } from "@/src/lib/user_profiles";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
 
 interface LeaderboardViewProps {
@@ -32,9 +33,9 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
       // Always load comprehensive server store & DB aggregated leaderboard users
       const users = await fetchLeaderboard(force);
 
-      // Check user rank & score via Supabase RPC if logged in
+      // Check user rank & score via Supabase RPC if logged in with a valid UUID
       const supabase = getSupabase();
-      if (supabase && currentUserProfile?.id) {
+      if (supabase && currentUserProfile?.id && isValidUuid(currentUserProfile.id)) {
         try {
           const periodMap: Record<string, string> = {
             Today: "today",

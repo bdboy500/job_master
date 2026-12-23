@@ -12,6 +12,12 @@ export interface UserProfile {
   avatar_url?: string;
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isValidUuid(value?: string | null): boolean {
+  return Boolean(value && UUID_REGEX.test(value.trim()));
+}
+
 export function generateStudentId(): string {
   const randomNum = Math.floor(100000 + Math.random() * 900000);
   return `JM-${randomNum}`;
@@ -33,6 +39,7 @@ export function invalidateProfileCache(userId?: string) {
 }
 
 export async function fetchUserProfile(userId: string): Promise<UserProfile | null> {
+  if (!isValidUuid(userId)) return null;
   const now = Date.now();
   const cached = profileMemoryCache.get(userId);
   if (cached && (now - cached.timestamp) < CACHE_TTL_MS) {
@@ -84,6 +91,7 @@ export async function fetchUserProfile(userId: string): Promise<UserProfile | nu
 
 export async function upsertUserProfile(profile: UserProfile): Promise<boolean> {
   try {
+    if (!isValidUuid(profile.id)) return false;
     const supabase = getSupabase();
     if (!supabase) return false;
 
@@ -166,6 +174,7 @@ export async function fetchAllProfilesFromDb(): Promise<UserProfile[]> {
 
 export async function updateUserStatusInDb(userId: string, newStatus: "Active" | "Banned"): Promise<boolean> {
   try {
+    if (!isValidUuid(userId)) return false;
     const supabase = getSupabase();
     if (!supabase) return false;
 
@@ -187,6 +196,7 @@ export async function updateUserStatusInDb(userId: string, newStatus: "Active" |
 
 export async function deleteUserProfileFromDb(userId: string): Promise<boolean> {
   try {
+    if (!isValidUuid(userId)) return false;
     const supabase = getSupabase();
     if (!supabase) return false;
 

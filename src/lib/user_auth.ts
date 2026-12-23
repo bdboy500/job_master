@@ -1,5 +1,16 @@
 import { getSupabase } from "./supabase";
-import { UserProfile, upsertUserProfile, generateStudentId, invalidateProfileCache } from "./user_profiles";
+import { UserProfile, upsertUserProfile, generateStudentId, invalidateProfileCache, isValidUuid } from "./user_profiles";
+
+function generateAccountUuid(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
 
 export interface UserAccount {
   id: string;
@@ -248,8 +259,8 @@ export async function registerUserAccount({
     }
   }
 
-  // 4. Create new account
-  const newId = `usr-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  // 4. Create new account with valid UUID so Supabase UUID columns accept it cleanly
+  const newId = generateAccountUuid();
   const finalStudentId = generateStudentId();
   const passHash = await hashUserPassword(cleanPass);
   const nowIso = new Date().toISOString();
@@ -486,14 +497,15 @@ export async function updateUsernameOnServer(
     try {
       const supabase = getSupabase();
       if (supabase) {
-        const { data: pData } = await supabase
-          .from("profiles")
-          .select("student_id")
-          .eq("id", userId)
-          .maybeSingle();
-        if (pData?.student_id) {
-          finalStudentId = pData.student_id;
-        } else if (cleanEmail) {
+        if (isValidUuid(userId)) {
+          const { data: pData } = await supabase
+            .from("profiles")
+            .select("student_id")
+            .eq("id", userId)
+            .maybeSingle();
+          if (pData?.student_id) finalStudentId = pData.student_id;
+        }
+        if (!finalStudentId && cleanEmail) {
           const { data: pEmailData } = await supabase
             .from("profiles")
             .select("student_id")
@@ -501,7 +513,7 @@ export async function updateUsernameOnServer(
             .maybeSingle();
           if (pEmailData?.student_id) finalStudentId = pEmailData.student_id;
         }
-        if (!finalStudentId) {
+        if (!finalStudentId && isValidUuid(userId)) {
           const { data: qData } = await supabase
             .from("quiz_scores")
             .select("student_id")
@@ -561,9 +573,11 @@ export async function updateUsernameOnServer(
       if (updatedAccount.email) profilePayload.email = updatedAccount.email;
       if (avatarUrl !== undefined) profilePayload.avatar_url = avatarUrl;
 
-      await supabase
-        .from("profiles")
-        .upsert(profilePayload, { onConflict: "id" });
+      if (isValidUuid(updatedAccount.id)) {
+        await supabase
+          .from("profiles")
+          .upsert(profilePayload, { onConflict: "id" });
+      }
 
       // Update Supabase Auth user metadata & email if session active
       const authUpdatePayload: any = {
@@ -587,10 +601,15 @@ export async function updateUsernameOnServer(
       };
       if (avatarUrl) scoreUpdatePayload.avatar_url = avatarUrl;
 
-      await supabase
-        .from("quiz_scores")
-        .update(scoreUpdatePayload)
-        .or(`user_id.eq.${userId},student_id.eq.${finalStudentId}`);
+      const filters: string[] = [];
+      if (isValidUuid(userId)) filters.push(`user_id.eq.${userId}`);
+      if (finalStudentId) filters.push(`student_id.eq.${finalStudentId}`);
+      if (filters.length > 0) {
+        await supabase
+          .from("quiz_scores")
+          .update(scoreUpdatePayload)
+          .or(filters.join(","));
+      }
     }
   } catch (dbErr) {
     console.warn("Notice updating Supabase profiles & scores:", dbErr);
