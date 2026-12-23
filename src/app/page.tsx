@@ -999,20 +999,19 @@ export default function Home() {
       }
     } catch {}
 
-    // Avoid interrupting auth/privacy/contact or OAuth callbacks
+    // Avoid interrupting auth/quiz deep links or OAuth callbacks
     const search = window.location.search || "";
     const hash = window.location.hash || "";
     if (
       currentScreen === "auth" ||
       currentScreen === "quiz" ||
-      currentScreen === "privacy-policy" ||
-      currentScreen === "contact" ||
       showAuthModal ||
       takingExamModal !== null ||
       search.includes("code=") ||
       hash.includes("access_token=") ||
-      search.includes("view=privacy") ||
-      search.includes("view=contact") ||
+      search.includes("view=live-quiz") ||
+      search.includes("view=quiz") ||
+      search.includes("view=live_quiz") ||
       search.includes("view=exam") ||
       search.includes("view=auth")
     ) {
@@ -1026,14 +1025,9 @@ export default function Home() {
         if (sessionStorage.getItem("jobmaster_welcome_login_popup_dismissed") === "true") {
           return;
         }
-        sessionStorage.setItem("jobmaster_welcome_login_popup_dismissed", "true");
       } catch {}
-      setShowWelcomeLoginPopup(false);
-      setPreviousScreen(currentScreen);
-      setAuthModalMode("signin");
-      setCurrentScreen("auth");
-      setShowAuthModal(false);
-    }, 120);
+      setShowWelcomeLoginPopup(true);
+    }, 250);
 
     return () => clearTimeout(showTimer);
   }, [authHydrated, isLoggedIn, currentUser, currentScreen, showAuthModal, takingExamModal]);
