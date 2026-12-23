@@ -154,6 +154,7 @@ interface SplitDateSelectorProps {
   minYear: number;
   maxYear: number;
   accent?: "orange" | "blue";
+  order?: "ymd" | "dmy";
 }
 
 function SplitDateSelector({
@@ -163,6 +164,7 @@ function SplitDateSelector({
   minYear,
   maxYear,
   accent = "orange",
+  order = "ymd",
 }: SplitDateSelectorProps) {
   const years = useMemo(() => {
     const arr: number[] = [];
@@ -217,76 +219,93 @@ function SplitDateSelector({
 
   const selectBaseClass = `w-full rounded-2xl border-2 border-slate-200 ${focusClass} focus:ring-4 bg-slate-50/70 px-2.5 sm:px-3 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-slate-900 outline-none transition-all cursor-pointer`;
 
+  const yearField = (
+    <div key="year" className="col-span-4 space-y-1">
+      <label
+        htmlFor={`${idPrefix}-year`}
+        className="block text-[10.5px] font-extrabold text-slate-500 pl-1"
+      >
+        সাল
+      </label>
+      <select
+        id={`${idPrefix}-year`}
+        value={value.year}
+        onChange={(e) => handleYearChange(e.target.value)}
+        className={selectBaseClass}
+      >
+        <option value="">সাল</option>
+        {years.map((y) => (
+          <option key={y} value={String(y)}>
+            {toBanglaDigits(y)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  const monthField = (
+    <div key="month" className="col-span-5 space-y-1">
+      <label
+        htmlFor={`${idPrefix}-month`}
+        className="block text-[10.5px] font-extrabold text-slate-500 pl-1"
+      >
+        মাস
+      </label>
+      <select
+        id={`${idPrefix}-month`}
+        value={value.month}
+        onChange={(e) => handleMonthChange(e.target.value)}
+        className={selectBaseClass}
+      >
+        <option value="">মাস</option>
+        {BN_MONTHS.map((mName, idx) => (
+          <option key={mName} value={String(idx + 1)}>
+            {mName}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  const dayField = (
+    <div key="day" className="col-span-3 space-y-1">
+      <label
+        htmlFor={`${idPrefix}-day`}
+        className="block text-[10.5px] font-extrabold text-slate-500 pl-1"
+      >
+        দিন
+      </label>
+      <select
+        id={`${idPrefix}-day`}
+        value={value.day}
+        onChange={(e) => handleDayChange(e.target.value)}
+        className={selectBaseClass}
+      >
+        <option value="">দিন</option>
+        {days.map((d) => (
+          <option key={d} value={String(d)}>
+            {toBanglaDigits(d)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
   return (
     <div className="grid grid-cols-12 gap-2">
-      {/* 1. সাল (Year) */}
-      <div className="col-span-4 space-y-1">
-        <label
-          htmlFor={`${idPrefix}-year`}
-          className="block text-[10.5px] font-extrabold text-slate-500 pl-1"
-        >
-          সাল
-        </label>
-        <select
-          id={`${idPrefix}-year`}
-          value={value.year}
-          onChange={(e) => handleYearChange(e.target.value)}
-          className={selectBaseClass}
-        >
-          <option value="">সাল</option>
-          {years.map((y) => (
-            <option key={y} value={String(y)}>
-              {toBanglaDigits(y)}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* 2. মাস (Month - Full 12 Bengali names) */}
-      <div className="col-span-5 space-y-1">
-        <label
-          htmlFor={`${idPrefix}-month`}
-          className="block text-[10.5px] font-extrabold text-slate-500 pl-1"
-        >
-          মাস
-        </label>
-        <select
-          id={`${idPrefix}-month`}
-          value={value.month}
-          onChange={(e) => handleMonthChange(e.target.value)}
-          className={selectBaseClass}
-        >
-          <option value="">মাস</option>
-          {BN_MONTHS.map((mName, idx) => (
-            <option key={mName} value={String(idx + 1)}>
-              {mName}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* 3. দিন (Day - dynamic based on Year & Month) */}
-      <div className="col-span-3 space-y-1">
-        <label
-          htmlFor={`${idPrefix}-day`}
-          className="block text-[10.5px] font-extrabold text-slate-500 pl-1"
-        >
-          দিন
-        </label>
-        <select
-          id={`${idPrefix}-day`}
-          value={value.day}
-          onChange={(e) => handleDayChange(e.target.value)}
-          className={selectBaseClass}
-        >
-          <option value="">দিন</option>
-          {days.map((d) => (
-            <option key={d} value={String(d)}>
-              {toBanglaDigits(d)}
-            </option>
-          ))}
-        </select>
-      </div>
+      {order === "dmy" ? (
+        <>
+          {dayField}
+          {monthField}
+          {yearField}
+        </>
+      ) : (
+        <>
+          {yearField}
+          {monthField}
+          {dayField}
+        </>
+      )}
     </div>
   );
 }
@@ -410,9 +429,25 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
       <div className="bg-white border border-slate-100 rounded-3xl p-4 sm:p-5 shadow-xs space-y-5">
         {/* Birth Date Selector (Year -> Month -> Day) */}
         <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
-            <Gift className="w-3.5 h-3.5 text-[#FF6A00]" />
-            <span>আপনার জন্ম তারিখ নির্বাচন করুন</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700 min-w-0">
+              <Gift className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
+              <span className="truncate">আপনার জন্ম তারিখ নির্বাচন করুন</span>
+            </div>
+            {(hasAnyBirthSelection || targetDate !== todayStr) && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClickSound?.();
+                  setBirthParts({ year: "", month: "", day: "" });
+                  setTargetParts(todayParts);
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1 rounded-xl transition-colors cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>রিসেট করুন</span>
+              </button>
+            )}
           </div>
           <SplitDateSelector
             idPrefix="age-dob"
@@ -424,13 +459,14 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
             minYear={1945}
             maxYear={currentYear}
             accent="orange"
+            order="ymd"
           />
         </div>
 
         {/* Divider */}
         <div className="border-t border-slate-100" />
 
-        {/* Target / Current Date Selector (Year -> Month -> Day) */}
+        {/* Target / Current Date Selector (Day -> Month -> Year) */}
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
@@ -460,28 +496,12 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
             minYear={1950}
             maxYear={currentYear + 25}
             accent="blue"
+            order="dmy"
           />
           <p className="text-[11px] font-semibold text-slate-400">
             চাইলে সার্কুলারের শেষ তারিখ অনুযায়ী হিসাবের তারিখ পরিবর্তন করতে পারবেন।
           </p>
         </div>
-
-        {hasAnyBirthSelection && (
-          <div className="flex justify-end pt-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                onClickSound?.();
-                setBirthParts({ year: "", month: "", day: "" });
-                setTargetParts(todayParts);
-              }}
-              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200/80 px-3 py-1.5 rounded-xl transition-colors cursor-pointer active:scale-95"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>রিসেট করুন</span>
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Empty Prompt State */}
