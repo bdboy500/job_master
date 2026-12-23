@@ -25,18 +25,24 @@ export default function ProfileImage({
   useEffect(() => {
     setHasError(false);
 
-    // Check local storage avatar
+    const isHttpUrl = (val?: string | null) => /^https?:\/\//i.test(String(val || "").trim());
+
+    // Check local storage avatar (HTTP/HTTPS URLs only)
     let localAvatar = "";
     if (typeof window !== "undefined") {
-      localAvatar = localStorage.getItem("job_master_user_avatar") || localStorage.getItem("job_master_cached_avatar") || "";
+      const candidate = localStorage.getItem("job_master_user_avatar") || localStorage.getItem("job_master_cached_avatar") || "";
+      if (isHttpUrl(candidate)) {
+        localAvatar = candidate.trim();
+      }
     }
 
-    const effectiveSrc = (src && src.trim()) || localAvatar;
+    const cleanSrc = isHttpUrl(src) ? src!.trim() : "";
+    const effectiveSrc = cleanSrc || localAvatar;
     setResolvedSrc(effectiveSrc);
 
-    if (typeof window !== "undefined" && src && src.trim()) {
+    if (typeof window !== "undefined" && cleanSrc) {
       try {
-        localStorage.setItem("job_master_user_avatar", src.trim());
+        localStorage.setItem("job_master_user_avatar", cleanSrc);
       } catch (e) {}
     }
   }, [src]);

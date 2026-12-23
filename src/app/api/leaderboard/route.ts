@@ -18,6 +18,13 @@ function isValidUuid(value?: string | null): boolean {
   return Boolean(value && UUID_REGEX.test(value.trim()));
 }
 
+function sanitizeAvatarUrl(value?: string | null): string {
+  const trimmed = String(value || "").trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return "";
+}
+
 // In-memory cache for server persistence & lightning-fast SWR caching (Strategy 4)
 let globalLeaderboardStore: LeaderboardUser[] = [...INITIAL_LEADERBOARD_USERS];
 let isStoreInitialized = false;
@@ -76,9 +83,20 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
   try {
     const supabase = getSupabase();
     if (supabase) {
-      const { data: profiles } = await supabase
+      let profiles: any[] | null = null;
+      const profilesFullRes = await supabase
         .from("profiles")
         .select("id, full_name, student_id, avatar_url");
+      if (!profilesFullRes.error && Array.isArray(profilesFullRes.data)) {
+        profiles = profilesFullRes.data;
+      } else {
+        const profilesFallbackRes = await supabase
+          .from("profiles")
+          .select("id, full_name, student_id");
+        if (!profilesFallbackRes.error && Array.isArray(profilesFallbackRes.data)) {
+          profiles = profilesFallbackRes.data;
+        }
+      }
 
       let quizScores: any[] | null = null;
       
@@ -148,7 +166,7 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
               allTime: finalAllTime,
               userName: qs.user_name || undefined,
               studentId: qs.student_id || undefined,
-              avatarUrl: qs.avatar_url || undefined,
+              avatarUrl: sanitizeAvatarUrl(qs.avatar_url) || undefined,
               updatedAt: recordDate,
               primaryId: qs.id,
               duplicateIds: []
@@ -165,7 +183,8 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
             if (validMonth) agg.month = Math.max(agg.month, finalMonth);
             if (!agg.userName && qs.user_name) agg.userName = qs.user_name;
             if (!agg.studentId && qs.student_id) agg.studentId = qs.student_id;
-            if (!agg.avatarUrl && qs.avatar_url) agg.avatarUrl = qs.avatar_url;
+            const qsSafeAvatar = sanitizeAvatarUrl(qs.avatar_url);
+            if (!agg.avatarUrl && qsSafeAvatar) agg.avatarUrl = qsSafeAvatar;
           }
         }
 
@@ -194,8 +213,9 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
           const uid = String(p.id);
           const pName = p.full_name || "শিক্ষার্থী";
           const pStudentId = p.student_id || `JM-${uid.substring(0, 6)}`;
-          const pAvatar = (p as any).avatar_url || "";
-          const agg = userScoresAgg.get(uid) || { today: 0, week: 0, month: 0, allTime: 0, primaryId: "", duplicateIds: [] };
+          const pAvatar = sanitizeAvatarUrl((p as any).avatar_url);
+          const agg = userScoresAgg.get(uid) || { today: 0, week: 0, month: 0, allTime: 0, avatarUrl: "", primaryId: "", duplicateIds: [] };
+          const aggAvatar = sanitizeAvatarUrl(agg.avatarUrl);
 
           const existingIdx = baseUsers.findIndex(
             (u) => u.id === uid || (pStudentId && u.student_id === pStudentId) || u.name === pName
@@ -206,7 +226,9 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
             ex.id = uid; // ensure ID is matched
             ex.name = pName || ex.name;
             ex.student_id = pStudentId || ex.student_id;
-            if (pAvatar) ex.avatar_url = pAvatar;
+            const resolvedAvatar = pAvatar || aggAvatar || sanitizeAvatarUrl(ex.avatar_url);
+            if (resolvedAvatar) ex.avatar_url = resolvedAvatar;
+            else ex.avatar_url = "";
             ex.today_score = isBDToday(ex.updated_at) ? Math.max(ex.today_score || 0, agg.today) : agg.today;
             ex.week_score = isBDThisWeek(ex.updated_at) ? Math.max(ex.week_score || 0, agg.week) : agg.week;
             ex.month_score = isBDThisMonth(ex.updated_at) ? Math.max(ex.month_score || 0, agg.month) : agg.month;
@@ -217,7 +239,7 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
               id: uid,
               name: pName,
               student_id: pStudentId,
-              avatar_url: pAvatar,
+              avatar_url: pAvatar || aggAvatar || "",
               today_score: agg.today,
               week_score: agg.week,
               month_score: agg.month,
@@ -236,7 +258,7 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
             id: uid,
             name: agg.userName || "শিক্ষার্থী",
             student_id: agg.studentId || `JM-${uid.substring(0, 6)}`,
-            avatar_url: agg.avatarUrl || "",
+            avatar_url: sanitizeAvatarUrl(agg.avatarUrl),
             today_score: agg.today,
             week_score: agg.week,
             month_score: agg.month,
@@ -271,7 +293,7 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
 
     const uUid = String(u.id || "").trim();
     const uSid = String(u.student_id || "").trim();
-    const uAvatar = String(u.avatar_url || "").trim();
+    const uAvatar = sanitizeAvatarUrl(u.avatar_url);
     const isGoogleAvatar = uAvatar.includes("lh3.googleusercontent.com");
 
     // Look for matching existing user in dedupedMap
@@ -324,8 +346,8 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
         ex.student_id = uSid;
       }
 
-      // Preserve avatar
-      if (uAvatar && !ex.avatar_url) {
+      // Preserve HTTP/HTTPS avatar (prefer Google profile URL if present)
+      if (uAvatar && (!ex.avatar_url || (isGoogleAvatar && !ex.avatar_url.includes("lh3.googleusercontent.com")))) {
         ex.avatar_url = uAvatar;
       }
 
@@ -352,13 +374,16 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
   }
 
   const sanitizedUsers = Array.from(dedupedMap.values());
+  const prevAvatarCount = globalLeaderboardStore.filter((u) => sanitizeAvatarUrl(u.avatar_url)).length;
+  const nextAvatarCount = sanitizedUsers.filter((u) => sanitizeAvatarUrl(u.avatar_url)).length;
   const hadDuplicates = sanitizedUsers.length < baseUsers.length;
+  const hadAvatarUpdates = nextAvatarCount !== prevAvatarCount;
 
   globalLeaderboardStore = sanitizedUsers;
   lastDbSyncTime = Date.now();
 
-  // If duplicates were merged/purged, persist cleaned store asynchronously
-  if (hadDuplicates) {
+  // If duplicates were merged/purged or Google avatars were restored, persist cleaned store asynchronously
+  if (hadDuplicates || hadAvatarUpdates) {
     saveServerStore(sanitizedUsers).catch(() => {});
   }
 
@@ -427,13 +452,14 @@ export async function PUT(req: NextRequest) {
       }
     }
 
+    const safeAvatarUrl = sanitizeAvatarUrl(avatarUrl);
     if (matchingIndices.length > 0) {
       const primaryIdx = matchingIndices[0];
       const primary = currentUsers[primaryIdx];
       if (userId) primary.id = userId;
       if (userName) primary.name = userName;
       if (studentId) primary.student_id = studentId;
-      if (avatarUrl) primary.avatar_url = avatarUrl;
+      if (safeAvatarUrl) primary.avatar_url = safeAvatarUrl;
 
       // Merge scores from any duplicate records
       for (let i = 1; i < matchingIndices.length; i++) {
@@ -461,7 +487,7 @@ export async function PUT(req: NextRequest) {
         };
         if (userName) scorePayload.user_name = userName;
         if (studentId) scorePayload.student_id = studentId;
-        if (avatarUrl) scorePayload.avatar_url = avatarUrl;
+        if (safeAvatarUrl) scorePayload.avatar_url = safeAvatarUrl;
 
         const filters: string[] = [];
         if (isValidUuid(userId)) filters.push(`user_id.eq.${userId}`);
@@ -508,6 +534,7 @@ export async function POST(req: NextRequest) {
     let finalAllTime = score;
     let resolvedStudentId = studentId;
 
+    const safeAvatarUrl = sanitizeAvatarUrl(avatarUrl);
     if (existingIndex >= 0) {
       const u = currentUsers[existingIndex];
       const validToday = isBDToday(u.updated_at);
@@ -524,7 +551,7 @@ export async function POST(req: NextRequest) {
       u.month_score = finalMonth;
       u.all_time_score = finalAllTime;
       if (userName) u.name = userName;
-      if (avatarUrl) u.avatar_url = avatarUrl;
+      if (safeAvatarUrl) u.avatar_url = safeAvatarUrl;
       if (studentId) u.student_id = studentId;
       resolvedStudentId = u.student_id;
       u.updated_at = nowIso;
@@ -535,7 +562,7 @@ export async function POST(req: NextRequest) {
         id: userId,
         name: userName || "শিক্ষার্থী",
         student_id: resolvedStudentId,
-        avatar_url: avatarUrl || "",
+        avatar_url: safeAvatarUrl,
         today_score: finalToday,
         week_score: finalWeek,
         month_score: finalMonth,
@@ -569,9 +596,9 @@ export async function POST(req: NextRequest) {
             score: finalAllTime,
             user_name: userName,
             student_id: resolvedStudentId,
-            avatar_url: avatarUrl || "",
             updated_at: nowIso
           };
+          if (safeAvatarUrl) updatePayload.avatar_url = safeAvatarUrl;
 
           const { error: updateErr } = await supabase
             .from("quiz_scores")
@@ -597,7 +624,7 @@ export async function POST(req: NextRequest) {
             user_id: userId,
             user_name: userName || "শিক্ষার্থী",
             student_id: resolvedStudentId,
-            avatar_url: avatarUrl || "",
+            avatar_url: safeAvatarUrl,
             today_score: finalToday,
             week_score: finalWeek,
             month_score: finalMonth,

@@ -529,11 +529,15 @@ export async function updateUsernameOnServer(
     }
   }
 
+  const safeAvatarUrl = /^https?:\/\//i.test(String(avatarUrl || "").trim())
+    ? String(avatarUrl).trim()
+    : "";
+
   if (idx !== -1) {
     accounts[idx].full_name = cleanName;
     if (cleanPhone !== undefined) accounts[idx].phone_number = cleanPhone;
     if (cleanEmail !== undefined && cleanEmail) accounts[idx].email = cleanEmail;
-    if (avatarUrl !== undefined) accounts[idx].avatar_url = avatarUrl;
+    if (safeAvatarUrl) accounts[idx].avatar_url = safeAvatarUrl;
     accounts[idx].student_id = finalStudentId; // Keep permanent student_id locked
     accounts[idx].updated_at = new Date().toISOString();
     updatedAccount = accounts[idx];
@@ -548,7 +552,7 @@ export async function updateUsernameOnServer(
       passwordHash: await hashUserPassword("Aa052952"),
       role: "Student",
       status: "Active",
-      avatar_url: avatarUrl || "",
+      avatar_url: safeAvatarUrl,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -571,7 +575,7 @@ export async function updateUsernameOnServer(
         updated_at: new Date().toISOString(),
       };
       if (updatedAccount.email) profilePayload.email = updatedAccount.email;
-      if (avatarUrl !== undefined) profilePayload.avatar_url = avatarUrl;
+      if (safeAvatarUrl) profilePayload.avatar_url = safeAvatarUrl;
 
       if (isValidUuid(updatedAccount.id)) {
         await supabase
@@ -599,7 +603,7 @@ export async function updateUsernameOnServer(
         student_id: finalStudentId,
         updated_at: new Date().toISOString(),
       };
-      if (avatarUrl) scoreUpdatePayload.avatar_url = avatarUrl;
+      if (safeAvatarUrl) scoreUpdatePayload.avatar_url = safeAvatarUrl;
 
       const filters: string[] = [];
       if (isValidUuid(userId)) filters.push(`user_id.eq.${userId}`);

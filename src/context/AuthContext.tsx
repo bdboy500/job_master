@@ -71,12 +71,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoggedIn(true);
     localStorage.setItem("job_master_current_user", JSON.stringify(profile));
 
-    // Handle profile avatar caching rule
-    const googleAvatar = authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || profile.avatar_url || "";
-    const localGalleryAvatar = typeof window !== "undefined" ? localStorage.getItem("job_master_user_avatar") : "";
-    const effectiveAvatar = localGalleryAvatar || googleAvatar || "";
+    // Keep only HTTP/HTTPS Google avatar URLs (ignore disabled local base64 uploads)
+    const rawGoogleAvatar = String(authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || profile.avatar_url || "").trim();
+    const effectiveAvatar = /^https?:\/\//i.test(rawGoogleAvatar) ? rawGoogleAvatar : "";
     if (effectiveAvatar && typeof window !== "undefined") {
       localStorage.setItem("job_master_cached_avatar", effectiveAvatar);
+      localStorage.setItem("job_master_user_avatar", effectiveAvatar);
     }
 
     return profile;

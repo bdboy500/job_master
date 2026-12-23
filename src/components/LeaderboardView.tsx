@@ -176,7 +176,12 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
   const top3 = activeCompetitors[2];
   const restUsers = activeCompetitors.slice(3, visibleCount);
 
-  const userAvatar = profileAvatarUrl || currentUserProfile?.avatar_url || "";
+  const safeHttpUrl = (val?: string | null) => {
+    const trimmed = String(val || "").trim();
+    return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+  };
+
+  const userAvatar = safeHttpUrl(profileAvatarUrl) || safeHttpUrl(currentUserProfile?.avatar_url);
 
   // Helper to get avatar URL for any user in the leaderboard (preferring Google/profile avatar if available)
   const getUserAvatarUrl = (user?: LeaderboardUser) => {
@@ -189,8 +194,9 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
     if (isCurrentUser && userAvatar) {
       return userAvatar;
     }
-    if (user.avatar_url && user.avatar_url.trim() !== "") {
-      return user.avatar_url;
+    const listAvatar = safeHttpUrl(user.avatar_url);
+    if (listAvatar) {
+      return listAvatar;
     }
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || "U")}&background=ffedd5&color=c2410c`;
   };

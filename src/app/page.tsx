@@ -677,21 +677,16 @@ export default function Home() {
   // Logout confirmation modal state
   const [showLogoutConfirmModal, setShowLogoutConfirmModal] = useState<boolean>(false);
 
-  const handleProfileImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const dataUrl = event.target?.result as string;
-        if (dataUrl) {
-          setProfileAvatarUrl(dataUrl);
-          if (typeof window !== "undefined") {
-            localStorage.setItem("job_master_user_avatar", dataUrl);
-          }
-        }
-      };
-      reader.readAsDataURL(file);
-    }
+  const getSafeHttpAvatarUrl = (url?: string | null): string => {
+    const trimmed = String(url || "").trim();
+    if (!trimmed) return "";
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return "";
+  };
+
+  const handleProfileImageUpload = (_e: React.ChangeEvent<HTMLInputElement>) => {
+    // Custom profile photo uploads are disabled to protect database egress.
+    return;
   };
   const [isEditProfileOpen, setIsEditProfileOpen] = useState<boolean>(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState<boolean>(false);
@@ -733,6 +728,7 @@ export default function Home() {
     try {
       const userId = currentUser?.id || `usr-${Date.now()}`;
       const activeStudentId = currentUser?.student_id || profileId || undefined;
+      const safeAvatarToSave = getSafeHttpAvatarUrl(profileAvatarUrl || currentUser?.avatar_url);
       let res: any;
       try {
         const apiRes = await fetch("/api/user/auth", {
@@ -743,7 +739,7 @@ export default function Home() {
             userId,
             newFullName: newName,
             phoneNumber: newPhone,
-            avatarUrl: profileAvatarUrl,
+            avatarUrl: safeAvatarToSave || undefined,
             newEmail,
             studentId: activeStudentId,
           }),
@@ -753,13 +749,13 @@ export default function Home() {
           res = apiData;
         } else {
           // Fallback to library function
-          res = await updateUsernameOnServer(userId, newName, newPhone, profileAvatarUrl, newEmail, activeStudentId);
+          res = await updateUsernameOnServer(userId, newName, newPhone, safeAvatarToSave || undefined, newEmail, activeStudentId);
           if (!res.success && apiData.error) {
             res.error = apiData.error;
           }
         }
       } catch (e) {
-        res = await updateUsernameOnServer(userId, newName, newPhone, profileAvatarUrl, newEmail, activeStudentId);
+        res = await updateUsernameOnServer(userId, newName, newPhone, safeAvatarToSave || undefined, newEmail, activeStudentId);
       }
 
       if (!res.success || !res.user) {
@@ -789,7 +785,7 @@ export default function Home() {
             userId,
             userName: newName,
             studentId: confirmedStudentId,
-            avatarUrl: profileAvatarUrl,
+            avatarUrl: safeAvatarToSave || undefined,
             oldStudentId: profileId && profileId !== confirmedStudentId ? profileId : undefined,
           }),
         });
@@ -809,7 +805,7 @@ export default function Home() {
               full_name: newName, 
               phone_number: newPhone, 
               email: newEmail || localUsers[idx].email,
-              avatar_url: profileAvatarUrl 
+              avatar_url: safeAvatarToSave || localUsers[idx].avatar_url || ""
             };
             localStorage.setItem("job_master_registered_users", JSON.stringify(localUsers));
           }
@@ -1383,7 +1379,7 @@ export default function Home() {
         userId: currentUser.id,
         userName: profileName || currentUser.full_name || "শিক্ষার্থী",
         studentId: profileId || currentUser.student_id || undefined,
-        avatarUrl: profileAvatarUrl || currentUser.avatar_url || "",
+        avatarUrl: getSafeHttpAvatarUrl(profileAvatarUrl || currentUser.avatar_url),
         score: scoreObtained
       });
     }
@@ -1431,8 +1427,11 @@ export default function Home() {
       }
 
       const savedAvatar = localStorage.getItem("job_master_user_avatar");
-      if (savedAvatar) {
-        setProfileAvatarUrl(savedAvatar);
+      const safeSavedAvatar = getSafeHttpAvatarUrl(savedAvatar);
+      if (safeSavedAvatar) {
+        setProfileAvatarUrl(safeSavedAvatar);
+      } else if (savedAvatar) {
+        localStorage.removeItem("job_master_user_avatar");
       }
 
       // Restore cached user profile from localStorage
@@ -1483,6 +1482,19 @@ export default function Home() {
 
         const persistentSid = profile.student_id || currentUser?.student_id || profileId || (profile.id ? `JM-${profile.id.substring(0, 6)}` : generateStudentId());
         profile.student_id = persistentSid;
+        // Google Auth Avatar from user metadata (HTTP/HTTPS URL only; ignore base64 gallery overrides)
+        const googleAvatar = getSafeHttpAvatarUrl(
+          user.user_metadata?.avatar_url || user.user_metadata?.picture || user.user_metadata?.avatar || profile.avatar_url || ""
+        );
+        if (googleAvatar) {
+          profile.avatar_url = googleAvatar;
+          if (typeof window !== "undefined") {
+            localStorage.setItem("job_master_cached_avatar", googleAvatar);
+            localStorage.setItem("job_master_user_avatar", googleAvatar);
+          }
+          // Keep DB profile avatar_url synced with Google CDN URL if missing
+          upsertUserProfile(profile).catch(() => {});
+        }
         setCurrentUser(profile);
         setIsLoggedIn(true);
         setShowAuthModal(false);
@@ -1491,15 +1503,7 @@ export default function Home() {
         setProfilePhone(profile.phone_number || "");
         setProfileId(persistentSid);
         localStorage.setItem("job_master_current_user", JSON.stringify(profile));
-
-        // Rule 1 & Rule 2 & Rule 3: Profile Avatar Resolution
-        // Rule 1: Google Auth Avatar from user metadata (avatar_url or picture)
-        const googleAvatar = user.user_metadata?.avatar_url || user.user_metadata?.picture || user.user_metadata?.avatar || profile.avatar_url || "";
-        // Rule 2: Secondary Image (Gallery Upload / Local Selection from localStorage)
-        const localGalleryAvatar = typeof window !== "undefined" ? localStorage.getItem("job_master_user_avatar") : "";
-        // Priority: Local selection override > Google metadata avatar > Fallback
-        const effectiveAvatar = localGalleryAvatar || googleAvatar || "";
-        setProfileAvatarUrl(effectiveAvatar);
+        setProfileAvatarUrl(googleAvatar);
 
         // Auto redirect to Model Test / Exam option if coming from pending intent or pending paper
         const pendingPaperId = localStorage.getItem("job_master_pending_paper_id");
@@ -2872,7 +2876,7 @@ export default function Home() {
         userId: currentUser.id,
         userName: profileName || currentUser.full_name || "শিক্ষার্থী",
         studentId: profileId || currentUser.student_id || undefined,
-        avatarUrl: profileAvatarUrl || currentUser.avatar_url || "",
+        avatarUrl: getSafeHttpAvatarUrl(profileAvatarUrl || currentUser.avatar_url),
         score: correctCount
       });
     }
@@ -4417,7 +4421,7 @@ export default function Home() {
           userId: currentUser.id,
           userName: profileName || currentUser.full_name || "শিক্ষার্থী",
           studentId: profileId || currentUser.student_id || undefined,
-          avatarUrl: profileAvatarUrl || currentUser.avatar_url || "",
+          avatarUrl: getSafeHttpAvatarUrl(profileAvatarUrl || currentUser.avatar_url),
           score: scoreObtained
         });
       }
@@ -4446,7 +4450,7 @@ export default function Home() {
         userId: currentUser.id,
         userName: profileName || currentUser.full_name || "শিক্ষার্থী",
         studentId: profileId || currentUser.student_id || undefined,
-        avatarUrl: profileAvatarUrl || currentUser.avatar_url || "",
+        avatarUrl: getSafeHttpAvatarUrl(profileAvatarUrl || currentUser.avatar_url),
         score: score
       });
     }
@@ -9033,20 +9037,16 @@ export default function Home() {
               
               {/* Avatar identity card (Horizontal Left-to-Right layout, clean white card) */}
               <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-2xs flex items-center gap-4">
-                {/* Avatar image container (Left side) */}
+                {/* Avatar image container (Left side) — custom uploads disabled */}
                 <div className="relative shrink-0">
-                  <div 
-                    onClick={() => {
-                      profileFileInputRef.current?.click();
-                      if (soundEnabled) quizAudio.playClick();
-                    }}
-                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-full ring-2 ring-orange-100/80 p-0.5 shadow-2xs overflow-hidden bg-slate-100 flex items-center justify-center cursor-pointer group hover:opacity-90 transition-opacity"
-                    title="Click to upload profile photo"
+                  <div
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-full ring-2 ring-orange-100/80 p-0.5 shadow-2xs overflow-hidden bg-slate-100 flex items-center justify-center"
                   >
                     {profileAvatarUrl ? (
-                      <img 
-                        src={profileAvatarUrl} 
+                      <img
+                        src={profileAvatarUrl}
                         alt={profileName}
+                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover rounded-full"
                       />
                     ) : (
@@ -9057,28 +9057,7 @@ export default function Home() {
                       </div>
                     )}
                   </div>
-
-                  {/* Upload/Edit Pencil Badge Button */}
-                  <button 
-                    onClick={() => {
-                      profileFileInputRef.current?.click();
-                      if (soundEnabled) quizAudio.playClick();
-                    }}
-                    className="absolute -bottom-1 -right-1 w-6.5 h-6.5 sm:w-7 sm:h-7 rounded-full bg-[#FF6A00] text-white flex items-center justify-center shadow-md hover:bg-[#e05d00] transition-transform active:scale-90 border-2 border-white cursor-pointer"
-                    title="Upload Photo"
-                  >
-                    <Pencil className="w-3.5 h-3.5 stroke-[2.5]" />
-                  </button>
                 </div>
-
-                {/* Hidden File Input for Device Upload */}
-                <input 
-                  type="file" 
-                  ref={profileFileInputRef} 
-                  accept="image/*" 
-                  onChange={handleProfileImageUpload} 
-                  className="hidden" 
-                />
 
                 {/* User details (Right side) */}
                 <div className="space-y-1 min-w-0 flex-1 text-left">
@@ -12284,7 +12263,7 @@ export default function Home() {
               )}
 
               <form onSubmit={handleSaveProfile} className="space-y-3 pt-1 text-xs">
-                {/* Photo Upload Box */}
+                {/* Profile Photo Preview (Custom photo uploads temporarily disabled) */}
                 <div className="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200/80 rounded-2xl">
                   <ProfileImage
                     src={profileAvatarUrl}
@@ -12292,28 +12271,11 @@ export default function Home() {
                     size={48}
                     className="rounded-full border border-slate-200"
                   />
-                  <div className="flex flex-col gap-1">
-                    <button
-                      type="button"
-                      onClick={() => profileFileInputRef.current?.click()}
-                      className="px-3 py-1.5 bg-[#FF6A00] hover:bg-[#e05d00] text-white font-extrabold rounded-lg text-[11px] cursor-pointer active:scale-95 transition-all text-center"
-                    >
-                      {profileAvatarUrl ? "Change Photo" : "Upload Photo"}
-                    </button>
-                    {profileAvatarUrl && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setProfileAvatarUrl("");
-                          if (typeof window !== "undefined") {
-                            localStorage.removeItem("job_master_user_avatar");
-                          }
-                        }}
-                        className="text-[10px] font-extrabold text-red-500 hover:underline text-left cursor-pointer"
-                      >
-                        Remove Photo
-                      </button>
-                    )}
+                  <div className="flex flex-col gap-0.5 text-left">
+                    <span className="text-[11px] font-extrabold text-slate-700">প্রোফাইল ছবি</span>
+                    <span className="text-[10px] font-semibold text-slate-500">
+                      নতুন ছবি আপলোড আপাতত বন্ধ আছে। Google সাইন-ইন করলে Google-এর ছবি স্বয়ংক্রিয়ভাবে দেখাবে।
+                    </span>
                   </div>
                 </div>
 

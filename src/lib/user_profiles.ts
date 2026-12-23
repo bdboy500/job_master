@@ -57,7 +57,7 @@ export async function fetchUserProfile(userId: string): Promise<UserProfile | nu
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, email, full_name, phone_number, student_id, role, status, created_at, updated_at")
+        .select("id, email, full_name, phone_number, student_id, role, status, avatar_url, created_at, updated_at")
         .eq("id", userId)
         .maybeSingle();
 
@@ -114,7 +114,7 @@ export async function upsertUserProfile(profile: UserProfile): Promise<boolean> 
       }
     }
 
-    const payload = {
+    const payload: Record<string, any> = {
       id: profile.id,
       email: profile.email,
       full_name: profile.full_name,
@@ -125,6 +125,10 @@ export async function upsertUserProfile(profile: UserProfile): Promise<boolean> 
       created_at: profile.created_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
+    const safeAvatar = String(profile.avatar_url || "").trim();
+    if (/^https?:\/\//i.test(safeAvatar)) {
+      payload.avatar_url = safeAvatar;
+    }
 
     const { error } = await supabase.from("profiles").upsert(payload, { onConflict: "id" });
     if (error) {
@@ -147,7 +151,7 @@ export async function fetchAllProfilesFromDb(): Promise<UserProfile[]> {
 
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, email, full_name, phone_number, student_id, role, status, created_at, updated_at")
+      .select("id, email, full_name, phone_number, student_id, role, status, avatar_url, created_at, updated_at")
       .order("created_at", { ascending: false });
 
     if (error || !data) {
