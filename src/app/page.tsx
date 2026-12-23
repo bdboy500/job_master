@@ -3420,24 +3420,7 @@ export default function Home() {
       return;
     }
 
-    let adTriggered = false;
-    let skipDuplicateAdAfterAuth = false;
-    if (skipAuthCheck && title === "Live Quiz Game" && typeof window !== "undefined") {
-      try {
-        const lastAdAt = Number(sessionStorage.getItem("jobmaster_live_quiz_ad_just_shown_at") || "0");
-        if (lastAdAt > 0 && Date.now() - lastAdAt < 90_000) {
-          skipDuplicateAdAfterAuth = true;
-        }
-        sessionStorage.removeItem("jobmaster_live_quiz_ad_just_shown_at");
-      } catch {}
-    }
-
-    // Fire Android ad trigger immediately on click so the app always recognizes "start_quiz" (same as before)
-    if (!skipDuplicateAdAfterAuth) {
-      adTriggered = triggerAndroidInterstitialAd("start_quiz");
-    }
-
-    // Enforce mandatory registration/login for Live Quiz Game
+    // Enforce mandatory registration/login for Live Quiz Game BEFORE triggering any ad
     if (title === "Live Quiz Game" && !skipAuthCheck) {
       let hasAuthedSession = Boolean(isLoggedIn && currentUser?.id);
       if (!hasAuthedSession && typeof window !== "undefined") {
@@ -3457,9 +3440,7 @@ export default function Home() {
           try {
             localStorage.setItem("job_master_pending_intent", "live_quiz");
             sessionStorage.setItem("jobmaster_welcome_login_popup_dismissed", "true");
-            if (adTriggered) {
-              sessionStorage.setItem("jobmaster_live_quiz_ad_just_shown_at", String(Date.now()));
-            }
+            sessionStorage.removeItem("jobmaster_live_quiz_ad_just_shown_at");
           } catch {}
         }
         setShowWelcomeLoginPopup(false);
@@ -3470,6 +3451,9 @@ export default function Home() {
         return;
       }
     }
+
+    // Fire Android ad trigger only for signed-in users (or non-live quizzes)
+    const adTriggered = triggerAndroidInterstitialAd("start_quiz");
 
     quizDataReadyRef.current = false;
     setActiveQuizTitle(title);

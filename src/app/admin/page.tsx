@@ -339,6 +339,188 @@ function getTodayEndDateTimeStr(): string {
   return `${year}-${month}-${day}T23:59`;
 }
 
+const BN_MONTH_OPTIONS = [
+  { value: 1, label: "জানুয়ারি (01)" },
+  { value: 2, label: "ফেব্রুয়ারি (02)" },
+  { value: 3, label: "মার্চ (03)" },
+  { value: 4, label: "এপ্রিল (04)" },
+  { value: 5, label: "মে (05)" },
+  { value: 6, label: "জুন (06)" },
+  { value: 7, label: "জুলাই (07)" },
+  { value: 8, label: "আগস্ট (08)" },
+  { value: 9, label: "সেপ্টেম্বর (09)" },
+  { value: 10, label: "অক্টোবর (10)" },
+  { value: 11, label: "নভেম্বর (11)" },
+  { value: 12, label: "ডিসেম্বর (12)" },
+];
+
+function getBanglaDayPeriodLabel(hour24: number): string {
+  if (hour24 >= 0 && hour24 <= 3) return "রাত";
+  if (hour24 >= 4 && hour24 <= 5) return "ভোর";
+  if (hour24 >= 6 && hour24 <= 11) return "সকাল";
+  if (hour24 >= 12 && hour24 <= 14) return "দুপুর";
+  if (hour24 >= 15 && hour24 <= 17) return "বিকাল";
+  if (hour24 >= 18 && hour24 <= 19) return "সন্ধ্যা";
+  return "রাত";
+}
+
+function parseSplitDateTime(value: string, fallbackHour = 0, fallbackMinute = 0) {
+  const m = String(value || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (m) {
+    return {
+      year: Number(m[1]),
+      month: Math.min(12, Math.max(1, Number(m[2]))),
+      day: Math.min(31, Math.max(1, Number(m[3]))),
+      hour: Math.min(23, Math.max(0, Number(m[4]))),
+      minute: Math.min(59, Math.max(0, Number(m[5]))),
+    };
+  }
+  const now = new Date();
+  return {
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: now.getDate(),
+    hour: fallbackHour,
+    minute: fallbackMinute,
+  };
+}
+
+function formatBanglaDateTimePreview(year: number, month: number, day: number, hour24: number, minute: number): string {
+  const monthName = BN_MONTH_OPTIONS.find((m) => m.value === month)?.label.split(" (")[0] || String(month);
+  const ampm = hour24 >= 12 ? "PM" : "AM";
+  const hour12 = hour24 % 12 || 12;
+  const period = getBanglaDayPeriodLabel(hour24);
+  const minStr = String(minute).padStart(2, "0");
+  return `${toBanglaDigits(day)} ${monthName} ${toBanglaDigits(year)}, ${period} ${toBanglaDigits(hour12)}:${toBanglaDigits(minStr)} ${ampm}`;
+}
+
+function AdminSplitDateTimePicker({
+  value,
+  onChange,
+  defaultHour = 0,
+  defaultMinute = 0,
+}: {
+  value: string;
+  onChange: (nextVal: string) => void;
+  defaultHour?: number;
+  defaultMinute?: number;
+}) {
+  const parsed = parseSplitDateTime(value, defaultHour, defaultMinute);
+  const currentYear = new Date().getFullYear();
+  const baseYears: number[] = [];
+  for (let y = currentYear - 5; y <= currentYear + 5; y++) {
+    baseYears.push(y);
+  }
+  if (!baseYears.includes(parsed.year)) {
+    baseYears.push(parsed.year);
+    baseYears.sort((a, b) => a - b);
+  }
+
+  const maxDayInMonth = new Date(parsed.year, parsed.month, 0).getDate();
+  const clampedDay = Math.min(parsed.day, maxDayInMonth);
+  const days = Array.from({ length: maxDayInMonth }, (_, i) => i + 1);
+  const hours = Array.from({ length: 24 }, (_, i) => i);
+  const minutes = Array.from({ length: 60 }, (_, i) => i);
+
+  const emitChange = (y: number, m: number, d: number, h: number, min: number) => {
+    const safeMaxDay = new Date(y, m, 0).getDate();
+    const safeDay = Math.min(d, safeMaxDay);
+    const out = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(safeDay).padStart(2, "0")}T${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+    onChange(out);
+  };
+
+  const selectClass =
+    "w-full bg-white border border-slate-200 focus:border-purple-500 focus:outline-none rounded-xl px-2 py-2 text-xs font-bold text-slate-800 shadow-2xs cursor-pointer";
+
+  return (
+    <div className="space-y-2 bg-white/80 border border-slate-200/90 rounded-2xl p-2.5 shadow-2xs">
+      {/* Row 1: Year / Month / Day */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="space-y-0.5">
+          <span className="text-[10px] font-extrabold text-slate-500 block pl-0.5">সাল</span>
+          <select
+            value={parsed.year}
+            onChange={(e) => emitChange(Number(e.target.value), parsed.month, clampedDay, parsed.hour, parsed.minute)}
+            className={selectClass}
+            aria-label="সাল"
+          >
+            {baseYears.map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-0.5">
+          <span className="text-[10px] font-extrabold text-slate-500 block pl-0.5">মাস</span>
+          <select
+            value={parsed.month}
+            onChange={(e) => emitChange(parsed.year, Number(e.target.value), clampedDay, parsed.hour, parsed.minute)}
+            className={selectClass}
+            aria-label="মাস"
+          >
+            {BN_MONTH_OPTIONS.map((m) => (
+              <option key={m.value} value={m.value}>{m.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-0.5">
+          <span className="text-[10px] font-extrabold text-slate-500 block pl-0.5">তারিখ</span>
+          <select
+            value={clampedDay}
+            onChange={(e) => emitChange(parsed.year, parsed.month, Number(e.target.value), parsed.hour, parsed.minute)}
+            className={selectClass}
+            aria-label="তারিখ"
+          >
+            {days.map((d) => (
+              <option key={d} value={d}>{String(d).padStart(2, "0")}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Row 2: Hour (24h) / Minute */}
+      <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-0.5">
+          <span className="text-[10px] font-extrabold text-slate-500 block pl-0.5">ঘণ্টা (২৪ ঘণ্টা: 0–23)</span>
+          <select
+            value={parsed.hour}
+            onChange={(e) => emitChange(parsed.year, parsed.month, clampedDay, Number(e.target.value), parsed.minute)}
+            className={selectClass}
+            aria-label="ঘণ্টা"
+          >
+            {hours.map((h) => (
+              <option key={h} value={h}>{String(h).padStart(2, "0")}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-0.5">
+          <span className="text-[10px] font-extrabold text-slate-500 block pl-0.5">মিনিট (0–59)</span>
+          <select
+            value={parsed.minute}
+            onChange={(e) => emitChange(parsed.year, parsed.month, clampedDay, parsed.hour, Number(e.target.value))}
+            className={selectClass}
+            aria-label="মিনিট"
+          >
+            {minutes.map((min) => (
+              <option key={min} value={min}>{String(min).padStart(2, "0")}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Live Bangladesh Time AM/PM Preview */}
+      <div className="flex items-center justify-between gap-2 bg-purple-50/90 border border-purple-200/80 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold text-purple-800">
+        <span className="text-purple-600 shrink-0">বাংলাদেশ সময়:</span>
+        <span className="truncate">
+          {formatBanglaDateTimePreview(parsed.year, parsed.month, clampedDay, parsed.hour, parsed.minute)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function toDateTimeLocalInput(dateInput?: string | Date | null, fallback?: string): string {
   if (!dateInput) return fallback || getNowLocalDateTimeStr();
   try {
@@ -7050,26 +7232,24 @@ export default function AdminPage() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <label className="text-[10px] font-extrabold text-slate-600 uppercase block pl-1">
                           পরীক্ষা শুরুর সময় (Start Date & Time)
                         </label>
-                        <input 
-                          type="datetime-local"
+                        <AdminSplitDateTimePicker
                           value={paperStartDateTime}
-                          onChange={(e) => {
-                            const val = e.target.value;
+                          defaultHour={0}
+                          defaultMinute={0}
+                          onChange={(val) => {
                             setPaperStartDateTime(val);
                             if (val) {
                               setPaperDate(formatDisplayDate(val));
                             }
                           }}
-                          className="w-full bg-white border border-slate-200 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 shadow-2xs"
-                          required
                         />
                         <p className="text-[10px] font-bold text-slate-500 pl-1 pt-0.5">
-                          * বর্তমান সময় অথবা অতীত/ভবিষ্যতের যেকোনো তারিখ ও সময় সিলেক্ট করতে পারবেন।
+                          * ২৪ ঘণ্টা ফরম্যাটে সিলেক্ট করুন (যেমন 0 ঘণ্টা 1 মিনিট = রাত ১২:০১ AM)।
                         </p>
                       </div>
 
@@ -7077,12 +7257,11 @@ export default function AdminPage() {
                         <label className="text-[10px] font-extrabold text-slate-600 uppercase block pl-1">
                           কখন শেষ হবে (End Date & Time)
                         </label>
-                        <input 
-                          type="datetime-local"
+                        <AdminSplitDateTimePicker
                           value={paperEndDateTime}
-                          onChange={(e) => setPaperEndDateTime(e.target.value)}
-                          className="w-full bg-white border border-slate-200 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 shadow-2xs"
-                          required
+                          defaultHour={23}
+                          defaultMinute={59}
+                          onChange={(val) => setPaperEndDateTime(val)}
                         />
                         <p className="text-[10px] font-bold text-purple-700 pl-1 pt-0.5">
                           * শেষের সময় পার হয়ে গেলে পরীক্ষাটি স্বয়ংক্রিয়ভাবে আর্কাইভে চলে যাবে।
