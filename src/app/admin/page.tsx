@@ -1801,6 +1801,37 @@ export default function AdminPage() {
   const lastPaymentsFetchRef = useRef<number>(0);
   const hasLoadedAdminDataRef = useRef<boolean>(false);
 
+  // Remember last known counts in localStorage so dashboard & tab badges show instantly with zero egress
+  const ADMIN_LAST_COUNTS_KEY = "job_master_admin_last_counts_v1";
+  const [lastAdminCounts, setLastAdminCounts] = useState<{
+    totalQuestions?: number;
+    regularExamPapers?: number;
+    questionBankPapers?: number;
+    prepHubPapers?: number;
+    users?: number;
+    pendingApprovals?: number;
+    proUsers?: number;
+    leaderboard?: number;
+  }>({});
+  const [hasHydratedAdminCounts, setHasHydratedAdminCounts] = useState<boolean>(false);
+  const [examPapersLoaded, setExamPapersLoaded] = useState<boolean>(false);
+  const [usersLoaded, setUsersLoaded] = useState<boolean>(false);
+  const [paymentsLoaded, setPaymentsLoaded] = useState<boolean>(false);
+  const [leaderboardLoaded, setLeaderboardLoaded] = useState<boolean>(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(ADMIN_LAST_COUNTS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          setLastAdminCounts(parsed);
+        }
+      }
+    } catch {}
+    setHasHydratedAdminCounts(true);
+  }, []);
+
   // Check authentication session on mount (no heavy DB queries for unauthenticated visitors)
   useEffect(() => {
     const session = getCurrentAdminSession();
@@ -1894,9 +1925,18 @@ export default function AdminPage() {
     fetchAllProfilesFromDb().then((dbProfiles) => {
       if (dbProfiles && dbProfiles.length > 0) {
         setUsers(dbProfiles);
+        setUsersLoaded(true);
       } else {
         const cachedUsers = localStorage.getItem("job_master_registered_users") || localStorage.getItem("job_master_admin_users");
-        if (cachedUsers) setUsers(JSON.parse(cachedUsers));
+        if (cachedUsers) {
+          try {
+            const parsed = JSON.parse(cachedUsers);
+            if (Array.isArray(parsed)) {
+              setUsers(parsed);
+              setUsersLoaded(true);
+            }
+          } catch {}
+        }
       }
     });
 
@@ -1910,7 +1950,12 @@ export default function AdminPage() {
     fetchExamParticipantCountsFromDb(false).then((counts) => {
       if (counts) setExamParticipantCounts(counts);
     });
-    const unsubExams = subscribeToExamPapers(setExamPapers);
+    const unsubExams = subscribeToExamPapers((papers) => {
+      setExamPapers(papers);
+      if (Array.isArray(papers) && papers.length > 0) {
+        setExamPapersLoaded(true);
+      }
+    });
     const unsubExamParticipants = subscribeToExamParticipantCounts(setExamParticipantCounts);
 
     // Fetch packages (payments load lazily when opening payment/pro/package/user tabs)
@@ -2000,6 +2045,9 @@ export default function AdminPage() {
   const loadExamPapersFromDb = async () => {
     const papers = await fetchExamPapersFromDb();
     setExamPapers(papers);
+    if (Array.isArray(papers) && papers.length > 0) {
+      setExamPapersLoaded(true);
+    }
   };
 
   // Refresh Leaderboard from server (respects cache when force=false)
@@ -2009,6 +2057,7 @@ export default function AdminPage() {
       const users = await fetchLeaderboard(force);
       if (users) {
         setAdminLeaderboardUsers(users);
+        setLeaderboardLoaded(true);
         const nowBd = new Date().toLocaleTimeString("en-US", {
           timeZone: "Asia/Dhaka",
           hour: "2-digit",
@@ -2213,6 +2262,7 @@ export default function AdminPage() {
         const data = await res.json();
         setAdminTransactions(Array.isArray(data.transactions) ? data.transactions : []);
         setAdminSubscriptions(Array.isArray(data.subscriptions) ? data.subscriptions : []);
+        setPaymentsLoaded(true);
       }
     } catch {
       // Ignore network issues
@@ -3485,6 +3535,87 @@ export default function AdminPage() {
     () => sortQuestionBankPapers(examPapers.filter((p) => isQuestionBankPaper(p))),
     [examPapers]
   );
+
+  // Persist live counts into localStorage whenever each dataset finishes loading/updating
+  useEffect(() => {
+    if (!hasHydratedAdminCounts) return;
+    setLastAdminCounts((prev) => {
+      const next = { ...prev };
+      let changed = false;
+
+      const updateField = (key: keyof typeof prev, value: number) => {
+        if (next[key] !== value) {
+          next[key] = value;
+          changed = true;
+        }
+      };
+
+      const liveTotalQuestions = totalQuestionsCount || questions.length;
+      if (liveTotalQuestions > 0) {
+        updateField("totalQuestions", liveTotalQuestions);
+      }
+      if (examPapersLoaded) {
+        updateField("regularExamPapers", regularExamPapers.length);
+        updateField("questionBankPapers", questionBankPapers.length);
+        updateField("prepHubPapers", prepHubPapers.length);
+      }
+      if (usersLoaded) {
+        updateField("users", users.length);
+      }
+      if (paymentsLoaded) {
+        updateField("pendingApprovals", pendingApprovalTransactions.length);
+        updateField("proUsers", activeProUsers.length);
+      }
+      if (leaderboardLoaded) {
+        updateField("leaderboard", adminLeaderboardUsers.length);
+      }
+
+      if (!changed) return prev;
+      try {
+        localStorage.setItem(ADMIN_LAST_COUNTS_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, [
+    hasHydratedAdminCounts,
+    totalQuestionsCount,
+    questions.length,
+    examPapersLoaded,
+    regularExamPapers.length,
+    questionBankPapers.length,
+    prepHubPapers.length,
+    usersLoaded,
+    users.length,
+    paymentsLoaded,
+    pendingApprovalTransactions.length,
+    activeProUsers.length,
+    leaderboardLoaded,
+    adminLeaderboardUsers.length,
+  ]);
+
+  const displayTotalQuestionsCount =
+    totalQuestionsCount || questions.length || lastAdminCounts.totalQuestions || 0;
+  const displayRegularExamCount = examPapersLoaded
+    ? regularExamPapers.length
+    : (lastAdminCounts.regularExamPapers ?? regularExamPapers.length);
+  const displayQuestionBankCount = examPapersLoaded
+    ? questionBankPapers.length
+    : (lastAdminCounts.questionBankPapers ?? questionBankPapers.length);
+  const displayPrepHubCount = examPapersLoaded
+    ? prepHubPapers.length
+    : (lastAdminCounts.prepHubPapers ?? prepHubPapers.length);
+  const displayUsersCount = usersLoaded
+    ? users.length
+    : (lastAdminCounts.users ?? 0);
+  const displayPendingApprovalsCount = paymentsLoaded
+    ? pendingApprovalTransactions.length
+    : (lastAdminCounts.pendingApprovals ?? pendingApprovalTransactions.length);
+  const displayProUsersCount = paymentsLoaded
+    ? activeProUsers.length
+    : (lastAdminCounts.proUsers ?? activeProUsers.length);
+  const displayLeaderboardCount = leaderboardLoaded
+    ? adminLeaderboardUsers.length
+    : (lastAdminCounts.leaderboard ?? adminLeaderboardUsers.length);
 
   const resetQbForm = () => {
     setQbEditingPaperId(null);
@@ -5965,7 +6096,7 @@ export default function AdminPage() {
                 }`}
               >
                 <HelpCircle className={`w-4 h-4 ${activeTab === "questions" ? "text-white" : "text-[#FF6A00]"}`} />
-                <span>এমসিকিউ ভান্ডার ({totalQuestionsCount || questions.length})</span>
+                <span>এমসিকিউ ভান্ডার ({displayTotalQuestionsCount})</span>
               </button>
             )}
 
@@ -5979,7 +6110,7 @@ export default function AdminPage() {
                 }`}
               >
                 <FileText className={`w-4 h-4 ${activeTab === "exam_papers" ? "text-white" : "text-[#FF6A00]"}`} />
-                <span>প্রশ্ন পত্র তৈরি ({regularExamPapers.length})</span>
+                <span>প্রশ্ন পত্র তৈরি ({displayRegularExamCount})</span>
               </button>
             )}
 
@@ -5993,7 +6124,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Database className={`w-4 h-4 ${activeTab === "question_bank" ? "text-white" : "text-[#FF6A00]"}`} />
-                <span>প্রশ্ন ব্যাংক ({questionBankPapers.length})</span>
+                <span>প্রশ্ন ব্যাংক ({displayQuestionBankCount})</span>
               </button>
             )}
 
@@ -6007,7 +6138,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Users className={`w-4 h-4 ${activeTab === "users" ? "text-white" : "text-[#FF6A00]"}`} />
-                <span>ইউজার লিস্ট ({users.length})</span>
+                <span>ইউজার লিস্ট ({displayUsersCount})</span>
               </button>
             )}
 
@@ -6022,7 +6153,7 @@ export default function AdminPage() {
                   }`}
                 >
                   <CheckCircle2 className={`w-4 h-4 ${activeTab === "payment_approvals" ? "text-white" : "text-blue-600"}`} />
-                  <span>Approval ({pendingApprovalTransactions.length})</span>
+                  <span>Approval ({displayPendingApprovalsCount})</span>
                 </button>
 
                 <button
@@ -6034,7 +6165,7 @@ export default function AdminPage() {
                   }`}
                 >
                   <Crown className={`w-4 h-4 ${activeTab === "pro_users" ? "text-white" : "text-emerald-600"}`} />
-                  <span>প্রো ইউজার ({activeProUsers.length})</span>
+                  <span>প্রো ইউজার ({displayProUsersCount})</span>
                 </button>
               </>
             )}
@@ -6093,7 +6224,7 @@ export default function AdminPage() {
                 }`}
               >
                 <BookOpen className={`w-4 h-4 ${activeTab === "prep_hub" ? "text-white" : "text-[#FF6A00]"}`} />
-                <span>প্রিপারেশন হাব ({prepHubPapers.length})</span>
+                <span>প্রিপারেশন হাব ({displayPrepHubCount})</span>
               </button>
             )}
 
@@ -6137,7 +6268,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Trophy className={`w-4 h-4 ${activeTab === "leaderboard" ? "text-white" : "text-[#FF6A00]"}`} />
-                <span>কুইজ লিডারবোর্ড ({adminLeaderboardUsers.length})</span>
+                <span>কুইজ লিডারবোর্ড ({displayLeaderboardCount})</span>
               </button>
             )}
 
@@ -6205,7 +6336,7 @@ export default function AdminPage() {
                 }`}
               >
                 <HelpCircle className="w-4 h-4" />
-                <span>এমসিকিউ ভান্ডার ({totalQuestionsCount || questions.length})</span>
+                <span>এমসিকিউ ভান্ডার ({displayTotalQuestionsCount})</span>
               </button>
             )}
 
@@ -6220,7 +6351,7 @@ export default function AdminPage() {
                 }`}
               >
                 <FileText className="w-4 h-4" />
-                <span>প্রশ্ন পত্র তৈরি ({regularExamPapers.length})</span>
+                <span>প্রশ্ন পত্র তৈরি ({displayRegularExamCount})</span>
               </button>
             )}
 
@@ -6235,7 +6366,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Database className="w-4 h-4" />
-                <span>প্রশ্ন ব্যাংক ({questionBankPapers.length})</span>
+                <span>প্রশ্ন ব্যাংক ({displayQuestionBankCount})</span>
               </button>
             )}
 
@@ -6250,7 +6381,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Users className="w-4 h-4" />
-                <span>ইউজার লিস্ট ({users.length})</span>
+                <span>ইউজার লিস্ট ({displayUsersCount})</span>
               </button>
             )}
 
@@ -6269,9 +6400,9 @@ export default function AdminPage() {
                     <CheckCircle2 className="w-4 h-4 text-blue-600" />
                     <span>Approval</span>
                   </span>
-                  {pendingApprovalTransactions.length > 0 && (
+                  {displayPendingApprovalsCount > 0 && (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200">
-                      {pendingApprovalTransactions.length}
+                      {displayPendingApprovalsCount}
                     </span>
                   )}
                 </button>
@@ -6285,7 +6416,7 @@ export default function AdminPage() {
                   }`}
                 >
                   <Crown className="w-4 h-4 text-emerald-600" />
-                  <span>প্রো ইউজার ({activeProUsers.length})</span>
+                  <span>প্রো ইউজার ({displayProUsersCount})</span>
                 </button>
               </>
             )}
@@ -6347,7 +6478,7 @@ export default function AdminPage() {
                 }`}
               >
                 <BookOpen className="w-4 h-4" />
-                <span>প্রিপারেশন হাব ({prepHubPapers.length})</span>
+                <span>প্রিপারেশন হাব ({displayPrepHubCount})</span>
               </button>
             )}
 
@@ -6393,7 +6524,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Trophy className="w-4 h-4 text-[#FF6A00]" />
-                <span>কুইজ লিডারবোর্ড ({adminLeaderboardUsers.length})</span>
+                <span>কুইজ লিডারবোর্ড ({displayLeaderboardCount})</span>
               </button>
             )}
 
@@ -6468,7 +6599,7 @@ export default function AdminPage() {
               </div>
               <div className="space-y-0.5 text-left">
                 <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">মোট প্রশ্ন সংখ্যা</span>
-                <span className="text-base sm:text-lg font-black text-slate-800 leading-none">{totalQuestionsCount || questions.length} টি</span>
+                <span className="text-base sm:text-lg font-black text-slate-800 leading-none">{displayTotalQuestionsCount} টি</span>
               </div>
             </div>
 
@@ -6485,7 +6616,7 @@ export default function AdminPage() {
               <div className="space-y-0.5 text-left">
                 <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">মোট নিবন্ধিত ইউজার</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-base sm:text-lg font-black text-slate-800 leading-none">{users.length} জন</span>
+                  <span className="text-base sm:text-lg font-black text-slate-800 leading-none">{displayUsersCount} জন</span>
                   <span className="text-[10px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md hidden sm:inline-block">লিস্ট দেখুন &rarr;</span>
                 </div>
               </div>
@@ -6505,7 +6636,7 @@ export default function AdminPage() {
                 <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">প্রো ইউজার</span>
                 <div className="flex items-center gap-1.5">
                   <span className="text-base sm:text-lg font-black text-emerald-700 leading-none">
-                    {activeProUsers.length} জন
+                    {displayProUsersCount} জন
                   </span>
                   <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md hidden sm:inline-block">ম্যানেজ &rarr;</span>
                 </div>
@@ -6526,7 +6657,7 @@ export default function AdminPage() {
                 <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">কুইজ প্রতিযোগী</span>
                 <div className="flex items-center gap-1.5">
                   <span className="text-base sm:text-lg font-black text-[#FF6A00] leading-none">
-                    {adminLeaderboardUsers.length} জন
+                    {displayLeaderboardCount} জন
                   </span>
                   <span className="text-[10px] font-black text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded-md hidden sm:inline-block">লিডারবোর্ড &rarr;</span>
                 </div>
@@ -7166,28 +7297,11 @@ export default function AdminPage() {
                     )}
                   </div>
 
-                  {/* 4. Exam Type (Hidden for Weekly Model Test) & 5. Status */}
-                  <div className={`grid grid-cols-1 ${paperCategoryType !== "weekly_model_test" ? "md:grid-cols-2" : ""} gap-4`}>
-                    {paperCategoryType !== "weekly_model_test" && (
-                      <div className="space-y-1.5">
-                        <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
-                          ৪. পরীক্ষার ধরন (Type) *
-                        </label>
-                        <select
-                          value={paperExamType}
-                          onChange={(e) => setPaperExamType(e.target.value as any)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
-                        >
-                          {EXAM_TYPES.map(t => (
-                            <option key={t.id} value={t.id}>{t.name}</option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-
+                  {/* 4. Status (Exam Type removed; defaults to model_test/weekly on save) */}
+                  <div className="grid grid-cols-1 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
-                        ৫. পরীক্ষার স্ট্যাটাস (Status) *
+                        ৪. পরীক্ষার স্ট্যাটাস (Status) *
                       </label>
                       <select
                         value={paperStatus}
@@ -7267,86 +7381,6 @@ export default function AdminPage() {
                           * শেষের সময় পার হয়ে গেলে পরীক্ষাটি স্বয়ংক্রিয়ভাবে আর্কাইভে চলে যাবে।
                         </p>
                       </div>
-                    </div>
-
-                    {/* Quick Presets */}
-                    <div className="flex items-center gap-2 flex-wrap text-[10px] font-bold text-slate-600 pt-1">
-                      <span className="text-slate-400">দ্রুত সময় সেট করুন:</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nowLocal = getNowLocalDateTimeStr();
-                          const todayEnd = getTodayEndDateTimeStr();
-                          setPaperStartDateTime(nowLocal);
-                          setPaperEndDateTime(todayEnd);
-                          setPaperDate(formatDisplayDate(nowLocal));
-                          setPaperStatus("Live");
-                        }}
-                        className="px-2.5 py-1 bg-white border border-slate-200 hover:border-purple-300 rounded-lg text-slate-700 cursor-pointer active:scale-95 transition-all"
-                      >
-                        ⚡ আজকের লাইভ মক (এখন থেকে - রাত ১১:৫৯)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const now = new Date();
-                          const nowLocal = getNowLocalDateTimeStr();
-                          const future = new Date(now.getTime() + 3 * 24 * 3600 * 1000);
-                          const year = future.getFullYear();
-                          const month = String(future.getMonth() + 1).padStart(2, '0');
-                          const day = String(future.getDate()).padStart(2, '0');
-                          const endVal = `${year}-${month}-${day}T23:59`;
-                          setPaperStartDateTime(nowLocal);
-                          setPaperEndDateTime(endVal);
-                          setPaperDate(`${formatDisplayDate(nowLocal)} - ${formatDisplayDate(endVal)}`);
-                          setPaperStatus("Live");
-                        }}
-                        className="px-2.5 py-1 bg-white border border-slate-200 hover:border-purple-300 rounded-lg text-slate-700 cursor-pointer active:scale-95 transition-all"
-                      >
-                        📅 ৩ দিনের লাইভ এক্সাম
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const now = new Date();
-                          const nowLocal = getNowLocalDateTimeStr();
-                          const future = new Date(now.getTime() + 7 * 24 * 3600 * 1000);
-                          const year = future.getFullYear();
-                          const month = String(future.getMonth() + 1).padStart(2, '0');
-                          const day = String(future.getDate()).padStart(2, '0');
-                          const endVal = `${year}-${month}-${day}T23:59`;
-                          setPaperStartDateTime(nowLocal);
-                          setPaperEndDateTime(endVal);
-                          setPaperDate(`${formatDisplayDate(nowLocal)} - ${formatDisplayDate(endVal)}`);
-                          setPaperStatus("Live");
-                        }}
-                        className="px-2.5 py-1 bg-white border border-slate-200 hover:border-purple-300 rounded-lg text-slate-700 cursor-pointer active:scale-95 transition-all"
-                      >
-                        🗓️ ৭ দিনের লাইভ এক্সাম
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const now = new Date();
-                          const pastStart = new Date(now.getTime() - 7 * 24 * 3600 * 1000);
-                          const pastEnd = new Date(now.getTime() - 1 * 24 * 3600 * 1000);
-                          const sYear = pastStart.getFullYear();
-                          const sMonth = String(pastStart.getMonth() + 1).padStart(2, '0');
-                          const sDay = String(pastStart.getDate()).padStart(2, '0');
-                          const eYear = pastEnd.getFullYear();
-                          const eMonth = String(pastEnd.getMonth() + 1).padStart(2, '0');
-                          const eDay = String(pastEnd.getDate()).padStart(2, '0');
-                          const startVal = `${sYear}-${sMonth}-${sDay}T09:00`;
-                          const endVal = `${eYear}-${eMonth}-${eDay}T23:59`;
-                          setPaperStartDateTime(startVal);
-                          setPaperEndDateTime(endVal);
-                          setPaperDate(`${formatDisplayDate(startVal)} - ${formatDisplayDate(endVal)}`);
-                          setPaperStatus("Archive");
-                        }}
-                        className="px-2.5 py-1 bg-white border border-slate-200 hover:border-purple-300 rounded-lg text-slate-700 cursor-pointer active:scale-95 transition-all"
-                      >
-                        📁 পূর্বের আর্কাইভ পরীক্ষা (Past Archive)
-                      </button>
                     </div>
 
                     {/* Calculated Live Status Banner */}
@@ -7745,14 +7779,13 @@ export default function AdminPage() {
                       <span className="text-xs font-black text-slate-700">প্রশ্নপত্র ফিল্টার করুন:</span>
                     </div>
 
-                    {(filterPaperCategory !== "all" || filterPaperCourse !== "all" || filterPaperSubSubject !== "all" || filterPaperExamType !== "all" || filterPaperStatus !== "all" || filterPaperSearch.trim() !== "") && (
+                    {(filterPaperCategory !== "all" || filterPaperCourse !== "all" || filterPaperSubSubject !== "all" || filterPaperStatus !== "all" || filterPaperSearch.trim() !== "") && (
                       <button
                         type="button"
                         onClick={() => {
                           setFilterPaperCategory("all");
                           setFilterPaperCourse("all");
                           setFilterPaperSubSubject("all");
-                          setFilterPaperExamType("all");
                           setFilterPaperStatus("all");
                           setFilterPaperSearch("");
                         }}
@@ -7765,7 +7798,7 @@ export default function AdminPage() {
                   </div>
 
                   {/* Filter Selectors Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
                     {/* 1. Category Filter */}
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold text-slate-500 block">ক্যাটাগরি / সেকশন:</label>
@@ -7840,21 +7873,7 @@ export default function AdminPage() {
                       </select>
                     </div>
 
-                    {/* 4. Exam Type Filter */}
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 block">পরীক্ষার ধরন:</label>
-                      <select
-                        value={filterPaperExamType}
-                        onChange={(e) => setFilterPaperExamType(e.target.value)}
-                        className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-slate-700 font-bold focus:outline-none focus:border-orange-500 cursor-pointer"
-                      >
-                        <option value="all">সকল ধরন</option>
-                        <option value="model_test">📋 মডেল টেস্ট / রুটিন পরীক্ষা (Model Test)</option>
-                        <option value="daily">⚡ ডেইলি কুইক টেস্ট (Daily)</option>
-                      </select>
-                    </div>
-
-                    {/* 5. Live / Status Filter */}
+                    {/* 4. Live / Status Filter */}
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold text-slate-500 block">স্ট্যাটাস:</label>
                       <select
@@ -7928,9 +7947,6 @@ export default function AdminPage() {
                     }
 
                     // Exam Type Filter
-                    if (filterPaperExamType !== "all") {
-                      if (paper.examType !== filterPaperExamType) return false;
-                    }
 
                     // Status Filter
                     if (filterPaperStatus !== "all") {
@@ -12619,6 +12635,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             fetchExamParticipantCountsFromDb(true),
                           ]);
                           setExamPapers(refreshed);
+                          setExamPapersLoaded(true);
                           if (counts) setExamParticipantCounts(counts);
                           triggerNotification("success", "✅ সার্ভার থেকে প্রিপারেশন হাব প্রশ্নপত্র সিঙ্ক সম্পন্ন হয়েছে!");
                         } catch {
