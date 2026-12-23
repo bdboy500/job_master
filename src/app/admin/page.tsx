@@ -4375,7 +4375,7 @@ export default function AdminPage() {
         ...ALL_ADMIN_MCQ_SUBJECTS,
         ...Object.keys(subjectWiseCounts).filter((k) => !isQuestionBankSubject(k) || k === QUESTION_BANK_SUBJECT)
       ])
-    );
+    ).sort((a, b) => (subjectWiseCounts[b] || 0) - (subjectWiseCounts[a] || 0));
 
     // Calculate time elapsed since last cache
     const formattedLastUpdated = subjectCountsLastUpdated
