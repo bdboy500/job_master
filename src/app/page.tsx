@@ -3424,7 +3424,7 @@ export default function Home() {
           } catch {}
         }
         setShowWelcomeLoginPopup(false);
-        setAuthModalCustomSubtitle("লাইভ কুইজ গেম খেলতে অনুগ্রহ করে প্রথমে সাইন ইন বা রেজিস্ট্রেশন করুন।");
+        setAuthModalCustomSubtitle("লাইভ কুইজ গেম খেলতে অনুগ্রহ করে প্রথমে সাইন ইন করুন");
         setPendingExamAction(() => () => startQuizFlow(title, subtitle, customQuestionSet, true));
         openAuthScreen("signin");
         showShareToast("লাইভ কুইজ গেম খেলতে রেজিস্ট্রেশন বা সাইন ইন করুন।", "info");
@@ -4386,7 +4386,7 @@ export default function Home() {
           localStorage.setItem("job_master_pending_intent", "live_quiz");
         } catch {}
       }
-      setAuthModalCustomSubtitle("লাইভ কুইজ গেম খেলতে অনুগ্রহ করে প্রথমে সাইন ইন বা রেজিস্ট্রেশন করুন।");
+      setAuthModalCustomSubtitle("লাইভ কুইজ গেম খেলতে অনুগ্রহ করে প্রথমে সাইন ইন করুন");
       setPendingExamAction(() => () => startQuizFlow("Live Quiz Game", "লাইভ কুইজ", undefined, true));
       openAuthScreen("signin");
       showShareToast("লাইভ কুইজ গেম খেলতে রেজিস্ট্রেশন বা সাইন ইন করুন।", "info");

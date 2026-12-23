@@ -722,6 +722,12 @@ export default function AuthView({
             }}
           />
         </div>
+        {noticeMessage && (
+          <div className="mb-3 px-3 py-1.5 rounded-2xl bg-orange-50 border border-orange-200/80 text-orange-800 text-[11px] sm:text-xs font-extrabold leading-snug max-w-full whitespace-nowrap shadow-2xs flex items-center justify-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
+            <span>{noticeMessage}</span>
+          </div>
+        )}
         {mode === "signin" ? (
           <h2 className="text-[14.5px] sm:text-[15.5px] font-normal text-slate-600 leading-relaxed max-w-[340px] mx-auto px-2">
             <span className="block">সহজে সাইন ইন করতে</span>
@@ -731,12 +737,6 @@ export default function AuthView({
           <p className="text-xs sm:text-[13px] font-semibold text-slate-500 mt-1">
             নতুন অ্যাকাউন্ট তৈরি করুন — সাথে সাথেই অটো লগইন হবে
           </p>
-        )}
-        {noticeMessage && (
-          <div className="mt-3 px-3.5 py-2 rounded-2xl bg-orange-50 border border-orange-200/80 text-orange-800 text-xs font-extrabold leading-snug max-w-[340px] shadow-2xs flex items-center justify-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
-            <span>{noticeMessage}</span>
-          </div>
         )}
       </div>
 
