@@ -1501,7 +1501,7 @@ export default function AdminPage() {
   
   // Smart SWR Cache for Subject-wise Question Counts (Zero unnecessary egress)
   const SUBJECT_COUNTS_CACHE_KEY = "job_master_subject_counts_v2";
-  const SUBJECT_COUNTS_TTL = 10 * 60 * 1000; // 10 minutes cache TTL
+  const SUBJECT_COUNTS_TTL = 60 * 60 * 1000; // 60 minutes cache TTL (saves egress on question counts)
 
   const [subjectWiseCounts, setSubjectWiseCounts] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
@@ -1614,9 +1614,13 @@ export default function AdminPage() {
   const [newOfferDesc, setNewOfferDesc] = useState("");
   const [newOfferActive, setNewOfferActive] = useState(true);
 
-  // Load state and auth status from localStorage on mount
+  // Throttle refs to prevent redundant Supabase egress on tab switches & focus events
+  const lastSessionCheckRef = useRef<number>(0);
+  const lastPaymentsFetchRef = useRef<number>(0);
+  const hasLoadedAdminDataRef = useRef<boolean>(false);
+
+  // Check authentication session on mount (no heavy DB queries for unauthenticated visitors)
   useEffect(() => {
-    // Check authentication and RBAC session
     const session = getCurrentAdminSession();
     if (session && session.status === "active") {
       setCurrentStaffSession(session);
@@ -1630,7 +1634,7 @@ export default function AdminPage() {
         }
       }
       hasRestoredAdminTabRef.current = true;
-      // Strictly cross-check against database to make sure user was not removed or suspended
+      lastSessionCheckRef.current = Date.now();
       validateAdminSessionAgainstDb(session).then((validated) => {
         if (!validated) {
           setIsAuthenticated(false);
@@ -1646,8 +1650,23 @@ export default function AdminPage() {
       setCurrentStaffSession(null);
     }
 
-    // Real-time heartbeat & focus validator: kicks out immediately if an admin is deleted or suspended
-    const checkLiveSession = async () => {
+    // Load cached offers immediately (zero DB cost)
+    try {
+      const cachedOffers = localStorage.getItem("job_master_admin_offers");
+      if (cachedOffers) setOffers(JSON.parse(cachedOffers));
+    } catch {}
+  }, []);
+
+  // Throttled session validator (every 5 minutes when tab is visible; focus throttled to 2 min)
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const checkLiveSession = async (force = false) => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (!force && now - lastSessionCheckRef.current < 2 * 60 * 1000) return;
+      lastSessionCheckRef.current = now;
+
       const activeSession = getCurrentAdminSession();
       if (activeSession) {
         const validated = await validateAdminSessionAgainstDb(activeSession);
@@ -1661,13 +1680,29 @@ export default function AdminPage() {
       }
     };
 
-    const sessionInterval = setInterval(checkLiveSession, 15000); // Check every 15s
-    const handleWindowFocus = () => { checkLiveSession(); };
+    const sessionInterval = setInterval(() => checkLiveSession(true), 5 * 60 * 1000);
+    const handleWindowFocus = () => { checkLiveSession(false); };
     window.addEventListener("focus", handleWindowFocus);
-    window.addEventListener("visibilitychange", handleWindowFocus);
+    document.addEventListener("visibilitychange", handleWindowFocus);
 
-    // Load admin staff list from Supabase/cache
-    fetchAdminStaffFromDb(true).then((staff) => {
+    return () => {
+      clearInterval(sessionInterval);
+      window.removeEventListener("focus", handleWindowFocus);
+      document.removeEventListener("visibilitychange", handleWindowFocus);
+    };
+  }, [isAuthenticated]);
+
+  // Load admin data only after authentication, respecting built-in caches to minimize egress
+  useEffect(() => {
+    if (!isAuthenticated) {
+      hasLoadedAdminDataRef.current = false;
+      return;
+    }
+    if (hasLoadedAdminDataRef.current) return;
+    hasLoadedAdminDataRef.current = true;
+
+    // Load admin staff list from cache/DB
+    fetchAdminStaffFromDb(false).then((staff) => {
       if (staff && staff.length > 0) {
         setAdminStaffList(staff);
       }
@@ -1683,23 +1718,20 @@ export default function AdminPage() {
       }
     });
 
-    const cachedOffers = localStorage.getItem("job_master_admin_offers");
-    if (cachedOffers) setOffers(JSON.parse(cachedOffers));
-
-    // Fetch questions & exam papers from Supabase/Storage
+    // Fetch exam papers & cached subject counts
     loadExamPapersFromDb();
     fetchSubjectWiseCounts();
     const cachedParticipantCounts = getCachedExamParticipantCounts();
     if (Object.keys(cachedParticipantCounts).length > 0) {
       setExamParticipantCounts(cachedParticipantCounts);
     }
-    fetchExamParticipantCountsFromDb(true).then((counts) => {
+    fetchExamParticipantCountsFromDb(false).then((counts) => {
       if (counts) setExamParticipantCounts(counts);
     });
     const unsubExams = subscribeToExamPapers(setExamPapers);
     const unsubExamParticipants = subscribeToExamParticipantCounts(setExamParticipantCounts);
 
-    // Fetch packages & subscriptions & subscribe
+    // Fetch packages (payments load lazily when opening payment/pro/package/user tabs)
     fetchPackagesFromDb().then((pkgs) => {
       setPackagesList(pkgs);
       setPkgFormOrder(pkgs.length + 1);
@@ -1708,11 +1740,10 @@ export default function AdminPage() {
         setGrantProPkgId((prev) => prev || firstPkg.id);
       }
     });
-    fetchAdminPaymentsData();
     const unsubPkgs = subscribeToPackages(setPackagesList);
 
-    // Fetch courses & prep subjects & appSettings & subscribe
-    fetchAppSettingsFromDb(true).then((s) => {
+    // Fetch app settings, courses, prep subjects, QB subjects & circulars respecting cache
+    fetchAppSettingsFromDb(false).then((s) => {
       if (s) {
         setAppSettings(s);
         setAssetLinksPkgInput(
@@ -1740,13 +1771,13 @@ export default function AdminPage() {
         setAssetLinksShaInput(fps.join("\n"));
       }
     });
-    fetchCoursesFromDb(true).then((courses) => {
+    fetchCoursesFromDb(false).then((courses) => {
       setCoursesList(courses);
     });
-    fetchPrepSubjectsFromDb(true).then((prep) => {
+    fetchPrepSubjectsFromDb(false).then((prep) => {
       setPrepSubjectsList(prep);
     });
-    fetchQbSubjectsFromDb(true).then((qbSubs) => {
+    fetchQbSubjectsFromDb(false).then((qbSubs) => {
       if (qbSubs) setQbSubjectsList(qbSubs);
     });
     fetchJobCircularsFromDb().then(({ categories, posts }) => {
@@ -1756,17 +1787,11 @@ export default function AdminPage() {
       }
       if (posts) setCircularPosts(posts);
     });
-    fetchLeaderboard().then((lbUsers) => {
-      if (lbUsers) setAdminLeaderboardUsers(lbUsers);
-    });
     const unsubCoursesPrep = subscribeToCoursesAndPrep(setCoursesList, setPrepSubjectsList);
     const unsubQbSubjects = subscribeToQbSubjects(setQbSubjectsList);
     const unsubCirculars = subscribeToJobCirculars(setCircularCategories, setCircularPosts);
 
     return () => {
-      clearInterval(sessionInterval);
-      window.removeEventListener("focus", handleWindowFocus);
-      window.removeEventListener("visibilitychange", handleWindowFocus);
       unsubExams();
       unsubExamParticipants();
       unsubPkgs();
@@ -1775,7 +1800,7 @@ export default function AdminPage() {
       unsubCirculars();
       unsubAppSettings();
     };
-  }, []);
+  }, [isAuthenticated]);
 
   // Auto-set default serial for new course or new prep subject (Issue 2)
   useEffect(() => {
@@ -1795,11 +1820,11 @@ export default function AdminPage() {
     setExamPapers(papers);
   };
 
-  // Refresh Leaderboard from server
-  const refreshAdminLeaderboard = async (silent = false) => {
+  // Refresh Leaderboard from server (respects cache when force=false)
+  const refreshAdminLeaderboard = async (silent = false, force = true) => {
     setIsAdminLeaderboardLoading(true);
     try {
-      const users = await fetchLeaderboard(true);
+      const users = await fetchLeaderboard(force);
       if (users) {
         setAdminLeaderboardUsers(users);
         const nowBd = new Date().toLocaleTimeString("en-US", {
@@ -1822,12 +1847,12 @@ export default function AdminPage() {
     }
   };
 
-  // Auto-fetch fresh server leaderboard when switching to leaderboard tab
+  // Lazy-fetch leaderboard only when opening the leaderboard tab (respecting 30s/45s cache)
   useEffect(() => {
-    if (activeTab === "leaderboard") {
-      refreshAdminLeaderboard(true);
+    if (isAuthenticated && activeTab === "leaderboard") {
+      refreshAdminLeaderboard(true, false);
     }
-  }, [activeTab]);
+  }, [activeTab, isAuthenticated]);
 
   // Dynamic sorting according to selected period (Today, Week, Month, All Time)
   const sortedLeaderboardUsers = useMemo(() => {
@@ -1981,10 +2006,19 @@ export default function AdminPage() {
     });
   };
 
-  const fetchAdminPaymentsData = async (sessionOverride?: { email?: string; id?: string } | null) => {
+  const fetchAdminPaymentsData = async (
+    sessionOverride?: { email?: string; id?: string } | null,
+    force = false
+  ) => {
     const email = (sessionOverride?.email ?? currentStaffSession?.email ?? "").trim();
     const id = (sessionOverride?.id ?? currentStaffSession?.id ?? "").trim();
     if (!email && !id) return;
+
+    const now = Date.now();
+    if (!force && lastPaymentsFetchRef.current > 0 && now - lastPaymentsFetchRef.current < 2 * 60 * 1000) {
+      return;
+    }
+    lastPaymentsFetchRef.current = now;
 
     setLoadingPayments(true);
     try {
@@ -2006,14 +2040,21 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
+    const isPaymentTab =
+      activeTab === "payment_approvals" ||
+      activeTab === "pro_users" ||
+      activeTab === "packages" ||
+      activeTab === "users";
     if (
+      isAuthenticated &&
+      isPaymentTab &&
       currentStaffSession &&
       (canManageUsers(currentStaffSession) || canManagePackages(currentStaffSession))
     ) {
-      fetchAdminPaymentsData(currentStaffSession);
+      fetchAdminPaymentsData(currentStaffSession, false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStaffSession?.id, currentStaffSession?.email, activeTab]);
+  }, [isAuthenticated, currentStaffSession?.id, currentStaffSession?.email, activeTab]);
 
   const pendingApprovalTransactions = useMemo(
     () =>
@@ -4599,14 +4640,15 @@ export default function AdminPage() {
     }
   };
 
-  // Debounced Effect to handle initial load, limit changes, subject filter changes, and search query typing
+  // Debounced Effect to handle initial load (only when authenticated), limit changes, subject filter changes, and search query typing
   useEffect(() => {
+    if (!isAuthenticated) return;
     const timer = setTimeout(() => {
       loadQuestionsFromDb(displayLimit, selectedSubjectFilter, searchQuery);
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [displayLimit, selectedSubjectFilter, searchQuery]);
+  }, [displayLimit, selectedSubjectFilter, searchQuery, isAuthenticated]);
 
   // Handle Add Question to Supabase
   const handleAddQuestion = async (e: React.FormEvent) => {
@@ -9287,7 +9329,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   </div>
                   <button
                     type="button"
-                    onClick={() => fetchAdminPaymentsData()}
+                    onClick={() => fetchAdminPaymentsData(undefined, true)}
                     disabled={loadingPayments}
                     className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer border border-blue-200/70"
                   >
@@ -9528,7 +9570,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   </div>
                   <button
                     type="button"
-                    onClick={() => fetchAdminPaymentsData()}
+                    onClick={() => fetchAdminPaymentsData(undefined, true)}
                     disabled={loadingPayments}
                     className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer border border-emerald-200/70"
                   >
@@ -10465,7 +10507,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       </button>
                       <button
                         type="button"
-                        onClick={() => fetchAdminPaymentsData()}
+                        onClick={() => fetchAdminPaymentsData(undefined, true)}
                         disabled={loadingPayments}
                         className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
                       >

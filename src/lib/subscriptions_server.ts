@@ -563,6 +563,9 @@ function parseAdminExpiryIso(input?: string | null, fallbackDays = 30): string {
   return new Date(Date.now() + fallbackDays * 24 * 60 * 60 * 1000).toISOString();
 }
 
+let adminStaffServerCache: { list: any[]; ts: number } | null = null;
+const ADMIN_STAFF_SERVER_CACHE_TTL_MS = 60 * 1000;
+
 export async function verifyAdminStaffPermissionServer(
   adminEmail?: string | null,
   adminId?: string | null
@@ -575,16 +578,29 @@ export async function verifyAdminStaffPermissionServer(
   }
 
   try {
-    const supabase = getSupabase();
-    if (!supabase) return false;
-    const { data, error } = await supabase
-      .from("app_config")
-      .select("value")
-      .eq("key", "job_master_admin_staff_accounts")
-      .maybeSingle();
+    const now = Date.now();
+    let staffList: any[] | null =
+      adminStaffServerCache && now - adminStaffServerCache.ts < ADMIN_STAFF_SERVER_CACHE_TTL_MS
+        ? adminStaffServerCache.list
+        : null;
 
-    if (!error && data && Array.isArray(data.value)) {
-      return data.value.some((staff: any) => {
+    if (!staffList) {
+      const supabase = getSupabase();
+      if (!supabase) return false;
+      const { data, error } = await supabase
+        .from("app_config")
+        .select("value")
+        .eq("key", "job_master_admin_staff_accounts")
+        .maybeSingle();
+
+      if (!error && data && Array.isArray(data.value)) {
+        staffList = data.value;
+        adminStaffServerCache = { list: staffList, ts: now };
+      }
+    }
+
+    if (staffList) {
+      return staffList.some((staff: any) => {
         if (!staff || staff.status !== "active") return false;
         if (staff.role !== "admin" && staff.role !== "supervisor") return false;
         const emailMatches = cleanEmail && String(staff.email || "").trim().toLowerCase() === cleanEmail;
