@@ -3406,9 +3406,32 @@ export default function Home() {
     };
   };
 
-  // Handle start quiz action (Live Quiz Game requires sign-in/registration)
+  // Handle start quiz action (Live Quiz Game triggers app ad immediately on click & requires sign-in)
   const startQuizFlow = (title: string, subtitle: string, customQuestionSet?: Question[], skipAuthCheck: boolean = false) => {
     if (soundEnabled) quizAudio.playClick();
+
+    // Check offline beforehand for live quiz
+    if (title === "Live Quiz Game" && typeof navigator !== "undefined" && !navigator.onLine) {
+      triggerOfflineWarning();
+      return;
+    }
+
+    let adTriggered = false;
+    let skipDuplicateAdAfterAuth = false;
+    if (skipAuthCheck && title === "Live Quiz Game" && typeof window !== "undefined") {
+      try {
+        const lastAdAt = Number(sessionStorage.getItem("jobmaster_live_quiz_ad_just_shown_at") || "0");
+        if (lastAdAt > 0 && Date.now() - lastAdAt < 90_000) {
+          skipDuplicateAdAfterAuth = true;
+        }
+        sessionStorage.removeItem("jobmaster_live_quiz_ad_just_shown_at");
+      } catch {}
+    }
+
+    // Fire Android ad trigger immediately on click so the app always recognizes "start_quiz" (same as before)
+    if (!skipDuplicateAdAfterAuth) {
+      adTriggered = triggerAndroidInterstitialAd("start_quiz");
+    }
 
     // Enforce mandatory registration/login for Live Quiz Game
     if (title === "Live Quiz Game" && !skipAuthCheck) {
@@ -3430,6 +3453,9 @@ export default function Home() {
           try {
             localStorage.setItem("job_master_pending_intent", "live_quiz");
             sessionStorage.setItem("jobmaster_welcome_login_popup_dismissed", "true");
+            if (adTriggered) {
+              sessionStorage.setItem("jobmaster_live_quiz_ad_just_shown_at", String(Date.now()));
+            }
           } catch {}
         }
         setShowWelcomeLoginPopup(false);
@@ -3440,14 +3466,6 @@ export default function Home() {
         return;
       }
     }
-
-    // Check offline beforehand for live quiz
-    if (title === "Live Quiz Game" && typeof navigator !== "undefined" && !navigator.onLine) {
-      triggerOfflineWarning();
-      return;
-    }
-
-    const adTriggered = triggerAndroidInterstitialAd("start_quiz");
 
     quizDataReadyRef.current = false;
     setActiveQuizTitle(title);
