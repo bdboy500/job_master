@@ -141,10 +141,188 @@ function formatDateBn(d: ParsedDate): string {
   return `${toBanglaDigits(d.day)} ${BN_MONTHS[d.month - 1] || ""} ${toBanglaDigits(d.year)}`;
 }
 
+interface SplitDateParts {
+  year: string;
+  month: string;
+  day: string;
+}
+
+interface SplitDateSelectorProps {
+  idPrefix: string;
+  value: SplitDateParts;
+  onChange: (next: SplitDateParts) => void;
+  minYear: number;
+  maxYear: number;
+  accent?: "orange" | "blue";
+}
+
+function SplitDateSelector({
+  idPrefix,
+  value,
+  onChange,
+  minYear,
+  maxYear,
+  accent = "orange",
+}: SplitDateSelectorProps) {
+  const years = useMemo(() => {
+    const arr: number[] = [];
+    for (let y = maxYear; y >= minYear; y -= 1) {
+      arr.push(y);
+    }
+    return arr;
+  }, [minYear, maxYear]);
+
+  const maxDays = useMemo(() => {
+    const m = Number(value.month);
+    if (!m || m < 1 || m > 12) return 31;
+    const y = Number(value.year) || 2024; // default leap year if year not picked yet so Feb allows 29
+    return daysInMonth(y, m);
+  }, [value.year, value.month]);
+
+  const days = useMemo(() => {
+    const arr: number[] = [];
+    for (let d = 1; d <= maxDays; d += 1) {
+      arr.push(d);
+    }
+    return arr;
+  }, [maxDays]);
+
+  const focusClass =
+    accent === "blue"
+      ? "focus:border-blue-500 focus:ring-blue-50"
+      : "focus:border-[#FF6A00] focus:ring-orange-100";
+
+  const handleYearChange = (newYear: string) => {
+    let nextDay = value.day;
+    if (newYear && value.month && value.day) {
+      const allowed = daysInMonth(Number(newYear), Number(value.month));
+      if (Number(value.day) > allowed) nextDay = String(allowed);
+    }
+    onChange({ ...value, year: newYear, day: nextDay });
+  };
+
+  const handleMonthChange = (newMonth: string) => {
+    let nextDay = value.day;
+    if (newMonth && value.day) {
+      const y = Number(value.year) || 2024;
+      const allowed = daysInMonth(y, Number(newMonth));
+      if (Number(value.day) > allowed) nextDay = String(allowed);
+    }
+    onChange({ ...value, month: newMonth, day: nextDay });
+  };
+
+  const handleDayChange = (newDay: string) => {
+    onChange({ ...value, day: newDay });
+  };
+
+  const selectBaseClass = `w-full rounded-2xl border-2 border-slate-200 ${focusClass} focus:ring-4 bg-slate-50/70 px-2.5 sm:px-3 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-slate-900 outline-none transition-all cursor-pointer`;
+
+  return (
+    <div className="grid grid-cols-12 gap-2">
+      {/* 1. সাল (Year) */}
+      <div className="col-span-4 space-y-1">
+        <label
+          htmlFor={`${idPrefix}-year`}
+          className="block text-[10.5px] font-extrabold text-slate-500 pl-1"
+        >
+          সাল
+        </label>
+        <select
+          id={`${idPrefix}-year`}
+          value={value.year}
+          onChange={(e) => handleYearChange(e.target.value)}
+          className={selectBaseClass}
+        >
+          <option value="">সাল</option>
+          {years.map((y) => (
+            <option key={y} value={String(y)}>
+              {toBanglaDigits(y)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* 2. মাস (Month - Full 12 Bengali names) */}
+      <div className="col-span-5 space-y-1">
+        <label
+          htmlFor={`${idPrefix}-month`}
+          className="block text-[10.5px] font-extrabold text-slate-500 pl-1"
+        >
+          মাস
+        </label>
+        <select
+          id={`${idPrefix}-month`}
+          value={value.month}
+          onChange={(e) => handleMonthChange(e.target.value)}
+          className={selectBaseClass}
+        >
+          <option value="">মাস</option>
+          {BN_MONTHS.map((mName, idx) => (
+            <option key={mName} value={String(idx + 1)}>
+              {mName}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* 3. দিন (Day - dynamic based on Year & Month) */}
+      <div className="col-span-3 space-y-1">
+        <label
+          htmlFor={`${idPrefix}-day`}
+          className="block text-[10.5px] font-extrabold text-slate-500 pl-1"
+        >
+          দিন
+        </label>
+        <select
+          id={`${idPrefix}-day`}
+          value={value.day}
+          onChange={(e) => handleDayChange(e.target.value)}
+          className={selectBaseClass}
+        >
+          <option value="">দিন</option>
+          {days.map((d) => (
+            <option key={d} value={String(d)}>
+              {toBanglaDigits(d)}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
+function partsToDateInput(parts: SplitDateParts): string {
+  if (!parts.year || !parts.month || !parts.day) return "";
+  return `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
+}
+
+function dateInputToParts(value: string): SplitDateParts {
+  const parsed = parseDateInput(value);
+  if (!parsed) return { year: "", month: "", day: "" };
+  return {
+    year: String(parsed.year),
+    month: String(parsed.month),
+    day: String(parsed.day),
+  };
+}
+
 export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
   const todayStr = useMemo(() => getTodayBdInputValue(), []);
-  const [birthDate, setBirthDate] = useState<string>("");
-  const [targetDate, setTargetDate] = useState<string>(() => getTodayBdInputValue());
+  const todayParts = useMemo(() => dateInputToParts(todayStr), [todayStr]);
+  const currentYear = Number(todayParts.year) || new Date().getFullYear();
+
+  const [birthParts, setBirthParts] = useState<SplitDateParts>({
+    year: "",
+    month: "",
+    day: "",
+  });
+  const [targetParts, setTargetParts] = useState<SplitDateParts>(() =>
+    dateInputToParts(getTodayBdInputValue())
+  );
+
+  const birthDate = useMemo(() => partsToDateInput(birthParts), [birthParts]);
+  const targetDate = useMemo(() => partsToDateInput(targetParts), [targetParts]);
+  const hasAnyBirthSelection = Boolean(birthParts.year || birthParts.month || birthParts.day);
 
   const calculation = useMemo(() => {
     const dob = parseDateInput(birthDate);
@@ -229,45 +407,42 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
       </div>
 
       {/* Date Picker Card */}
-      <div className="bg-white border border-slate-100 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
-        {/* Birth Date Input */}
-        <div className="space-y-1.5">
-          <label
-            htmlFor="age-checker-dob"
-            className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700"
-          >
+      <div className="bg-white border border-slate-100 rounded-3xl p-4 sm:p-5 shadow-xs space-y-5">
+        {/* Birth Date Selector (Year -> Month -> Day) */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
             <Gift className="w-3.5 h-3.5 text-[#FF6A00]" />
             <span>আপনার জন্ম তারিখ নির্বাচন করুন</span>
-          </label>
-          <input
-            id="age-checker-dob"
-            type="date"
-            value={birthDate}
-            max={targetDate || todayStr}
-            onChange={(e) => {
+          </div>
+          <SplitDateSelector
+            idPrefix="age-dob"
+            value={birthParts}
+            onChange={(next) => {
               onClickSound?.();
-              setBirthDate(e.target.value);
+              setBirthParts(next);
             }}
-            className="w-full rounded-2xl border-2 border-slate-200 focus:border-[#FF6A00] focus:ring-4 focus:ring-orange-100 bg-slate-50/70 px-3.5 py-3 text-sm font-bold text-slate-900 outline-none transition-all cursor-pointer"
+            minYear={1945}
+            maxYear={currentYear}
+            accent="orange"
           />
         </div>
 
-        {/* Target / Current Date Input */}
-        <div className="space-y-1.5">
+        {/* Divider */}
+        <div className="border-t border-slate-100" />
+
+        {/* Target / Current Date Selector (Year -> Month -> Day) */}
+        <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="age-checker-target"
-              className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700"
-            >
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
               <Clock className="w-3.5 h-3.5 text-blue-600" />
               <span>বর্তমান / হিসাবের তারিখ</span>
-            </label>
+            </div>
             {targetDate !== todayStr && (
               <button
                 type="button"
                 onClick={() => {
                   onClickSound?.();
-                  setTargetDate(todayStr);
+                  setTargetParts(todayParts);
                 }}
                 className="text-[11px] font-extrabold text-[#FF6A00] hover:text-[#E05E00] bg-orange-50 hover:bg-orange-100 border border-orange-200/80 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer"
               >
@@ -275,29 +450,30 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
               </button>
             )}
           </div>
-          <input
-            id="age-checker-target"
-            type="date"
-            value={targetDate}
-            onChange={(e) => {
+          <SplitDateSelector
+            idPrefix="age-target"
+            value={targetParts}
+            onChange={(next) => {
               onClickSound?.();
-              setTargetDate(e.target.value);
+              setTargetParts(next);
             }}
-            className="w-full rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 bg-slate-50/70 px-3.5 py-3 text-sm font-bold text-slate-900 outline-none transition-all cursor-pointer"
+            minYear={1950}
+            maxYear={currentYear + 25}
+            accent="blue"
           />
           <p className="text-[11px] font-semibold text-slate-400">
             চাইলে সার্কুলারের শেষ তারিখ অনুযায়ী হিসাবের তারিখ পরিবর্তন করতে পারবেন।
           </p>
         </div>
 
-        {birthDate && (
+        {hasAnyBirthSelection && (
           <div className="flex justify-end pt-0.5">
             <button
               type="button"
               onClick={() => {
                 onClickSound?.();
-                setBirthDate("");
-                setTargetDate(todayStr);
+                setBirthParts({ year: "", month: "", day: "" });
+                setTargetParts(todayParts);
               }}
               className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200/80 px-3 py-1.5 rounded-xl transition-colors cursor-pointer active:scale-95"
             >
