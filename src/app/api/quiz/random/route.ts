@@ -152,7 +152,7 @@ export async function GET(req: NextRequest) {
       if (isLiveQuiz) {
       const safeLimit = Math.min(50, Math.max(1, limit));
       const liveSubjects = [...LIVE_QUIZ_ALLOWED_SUBJECTS];
-      const metaCacheKey = "v4_live_quiz_meta";
+      const metaCacheKey = "v5_live_quiz_meta";
       const META_TTL_MS = 30 * 60 * 1000; // 30 minutes
       const g = globalThis as any;
       const metaCache: Map<string, { count: number; timestamp: number }> =
@@ -276,7 +276,7 @@ export async function GET(req: NextRequest) {
         const fallbackLiveQuizQuestions = QUIZ_QUESTIONS.filter((q) => {
           const subj = q.subject || q.subjectName || "";
           if (isQuestionBankSubject(subj)) return false;
-          return isSubjectMatch(subj, "General Science");
+          return liveSubjects.some((allowed) => isSubjectMatch(subj, allowed));
         }).map(normalizeRawQuestion);
         pushUniqueLive(fallbackLiveQuizQuestions);
       }
