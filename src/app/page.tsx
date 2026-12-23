@@ -1100,6 +1100,7 @@ export default function Home() {
   const [isAndroidAdPlaying, setIsAndroidAdPlaying] = useState<boolean>(false);
   const [isPageHidden, setIsPageHidden] = useState<boolean>(false);
   const [waitingForQuizAd, setWaitingForQuizAd] = useState<boolean>(false);
+  const [pendingAutoStartLiveQuiz, setPendingAutoStartLiveQuiz] = useState<boolean>(false);
   const quizDataReadyRef = useRef<boolean>(false);
   const isCompleted = quizStarted && questions.length > 0 && currentQuestionIndex >= questions.length;
 
@@ -1543,7 +1544,7 @@ export default function Home() {
           if (pendingIntent === "exams" || pendingIntent === "all-live-exams" || pendingIntent === "model_test") {
             setCurrentScreen("all-live-exams");
           } else if (pendingIntent === "live_quiz" || pendingIntent === "quiz") {
-            setCurrentScreen("quiz");
+            setPendingAutoStartLiveQuiz(true);
           } else if (pendingIntent === "packages") {
             setCurrentScreen("packages");
           }
@@ -2284,6 +2285,12 @@ export default function Home() {
       setQuizStarted(true);
       setTimeLeft(30);
       setLoading(false);
+      requestAnimationFrame(() => {
+        if (mainScrollContainerRef.current) {
+          mainScrollContainerRef.current.scrollTop = 0;
+        }
+        window.scrollTo(0, 0);
+      });
     }
   }, [currentScreen, waitingForQuizAd, isAndroidAdPlaying]);
 
@@ -3343,6 +3350,8 @@ export default function Home() {
       currentScreen !== "quiz" ||
       !quizStarted ||
       loading ||
+      waitingForQuizAd ||
+      !currentQuestion ||
       isSubmitted ||
       isTimedOut ||
       isCompleted ||
@@ -3454,6 +3463,14 @@ export default function Home() {
     setTimeLeft(30);
     setIsTimedOut(false);
     setCurrentScreen("quiz");
+    if (typeof window !== "undefined") {
+      requestAnimationFrame(() => {
+        if (mainScrollContainerRef.current) {
+          mainScrollContainerRef.current.scrollTop = 0;
+        }
+        window.scrollTo(0, 0);
+      });
+    }
 
     (async () => {
       try {
@@ -3498,6 +3515,12 @@ export default function Home() {
           setQuizStarted(true);
           setLoading(false);
           setTimeLeft(30);
+          requestAnimationFrame(() => {
+            if (mainScrollContainerRef.current) {
+              mainScrollContainerRef.current.scrollTop = 0;
+            }
+            window.scrollTo(0, 0);
+          });
         }
       } catch (err) {
         if (!isAndroidAdPlayingNow()) {
@@ -3509,6 +3532,13 @@ export default function Home() {
       }
     })();
   };
+
+  // Trigger Live Quiz Game cleanly after OAuth full-page redirect inside Android WebView / browser
+  useEffect(() => {
+    if (!pendingAutoStartLiveQuiz) return;
+    setPendingAutoStartLiveQuiz(false);
+    startQuizFlow("Live Quiz Game", "লাইভ কুইজ", undefined, true);
+  }, [pendingAutoStartLiveQuiz]);
 
   // Global Notification Toast Engine State
   const [shareToastMessage, setShareToastMessage] = useState<string | null>(null);
@@ -6314,6 +6344,37 @@ export default function Home() {
                     </span>
                   </div>
 
+                </div>
+              )}
+
+              {/* Safety Fallback: Never leave the quiz screen blank */}
+              {!loading && !waitingForQuizAd && !isTimedOut && !isCompleted && (!quizStarted || !currentQuestion) && (
+                <div className="bg-white border border-slate-200/80 rounded-3xl p-6 text-center shadow-sm space-y-3.5 animate-fade-in">
+                  <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200/70 text-[#FF6A00] flex items-center justify-center mx-auto">
+                    <RefreshCw className="w-5 h-5 animate-spin" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-black text-slate-800">কুইজ প্রস্তুত করা হচ্ছে...</p>
+                    <p className="text-xs font-semibold text-slate-500">
+                      প্রশ্ন লোড না হলে নিচের বাটনে ট্যাপ করুন
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => startQuizFlow("Live Quiz Game", "লাইভ কুইজ", undefined, false)}
+                      className="px-4 py-2 rounded-xl bg-[#FF6A00] hover:bg-[#E05E00] text-white text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer"
+                    >
+                      কুইজ শুরু করুন
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetQuizToHome}
+                      className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black transition-all active:scale-95 cursor-pointer"
+                    >
+                      হোমে ফিরুন
+                    </button>
+                  </div>
                 </div>
               )}
 
