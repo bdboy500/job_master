@@ -1002,7 +1002,7 @@ export function subscribeToExamPapers(onUpdate: (papers: ExamPaper[]) => void) {
   const handleRecover = () => {
     if (document.visibilityState === "hidden") return;
     const now = Date.now();
-    if (!hasRealExamPapersLoaded || now - lastRecoverAt > 4000) {
+    if (!hasRealExamPapersLoaded || now - lastRecoverAt > 5 * 60 * 1000) {
       lastRecoverAt = now;
       fetchExamPapersFromDb(true).then(onUpdate).catch(() => {});
     }
@@ -1031,42 +1031,14 @@ export function subscribeToExamPapers(onUpdate: (papers: ExamPaper[]) => void) {
     }
   } catch (e) {}
 
-  let supabaseChannel: any = null;
-  let supabaseRef: any = null;
-
-  try {
-    const supabase = getSupabase();
-    if (supabase) {
-      supabaseRef = supabase;
-      supabaseChannel = supabase
-        .channel("public:exam_papers")
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "exam_papers" },
-          async () => {
-            invalidateExamPapersCache();
-            const updatedPapers = await fetchExamPapersFromDb(true);
-            onUpdate(updatedPapers);
-          }
-        )
-        .subscribe();
-    }
-  } catch (e) {
-    console.warn("Realtime subscription setup failed:", e);
-  }
+  // Supabase Realtime channel removed to eliminate high WebSocket egress on full exam_papers payloads.
+  // Updates propagate via REST fetch on mount/focus (5m throttle), BroadcastChannel, storage & custom events.
 
   return () => {
     if (bc) {
       try {
         bc.close();
       } catch (e) {}
-    }
-    if (supabaseRef && supabaseChannel) {
-      try {
-        supabaseRef.removeChannel(supabaseChannel);
-      } catch (err) {
-        console.warn("Error removing exam_papers realtime channel:", err);
-      }
     }
     window.removeEventListener("jobmaster_exam_papers_updated", handleUpdate);
     window.removeEventListener("storage", handleUpdate);
@@ -1255,30 +1227,8 @@ export function subscribeToExamParticipantCounts(
     } catch (e) {}
   }
 
-  let sbChannel: any = null;
-  try {
-    const supabase = getSupabase();
-    if (supabase) {
-      sbChannel = supabase
-        .channel("app_config_exam_participants_rt")
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "app_config",
-          },
-          (payload: any) => {
-            if (payload?.new?.key === "exam_real_participants_v1" && payload?.new?.value) {
-              const counts = normalizeParticipantCountsMap(payload.new.value);
-              writeLocalExamParticipantCountsCache(counts);
-              onUpdate(counts);
-            }
-          }
-        )
-        .subscribe();
-    }
-  } catch (e) {}
+  // Unfiltered Supabase Realtime subscription on app_config removed to stop broadcasting
+  // large unrelated app_config JSON rows (accounts, leaderboard, circulars) to every user.
 
   return () => {
     window.removeEventListener("jobmaster_exam_participants_updated", handleCustom);
@@ -1286,12 +1236,6 @@ export function subscribeToExamParticipantCounts(
     if (bc) {
       try {
         bc.close();
-      } catch (e) {}
-    }
-    if (sbChannel) {
-      try {
-        const supabase = getSupabase();
-        if (supabase) supabase.removeChannel(sbChannel);
       } catch (e) {}
     }
   };

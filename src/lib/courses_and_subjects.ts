@@ -1469,32 +1469,8 @@ export function subscribeToCoursesAndPrep(
   window.addEventListener("online", handleRecoverOnline);
   window.addEventListener("focus", handleRecoverOnline);
 
-  let supabaseChannel: any = null;
-  let supabaseRef: any = null;
-
-  try {
-    const supabase = getSupabase();
-    if (supabase) {
-      supabaseRef = supabase;
-      supabaseChannel = supabase
-        .channel("courses_prep_realtime_sync")
-        .on("postgres_changes", { event: "*", schema: "public", table: "app_courses" }, () => {
-          invalidateCoursesCache();
-          fetchCoursesFromDb(true).then(onCourses);
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "app_prep_subjects" }, () => {
-          invalidatePrepSubjectsCache();
-          fetchPrepSubjectsFromDb(true).then(onPrep);
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "app_pro_section" }, () => {
-          invalidateProSectionCache();
-          if (onPro) fetchProSectionFromDb(true).then(onPro);
-        })
-        .subscribe();
-    }
-  } catch (err) {
-    console.warn("Courses/Prep realtime sub error:", err);
-  }
+  // Supabase Realtime channel removed for rarely changing catalog tables (app_courses, app_prep_subjects,
+  // app_pro_section) to avoid persistent WebSocket connections & egress across every visitor.
 
   return () => {
     window.removeEventListener("jobmaster_courses_updated", handleCourses);
@@ -1506,12 +1482,5 @@ export function subscribeToCoursesAndPrep(
     window.removeEventListener("visibilitychange", handleVisibility);
     window.removeEventListener("online", handleRecoverOnline);
     window.removeEventListener("focus", handleRecoverOnline);
-    if (supabaseRef && supabaseChannel) {
-      try {
-        supabaseRef.removeChannel(supabaseChannel);
-      } catch (err) {
-        console.warn("Error removing courses_prep realtime channel:", err);
-      }
-    }
   };
 }

@@ -445,39 +445,12 @@ export function subscribeToPackages(callback: (pkgs: PackageItem[]) => void) {
   window.addEventListener("visibilitychange", handleVisibility);
   window.addEventListener("online", handleOnline);
 
-  let supabaseChannel: any = null;
-  let supabaseRef: any = null;
-  try {
-    const supabase = getSupabase();
-    if (supabase) {
-      supabaseRef = supabase;
-      supabaseChannel = supabase
-        .channel("packages_realtime_sync")
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "packages" },
-          () => {
-            invalidatePackagesCache();
-            fetchPackagesFromDb(true).then(callback);
-          }
-        )
-        .subscribe();
-    }
-  } catch (err) {
-    console.warn("Packages realtime sub error:", err);
-  }
+  // Supabase Realtime channel removed for rarely changing packages list to save WebSocket egress.
 
   return () => {
     window.removeEventListener("jobmaster_packages_updated", handleUpdate);
     window.removeEventListener("storage", handleUpdate);
     window.removeEventListener("visibilitychange", handleVisibility);
     window.removeEventListener("online", handleOnline);
-    if (supabaseRef && supabaseChannel) {
-      try {
-        supabaseRef.removeChannel(supabaseChannel);
-      } catch (err) {
-        console.warn("Error removing packages realtime channel:", err);
-      }
-    }
   };
 }

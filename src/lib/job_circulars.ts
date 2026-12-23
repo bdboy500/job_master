@@ -899,57 +899,9 @@ export function subscribeToJobCirculars(
     } catch (e) {}
   }
 
-  let sbChannel: any = null;
-  try {
-    const supabase = getSupabase();
-    if (supabase) {
-      const channelName = includePosts
-        ? "app_config_job_circulars_posts_rt"
-        : "app_config_job_circulars_cats_rt";
-
-      let channelBuilder = supabase
-        .channel(channelName)
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "app_config",
-          },
-          (payload: any) => {
-            const key = payload?.new?.key;
-            const val = payload?.new?.value;
-            if (key === "job_circular_categories" && Array.isArray(val) && onCategoriesUpdate) {
-              const norm = normalizeCircularCategories(val);
-              writeLocalCircularsCache(norm, undefined);
-              onCategoriesUpdate(norm);
-            } else if (key === "job_circular_posts" && Array.isArray(val) && onPostsUpdate) {
-              const normPosts = pruneExpiredCircularPosts(normalizeCircularPosts(val)).keptPosts;
-              writeLocalCircularsCache(undefined, normPosts);
-              onPostsUpdate(normPosts);
-            }
-          }
-        );
-
-      if (includePosts) {
-        channelBuilder = channelBuilder.on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "job_circulars",
-          },
-          () => {
-            fetchJobCircularsFromDb().then(({ posts }) => {
-              if (onPostsUpdate) onPostsUpdate(posts);
-            });
-          }
-        );
-      }
-
-      sbChannel = channelBuilder.subscribe();
-    }
-  } catch (e) {}
+  // Unfiltered Supabase Realtime subscriptions on app_config and job_circulars removed to eliminate
+  // massive Realtime egress spikes and redundant PostgREST full-list refetches on every view update.
+  // Data loads cleanly on demand/mount and syncs locally via BroadcastChannel, storage & custom events.
 
   return () => {
     window.removeEventListener("jobmaster_circulars_updated", handleCustomEvent);
@@ -957,12 +909,6 @@ export function subscribeToJobCirculars(
     if (bc) {
       try {
         bc.close();
-      } catch (e) {}
-    }
-    if (sbChannel) {
-      try {
-        const supabase = getSupabase();
-        if (supabase) supabase.removeChannel(sbChannel);
       } catch (e) {}
     }
   };

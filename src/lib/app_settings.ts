@@ -302,50 +302,14 @@ export function subscribeToAppSettings(onSettings: (settings: AppSettings) => vo
     broadcastChannel.addEventListener("message", handleBroadcast);
   }
 
-  // Low egress Supabase Realtime channel: listens only to changes on home_display_settings
-  let supabaseChannel: any = null;
-  let supabaseRef: any = null;
-
-  try {
-    const supabase = getSupabase();
-    if (supabase) {
-      supabaseRef = supabase;
-      supabaseChannel = supabase
-        .channel("app_settings_realtime_sync")
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "app_config", filter: "key=eq.home_display_settings" },
-          (payload: any) => {
-            if (payload?.new?.value && typeof payload.new.value.ourCoursesHomeLimit === "number") {
-              const freshSettings = payload.new.value;
-              memorySettingsCache = freshSettings;
-              lastFetchedAt = Date.now();
-              try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(freshSettings));
-              } catch (e) {}
-              onSettings(freshSettings);
-            } else {
-              invalidateAppSettingsCache();
-              fetchAppSettingsFromDb(true).then(onSettings);
-            }
-          }
-        )
-        .subscribe();
-    }
-  } catch (err) {
-    console.warn("AppSettings realtime sub note:", err);
-  }
+  // Supabase Realtime channel removed: settings are loaded on demand with caching and synced
+  // across same-browser tabs via BroadcastChannel, storage & custom events without WebSocket egress.
 
   return () => {
     window.removeEventListener("jobmaster_app_settings_updated", handleUpdate);
     window.removeEventListener("storage", handleStorage);
     if (broadcastChannel) {
       broadcastChannel.removeEventListener("message", handleBroadcast);
-    }
-    if (supabaseRef && supabaseChannel) {
-      try {
-        supabaseRef.removeChannel(supabaseChannel);
-      } catch (e) {}
     }
   };
 }
