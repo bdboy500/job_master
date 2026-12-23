@@ -104,6 +104,7 @@ import { quizAudio } from "../lib/audio";
 import { PwaProvider, BottomInstallBanner, InstallPwaPopup } from "../components/InstallPwaPopup";
 import SmartAppBanner from "../components/SmartAppBanner";
 import ProfileImage from "../components/ProfileImage";
+import AgeCheckerView from "../components/AgeCheckerView";
 import LeaderboardSkeleton from "../components/LeaderboardSkeleton";
 import { useModalHistory, useExamExitProtection, useAppNavigationHistory, generateShareUrl, buildUrlSearchString } from "../hooks/useBackButton";
 import { UserProfile, fetchUserProfile, upsertUserProfile, generateStudentId } from "../lib/user_profiles";
@@ -514,13 +515,13 @@ const ALL_COURSES_DATA = [
 
 export default function Home() {
   // Navigation State
-  const [currentScreen, setCurrentScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
+  const [currentScreen, setCurrentScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [selectedCourseDetail, setSelectedCourseDetail] = useState<any | null>(null);
-  const [previousScreen, setPreviousScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
+  const [previousScreen, setPreviousScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [courseOriginScreen, setCourseOriginScreen] = useState<"home" | "courses" | "search">("home");
   const [selectedPrepSubject, setSelectedPrepSubject] = useState<string>("");
-  const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
+  const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [selectedPrepSubSubject, setSelectedPrepSubSubject] = useState<{ id?: string; name: string; sub: string; questions: Question[]; subCategories2?: any[] } | null>(null);
   const [selectedLevel3Topic, setSelectedLevel3Topic] = useState<string | null>(null);
   const [selectedPrepExamTypeFilter, setSelectedPrepExamTypeFilter] = useState<"daily" | "weekly" | "subject" | null>(null);
@@ -3600,6 +3601,15 @@ export default function Home() {
 
   const allProSectionData = useMemo(() => [
     {
+      id: "feature-age-checker",
+      name: "বয়স যাচাই",
+      sub: "চাকরির বয়স ক্যালকুলেটর",
+      icon: Calendar,
+      bg: "bg-[#E6F0FA]",
+      text: "text-blue-600",
+      active: true,
+    },
+    {
       id: "feature-pdf-section",
       name: "PDF সেকশন",
       sub: "পিডিএফ ও লেকচার শিট",
@@ -3624,15 +3634,6 @@ export default function Home() {
       icon: Video,
       bg: "bg-[#F3E8FF]",
       text: "text-purple-600",
-      active: true,
-    },
-    {
-      id: "feature-age-checker",
-      name: "বয়স যাচাই",
-      sub: "চাকরির বয়স ক্যালকুলেটর",
-      icon: Calendar,
-      bg: "bg-[#E6F0FA]",
-      text: "text-blue-600",
       active: true,
     },
   ], []);
@@ -4222,6 +4223,13 @@ export default function Home() {
         return true;
       }
 
+      if (view === "age-checker" || view === "age_checker") {
+        initialDeepLinkHandledRef.current = true;
+        pendingDeepLinkRef.current = null;
+        setCurrentScreen("age-checker");
+        return true;
+      }
+
       if (view === "search") {
         initialDeepLinkHandledRef.current = true;
         pendingDeepLinkRef.current = null;
@@ -4605,6 +4613,9 @@ export default function Home() {
                 } else if (currentScreen === "job-circulars" && selectedCircularPost) {
                   setDrawerOpen(false);
                   setSelectedCircularPost(null);
+                } else if (currentScreen === "age-checker") {
+                  setDrawerOpen(false);
+                  setCurrentScreen(previousScreen === "prep-all-subjects" ? "prep-all-subjects" : "home");
                 } else if (currentScreen === "daily-quick-test" || currentScreen === "smart-custom-exam" || currentScreen === "search" || currentScreen === "routine" || currentScreen === "tests" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "privacy-policy" || currentScreen === "contact") {
                   setDrawerOpen(false);
                   setSelectedCircularPost(null);
@@ -4617,7 +4628,7 @@ export default function Home() {
               className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 active:scale-95 transition-all z-50 relative cursor-pointer"
               id="menu-toggle-button"
             >
-              {currentScreen === "all-live-exams" || currentScreen === "course-detail" || currentScreen === "courses" || currentScreen === "prep-all-subjects" || currentScreen === "prep-sub" || currentScreen === "prep-sub-detail" || currentScreen === "quiz" || currentScreen === "search" || currentScreen === "profile" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "packages" || currentScreen === "privacy-policy" || currentScreen === "contact" || currentScreen === "auth" || currentScreen === "daily-quick-test" || currentScreen === "smart-custom-exam" ? (
+              {currentScreen === "all-live-exams" || currentScreen === "course-detail" || currentScreen === "courses" || currentScreen === "prep-all-subjects" || currentScreen === "prep-sub" || currentScreen === "prep-sub-detail" || currentScreen === "quiz" || currentScreen === "search" || currentScreen === "profile" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "age-checker" || currentScreen === "packages" || currentScreen === "privacy-policy" || currentScreen === "contact" || currentScreen === "auth" || currentScreen === "daily-quick-test" || currentScreen === "smart-custom-exam" ? (
                 <ArrowLeft className="w-6 h-6 stroke-[2.2px]" />
               ) : drawerOpen ? (
                 <X className="w-6 h-6 stroke-[2.2px] text-orange-600 animate-spin-once" />
@@ -4720,6 +4731,10 @@ export default function Home() {
                   ) : currentScreen === "cv-maker" ? (
                     <>
                       CV <span className="text-[#FF6A00]">Maker</span>
+                    </>
+                  ) : currentScreen === "age-checker" ? (
+                    <>
+                      বয়স <span className="text-[#FF6A00]">যাচাই</span>
                     </>
                   ) : currentScreen === "privacy-policy" ? (
                     <>
@@ -5591,8 +5606,14 @@ export default function Home() {
                                 e.stopPropagation();
                                 openHomeQuestionBank();
                               }}
-                              className="px-3 sm:px-4 py-2 sm:py-2.5 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl sm:rounded-2xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1 text-[12px] min-[380px]:text-[13px] sm:text-sm font-normal shadow-sm shadow-orange-500/20 max-w-full"
+                              className="px-2.5 sm:px-3.5 py-2 sm:py-2.5 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl sm:rounded-2xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1.5 text-[12px] min-[380px]:text-[13px] sm:text-sm font-normal shadow-sm shadow-orange-500/20 max-w-full"
                             >
+                              <span
+                                aria-hidden="true"
+                                className="w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full bg-white text-[#FF6A00] inline-flex items-center justify-center shrink-0 shadow-xs ring-2 ring-white/30 font-black text-[11px] sm:text-[12px] leading-none"
+                              >
+                                ?
+                              </span>
                               <span className="truncate">প্রশ্ন ব্যাংক</span>
                               <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.6px] shrink-0" />
                             </button>
@@ -5737,6 +5758,11 @@ export default function Home() {
                         key={subject.id || idx}
                         onClick={() => {
                           if (soundEnabled) quizAudio.playClick();
+                          if (subject.id === "feature-age-checker") {
+                            setPreviousScreen("home");
+                            setCurrentScreen("age-checker");
+                            return;
+                          }
                           showShareToast(`${subject.name} — Coming Soon!`, "info");
                         }}
                         className="bg-white border border-purple-100/80 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-2 sm:gap-2.5 shadow-xs hover:shadow-md hover:border-purple-300 transition-all cursor-pointer active:scale-95 min-w-0 h-full"
@@ -6902,6 +6928,11 @@ export default function Home() {
                       onClick={() => {
                         if (soundEnabled) quizAudio.playClick();
                         if (isProSectionActive) {
+                          if (subject.id === "feature-age-checker") {
+                            setPreviousScreen("prep-all-subjects");
+                            setCurrentScreen("age-checker");
+                            return;
+                          }
                           showShareToast(`${subject.name} — Coming Soon!`, "info");
                           return;
                         }
@@ -6925,6 +6956,20 @@ export default function Home() {
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* DEDICATED AGE CHECKER SCREEN (বয়স যাচাই)                  */}
+          {/* ========================================================= */}
+          {currentScreen === "age-checker" && (
+            <div className="px-1.5 sm:px-2.5 pt-2 sm:pt-3 pb-10 animate-fade-in text-left">
+              <AgeCheckerView
+                soundEnabled={soundEnabled}
+                onClickSound={() => {
+                  if (soundEnabled) quizAudio.playClick();
+                }}
+              />
             </div>
           )}
 
