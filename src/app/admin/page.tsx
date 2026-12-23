@@ -102,19 +102,14 @@ import {
   PrepSubjectItem, 
   SubCategoryItem, 
   SubCategory2Item,
-  ProSectionItem,
-  DEFAULT_PRO_SECTION,
   getCachedCourses, 
   getCachedPrepSubjects, 
-  getCachedProSection,
   getCachedQbSubjects,
   fetchCoursesFromDb, 
   fetchPrepSubjectsFromDb, 
-  fetchProSectionFromDb,
   fetchQbSubjectsFromDb,
   saveCoursesToDb, 
   savePrepSubjectsToDb, 
-  saveProSectionToDb,
   saveQbSubjectsToDb,
   subscribeToCoursesAndPrep,
   subscribeToQbSubjects,
@@ -243,7 +238,6 @@ const VALID_ADMIN_TABS = [
   "packages",
   "courses",
   "prep_hub",
-  "pro_section",
   "job_circulars",
   "switches",
   "leaderboard",
@@ -789,19 +783,6 @@ export default function AdminPage() {
   const [prepFormShowQuickTools, setPrepFormShowQuickTools] = useState<boolean>(true);
   const [prepFormSubSubjects, setPrepFormSubSubjects] = useState<SubCategoryItem[]>([]);
   const [hasUnsavedPrepChanges, setHasUnsavedPrepChanges] = useState<boolean>(false);
-
-  // Pro Section Management State
-  const [proSectionList, setProSectionList] = useState<ProSectionItem[]>(getCachedProSection());
-  const [editingProId, setEditingProId] = useState<string | null>(null);
-  const [proFormSerial, setProFormSerial] = useState<number>(1);
-  const [proFormId, setProFormId] = useState<string>("");
-  const [proFormName, setProFormName] = useState<string>("");
-  const [proFormSub, setProFormSub] = useState<string>("");
-  const [proFormIcon, setProFormIcon] = useState<string>("Briefcase");
-  const [proFormBg, setProFormBg] = useState<string>("bg-purple-50");
-  const [proFormText, setProFormText] = useState<string>("text-purple-600");
-  const [proFormActive, setProFormActive] = useState<boolean>(true);
-  const [proFormSubSubjects, setProFormSubSubjects] = useState<SubCategoryItem[]>([]);
 
   // Standalone Question Bank Subjects Management State
   const [qbSubjectsList, setQbSubjectsList] = useState<SubCategoryItem[]>(getCachedQbSubjects());
@@ -1763,9 +1744,6 @@ export default function AdminPage() {
     fetchPrepSubjectsFromDb(true).then((prep) => {
       setPrepSubjectsList(prep);
     });
-    fetchProSectionFromDb(true).then((pro) => {
-      if (pro) setProSectionList(pro);
-    });
     fetchQbSubjectsFromDb(true).then((qbSubs) => {
       if (qbSubs) setQbSubjectsList(qbSubs);
     });
@@ -1779,7 +1757,7 @@ export default function AdminPage() {
     fetchLeaderboard().then((lbUsers) => {
       if (lbUsers) setAdminLeaderboardUsers(lbUsers);
     });
-    const unsubCoursesPrep = subscribeToCoursesAndPrep(setCoursesList, setPrepSubjectsList, setProSectionList);
+    const unsubCoursesPrep = subscribeToCoursesAndPrep(setCoursesList, setPrepSubjectsList);
     const unsubQbSubjects = subscribeToQbSubjects(setQbSubjectsList);
     const unsubCirculars = subscribeToJobCirculars(setCircularCategories, setCircularPosts);
 
@@ -2566,106 +2544,6 @@ export default function AdminPage() {
     triggerNotification("success", "সাবজেক্ট সিরিয়াল আপডেট করা হয়েছে!");
   };
 
-  // Pro Section Handlers
-  const handleSavePro = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!proFormName.trim()) {
-      triggerNotification("error", "দয়া করে নাম ফিল্ড পূরণ করুন।");
-      return;
-    }
-
-    const normalizedProSubs = (proFormSubSubjects || [])
-      .filter(s => s && s.name && s.name.trim() !== "")
-      .map((s, idx) => ({
-        ...s,
-        name: s.name.trim(),
-        sub: (s.sub || "").trim(),
-        serial: idx + 1
-      }));
-
-    const newItem: ProSectionItem = {
-      id: editingProId || proFormId.trim() || `pro_${Date.now()}`,
-      serial: Number(proFormSerial) || (proSectionList.length + 1),
-      name: proFormName.trim(),
-      sub: proFormSub.trim(),
-      icon: proFormIcon,
-      bg: proFormBg,
-      text: proFormText,
-      active: proFormActive,
-      subSubjects: normalizedProSubs
-    };
-
-    let updated: ProSectionItem[] = [...proSectionList];
-    if (editingProId) {
-      const idx = updated.findIndex(p => p.id === editingProId);
-      if (idx >= 0) updated[idx] = newItem;
-      else updated.push(newItem);
-    } else {
-      updated.push(newItem);
-    }
-
-    updated.sort((a, b) => (a.serial || 99) - (b.serial || 99));
-    setProSectionList(updated);
-    await saveProSectionToDb(updated);
-    triggerNotification("success", editingProId ? "প্রো সেকশন আইটেম আপডেট করা হয়েছে!" : "নতুন প্রো সেকশন আইটেম যোগ করা হয়েছে!");
-    handleCancelProEdit();
-  };
-
-  const handleCancelProEdit = () => {
-    setEditingProId(null);
-    setProFormSerial(proSectionList.length + 1);
-    setProFormId("");
-    setProFormName("");
-    setProFormSub("");
-    setProFormIcon("Briefcase");
-    setProFormBg("bg-purple-50");
-    setProFormText("text-purple-600");
-    setProFormActive(true);
-    setProFormSubSubjects([]);
-  };
-
-  const handleEditPro = (item: ProSectionItem) => {
-    setEditingProId(item.id);
-    setProFormSerial(item.serial || 1);
-    setProFormId(item.id);
-    setProFormName(item.name || "");
-    setProFormSub(item.sub || "");
-    setProFormIcon(item.icon || "Briefcase");
-    setProFormBg(item.bg || "bg-purple-50");
-    setProFormText(item.text || "text-purple-600");
-    setProFormActive(item.active !== false);
-    setProFormSubSubjects(item.subSubjects ? JSON.parse(JSON.stringify(item.subSubjects)) : []);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleDeletePro = (id: string, name: string) => {
-    requestDeleteConfirmation({
-      title: "প্রো সেকশন আইটেম ডিলেট সতর্কবার্তা",
-      itemName: name,
-      message: `আপনি কি নিশ্চিত যে "${name}" প্রো সেকশন আইটেমটি স্থায়ীভাবে ডিলেট করতে চান?`,
-      onConfirm: async () => {
-        const updated = proSectionList.filter(p => p.id !== id);
-        setProSectionList(updated);
-        await saveProSectionToDb(updated);
-        triggerNotification("success", `"${name}" ডিলিট করা হয়েছে।`);
-        if (editingProId === id) handleCancelProEdit();
-      },
-    });
-  };
-
-  const handleMoveProSerial = async (index: number, direction: "up" | "down") => {
-    const targetIdx = direction === "up" ? index - 1 : index + 1;
-    if (targetIdx < 0 || targetIdx >= proSectionList.length) return;
-    const newList = [...proSectionList];
-    const temp = newList[index];
-    newList[index] = newList[targetIdx];
-    newList[targetIdx] = temp;
-    newList.forEach((item, idx) => { item.serial = idx + 1; });
-    setProSectionList(newList);
-    await saveProSectionToDb(newList);
-    triggerNotification("success", "প্রো সেকশন সিরিয়াল আপডেট করা হয়েছে!");
-  };
-
   // Job Circulars CRUD & Reorder Handlers
   const handleCircularImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -2952,28 +2830,6 @@ export default function AdminPage() {
         triggerNotification("success", "সাব-সাবজেক্ট স্থায়ীভাবে ডিলিট ও সার্ভারে সেভ করা হয়েছে!");
       },
     });
-  };
-
-  const handleMoveProSubSubjectInList = async (proIndex: number, subIndex: number, direction: "up" | "down") => {
-    const proItem = proSectionList[proIndex];
-    if (!proItem || !proItem.subSubjects) return;
-    const targetSubIdx = direction === "up" ? subIndex - 1 : subIndex + 1;
-    if (targetSubIdx < 0 || targetSubIdx >= proItem.subSubjects.length) return;
-    const updatedSubs = [...proItem.subSubjects];
-    const temp = updatedSubs[subIndex];
-    updatedSubs[subIndex] = updatedSubs[targetSubIdx];
-    updatedSubs[targetSubIdx] = temp;
-    updatedSubs.forEach((s, i) => { s.serial = i + 1; });
-
-    const newList = proSectionList.map((p, idx) =>
-      idx === proIndex ? { ...p, subSubjects: updatedSubs } : p
-    );
-    setProSectionList(newList);
-    if (editingProId === proItem.id) {
-      setProFormSubSubjects(JSON.parse(JSON.stringify(updatedSubs)));
-    }
-    await saveProSectionToDb(newList);
-    triggerNotification("success", "সাব-সাবজেক্টের সিরিয়াল আপডেট করা হয়েছে!");
   };
 
   // Exam Paper Builder handlers
@@ -6018,18 +5874,6 @@ export default function AdminPage() {
             {canManageCourses(currentStaffSession) && (
               <>
                 <button
-                  onClick={() => setActiveTab("pro_section")}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
-                    activeTab === "pro_section"
-                      ? "bg-[#FF6A00] text-white border-[#FF6A00] shadow-sm shadow-orange-500/30 scale-[1.02]"
-                      : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-orange-50 hover:text-[#FF6A00]"
-                  }`}
-                >
-                  <Briefcase className={`w-4 h-4 ${activeTab === "pro_section" ? "text-white" : "text-[#FF6A00]"}`} />
-                  <span>প্রো সেকশন ({proSectionList.length})</span>
-                </button>
-
-                <button
                   onClick={() => setActiveTab("job_circulars")}
                   className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                     activeTab === "job_circulars"
@@ -6283,18 +6127,6 @@ export default function AdminPage() {
 
             {canManageCourses(currentStaffSession) && (
               <>
-                <button
-                  onClick={() => setActiveTab("pro_section")}
-                  className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
-                    activeTab === "pro_section"
-                      ? "bg-orange-50 text-[#FF6A00]"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
-                >
-                  <Briefcase className="w-4 h-4" />
-                  <span>প্রো সেকশন ({proSectionList.length})</span>
-                </button>
-
                 <button
                   onClick={() => setActiveTab("job_circulars")}
                   className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
@@ -7853,7 +7685,6 @@ export default function AdminPage() {
                       const pCourseLow = (paper.course || "").trim().toLowerCase();
                       const matchedCourseObj = coursesList.find(c => c.id.toLowerCase() === fLow);
                       const matchedPrepObj = prepSubjectsList.find(p => p.id.toLowerCase() === fLow);
-                      const matchedProObj = proSectionList.find(pro => pro.id.toLowerCase() === fLow);
                       const validFilterKeys = new Set(
                         [
                           fLow,
@@ -7861,9 +7692,6 @@ export default function AdminPage() {
                           matchedCourseObj?.title?.toLowerCase(),
                           matchedPrepObj?.name?.toLowerCase(),
                           matchedPrepObj?.bnName?.toLowerCase(),
-                          matchedProObj?.name?.toLowerCase(),
-                          matchedProObj?.id === "pro-job-solution" ? "job_solution" : "",
-                          matchedProObj?.id === "pro-question-bank" ? "question_bank" : ""
                         ].filter(Boolean) as string[]
                       );
                       if (!validFilterKeys.has(pCourseLow)) return false;
@@ -7900,7 +7728,6 @@ export default function AdminPage() {
                         coursesList.find(c => c.id === paper.course || c.name === paper.course)?.name ||
                         prepSubjectsList.find(p => p.id === paper.course || p.name === paper.course)?.bnName ||
                         prepSubjectsList.find(p => p.id === paper.course || p.name === paper.course)?.name ||
-                        proSectionList.find(pro => pro.id === paper.course || pro.name === paper.course)?.name ||
                         (paper.course === "question_bank" ? "প্রশ্ন ব্যাংক" : paper.course === "job_solution" ? "জব সল্যুশন" : "") ||
                         paper.course ||
                         ""
@@ -7951,7 +7778,7 @@ export default function AdminPage() {
                                   ? "প্রশ্ন ব্যাংক"
                                   : paper.course === "job_solution"
                                   ? "জব সল্যুশন"
-                                  : proSectionList.find(pro => pro.id === paper.course || pro.name === paper.course)?.name || paper.course
+                                  : paper.course
                               )
                             : paper.categoryType === "prep_hub"
                             ? (
@@ -8118,7 +7945,7 @@ export default function AdminPage() {
                         প্রশ্ন ব্যাংকের সাবজেক্ট ম্যানেজমেন্ট ({qbSubSubjectsList.length} টি)
                       </h3>
                       <p className="text-[11px] font-bold text-slate-400">
-                        এখান থেকেই প্রশ্ন ব্যাংকের সাবজেক্ট যোগ, এডিট, ডিলিট এবং সিরিয়াল উপর-নিচ করতে পারবেন (প্রো ফিচার থেকে সম্পূর্ণ আলাদা)।
+                        এখান থেকেই প্রশ্ন ব্যাংকের সাবজেক্ট যোগ, এডিট, ডিলিট এবং সিরিয়াল উপর-নিচ করতে পারবেন।
                       </p>
                     </div>
                   </div>
@@ -12751,470 +12578,6 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
           )}
 
           {/* ========================================================= */}
-          {/* VIEW: PRO SECTION MANAGEMENT                               */}
-          {/* ========================================================= */}
-          {activeTab === "pro_section" && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-fade-in text-left">
-              {/* Left Column: Form */}
-              <div className="lg:col-span-5 space-y-6">
-                <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
-                      <Briefcase className="w-4 h-4 text-purple-600" />
-                      <span>{editingProId ? "প্রো সেকশন আইটেম এডিট করুন" : "নতুন প্রো সেকশন আইটেম যোগ করুন"}</span>
-                    </h3>
-                    {editingProId && (
-                      <button
-                        type="button"
-                        onClick={handleCancelProEdit}
-                        className="text-[10px] font-extrabold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg hover:bg-rose-100 cursor-pointer"
-                      >
-                        বাতিল করুন
-                      </button>
-                    )}
-                  </div>
-
-                  <form onSubmit={handleSavePro} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">সিরিয়াল নম্বর</label>
-                        <input
-                          type="number"
-                          value={proFormSerial}
-                          onChange={(e) => setProFormSerial(parseInt(e.target.value) || 1)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-purple-600 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
-                          required
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">আইডি (Unique ID)</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. pro_bcs"
-                          value={proFormId}
-                          onChange={(e) => setProFormId(e.target.value)}
-                          disabled={!!editingProId}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-purple-600 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none disabled:opacity-50"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">শিরোনাম/নাম (Name)</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. বিসিএস প্রিলি বিশেষ"
-                        value={proFormName}
-                        onChange={(e) => setProFormName(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-purple-600 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
-                        required
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">সাবটাইটেল (Subtitle)</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. প্রিলিমিনারি প্রিপারেশন"
-                        value={proFormSub}
-                        onChange={(e) => setProFormSub(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-purple-600 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">আইকন নাম (Lucide Icon)</label>
-                        <select
-                          value={proFormIcon}
-                          onChange={(e) => setProFormIcon(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-purple-600 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
-                        >
-                          {["Briefcase", "Sparkles", "Zap", "Award", "Video", "PlayCircle", "Tv", "Film", "BookOpen", "Globe", "GraduationCap", "FileText", "ShieldCheck", "HelpCircle"].map(ic => (
-                            <option key={ic} value={ic}>{ic}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">ব্যাকগ্রাউন্ড কালার Class</label>
-                        <select
-                          value={proFormBg}
-                          onChange={(e) => setProFormBg(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-purple-600 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
-                        >
-                          <option value="bg-purple-50">bg-purple-50 (Purple)</option>
-                          <option value="bg-orange-50">bg-orange-50 (Orange)</option>
-                          <option value="bg-blue-50">bg-blue-50 (Blue)</option>
-                          <option value="bg-rose-50">bg-rose-50 (Rose)</option>
-                          <option value="bg-emerald-50">bg-emerald-50 (Emerald)</option>
-                          <option value="bg-amber-50">bg-amber-50 (Amber)</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                      <span className="text-xs font-extrabold text-slate-700">স্ট্যাটাস (Active / Inactive)</span>
-                      <button
-                        type="button"
-                        onClick={() => setProFormActive(!proFormActive)}
-                        className={`px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
-                          proFormActive ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-600"
-                        }`}
-                      >
-                        {proFormActive ? "সক্রিয়" : "নিষ্ক্রিয়"}
-                      </button>
-                    </div>
-
-                    {/* MULTI-LEVEL SUB-CATEGORY EDITOR (Level 2 & Level 3) for Pro Section */}
-                    <div className="pt-3 border-t border-slate-100 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-extrabold text-xs text-slate-800 flex items-center gap-1.5">
-                            <Layers className="w-4 h-4 text-purple-600" />
-                            <span>সাব-ক্যাটাগরি ও সাব-টপিকসমূহ (Level 2 & Level 3)</span>
-                          </h4>
-                          <p className="text-[10px] text-slate-400 font-bold">
-                            লেভেল ২: সাব-ক্যাটাগরি, লেভেল ৩: সেকেন্ড সাব-সাবজেক্ট (টপিক)
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const newSub: SubCategoryItem = {
-                              id: `pro_sub_${Date.now()}`,
-                              name: "নতুন সাব-ক্যাটাগরি",
-                              sub: "সংক্ষিপ্ত তথ্য",
-                              serial: proFormSubSubjects.length + 1,
-                              subCategories2: []
-                            };
-                            setProFormSubSubjects([...proFormSubSubjects, newSub]);
-                          }}
-                          className="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-extrabold text-[11px] rounded-xl transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0"
-                        >
-                          <Plus className="w-3.5 h-3.5 stroke-[3px]" />
-                          <span>+ সাব-ক্যাটাগরি</span>
-                        </button>
-                      </div>
-
-                      {/* List of Level 2 Sub-Categories */}
-                      <div className="space-y-3 max-h-[350px] overflow-y-auto pr-1">
-                        {proFormSubSubjects.length === 0 ? (
-                          <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-4 text-center text-slate-400 text-xs">
-                            কোনো সাব-ক্যাটাগরি যুক্ত হয়নি। '+ সাব-ক্যাটাগরি' বাটনে ক্লিক করে যোগ করতে পারেন।
-                          </div>
-                        ) : (
-                          proFormSubSubjects.map((subItem, sIdx) => (
-                            <div key={subItem.id || sIdx} className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-3">
-                              {/* Level 2 Sub-Category Header & Controls */}
-                              <div className="flex items-center gap-1.5">
-                                <div className="flex flex-col gap-0.5 bg-white border border-slate-200 rounded-lg p-0.5 shrink-0">
-                                  <button
-                                    type="button"
-                                    disabled={sIdx === 0}
-                                    onClick={() => {
-                                      if (sIdx === 0) return;
-                                      const updated = [...proFormSubSubjects];
-                                      const temp = updated[sIdx];
-                                      updated[sIdx] = updated[sIdx - 1];
-                                      updated[sIdx - 1] = temp;
-                                      updated.forEach((s, i) => { s.serial = i + 1; });
-                                      setProFormSubSubjects(updated);
-                                    }}
-                                    className="p-0.5 hover:bg-purple-50 text-slate-600 hover:text-purple-700 disabled:opacity-25 rounded cursor-pointer"
-                                    title="উপরে তুলুন"
-                                  >
-                                    <ArrowUp className="w-3 h-3 stroke-[2.5px]" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={sIdx === proFormSubSubjects.length - 1}
-                                    onClick={() => {
-                                      if (sIdx === proFormSubSubjects.length - 1) return;
-                                      const updated = [...proFormSubSubjects];
-                                      const temp = updated[sIdx];
-                                      updated[sIdx] = updated[sIdx + 1];
-                                      updated[sIdx + 1] = temp;
-                                      updated.forEach((s, i) => { s.serial = i + 1; });
-                                      setProFormSubSubjects(updated);
-                                    }}
-                                    className="p-0.5 hover:bg-purple-50 text-slate-600 hover:text-purple-700 disabled:opacity-25 rounded cursor-pointer"
-                                    title="নিচে নামান"
-                                  >
-                                    <ArrowDown className="w-3 h-3 stroke-[2.5px]" />
-                                  </button>
-                                </div>
-                                <span className="text-[10px] font-mono font-bold text-slate-400 bg-white px-2 py-0.5 rounded-md border border-slate-200 shrink-0">
-                                  Level 2 #{sIdx + 1}
-                                </span>
-                                <input 
-                                  type="text"
-                                  placeholder="সাব-ক্যাটাগরির নাম (e.g. বিগত বিসিএস প্রিলি)"
-                                  value={subItem.name}
-                                  onChange={(e) => {
-                                    const updated = [...proFormSubSubjects];
-                                    updated[sIdx].name = e.target.value;
-                                    setProFormSubSubjects(updated);
-                                  }}
-                                  className="flex-1 min-w-0 bg-white border border-slate-200 focus:border-purple-500 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    requestDeleteConfirmation({
-                                      title: "প্রো সাব-ক্যাটাগরি ডিলেট সতর্কবার্তা",
-                                      itemName: subItem.name || `Level 2 #${sIdx + 1}`,
-                                      message: `আপনি কি নিশ্চিত যে "${subItem.name || `Level 2 #${sIdx + 1}`}" সাব-ক্যাটাগরিটি ডিলেট করতে চান?`,
-                                      onConfirm: () => {
-                                        const updated = proFormSubSubjects.filter((_, i) => i !== sIdx);
-                                        setProFormSubSubjects(updated);
-                                      },
-                                    });
-                                  }}
-                                  className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-all shrink-0 cursor-pointer"
-                                  title="মুছে ফেলুন"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </div>
-
-                              {/* Level 2 Sub-text */}
-                              <input 
-                                type="text"
-                                placeholder="বিবরণ / সাব-টাইটেল (e.g. বিষয়ভিত্তিক সমাধান)"
-                                value={subItem.sub || ""}
-                                onChange={(e) => {
-                                  const updated = [...proFormSubSubjects];
-                                  updated[sIdx].sub = e.target.value;
-                                  setProFormSubSubjects(updated);
-                                }}
-                                className="w-full bg-white border border-slate-200 focus:border-purple-500 rounded-xl px-3 py-1.5 text-xs text-slate-600"
-                              />
-
-                              {/* Level 3 Sub-Categories 2 (Second Sub-Category / Topics) Manager */}
-                              <div className="bg-white border border-slate-200/60 rounded-xl p-2.5 space-y-2">
-                                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                                  <span>🏷️ সেকেন্ড সাব-সাবজেক্ট / টপিকসমূহ (Level 3 Topics):</span>
-                                  <span className="text-[10px] text-purple-600 font-bold">
-                                    {(subItem.subCategories2 || []).length}টি টপিক
-                                  </span>
-                                </div>
-
-                                {/* Tags list for Level 3 */}
-                                <div className="flex flex-wrap gap-1.5">
-                                  {(subItem.subCategories2 || []).map((sub2, sub2Idx) => (
-                                    <span 
-                                      key={sub2.id || sub2Idx}
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-50 border border-purple-200 text-purple-800 rounded-lg text-xs font-bold"
-                                    >
-                                      <span>{sub2.name}</span>
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          requestDeleteConfirmation({
-                                            title: "টপিক ডিলেট সতর্কবার্তা",
-                                            itemName: sub2.name,
-                                            message: `আপনি কি নিশ্চিত যে "${sub2.name}" টপিকটি ডিলেট করতে চান?`,
-                                            onConfirm: () => {
-                                              const updated = JSON.parse(JSON.stringify(proFormSubSubjects));
-                                              if (updated[sIdx]?.subCategories2) {
-                                                updated[sIdx].subCategories2 = updated[sIdx].subCategories2.filter((_: any, i: number) => i !== sub2Idx);
-                                                setProFormSubSubjects(updated);
-                                              }
-                                            },
-                                          });
-                                        }}
-                                        className="hover:text-rose-600 text-purple-400 p-0.5 cursor-pointer"
-                                      >
-                                        <X className="w-3 h-3 stroke-[3px]" />
-                                      </button>
-                                    </span>
-                                  ))}
-                                </div>
-
-                                {/* Add Level 3 item form */}
-                                <div className="flex items-center gap-2 pt-1">
-                                  <input 
-                                    type="text"
-                                    id={`input_pro_sub2_${sIdx}`}
-                                    placeholder="নতুন সেকেন্ড সাব-সাবজেক্ট যোগ করুন (যেমন: ধ্বনি ও বর্ণ)"
-                                    className="flex-1 bg-slate-50 border border-slate-200 focus:border-purple-500 rounded-lg px-2.5 py-1 text-xs text-slate-800"
-                                    onKeyDown={(e) => {
-                                      if (e.key === 'Enter') {
-                                        e.preventDefault();
-                                        const input = e.currentTarget;
-                                        if (input.value.trim()) {
-                                          const updated = JSON.parse(JSON.stringify(proFormSubSubjects));
-                                          if (!updated[sIdx].subCategories2) updated[sIdx].subCategories2 = [];
-                                          updated[sIdx].subCategories2!.push({
-                                            id: `sub2_${Date.now()}_${Math.random()}`,
-                                            name: input.value.trim(),
-                                            serial: updated[sIdx].subCategories2!.length + 1
-                                          });
-                                          setProFormSubSubjects(updated);
-                                          input.value = "";
-                                        }
-                                      }
-                                    }}
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const input = document.getElementById(`input_pro_sub2_${sIdx}`) as HTMLInputElement;
-                                      if (input && input.value.trim()) {
-                                        const updated = JSON.parse(JSON.stringify(proFormSubSubjects));
-                                        if (!updated[sIdx].subCategories2) updated[sIdx].subCategories2 = [];
-                                        updated[sIdx].subCategories2!.push({
-                                          id: `sub2_${Date.now()}_${Math.random()}`,
-                                          name: input.value.trim(),
-                                          serial: updated[sIdx].subCategories2!.length + 1
-                                        });
-                                        setProFormSubSubjects(updated);
-                                        input.value = "";
-                                      }
-                                    }}
-                                    className="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-bold cursor-pointer"
-                                  >
-                                    যোগ করুন
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs py-3 rounded-2xl transition-all cursor-pointer shadow-md shadow-purple-500/20 flex items-center justify-center gap-2"
-                    >
-                      <Plus className="w-4 h-4 stroke-[2.5px]" />
-                      <span>{editingProId ? "সংরক্ষণ করুন" : "নতুন আইটেম যোগ করুন"}</span>
-                    </button>
-                  </form>
-                </div>
-              </div>
-
-              {/* Right Column: List */}
-              <div className="lg:col-span-7 space-y-4">
-                <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
-                      <Briefcase className="w-4 h-4 text-purple-600" />
-                      <span>বিদ্যমান প্রো সেকশন তালিকা ({proSectionList.length} টি)</span>
-                    </h3>
-                  </div>
-
-                  <div className="space-y-2">
-                    {proSectionList.map((item, idx) => (
-                      <div
-                        key={item.id}
-                        className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl flex flex-col gap-2 hover:border-purple-300 transition-all"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/60 shrink-0">
-                              <button
-                                onClick={() => handleMoveProSerial(idx, "up")}
-                                disabled={idx === 0}
-                                className="p-1 hover:bg-white text-slate-600 disabled:opacity-30 rounded-lg cursor-pointer"
-                              >
-                                <ArrowUp className="w-3.5 h-3.5" />
-                              </button>
-                              <span className="text-[10px] font-black text-slate-700">#{item.serial || idx + 1}</span>
-                              <button
-                                onClick={() => handleMoveProSerial(idx, "down")}
-                                disabled={idx === proSectionList.length - 1}
-                                className="p-1 hover:bg-white text-slate-600 disabled:opacity-30 rounded-lg cursor-pointer"
-                              >
-                                <ArrowDown className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-
-                            <div className={`w-9 h-9 ${item.bg || "bg-purple-50"} rounded-xl flex items-center justify-center ${item.text || "text-purple-600"} shrink-0`}>
-                              {renderPrepIcon(item.icon, "w-4 h-4 stroke-[2.2px]")}
-                            </div>
-
-                            <div className="flex flex-col min-w-0 text-left">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-extrabold text-xs text-slate-900 truncate">{item.name}</span>
-                                {(item.subSubjects || []).length > 0 && (
-                                  <span className="text-[10px] font-black text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full border border-purple-200">
-                                    {(item.subSubjects || []).length} টি সাব-সাবজেক্ট
-                                  </span>
-                                )}
-                              </div>
-                              {item.sub && <span className="text-[10px] font-bold text-slate-400 truncate">{item.sub}</span>}
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <button
-                              onClick={() => handleEditPro(item)}
-                              className="px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1"
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                              <span>এডিট</span>
-                            </button>
-                            <button
-                              onClick={() => handleDeletePro(item.id, item.name)}
-                              className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition-all cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Reorderable sub-subjects directly inside Pro Section Card */}
-                        {(item.subSubjects || []).length > 0 && (
-                          <div className="pt-2 border-t border-slate-200/60 space-y-1.5 pl-1">
-                            {item.subSubjects!.map((s, sIdx) => (
-                              <div
-                                key={s.id || sIdx}
-                                className="flex items-center justify-between gap-2 bg-white border border-slate-200 px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-700"
-                              >
-                                <div className="flex items-center gap-1.5 min-w-0">
-                                  <span className="text-[10px] font-mono text-slate-400 shrink-0">#{sIdx + 1}</span>
-                                  <span className="truncate">{s.name}</span>
-                                  {(s.subCategories2 || []).length > 0 && (
-                                    <span className="text-[9px] bg-purple-50 text-purple-700 px-1.5 rounded font-black shrink-0">
-                                      +{s.subCategories2!.length}
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="flex items-center gap-0.5 shrink-0">
-                                  <button
-                                    type="button"
-                                    disabled={sIdx === 0}
-                                    onClick={() => handleMoveProSubSubjectInList(idx, sIdx, "up")}
-                                    className="p-1 hover:bg-purple-50 text-slate-600 hover:text-purple-700 disabled:opacity-25 rounded-lg cursor-pointer"
-                                    title="উপরে তুলুন"
-                                  >
-                                    <ArrowUp className="w-3 h-3 stroke-[2.5px]" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={sIdx === item.subSubjects!.length - 1}
-                                    onClick={() => handleMoveProSubSubjectInList(idx, sIdx, "down")}
-                                    className="p-1 hover:bg-purple-50 text-slate-600 hover:text-purple-700 disabled:opacity-25 rounded-lg cursor-pointer"
-                                    title="নিচে নামান"
-                                  >
-                                    <ArrowDown className="w-3 h-3 stroke-[2.5px]" />
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ========================================================= */}
           {/* VIEW: JOB CIRCULARS ("চাকরির বিজ্ঞপ্তি") MANAGEMENT          */}
           {/* ========================================================= */}
           {activeTab === "job_circulars" && (
@@ -14361,7 +13724,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Our Course Section Settings */}
                   <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 space-y-4">
                     <div className="flex items-center justify-between">
@@ -14443,48 +13806,6 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
 
                     <p className="text-[11px] font-bold text-slate-400 bg-white p-2.5 rounded-xl border border-slate-100">
                       {"\uD83D\uDCA1"} তথ্য: বর্তমানে হোমে {appSettings.prepHubHomeLimit || 4} টি সাবজেক্ট কার্ড প্রদর্শিত হবে।
-                    </p>
-                  </div>
-
-                  {/* Pro Feature Section Settings */}
-                  <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-black text-slate-800 flex items-center gap-2">
-                        <Briefcase className="w-4 h-4 text-[#FF6A00]" />
-                        <span>৩. প্রো ফিচার (Pro Feature)</span>
-                      </h4>
-                      <span className="text-xs font-black bg-orange-100 text-[#FF6A00] px-2.5 py-1 rounded-full">
-                        {appSettings.proSectionHomeLimit || 4} টি ফিচার
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-slate-500 font-semibold leading-relaxed">
-                      ইউজার হোম স্ক্রিনের &quot;Pro Feature&quot; গ্রিডে কয়টি ফিচার কার্ড শো করবে সিলেক্ট করুন (১ - ১২ টি):
-                    </p>
-
-                    <div className="grid grid-cols-6 gap-2 pt-1">
-                      {Array.from({ length: 12 }, (_, i) => i + 1).map((num) => (
-                        <button
-                          key={num}
-                          type="button"
-                          onClick={() => {
-                            const newSettings = { ...appSettings, proSectionHomeLimit: num };
-                            setAppSettings(newSettings);
-                            saveAppSettingsToDb(newSettings);
-                          }}
-                          className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                            (appSettings.proSectionHomeLimit || 4) === num
-                              ? "bg-[#FF6A00] text-white shadow-sm shadow-orange-500/20 scale-105"
-                              : "bg-white text-slate-700 border border-slate-200 hover:bg-orange-50 hover:border-orange-300"
-                          }`}
-                        >
-                          {num}
-                        </button>
-                      ))}
-                    </div>
-
-                    <p className="text-[11px] font-bold text-slate-400 bg-white p-2.5 rounded-xl border border-slate-100">
-                      {"\uD83D\uDCA1"} তথ্য: বর্তমানে হোমে {appSettings.proSectionHomeLimit || 4} টি প্রো ফিচার কার্ড প্রদর্শিত হবে।
                     </p>
                   </div>
                 </div>

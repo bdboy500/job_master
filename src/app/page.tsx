@@ -3598,30 +3598,44 @@ export default function Home() {
     );
   }, []);
 
-  const allProSectionData = useMemo(() => {
-    const cleanSub = (sub?: string) => {
-      if (!sub) return "";
-      return /বিষ[য়য়]ভিত্তিক\s+বিশাল\s+প্রশ্ন\s*ব্যাংক/.test(sub.trim()) ? "" : sub;
-    };
-    const excludeQb = (s: ProSectionItem) =>
-      s.id !== "pro-question-bank" && s.name?.trim() !== "প্রশ্ন ব্যাংক";
-    if (proSectionList && proSectionList.length > 0) {
-      return proSectionList.filter(excludeQb).map(s => ({
-        ...s,
-        sub: cleanSub(s.sub),
-        icon: ICON_MAP[s.icon || "Briefcase"] || Briefcase,
-        text: s.text || "text-orange-600",
-        bg: s.bg || "bg-[#FFF1E6]"
-      }));
-    }
-    return DEFAULT_PRO_SECTION.filter(excludeQb).map(s => ({
-      ...s,
-      sub: cleanSub(s.sub),
-      icon: ICON_MAP[s.icon || "Briefcase"] || Briefcase,
-      text: s.text || "text-orange-600",
-      bg: s.bg || "bg-[#FFF1E6]"
-    }));
-  }, [proSectionList, ICON_MAP]);
+  const allProSectionData = useMemo(() => [
+    {
+      id: "feature-pdf-section",
+      name: "PDF সেকশন",
+      sub: "পিডিএফ ও লেকচার শিট",
+      icon: FileText,
+      bg: "bg-[#FFF1E6]",
+      text: "text-orange-600",
+      active: true,
+    },
+    {
+      id: "feature-video-class",
+      name: "ভিডিয়ো ক্লাস",
+      sub: "রেকর্ডেড ক্লাস সমূহ",
+      icon: PlayCircle,
+      bg: "bg-[#EBF7EE]",
+      text: "text-green-600",
+      active: true,
+    },
+    {
+      id: "feature-live-class",
+      name: "লাইভ ক্লাস",
+      sub: "অভিজ্ঞ শিক্ষকদের লাইভ",
+      icon: Video,
+      bg: "bg-[#F3E8FF]",
+      text: "text-purple-600",
+      active: true,
+    },
+    {
+      id: "feature-age-checker",
+      name: "বয়স যাচাই",
+      sub: "চাকরির বয়স ক্যালকুলেটর",
+      icon: Calendar,
+      bg: "bg-[#E6F0FA]",
+      text: "text-blue-600",
+      active: true,
+    },
+  ], []);
 
   const isCurrentSubjectProFeature = useMemo(() => {
     if (isQuestionBankActive) return false;
@@ -5693,63 +5707,58 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Pro Feature Section */}
-              {appSettings.proSectionActive !== false && (
-                <div className="space-y-2 pt-2 sm:pt-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
-                      <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
-                      <span>অন্যান্য ফিচার</span>
-                    </h3>
-                    <button 
-                      onClick={() => {
-                        setSelectedCourseDetail(null);
-                        setIsQuestionBankActive(false);
-                        setIsProSectionActive(true);
-                        setPreviousScreen("home");
-                        setCurrentScreen("prep-all-subjects");
-                        if (soundEnabled) quizAudio.playClick();
-                      }}
-                      className="text-xs font-extrabold text-[#FF6A00] bg-orange-100/90 border border-orange-200/60 px-3 py-1 rounded-full hover:bg-orange-200/80 active:scale-95 transition-all cursor-pointer"
-                    >
-                      সকল ফিচার দেখুন
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 sm:gap-3 items-stretch">
-                    {allProSectionData
-                      .filter(s => s.active !== false)
-                      .slice(0, appSettings.proSectionHomeLimit || 4)
-                      .map((subject, idx) => {
-                        const SubIcon = subject.icon || Briefcase;
-                        return (
-                          <div 
-                            key={subject.id || idx}
-                            onClick={() => {
-                              if (soundEnabled) quizAudio.playClick();
-                              showShareToast(`${subject.name} — Coming Soon!`, "info");
-                            }}
-                            className="bg-white border border-purple-100/80 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-2 sm:gap-2.5 shadow-xs hover:shadow-md hover:border-purple-300 transition-all cursor-pointer active:scale-95 min-w-0 h-full"
-                          >
-                            <div className={`w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-8.5 sm:h-8.5 ${subject.bg || "bg-purple-50"} rounded-lg min-[360px]:rounded-xl flex items-center justify-center ${subject.text || "text-purple-600"} shrink-0 shadow-2xs self-center`}>
-                              <SubIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
-                            </div>
-                            <div className="flex flex-col min-w-0 text-left flex-1 justify-center">
-                              <span className="text-[12.5px] min-[360px]:text-[13px] min-[380px]:text-[13.5px] sm:text-base font-semibold text-slate-800 tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0">
-                                {subject.name}
-                              </span>
-                              {subject.sub && (
-                                <span className="text-[10px] min-[360px]:text-[10.5px] sm:text-xs font-medium text-slate-400 line-clamp-1 break-words mt-0.5 tracking-[0.01em]">
-                                  {subject.sub}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                  </div>
+              {/* Other Features Section (অন্যান্য ফিচার — static Coming Soon design) */}
+              <div className="space-y-2 pt-2 sm:pt-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                    <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
+                    <span>অন্যান্য ফিচার</span>
+                  </h3>
+                  <button 
+                    onClick={() => {
+                      setSelectedCourseDetail(null);
+                      setIsQuestionBankActive(false);
+                      setIsProSectionActive(true);
+                      setPreviousScreen("home");
+                      setCurrentScreen("prep-all-subjects");
+                      if (soundEnabled) quizAudio.playClick();
+                    }}
+                    className="text-xs font-extrabold text-[#FF6A00] bg-orange-100/90 border border-orange-200/60 px-3 py-1 rounded-full hover:bg-orange-200/80 active:scale-95 transition-all cursor-pointer"
+                  >
+                    সকল ফিচার দেখুন
+                  </button>
                 </div>
-              )}
+
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 items-stretch">
+                  {allProSectionData.map((subject, idx) => {
+                    const SubIcon = subject.icon || Briefcase;
+                    return (
+                      <div 
+                        key={subject.id || idx}
+                        onClick={() => {
+                          if (soundEnabled) quizAudio.playClick();
+                          showShareToast(`${subject.name} — Coming Soon!`, "info");
+                        }}
+                        className="bg-white border border-purple-100/80 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-2 sm:gap-2.5 shadow-xs hover:shadow-md hover:border-purple-300 transition-all cursor-pointer active:scale-95 min-w-0 h-full"
+                      >
+                        <div className={`w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-8.5 sm:h-8.5 ${subject.bg || "bg-purple-50"} rounded-lg min-[360px]:rounded-xl flex items-center justify-center ${subject.text || "text-purple-600"} shrink-0 shadow-2xs self-center`}>
+                          <SubIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
+                        </div>
+                        <div className="flex flex-col min-w-0 text-left flex-1 justify-center">
+                          <span className="text-[12.5px] min-[360px]:text-[13px] min-[380px]:text-[13.5px] sm:text-base font-semibold text-slate-800 tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0">
+                            {subject.name}
+                          </span>
+                          {subject.sub && (
+                            <span className="text-[10px] min-[360px]:text-[10.5px] sm:text-xs font-medium text-slate-400 line-clamp-1 break-words mt-0.5 tracking-[0.01em]">
+                              {subject.sub}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
 
               {/* Community Section (কমিউনিটি) */}
               <div className="space-y-2 pt-2 sm:pt-3">
