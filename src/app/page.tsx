@@ -521,6 +521,7 @@ export default function Home() {
   const [selectedCourseDetail, setSelectedCourseDetail] = useState<any | null>(null);
   const [previousScreen, setPreviousScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [courseOriginScreen, setCourseOriginScreen] = useState<"home" | "courses" | "search">("home");
+  const [coursesViewMode, setCoursesViewMode] = useState<"subjects" | "sub-courses">("subjects");
   const [selectedPrepSubject, setSelectedPrepSubject] = useState<string>("");
   const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [selectedPrepSubSubject, setSelectedPrepSubSubject] = useState<{ id?: string; name: string; sub: string; questions: Question[]; subCategories2?: any[] } | null>(null);
@@ -5329,6 +5330,7 @@ export default function Home() {
                   </h3>
                   <button 
                     onClick={() => {
+                      setCoursesViewMode("subjects");
                       setPreviousScreen("home");
                       setCurrentScreen("courses");
                       if (soundEnabled) quizAudio.playClick();
@@ -5377,6 +5379,7 @@ export default function Home() {
                       {showAllCoursesCard && (
                         <div 
                           onClick={() => {
+                            setCoursesViewMode("sub-courses");
                             setPreviousScreen("home");
                             setCurrentScreen("courses");
                             if (soundEnabled) quizAudio.playClick();
@@ -6974,6 +6977,54 @@ export default function Home() {
           {/* 3. SCREEN: COURSES SCREEN                                 */}
           {/* ========================================================= */}
           {currentScreen === "courses" && (() => {
+            if (coursesViewMode === "subjects") {
+              return (
+                <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-12">
+                  <div className="pt-1 pb-1 text-center">
+                    <h3 className="font-extrabold text-base sm:text-lg text-[#FF6A00] tracking-tight">
+                      আমাদের কোর্স সমূহ
+                    </h3>
+                  </div>
+
+                  {/* Original Parent Course Subjects Grid */}
+                  {filteredCoursesList.length === 0 ? (
+                    <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">
+                      কোনো কোর্স পাওয়া যায়নি।
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-1 items-stretch">
+                      {filteredCoursesList.map((course: any) => {
+                        const CourseIcon = course.icon || BookOpen;
+                        return (
+                          <div
+                            key={course.id}
+                            onClick={() => {
+                              setIsQuestionBankActive(false);
+                              setIsProSectionActive(false);
+                              setSelectedCourseDetail(course);
+                              setActiveExamSection(null);
+                              setCourseOriginScreen("courses");
+                              setPreviousScreen("courses");
+                              setCurrentScreen("course-detail");
+                              if (soundEnabled) quizAudio.playClick();
+                            }}
+                            className="h-full bg-white border border-slate-100 rounded-2xl pl-1.5 pr-2 min-[360px]:pl-2 min-[360px]:pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-1.5 min-[360px]:gap-1.5 sm:gap-2 shadow-xs hover:shadow-md hover:border-orange-200 transition-all cursor-pointer active:scale-95 min-w-0"
+                          >
+                            <div className={`w-7 h-7 min-[360px]:w-7.5 min-[360px]:h-7.5 sm:w-8.5 sm:h-8.5 ${course.bg} rounded-lg min-[360px]:rounded-xl flex items-center justify-center ${course.iconColor} shrink-0 self-center`}>
+                              <CourseIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
+                            </div>
+                            <span className="text-[12px] min-[360px]:text-[12.5px] min-[480px]:text-[13px] sm:text-[13.5px] lg:text-[14px] font-semibold text-[#334155] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0 flex-1">
+                              {course.name || course.title}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
             const allSubCourses = filteredCoursesList.flatMap((course: any) =>
               (Array.isArray(course.subSubjects) ? course.subSubjects : []).map((subItem: any) => ({
                 course,
