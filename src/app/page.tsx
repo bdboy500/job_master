@@ -89,7 +89,8 @@ import {
   Image as ImageIcon,
   CreditCard,
   CheckCircle2,
-  Copy
+  Copy,
+  Crown
 } from "lucide-react";
 import Link from "next/link";
 import { QUIZ_QUESTIONS, Question, LIVE_QUIZ_ALLOWED_SUBJECTS } from "../data";
@@ -4738,11 +4739,31 @@ export default function Home() {
               </div>
               <div className="flex flex-col justify-center min-w-0 flex-1">
                 <span className="font-black text-[#1E293B] text-base sm:text-lg md:text-xl tracking-tight leading-snug truncate">
-                  {currentScreen === "course-detail" && selectedCourseDetail ? (
-                    <>
-                      {selectedCourseDetail.title.split(" ")[0]} <span className="text-[#FF6A00]">{selectedCourseDetail.title.split(" ").slice(1).join(" ")}</span>
-                    </>
-                  ) : currentScreen === "prep-all-subjects" ? (
+                  {currentScreen === "course-detail" && selectedCourseDetail ? (() => {
+                    const cIdLow = (selectedCourseDetail.id || "").trim().toLowerCase();
+                    const cNameLow = (selectedCourseDetail.name || "").trim().toLowerCase();
+                    const cTitleLow = (selectedCourseDetail.title || "").trim().toLowerCase();
+                    const isGrade1120 =
+                      cIdLow === "___" ||
+                      cNameLow.includes("১১-২০") ||
+                      cTitleLow.includes("১৩তম - ২০তম") ||
+                      cTitleLow.includes("১১-২০");
+                    if (isGrade1120) {
+                      return (
+                        <>
+                          ১১-২০ তম গ্রেডের <span className="text-[#FF6A00]">সকল চাকরি</span>
+                        </>
+                      );
+                    }
+                    return (
+                      <>
+                        {selectedCourseDetail.title.split(" ")[0]}{" "}
+                        <span className="text-[#FF6A00]">
+                          {selectedCourseDetail.title.split(" ").slice(1).join(" ")}
+                        </span>
+                      </>
+                    );
+                  })() : currentScreen === "prep-all-subjects" ? (
                     <>
                       {isProSectionActive ? "Pro" : "Preparation"} <span className="text-[#FF6A00]">{isProSectionActive ? "Features" : "Hub"}</span>
                     </>
@@ -9183,55 +9204,50 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Three Stat Cards (Pic 1 & 2 design) */}
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
-                {/* Card 1: TEST TAKEN */}
-                <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center shadow-2xs space-y-1">
-                  <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-wider block truncate">
-                    TEST TAKEN
-                  </span>
-                  <h4 className="text-lg sm:text-2xl font-black text-[#FF6A00] tracking-tight">
-                    {takenTests.length > 0 ? takenTests.length : 128}
-                  </h4>
-                  <div>
-                    <span className="inline-block bg-emerald-50 text-emerald-600 border border-emerald-200/80 font-black text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full">
-                      +5%
-                    </span>
+              {/* My Package Banner Card (replaces previous 3 stat cards) */}
+              {(() => {
+                const hasActivePkg = isSubscriptionActive(activeSubscription) && Boolean(activeSubscription);
+                const openPackagesFromProfile = () => {
+                  if (soundEnabled) quizAudio.playClick();
+                  setPreviousScreen("profile");
+                  setCurrentScreen("packages");
+                };
+                return (
+                  <div className="pt-1 space-y-1.5">
+                    <h3 className="font-black text-sm sm:text-[15px] text-slate-800 tracking-tight px-1 flex items-center gap-1.5">
+                      <Crown className="w-4 h-4 text-[#FF6A00] stroke-[2.3]" />
+                      <span>আমার প্যাকেজ</span>
+                    </h3>
+                    <div
+                      onClick={openPackagesFromProfile}
+                      className="w-full bg-gradient-to-r from-[#FF6A00] via-[#FF5A00] to-[#E54800] rounded-xl sm:rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2.5 shadow-sm shadow-orange-500/20 cursor-pointer active:scale-[0.99] transition-all"
+                    >
+                      <div className="min-w-0 text-left space-y-0.5">
+                        <p className="text-white font-semibold text-[12px] min-[380px]:text-[13px] sm:text-sm leading-snug">
+                          {hasActivePkg
+                            ? `আপনি ${activeSubscription!.packageTitle} প্যাকেজে আছেন`
+                            : "আপনার কোন প্যাকেজ কেনা নেই"}
+                        </p>
+                        {hasActivePkg && activeSubscription?.expiresAt && (
+                          <p className="text-white/85 font-medium text-[10px] sm:text-[11px] leading-tight">
+                            মেয়াদ: {formatSubscriptionDateBn(activeSubscription.expiresAt)}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openPackagesFromProfile();
+                        }}
+                        className="bg-[#1A93FF] hover:bg-[#0D82EB] text-white font-semibold text-xs sm:text-[13px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl shrink-0 transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs"
+                      >
+                        প্যাকেজ দেখুন
+                      </button>
+                    </div>
                   </div>
-                </div>
-
-                {/* Card 2: AVG SCORE */}
-                <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center shadow-2xs space-y-1">
-                  <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-wider block truncate">
-                    AVG SCORE
-                  </span>
-                  <h4 className="text-lg sm:text-2xl font-black text-[#FF6A00] tracking-tight">
-                    {takenTests.length > 0 
-                      ? `${Math.round(takenTests.reduce((acc, t) => acc + t.percentage, 0) / takenTests.length)}%`
-                      : "82%"}
-                  </h4>
-                  <div>
-                    <span className="inline-block bg-emerald-50 text-emerald-600 border border-emerald-200/80 font-black text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full">
-                      +2%
-                    </span>
-                  </div>
-                </div>
-
-                {/* Card 3: GLOBAL RANK */}
-                <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center shadow-2xs space-y-1">
-                  <span className="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-wider block truncate">
-                    GLOBAL RANK
-                  </span>
-                  <h4 className="text-lg sm:text-2xl font-black text-[#FF6A00] tracking-tight">
-                    15D
-                  </h4>
-                  <div>
-                    <span className="inline-block bg-emerald-50 text-emerald-600 border border-emerald-200/80 font-black text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full">
-                      +3%
-                    </span>
-                  </div>
-                </div>
-              </div>
+                );
+              })()}
 
               {/* Menu Options List ABOVE Personal Information (Ref Pic 2 & Pic 3) */}
               <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl shadow-2xs divide-y divide-slate-100 overflow-hidden">
