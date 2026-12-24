@@ -9,6 +9,7 @@ export interface LeaderboardUser {
   week_score: number;
   month_score: number;
   all_time_score: number;
+  daily_scores?: Record<string, number>;
   updated_at?: string;
 }
 
@@ -149,15 +150,73 @@ export function getBDDailyCycleStart(refDate?: Date): Date {
   return bd;
 }
 
-// 2. Weekly Cycle: Resets every Friday at 12:00 AM (00:00:00.000 BD time)
-// In JavaScript getDay(): 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
-// Days since last Friday: (bdDay - 5 + 7) % 7
+// Returns Bangladesh calendar date key in "YYYY-MM-DD" format (Asia/Dhaka, UTC+6)
+export function getBDDateKey(dateInput?: string | number | Date): string {
+  const bd = getBangladeshDate(dateInput);
+  const y = bd.getFullYear();
+  const m = String(bd.getMonth() + 1).padStart(2, "0");
+  const d = String(bd.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+// Returns the exact 7 rolling Bangladesh date keys: today + previous 6 days.
+// The 8th day back (today - 7 days) and older are excluded.
+export function getRolling7DayKeys(refDate?: Date): string[] {
+  const keys: string[] = [];
+  const base = getBangladeshDate(refDate);
+  base.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(base);
+    d.setDate(base.getDate() - i);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    keys.push(`${y}-${m}-${day}`);
+  }
+  return keys;
+}
+
+// Sums only the scores falling inside the rolling last 7 Bangladesh days.
+export function computeRolling7DayScore(
+  dailyScores?: Record<string, number> | null,
+  refDate?: Date
+): number {
+  if (!dailyScores || typeof dailyScores !== "object") return 0;
+  const keys = getRolling7DayKeys(refDate);
+  let total = 0;
+  for (const key of keys) {
+    const val = Number(dailyScores[key] || 0);
+    if (!Number.isNaN(val) && val > 0) {
+      total += val;
+    }
+  }
+  return total;
+}
+
+// Keeps only date keys within the last 7 days so expired 8th-day+ buckets are dropped.
+export function pruneDailyScoresToLast7Days(
+  dailyScores?: Record<string, number> | null,
+  refDate?: Date
+): Record<string, number> {
+  const allowed = new Set(getRolling7DayKeys(refDate));
+  const cleaned: Record<string, number> = {};
+  if (!dailyScores || typeof dailyScores !== "object") return cleaned;
+  for (const [k, rawVal] of Object.entries(dailyScores)) {
+    if (!allowed.has(k)) continue;
+    const val = Number(rawVal || 0);
+    if (!Number.isNaN(val) && val > 0) {
+      cleaned[k] = val;
+    }
+  }
+  return cleaned;
+}
+
+// 2. Rolling 7-Day Cycle (Friday reset removed): today + previous 6 days (BD time).
+// Any score from the 8th day back (older than 6 days before today) is excluded.
 export function getBDWeeklyCycleStart(refDate?: Date): Date {
   const bd = getBangladeshDate(refDate);
   bd.setHours(0, 0, 0, 0);
-  const day = bd.getDay();
-  const daysSinceFriday = (day - 5 + 7) % 7;
-  bd.setDate(bd.getDate() - daysSinceFriday);
+  bd.setDate(bd.getDate() - 6);
   return bd;
 }
 

@@ -7,6 +7,9 @@ import {
   getBDDailyCycleStart,
   getBDWeeklyCycleStart,
   getBDMonthlyCycleStart,
+  getBDDateKey,
+  computeRolling7DayScore,
+  pruneDailyScoresToLast7Days,
   isToday as isBDToday,
   isThisWeek as isBDThisWeek,
   isThisMonth as isBDThisMonth
@@ -23,6 +26,56 @@ function sanitizeAvatarUrl(value?: string | null): string {
   if (!trimmed) return "";
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return "";
+}
+
+function mergeDailyScores(
+  a?: Record<string, number> | null,
+  b?: Record<string, number> | null
+): Record<string, number> {
+  const merged: Record<string, number> = {};
+  const addFrom = (src?: Record<string, number> | null) => {
+    if (!src || typeof src !== "object") return;
+    for (const [k, raw] of Object.entries(src)) {
+      const val = Number(raw || 0);
+      if (Number.isNaN(val) || val <= 0) continue;
+      merged[k] = Math.max(merged[k] || 0, val);
+    }
+  };
+  addFrom(a);
+  addFrom(b);
+  return pruneDailyScoresToLast7Days(merged);
+}
+
+// Builds a normalized rolling-7-day daily_scores map for a user (backfills legacy users once from updated_at)
+function resolveUserDailyScores(u: Partial<LeaderboardUser>): {
+  dailyScores: Record<string, number>;
+  hadDailyMap: boolean;
+} {
+  const hasMap = Boolean(u.daily_scores && typeof u.daily_scores === "object" && Object.keys(u.daily_scores).length > 0);
+  if (hasMap) {
+    return {
+      dailyScores: pruneDailyScoresToLast7Days(u.daily_scores),
+      hadDailyMap: true,
+    };
+  }
+  const seeded: Record<string, number> = {};
+  if (isBDThisWeek(u.updated_at)) {
+    const rawWeek = Number(u.week_score ?? (u as any).score ?? 0);
+    if (!Number.isNaN(rawWeek) && rawWeek > 0) {
+      seeded[getBDDateKey(u.updated_at)] = rawWeek;
+    }
+  }
+  if (isBDToday(u.updated_at)) {
+    const rawToday = Number(u.today_score ?? 0);
+    const todayKey = getBDDateKey();
+    if (!Number.isNaN(rawToday) && rawToday > 0) {
+      seeded[todayKey] = Math.max(seeded[todayKey] || 0, rawToday);
+    }
+  }
+  return {
+    dailyScores: pruneDailyScoresToLast7Days(seeded),
+    hadDailyMap: false,
+  };
 }
 
 // In-memory cache for server persistence & lightning-fast SWR caching (Strategy 4)
@@ -229,21 +282,37 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
             const resolvedAvatar = pAvatar || aggAvatar || sanitizeAvatarUrl(ex.avatar_url);
             if (resolvedAvatar) ex.avatar_url = resolvedAvatar;
             else ex.avatar_url = "";
+            const { dailyScores: exDaily, hadDailyMap } = resolveUserDailyScores(ex);
+            ex.daily_scores = exDaily;
             ex.today_score = isBDToday(ex.updated_at) ? Math.max(ex.today_score || 0, agg.today) : agg.today;
-            ex.week_score = isBDThisWeek(ex.updated_at) ? Math.max(ex.week_score || 0, agg.week) : agg.week;
+            // When daily_scores map exists, rolling 7-day sum is authoritative (prevents stale 8th-day inflation)
+            ex.week_score = hadDailyMap
+              ? computeRolling7DayScore(exDaily)
+              : (isBDThisWeek(ex.updated_at) ? Math.max(computeRolling7DayScore(exDaily), agg.week) : agg.week);
+            if (!hadDailyMap && agg.week > (exDaily[getBDDateKey(agg.updatedAt || ex.updated_at)] || 0) && isBDThisWeek(agg.updatedAt || ex.updated_at)) {
+              const dKey = getBDDateKey(agg.updatedAt || ex.updated_at);
+              ex.daily_scores = pruneDailyScoresToLast7Days({ ...exDaily, [dKey]: agg.week });
+              ex.week_score = computeRolling7DayScore(ex.daily_scores);
+            }
             ex.month_score = isBDThisMonth(ex.updated_at) ? Math.max(ex.month_score || 0, agg.month) : agg.month;
             ex.all_time_score = Math.max(ex.all_time_score || 0, agg.allTime);
             baseUsers[existingIdx] = ex;
           } else {
+            const aggDateKey = getBDDateKey(agg.updatedAt);
+            const seededDaily =
+              agg.week > 0 && isBDThisWeek(agg.updatedAt)
+                ? pruneDailyScoresToLast7Days({ [aggDateKey]: agg.week })
+                : {};
             baseUsers.push({
               id: uid,
               name: pName,
               student_id: pStudentId,
               avatar_url: pAvatar || aggAvatar || "",
               today_score: agg.today,
-              week_score: agg.week,
+              week_score: computeRolling7DayScore(seededDaily),
               month_score: agg.month,
               all_time_score: agg.allTime,
+              daily_scores: seededDaily,
               updated_at: agg.updatedAt || new Date().toISOString()
             });
           }
@@ -276,13 +345,23 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
   // (ID, Student ID, Unique Google Avatar, or known profile alias)
   const dedupedMap = new Map<string, LeaderboardUser>();
 
+  let hadRollingPrune = false;
   for (const u of baseUsers) {
     const isTodayScoreValid = isBDToday(u.updated_at);
-    const isWeekScoreValid = isBDThisWeek(u.updated_at);
     const isMonthScoreValid = isBDThisMonth(u.updated_at);
+    const { dailyScores: uDaily } = resolveUserDailyScores(u);
+    const rollingWeek = computeRolling7DayScore(uDaily);
+    const prevKeyCount = u.daily_scores && typeof u.daily_scores === "object" ? Object.keys(u.daily_scores).length : 0;
+    const nextKeyCount = Object.keys(uDaily).length;
+    if (prevKeyCount !== nextKeyCount || (Number(u.week_score || 0) !== rollingWeek)) {
+      hadRollingPrune = true;
+    }
 
-    const rawToday = isTodayScoreValid ? Number(u.today_score ?? (u as any).score ?? 0) : 0;
-    const rawWeek = isWeekScoreValid ? Number(u.week_score ?? (u as any).score ?? rawToday) : 0;
+    const todayKey = getBDDateKey();
+    const rawToday = isTodayScoreValid
+      ? Math.max(Number(u.today_score ?? (u as any).score ?? 0), uDaily[todayKey] || 0)
+      : (uDaily[todayKey] || 0);
+    const rawWeek = rollingWeek;
     const rawMonth = isMonthScoreValid ? Number(u.month_score ?? (u as any).score ?? rawWeek) : 0;
     const rawAllTime = Number(u.all_time_score ?? (u as any).score ?? rawMonth);
 
@@ -328,9 +407,11 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
 
     if (matchedKey) {
       const ex = dedupedMap.get(matchedKey)!;
-      // Consolidate max scores
+      // Consolidate scores (merge rolling 7-day buckets by date key so no day is double-counted)
+      const mergedDaily = mergeDailyScores(ex.daily_scores, uDaily);
+      ex.daily_scores = mergedDaily;
       ex.today_score = Math.max(ex.today_score || 0, safeToday);
-      ex.week_score = Math.max(ex.week_score || 0, safeWeek);
+      ex.week_score = computeRolling7DayScore(mergedDaily);
       ex.month_score = Math.max(ex.month_score || 0, safeMonth);
       ex.all_time_score = Math.max(ex.all_time_score || 0, safeAllTime);
 
@@ -368,6 +449,7 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
         week_score: safeWeek,
         month_score: safeMonth,
         all_time_score: safeAllTime,
+        daily_scores: uDaily,
         updated_at: u.updated_at || new Date().toISOString()
       });
     }
@@ -382,8 +464,8 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
   globalLeaderboardStore = sanitizedUsers;
   lastDbSyncTime = Date.now();
 
-  // If duplicates were merged/purged or Google avatars were restored, persist cleaned store asynchronously
-  if (hadDuplicates || hadAvatarUpdates) {
+  // If duplicates were merged/purged, avatars restored, or 8th-day scores pruned, persist cleaned store asynchronously
+  if (hadDuplicates || hadAvatarUpdates || hadRollingPrune) {
     saveServerStore(sanitizedUsers).catch(() => {});
   }
 
@@ -464,8 +546,10 @@ export async function PUT(req: NextRequest) {
       // Merge scores from any duplicate records
       for (let i = 1; i < matchingIndices.length; i++) {
         const other = currentUsers[matchingIndices[i]];
+        const mergedDaily = mergeDailyScores(primary.daily_scores, other.daily_scores);
+        primary.daily_scores = mergedDaily;
         primary.today_score = Math.max(primary.today_score || 0, other.today_score || 0);
-        primary.week_score = Math.max(primary.week_score || 0, other.week_score || 0);
+        primary.week_score = computeRolling7DayScore(mergedDaily);
         primary.month_score = Math.max(primary.month_score || 0, other.month_score || 0);
         primary.all_time_score = Math.max(primary.all_time_score || 0, other.all_time_score || 0);
       }
@@ -528,6 +612,7 @@ export async function POST(req: NextRequest) {
     );
 
     const nowIso = new Date().toISOString();
+    const todayKey = getBDDateKey();
     let finalToday = score;
     let finalWeek = score;
     let finalMonth = score;
@@ -538,14 +623,21 @@ export async function POST(req: NextRequest) {
     if (existingIndex >= 0) {
       const u = currentUsers[existingIndex];
       const validToday = isBDToday(u.updated_at);
-      const validWeek = isBDThisWeek(u.updated_at);
       const validMonth = isBDThisMonth(u.updated_at);
 
-      finalToday = (validToday ? u.today_score || 0 : 0) + score;
-      finalWeek = (validWeek ? u.week_score || 0 : 0) + score;
+      // Update per-day rolling 7-day score ledger (drops 8th day & older automatically)
+      const { dailyScores: prevDaily } = resolveUserDailyScores(u);
+      const nextDaily = pruneDailyScoresToLast7Days({
+        ...prevDaily,
+        [todayKey]: (prevDaily[todayKey] || 0) + score,
+      });
+
+      finalToday = Math.max((validToday ? u.today_score || 0 : 0) + score, nextDaily[todayKey] || 0);
+      finalWeek = computeRolling7DayScore(nextDaily);
       finalMonth = (validMonth ? u.month_score || 0 : 0) + score;
       finalAllTime = (u.all_time_score || 0) + score;
 
+      u.daily_scores = nextDaily;
       u.today_score = finalToday;
       u.week_score = finalWeek;
       u.month_score = finalMonth;
@@ -558,6 +650,7 @@ export async function POST(req: NextRequest) {
       currentUsers[existingIndex] = u;
     } else {
       resolvedStudentId = studentId || `JM-${Math.floor(100000 + Math.random() * 900000)}`;
+      const initialDaily: Record<string, number> = score > 0 ? { [todayKey]: score } : {};
       const newUser: LeaderboardUser = {
         id: userId,
         name: userName || "শিক্ষার্থী",
@@ -567,6 +660,7 @@ export async function POST(req: NextRequest) {
         week_score: finalWeek,
         month_score: finalMonth,
         all_time_score: finalAllTime,
+        daily_scores: initialDaily,
         updated_at: nowIso
       };
       currentUsers.push(newUser);
@@ -725,10 +819,14 @@ export async function PATCH(req: NextRequest) {
     const currentUsers = await loadServerStore();
     const existingIndex = currentUsers.findIndex((u) => u.id === userId);
 
+    const todayKey = getBDDateKey();
     if (existingIndex >= 0) {
       const u = currentUsers[existingIndex];
       if (typeof today_score === "number") u.today_score = today_score;
-      if (typeof week_score === "number") u.week_score = week_score;
+      if (typeof week_score === "number") {
+        u.week_score = week_score;
+        u.daily_scores = week_score > 0 ? { [todayKey]: week_score } : {};
+      }
       if (typeof month_score === "number") u.month_score = month_score;
       if (typeof all_time_score === "number") u.all_time_score = all_time_score;
       if (name) u.name = name;
@@ -736,15 +834,17 @@ export async function PATCH(req: NextRequest) {
       currentUsers[existingIndex] = u;
     } else {
       // Create new custom entry if admin modifies non-existent
+      const safeWeekVal = week_score || 0;
       const newUser: LeaderboardUser = {
         id: userId,
         name: name || "শিক্ষার্থী",
         student_id: `JM-${Math.floor(100000 + Math.random() * 900000)}`,
         avatar_url: "",
         today_score: today_score || 0,
-        week_score: week_score || 0,
+        week_score: safeWeekVal,
         month_score: month_score || 0,
         all_time_score: all_time_score || 0,
+        daily_scores: safeWeekVal > 0 ? { [todayKey]: safeWeekVal } : {},
         updated_at: new Date().toISOString()
       };
       currentUsers.push(newUser);
