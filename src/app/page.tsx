@@ -4742,7 +4742,13 @@ export default function Home() {
                 <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
               <div className="flex flex-col justify-center min-w-0 flex-1">
-                <span className="font-black text-[#1E293B] text-base sm:text-lg md:text-xl tracking-tight leading-snug truncate">
+                <span
+                  className={`font-black text-[#1E293B] tracking-tight ${
+                    currentScreen === "prep-sub-detail"
+                      ? "text-[14px] min-[390px]:text-[15px] sm:text-lg md:text-xl leading-snug truncate"
+                      : "text-base sm:text-lg md:text-xl leading-snug truncate"
+                  }`}
+                >
                   {currentScreen === "course-detail" && selectedCourseDetail ? (() => {
                     const cIdLow = (selectedCourseDetail.id || "").trim().toLowerCase();
                     const cNameLow = (selectedCourseDetail.name || "").trim().toLowerCase();
@@ -4784,11 +4790,16 @@ export default function Home() {
                         </span>
                       </>
                     )
-                  ) : currentScreen === "prep-sub-detail" && selectedPrepSubSubject ? (
-                    <>
-                      {selectedPrepSubSubject.name.split(" ")[0]} <span className="text-[#FF6A00]">{selectedPrepSubSubject.name.split(" ").slice(1).join(" ")}</span>
-                    </>
-                  ) : currentScreen === "quiz" ? (
+                  ) : currentScreen === "prep-sub-detail" && selectedPrepSubSubject ? (() => {
+                    const cleanName = (selectedPrepSubSubject.name || "").trim();
+                    const parts = cleanName.split(/\s+/).filter(Boolean);
+                    if (parts.length <= 1) return cleanName;
+                    return (
+                      <>
+                        {parts[0]} <span className="text-[#FF6A00]">{parts.slice(1).join(" ")}</span>
+                      </>
+                    );
+                  })() : currentScreen === "quiz" ? (
                     <>
                       Quiz <span className="text-[#FF6A00]">Master</span>
                     </>
@@ -5044,7 +5055,7 @@ export default function Home() {
               title="লিংক শেয়ার করুন"
             >
               <Share2 className="w-4 h-4 stroke-[2.2px]" />
-              <span>Share</span>
+              <span className={currentScreen === "prep-sub-detail" ? "hidden sm:inline" : ""}>Share</span>
             </button>
 
             <button 
@@ -7744,8 +7755,14 @@ export default function Home() {
           {/* PREPARATION HUB SUB-SUBJECT DETAIL SCREEN (Requirement 2, 3, 4) */}
           {/* ========================================================= */}
           {currentScreen === "prep-sub-detail" && selectedPrepSubSubject && (
-            <div className="px-1.5 sm:px-2.5 pt-1 sm:pt-1.5 pb-10 animate-fade-in text-left space-y-2.5 sm:space-y-3">
-              
+            <div className="px-1.5 sm:px-2.5 pt-1.5 sm:pt-2 pb-10 animate-fade-in text-left space-y-2.5 sm:space-y-3">
+              {/* Full Sub-Subject Title Banner Card (matches login banner style) */}
+              <div className="w-full bg-gradient-to-r from-[#FF6A00] via-[#FF5A00] to-[#E54800] rounded-xl sm:rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 flex items-center justify-center text-center shadow-sm shadow-orange-500/20">
+                <h2 className="text-white font-bold text-[13.5px] min-[380px]:text-[14.5px] sm:text-base leading-snug break-words">
+                  {selectedPrepSubSubject.name}
+                </h2>
+              </div>
+
               {/* Level 3 Topics / Sub-categories Bar */}
               {selectedPrepSubSubject.subCategories2 && selectedPrepSubSubject.subCategories2.length > 0 && (
                 <div className="bg-white border border-slate-200/90 rounded-[2rem] p-4.5 shadow-2xs space-y-3">
