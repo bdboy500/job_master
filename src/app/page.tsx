@@ -3417,7 +3417,7 @@ export default function Home() {
   const handleCloseQuizGiftRules = () => {
     if (soundEnabled) quizAudio.playClick();
     setShowQuizGiftRulesModal(false);
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && currentScreen === "quiz") {
       const alignQuizToPerfectPosition = () => {
         if (mainScrollContainerRef.current) {
           mainScrollContainerRef.current.scrollTo({ top: 0, behavior: "auto" });
@@ -5713,6 +5713,25 @@ export default function Home() {
                   <div className="bg-white/20 text-white p-1.5 rounded-xl border border-white/30 flex items-center justify-center shrink-0 self-center">
                     <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2px]" />
                   </div>
+                </div>
+              </div>
+
+              {/* Quiz Gift Contest SVG Banner */}
+              <div className="pt-1 sm:pt-1.5">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={handleOpenQuizGiftRules}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenQuizGiftRules();
+                    }
+                  }}
+                  className="rounded-[22px] overflow-hidden shadow-md shadow-orange-500/15 border border-orange-200/60 cursor-pointer active:scale-[0.99] transition-transform"
+                  aria-label="কুইজ খেলে জিতুন মোবাইল, ওয়াচ এবং এয়ারপড উপহার — নিয়মাবলী দেখুন"
+                >
+                  <QuizGiftBanner />
                 </div>
               </div>
 
