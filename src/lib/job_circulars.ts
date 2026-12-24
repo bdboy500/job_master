@@ -822,6 +822,131 @@ export async function saveJobCircularPostsToDb(
   return { success: false, posts: cleaned };
 }
 
+export interface JobCircularsPageResult {
+  categories?: JobCircularCategory[];
+  categoryCounts?: Record<string, number>;
+  posts: JobCircularPost[];
+  total: number;
+  hasMore: boolean;
+  ok: boolean;
+}
+
+export async function fetchJobCircularsPageFromDb(params: {
+  limit: number;
+  offset?: number;
+  postsOnly?: boolean;
+}): Promise<JobCircularsPageResult> {
+  const limit = Math.max(1, Math.min(100, Math.floor(params.limit || 10)));
+  const offset = Math.max(0, Math.floor(params.offset || 0));
+  const qs = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+    ...(params.postsOnly ? { postsOnly: "1" } : {}),
+  });
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch(`/api/job-circulars?${qs.toString()}`, {
+      method: "GET",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const posts = Array.isArray(data?.posts)
+        ? pruneExpiredCircularPosts(normalizeCircularPosts(data.posts)).keptPosts
+        : [];
+      const categories =
+        !params.postsOnly && Array.isArray(data?.categories) && data.categories.length > 0
+          ? normalizeCircularCategories(data.categories)
+          : undefined;
+      if (categories) {
+        writeLocalCircularsCache(categories, undefined);
+      }
+      const total = typeof data?.total === "number" ? data.total : offset + posts.length;
+      return {
+        categories,
+        categoryCounts:
+          data?.categoryCounts && typeof data.categoryCounts === "object"
+            ? data.categoryCounts
+            : undefined,
+        posts,
+        total,
+        hasMore: typeof data?.hasMore === "boolean" ? data.hasMore : offset + posts.length < total,
+        ok: true,
+      };
+    }
+  } catch (err: any) {
+    if (err?.name !== "AbortError") {
+      console.warn("fetchJobCircularsPageFromDb note:", err);
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const cachedPosts = getCachedJobCircularPosts();
+  const sliced = cachedPosts.slice(offset, offset + limit);
+  return {
+    categories: params.postsOnly ? undefined : getCachedJobCircularCategories(),
+    posts: sliced,
+    total: cachedPosts.length,
+    hasMore: offset + sliced.length < cachedPosts.length,
+    ok: false,
+  };
+}
+
+export async function upsertJobCircularPostInDb(
+  post: JobCircularPost
+): Promise<{ success: boolean; post: JobCircularPost }> {
+  const normalized = normalizeCircularPosts([post])[0] || post;
+  try {
+    const res = await fetch("/api/job-circulars", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "upsert_post", post: normalized }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return { success: Boolean(data?.success), post: data?.post || normalized };
+    }
+  } catch (err) {
+    console.warn("upsertJobCircularPostInDb error:", err);
+  }
+  return { success: false, post: normalized };
+}
+
+export async function toggleJobCircularPostInDb(
+  id: string,
+  active: boolean
+): Promise<boolean> {
+  try {
+    const res = await fetch("/api/job-circulars", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "toggle_post", id, active }),
+    });
+    return res.ok;
+  } catch (err) {
+    console.warn("toggleJobCircularPostInDb error:", err);
+    return false;
+  }
+}
+
+export async function deleteJobCircularPostInDb(id: string): Promise<boolean> {
+  try {
+    const res = await fetch("/api/job-circulars", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "delete_post", id }),
+    });
+    return res.ok;
+  } catch (err) {
+    console.warn("deleteJobCircularPostInDb error:", err);
+    return false;
+  }
+}
+
 export async function incrementJobCircularViewCount(postId: string): Promise<number | null> {
   if (!postId) return null;
   try {

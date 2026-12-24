@@ -35,6 +35,7 @@ import {
   ListFilter,
   Sparkles,
   RefreshCw,
+  Loader2,
   Archive,
   Package,
   Tag,
@@ -139,9 +140,12 @@ import {
   parseBanglaDateToISO,
   getCachedJobCircularCategories,
   getCachedJobCircularPosts,
-  fetchJobCircularsFromDb,
+  fetchJobCircularCategoriesOnlyFromDb,
+  fetchJobCircularsPageFromDb,
   saveJobCircularCategoriesToDb,
-  saveJobCircularPostsToDb,
+  upsertJobCircularPostInDb,
+  toggleJobCircularPostInDb,
+  deleteJobCircularPostInDb,
   subscribeToJobCirculars
 } from "../../lib/job_circulars";
 import {
@@ -973,7 +977,13 @@ export default function AdminPage() {
 
   // Job Circulars Management State
   const [circularCategories, setCircularCategories] = useState<JobCircularCategory[]>(getCachedJobCircularCategories());
-  const [circularPosts, setCircularPosts] = useState<JobCircularPost[]>(getCachedJobCircularPosts());
+  const [circularPosts, setCircularPosts] = useState<JobCircularPost[]>(() => getCachedJobCircularPosts().slice(0, 10));
+  const [circularVisibleLimit, setCircularVisibleLimit] = useState<number>(10);
+  const [circularTotalCount, setCircularTotalCount] = useState<number>(0);
+  const [circularCategoryCounts, setCircularCategoryCounts] = useState<Record<string, number>>({});
+  const [circularHasMore, setCircularHasMore] = useState<boolean>(false);
+  const [isLoadingCirculars, setIsLoadingCirculars] = useState<boolean>(false);
+  const [isLoadingMoreCirculars, setIsLoadingMoreCirculars] = useState<boolean>(false);
   const [editingCircularCatId, setEditingCircularCatId] = useState<string | null>(null);
   const [circularCatSerial, setCircularCatSerial] = useState<number>(9);
   const [circularCatName, setCircularCatName] = useState<string>("");
@@ -1804,6 +1814,7 @@ export default function AdminPage() {
   const coursesFetchedRef = useRef<boolean>(false);
   const prepSubjectsFetchedRef = useRef<boolean>(false);
   const offersLoadedRef = useRef<boolean>(false);
+  const circularsFetchedRef = useRef<boolean>(false);
 
   // Remember last known counts in localStorage so dashboard & tab badges show instantly with zero egress
   const ADMIN_LAST_COUNTS_KEY = "job_master_admin_last_counts_v1";
@@ -1910,6 +1921,7 @@ export default function AdminPage() {
       coursesFetchedRef.current = false;
       prepSubjectsFetchedRef.current = false;
       offersLoadedRef.current = false;
+      circularsFetchedRef.current = false;
       return;
     }
     if (hasLoadedAdminDataRef.current) return;
@@ -1992,16 +2004,33 @@ export default function AdminPage() {
     fetchQbSubjectsFromDb(false).then((qbSubs) => {
       if (qbSubs) setQbSubjectsList(qbSubs);
     });
-    fetchJobCircularsFromDb().then(({ categories, posts }) => {
+    // Fetch only lightweight circular categories on mount (posts lazy-load max 10 when tab opens)
+    fetchJobCircularCategoriesOnlyFromDb().then((categories) => {
       if (categories && categories.length > 0) {
         setCircularCategories(categories);
         if (!editingCircularCatId) setCircularCatSerial(categories.length + 1);
       }
-      if (posts) setCircularPosts(posts);
     });
     const unsubCoursesPrep = subscribeToCoursesAndPrep(setCoursesList, setPrepSubjectsList);
     const unsubQbSubjects = subscribeToQbSubjects(setQbSubjectsList);
-    const unsubCirculars = subscribeToJobCirculars(setCircularCategories, setCircularPosts);
+    const unsubCirculars = subscribeToJobCirculars(setCircularCategories, (incomingPosts) => {
+      // Only sync updates (e.g., live views) for already-loaded rows so pagination & egress stay intact
+      if (!Array.isArray(incomingPosts) || incomingPosts.length === 0) return;
+      const incomingMap = new Map(incomingPosts.map((p) => [p.id, p]));
+      setCircularPosts((prev) => {
+        if (prev.length === 0) return prev;
+        let changed = false;
+        const next = prev.map((item) => {
+          const match = incomingMap.get(item.id);
+          if (match && match.views !== item.views) {
+            changed = true;
+            return { ...item, views: match.views };
+          }
+          return item;
+        });
+        return changed ? next : prev;
+      });
+    });
 
     return () => {
       unsubExams();
@@ -2050,6 +2079,31 @@ export default function AdminPage() {
       fetchPrepSubjectsFromDb(false).then((prep) => {
         setPrepSubjectsList(prep);
       });
+    }
+
+    if (activeTab === "job_circulars" && !circularsFetchedRef.current) {
+      circularsFetchedRef.current = true;
+      setIsLoadingCirculars(true);
+      fetchJobCircularsPageFromDb({ limit: 10, offset: 0 })
+        .then((page) => {
+          if (page.categories && page.categories.length > 0) {
+            setCircularCategories(page.categories);
+            if (!editingCircularCatId) setCircularCatSerial(page.categories.length + 1);
+          }
+          if (page.categoryCounts) {
+            setCircularCategoryCounts(page.categoryCounts);
+          }
+          if (page.ok) {
+            setCircularPosts(page.posts.slice(0, 10));
+          } else if (page.posts.length > 0) {
+            setCircularPosts(page.posts.slice(0, 10));
+          }
+          setCircularTotalCount(page.total);
+          setCircularHasMore(page.hasMore);
+        })
+        .finally(() => {
+          setIsLoadingCirculars(false);
+        });
     }
   }, [isAuthenticated, activeTab]);
 
@@ -2967,6 +3021,46 @@ export default function AdminPage() {
     triggerNotification("success", "সাবজেক্টের সিরিয়াল পরিবর্তন সেভ হয়েছে!");
   };
 
+  const mergeCircularPosts = (prev: JobCircularPost[], incoming: JobCircularPost[]) => {
+    const map = new Map<string, JobCircularPost>();
+    for (const p of prev) map.set(p.id, p);
+    for (const p of incoming) map.set(p.id, p);
+    return Array.from(map.values()).sort(
+      (a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0)
+    );
+  };
+
+  const ensureCircularPostsLoaded = async (targetCount: number) => {
+    if (circularPosts.length >= targetCount || !circularHasMore || isLoadingMoreCirculars) return;
+    const needed = Math.max(1, targetCount - circularPosts.length);
+    setIsLoadingMoreCirculars(true);
+    try {
+      const page = await fetchJobCircularsPageFromDb({
+        limit: needed,
+        offset: circularPosts.length,
+        postsOnly: true,
+      });
+      if (page.posts.length > 0) {
+        setCircularPosts((prev) => mergeCircularPosts(prev, page.posts));
+      }
+      setCircularTotalCount(page.total);
+      setCircularHasMore(page.hasMore);
+    } finally {
+      setIsLoadingMoreCirculars(false);
+    }
+  };
+
+  const handleSelectCircularLimit = (lim: number) => {
+    setCircularVisibleLimit(lim);
+    void ensureCircularPostsLoaded(lim);
+  };
+
+  const handleLoadMoreCirculars = () => {
+    const nextLimit = circularVisibleLimit + 5;
+    setCircularVisibleLimit(nextLimit);
+    void ensureCircularPostsLoaded(nextLimit);
+  };
+
   const handleSaveCircularPost = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanCatIds = circularPostCategoryIds.filter(Boolean);
@@ -3000,7 +3094,24 @@ export default function AdminPage() {
     ).sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
 
     setCircularPosts(updated);
-    await saveJobCircularPostsToDb(updated);
+    if (!editingCircularPostId) {
+      setCircularTotalCount((prev) => Math.max(prev, circularPosts.length) + 1);
+    }
+    if (Object.keys(circularCategoryCounts).length > 0) {
+      setCircularCategoryCounts((prev) => {
+        const next = { ...prev };
+        if (existing) {
+          getCircularPostCategoryIds(existing).forEach((cid) => {
+            if (next[cid]) next[cid] = Math.max(0, next[cid] - 1);
+          });
+        }
+        getCircularPostCategoryIds(post).forEach((cid) => {
+          next[cid] = (next[cid] || 0) + 1;
+        });
+        return next;
+      });
+    }
+    await upsertJobCircularPostInDb(post);
     triggerNotification("success", editingCircularPostId ? "বিজ্ঞপ্তি আপডেট ও Supabase-এ সেভ হয়েছে!" : "নতুন চাকরির বিজ্ঞপ্তি প্রকাশ ও সেভ হয়েছে!");
     handleCancelCircularPostEdit();
   };
@@ -3035,11 +3146,13 @@ export default function AdminPage() {
   };
 
   const handleToggleCircularPostActive = async (id: string) => {
+    const target = circularPosts.find((p) => p.id === id);
+    const nextActive = target ? target.active === false : true;
     const updated = circularPosts.map((p) =>
-      p.id === id ? { ...p, active: p.active === false } : p
+      p.id === id ? { ...p, active: nextActive } : p
     );
     setCircularPosts(updated);
-    await saveJobCircularPostsToDb(updated);
+    await toggleJobCircularPostInDb(id, nextActive);
     triggerNotification("success", "বিজ্ঞপ্তির স্ট্যাটাস আপডেট হয়েছে!");
   };
 
@@ -3049,9 +3162,20 @@ export default function AdminPage() {
       itemName: title || "চাকরির বিজ্ঞপ্তি",
       message: `আপনি কি নিশ্চিত যে ${title ? `"${title}" ` : "এই "}বিজ্ঞপ্তিটি স্থায়ীভাবে ডিলেট করতে চান?`,
       onConfirm: async () => {
+        const target = circularPosts.find((p) => p.id === id);
         const updated = circularPosts.filter((p) => p.id !== id);
         setCircularPosts(updated);
-        await saveJobCircularPostsToDb(updated);
+        setCircularTotalCount((prev) => Math.max(updated.length, prev - 1));
+        if (target && Object.keys(circularCategoryCounts).length > 0) {
+          setCircularCategoryCounts((prev) => {
+            const next = { ...prev };
+            getCircularPostCategoryIds(target).forEach((cid) => {
+              if (next[cid]) next[cid] = Math.max(0, next[cid] - 1);
+            });
+            return next;
+          });
+        }
+        await deleteJobCircularPostInDb(id);
         triggerNotification("success", "বিজ্ঞপ্তি ডিলিট করা হয়েছে।");
         if (editingCircularPostId === id) handleCancelCircularPostEdit();
       },
@@ -13125,7 +13249,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               )}
                             </div>
                             <span className="text-[10px] font-semibold text-slate-400">
-                              {circularPosts.filter((p) => postMatchesCircularCategory(p, cat.id)).length} টি বিজ্ঞপ্তি
+                              {circularCategoryCounts[cat.id] ?? circularPosts.filter((p) => postMatchesCircularCategory(p, cat.id)).length} টি বিজ্ঞপ্তি
                             </span>
                           </div>
                         </div>
@@ -13426,154 +13550,218 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                 </div>
 
                 <div className="lg:col-span-7 bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
-                    <div>
-                      <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
-                        <Megaphone className="w-4 h-4 text-[#FF6A00]" />
-                        <span>প্রকাশিত চাকরির বিজ্ঞপ্তি ({circularPosts.length} টি)</span>
-                      </h3>
-                      <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
-                        সর্বশেষ যোগ করা বিজ্ঞপ্তি সবার উপরে দেখাবে
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowCircularSqlBox(!showCircularSqlBox)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold flex items-center gap-1.5 cursor-pointer transition-all"
-                    >
-                      <Database className="w-3.5 h-3.5 text-amber-400" />
-                      <span>{showCircularSqlBox ? "SQL বন্ধ করুন" : "Supabase SQL কোড"}</span>
-                    </button>
-                  </div>
+                  {(() => {
+                    const sortedCircularPosts = [...circularPosts].sort(
+                      (a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0)
+                    );
+                    const totalCircularDisplayCount = Math.max(circularTotalCount, sortedCircularPosts.length);
+                    const visibleCircularPosts = sortedCircularPosts.slice(0, circularVisibleLimit);
+                    const canLoadMoreCirculars =
+                      sortedCircularPosts.length > circularVisibleLimit ||
+                      circularHasMore ||
+                      circularVisibleLimit < totalCircularDisplayCount;
 
-                  {showCircularSqlBox && (
-                    <div className="bg-slate-900 text-slate-100 rounded-2xl p-4 space-y-2.5 border border-slate-800">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="text-xs font-extrabold text-amber-300">
-                          Supabase SQL Editor-এ একবার রান করুন (job_circulars + app_config)
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(JOB_CIRCULARS_SUPABASE_SQL);
-                            triggerNotification("success", "Supabase SQL কোড কপি করা হয়েছে!");
-                          }}
-                          className="px-3 py-1 rounded-lg bg-[#FF6A00] hover:bg-[#E05E00] text-white text-[11px] font-black flex items-center gap-1 cursor-pointer"
-                        >
-                          <Copy className="w-3 h-3" />
-                          <span>SQL কপি করুন</span>
-                        </button>
-                      </div>
-                      <pre className="text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-56 p-2 bg-slate-950 rounded-xl border border-slate-800 leading-relaxed">
-                        {JOB_CIRCULARS_SUPABASE_SQL}
-                      </pre>
-                    </div>
-                  )}
-
-                  {circularPosts.length === 0 ? (
-                    <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500 font-semibold">
-                      এখনো কোনো চাকরির বিজ্ঞপ্তি পোস্ট করা হয়নি। বামের ফর্ম থেকে বিজ্ঞপ্তি যোগ করুন।
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {[...circularPosts]
-                        .sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0))
-                        .map((post) => {
-                        const catNames = getCircularPostCategoryIds(post)
-                          .map((cid) => circularCategories.find((c) => c.id === cid)?.name)
-                          .filter((name): name is string => Boolean(name));
-                        const postFileType = detectCircularFileType(post.fileUrl || post.applyUrl, post.fileType);
-                        const isDriveLink = Boolean(extractGoogleDriveFileId(post.fileUrl || post.applyUrl));
-                        return (
-                          <div
-                            key={post.id}
-                            className={`p-3.5 border rounded-2xl flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap ${
-                              post.active === false
-                                ? "bg-slate-50/60 border-slate-200 opacity-70"
-                                : "bg-slate-50 border-slate-200/80"
-                            }`}
-                          >
-                            <div className="space-y-1 min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span
-                                  className={`text-[10px] font-black text-white px-2 py-0.5 rounded-md ${
-                                    postFileType === "image" ? "bg-indigo-600" : "bg-[#FF6A00]"
+                    return (
+                      <>
+                        <div className="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+                          <div>
+                            <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+                              <Megaphone className="w-4 h-4 text-[#FF6A00]" />
+                              <span>প্রকাশিত চাকরির বিজ্ঞপ্তি ({totalCircularDisplayCount} টি)</span>
+                            </h3>
+                            <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
+                              {totalCircularDisplayCount > 0
+                                ? `দেখানো হচ্ছে ${visibleCircularPosts.length} / ${totalCircularDisplayCount} টি • সর্বশেষ বিজ্ঞপ্তি সবার উপরে`
+                                : "সর্বশেষ যোগ করা বিজ্ঞপ্তি সবার উপরে দেখাবে"}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200/60">
+                              {[10, 20, 30, 50].map((lim) => (
+                                <button
+                                  key={lim}
+                                  type="button"
+                                  onClick={() => handleSelectCircularLimit(lim)}
+                                  className={`px-2 py-1 text-xs font-black rounded-lg cursor-pointer transition-all ${
+                                    circularVisibleLimit === lim
+                                      ? "bg-[#FF6A00] text-white"
+                                      : "text-slate-600 hover:bg-slate-200/60"
                                   }`}
                                 >
-                                  {postFileType === "image" ? "PNG/IMG" : "PDF"}
-                                </span>
-                                {(catNames.length > 0 ? catNames : ["অজানা"]).map((cName) => (
-                                  <span
-                                    key={cName}
-                                    className="text-[10px] font-black text-[#FF6A00] bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200"
+                                  {lim}
+                                </button>
+                              ))}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setShowCircularSqlBox(!showCircularSqlBox)}
+                              className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold flex items-center gap-1.5 cursor-pointer transition-all"
+                            >
+                              <Database className="w-3.5 h-3.5 text-amber-400" />
+                              <span>{showCircularSqlBox ? "SQL বন্ধ করুন" : "Supabase SQL কোড"}</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {showCircularSqlBox && (
+                          <div className="bg-slate-900 text-slate-100 rounded-2xl p-4 space-y-2.5 border border-slate-800">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <span className="text-xs font-extrabold text-amber-300">
+                                Supabase SQL Editor-এ একবার রান করুন (job_circulars + app_config)
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(JOB_CIRCULARS_SUPABASE_SQL);
+                                  triggerNotification("success", "Supabase SQL কোড কপি করা হয়েছে!");
+                                }}
+                                className="px-3 py-1 rounded-lg bg-[#FF6A00] hover:bg-[#E05E00] text-white text-[11px] font-black flex items-center gap-1 cursor-pointer"
+                              >
+                                <Copy className="w-3 h-3" />
+                                <span>SQL কপি করুন</span>
+                              </button>
+                            </div>
+                            <pre className="text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-56 p-2 bg-slate-950 rounded-xl border border-slate-800 leading-relaxed">
+                              {JOB_CIRCULARS_SUPABASE_SQL}
+                            </pre>
+                          </div>
+                        )}
+
+                        {isLoadingCirculars && visibleCircularPosts.length === 0 ? (
+                          <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-6 text-center text-xs text-slate-500 font-bold flex items-center justify-center gap-2">
+                            <Loader2 className="w-4 h-4 animate-spin text-[#FF6A00]" />
+                            <span>বিজ্ঞপ্তি লোড হচ্ছে...</span>
+                          </div>
+                        ) : visibleCircularPosts.length === 0 ? (
+                          <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500 font-semibold">
+                            এখনো কোনো চাকরির বিজ্ঞপ্তি পোস্ট করা হয়নি। বামের ফর্ম থেকে বিজ্ঞপ্তি যোগ করুন।
+                          </div>
+                        ) : (
+                          <>
+                            <div className="space-y-2.5">
+                              {visibleCircularPosts.map((post) => {
+                                const catNames = getCircularPostCategoryIds(post)
+                                  .map((cid) => circularCategories.find((c) => c.id === cid)?.name)
+                                  .filter((name): name is string => Boolean(name));
+                                const postFileType = detectCircularFileType(post.fileUrl || post.applyUrl, post.fileType);
+                                const isDriveLink = Boolean(extractGoogleDriveFileId(post.fileUrl || post.applyUrl));
+                                return (
+                                  <div
+                                    key={post.id}
+                                    className={`p-3.5 border rounded-2xl flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap ${
+                                      post.active === false
+                                        ? "bg-slate-50/60 border-slate-200 opacity-70"
+                                        : "bg-slate-50 border-slate-200/80"
+                                    }`}
                                   >
-                                    {cName}
-                                  </span>
-                                ))}
-                                {post.deadline && (() => {
-                                  const dStatus = getCircularDeadlineStatus(post.deadline);
-                                  return dStatus.status === "expired_grace" ? (
-                                    <span className="text-[10px] font-black text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded-md">
-                                      আবেদনের সময় শেষ (শেষ তারিখ: {formatCircularDeadlineDisplay(post.deadline)})
-                                    </span>
-                                  ) : (
-                                    <span className="text-[10px] font-bold text-rose-600">
-                                      শেষ তারিখ: {formatCircularDeadlineDisplay(post.deadline)}
-                                    </span>
-                                  );
-                                })()}
-                                <span className="text-[10px] font-extrabold text-slate-700 bg-white border border-slate-200 px-1.5 py-0.5 rounded-md flex items-center gap-1">
-                                  <Eye className="w-3 h-3 text-[#FF6A00]" />
-                                  <span>রিয়েল ভিউ: {post.views ?? 0}</span>
-                                </span>
-                                {isDriveLink && (
-                                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
-                                    Drive যুক্ত
-                                  </span>
-                                )}
-                              </div>
-                              <p className="font-extrabold text-xs sm:text-sm text-slate-900 leading-snug">
-                                {post.title}
-                              </p>
-                              {post.organization && (
-                                <p className="text-[11px] font-bold text-[#FF6A00]">{post.organization}</p>
-                              )}
+                                    <div className="space-y-1 min-w-0 flex-1">
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        <span
+                                          className={`text-[10px] font-black text-white px-2 py-0.5 rounded-md ${
+                                            postFileType === "image" ? "bg-indigo-600" : "bg-[#FF6A00]"
+                                          }`}
+                                        >
+                                          {postFileType === "image" ? "PNG/IMG" : "PDF"}
+                                        </span>
+                                        {(catNames.length > 0 ? catNames : ["অজানা"]).map((cName) => (
+                                          <span
+                                            key={cName}
+                                            className="text-[10px] font-black text-[#FF6A00] bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200"
+                                          >
+                                            {cName}
+                                          </span>
+                                        ))}
+                                        {post.deadline && (() => {
+                                          const dStatus = getCircularDeadlineStatus(post.deadline);
+                                          return dStatus.status === "expired_grace" ? (
+                                            <span className="text-[10px] font-black text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded-md">
+                                              আবেদনের সময় শেষ (শেষ তারিখ: {formatCircularDeadlineDisplay(post.deadline)})
+                                            </span>
+                                          ) : (
+                                            <span className="text-[10px] font-bold text-rose-600">
+                                              শেষ তারিখ: {formatCircularDeadlineDisplay(post.deadline)}
+                                            </span>
+                                          );
+                                        })()}
+                                        <span className="text-[10px] font-extrabold text-slate-700 bg-white border border-slate-200 px-1.5 py-0.5 rounded-md flex items-center gap-1">
+                                          <Eye className="w-3 h-3 text-[#FF6A00]" />
+                                          <span>রিয়েল ভিউ: {post.views ?? 0}</span>
+                                        </span>
+                                        {isDriveLink && (
+                                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
+                                            Drive যুক্ত
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="font-extrabold text-xs sm:text-sm text-slate-900 leading-snug">
+                                        {post.title}
+                                      </p>
+                                      {post.organization && (
+                                        <p className="text-[11px] font-bold text-[#FF6A00]">{post.organization}</p>
+                                      )}
+                                    </div>
+
+                                    <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleToggleCircularPostActive(post.id)}
+                                        className={`px-2 py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer ${
+                                          post.active === false
+                                            ? "bg-slate-200 text-slate-700"
+                                            : "bg-emerald-50 text-emerald-700"
+                                        }`}
+                                      >
+                                        {post.active === false ? "চালু করুন" : "সক্রিয়"}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleEditCircularPost(post)}
+                                        className="px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#FF6A00] font-bold text-xs rounded-xl cursor-pointer flex items-center gap-1"
+                                      >
+                                        <Pencil className="w-3.5 h-3.5" />
+                                        <span>এডিট</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteCircularPost(post.id, post.title)}
+                                        className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl cursor-pointer"
+                                        title="বিজ্ঞপ্তি ডিলিট করুন"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
 
-                            <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleCircularPostActive(post.id)}
-                                className={`px-2 py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer ${
-                                  post.active === false
-                                    ? "bg-slate-200 text-slate-700"
-                                    : "bg-emerald-50 text-emerald-700"
-                                }`}
-                              >
-                                {post.active === false ? "চালু করুন" : "সক্রিয়"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleEditCircularPost(post)}
-                                className="px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#FF6A00] font-bold text-xs rounded-xl cursor-pointer flex items-center gap-1"
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                                <span>এডিট</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteCircularPost(post.id, post.title)}
-                                className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl cursor-pointer"
-                                title="বিজ্ঞপ্তি ডিলিট করুন"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                            {canLoadMoreCirculars && (
+                              <div className="flex justify-center pt-2">
+                                <button
+                                  type="button"
+                                  onClick={handleLoadMoreCirculars}
+                                  disabled={isLoadingMoreCirculars}
+                                  className="px-6 py-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 disabled:opacity-60 border border-orange-200 text-[#FF6A00] text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all"
+                                >
+                                  {isLoadingMoreCirculars ? (
+                                    <>
+                                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                      <span>লোড হচ্ছে...</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span>আরো দেখুন</span>
+                                      <ChevronDown className="w-3.5 h-3.5" />
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>

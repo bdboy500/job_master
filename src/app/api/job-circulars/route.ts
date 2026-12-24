@@ -149,6 +149,173 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    const limitParam = req.nextUrl.searchParams.get("limit");
+    const offsetParam = req.nextUrl.searchParams.get("offset");
+    const postsOnly = req.nextUrl.searchParams.get("postsOnly") === "1";
+
+    // Paginated mode for minimal Supabase egress (e.g., Admin Panel 10/20/30/50 + load more 5)
+    if (limitParam !== null) {
+      const parsedLimit = Number(limitParam);
+      const parsedOffset = Number(offsetParam ?? "0");
+      const limit = Number.isFinite(parsedLimit)
+        ? Math.min(100, Math.max(1, Math.floor(parsedLimit)))
+        : 10;
+      const offset = Number.isFinite(parsedOffset)
+        ? Math.max(0, Math.floor(parsedOffset))
+        : 0;
+
+      const buildCategoryCounts = (rows: Array<{ category_id?: string; categoryId?: string; categoryIds?: string[] }>) => {
+        const counts: Record<string, number> = {};
+        for (const r of rows) {
+          const ids = new Set<string>();
+          if (Array.isArray(r.categoryIds)) {
+            r.categoryIds.forEach((id) => {
+              const clean = String(id || "").trim();
+              if (clean) ids.add(clean);
+            });
+          }
+          const rawCat = String(r.category_id ?? r.categoryId ?? "");
+          rawCat
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .forEach((id) => ids.add(id));
+          ids.forEach((id) => {
+            counts[id] = (counts[id] || 0) + 1;
+          });
+        }
+        return counts;
+      };
+
+      // 1. Primary: Dedicated job_circulars table with PostgreSQL range()
+      try {
+        const supabase = getSupabase();
+        if (supabase) {
+          const pagePromise = supabase
+            .from("job_circulars")
+            .select("*", { count: "exact" })
+            .order("published_at", { ascending: false })
+            .range(offset, offset + limit - 1);
+
+          const catsPromise = postsOnly
+            ? Promise.resolve({ data: null as any })
+            : supabase
+                .from("app_config")
+                .select("value")
+                .eq("key", "job_circular_categories")
+                .maybeSingle();
+
+          const catIdsPromise = postsOnly
+            ? Promise.resolve({ data: null as any, error: null })
+            : supabase.from("job_circulars").select("category_id");
+
+          const [{ data: pageRows, error: pageErr, count }, { data: catRow }, { data: catIdRows, error: catIdErr }] =
+            await Promise.all([pagePromise, catsPromise, catIdsPromise]);
+
+          if (!pageErr && Array.isArray(pageRows)) {
+            const safeRows = pageRows as any[];
+            const total = typeof count === "number" ? count : offset + safeRows.length;
+            const posts = pruneExpiredCircularPosts(normalizeCircularPosts(safeRows)).keptPosts;
+            const categories =
+              !postsOnly && catRow && Array.isArray(catRow.value) && catRow.value.length > 0
+                ? normalizeCircularCategories(catRow.value)
+                : !postsOnly
+                ? getMemoryCircularsCache()?.categories || DEFAULT_JOB_CIRCULAR_CATEGORIES
+                : undefined;
+            const categoryCounts =
+              !postsOnly && !catIdErr && Array.isArray(catIdRows)
+                ? buildCategoryCounts(catIdRows)
+                : undefined;
+
+            return NextResponse.json({
+              ...(categories ? { categories } : {}),
+              ...(categoryCounts ? { categoryCounts } : {}),
+              posts,
+              total,
+              offset,
+              limit,
+              hasMore: offset + safeRows.length < total,
+              source: "supabase_job_circulars_paginated",
+            });
+          }
+        }
+      } catch (sbErr) {
+        console.warn("Supabase paginated job circulars query note:", sbErr);
+      }
+
+      // 2. Fallback: app_config / KV / disk / memory (slice before returning to reduce transfer)
+      try {
+        const supabase = getSupabase();
+        if (supabase) {
+          const [{ data: catRow }, { data: postRow }] = await Promise.all([
+            postsOnly
+              ? Promise.resolve({ data: null as any })
+              : supabase
+                  .from("app_config")
+                  .select("value")
+                  .eq("key", "job_circular_categories")
+                  .maybeSingle(),
+            supabase
+              .from("app_config")
+              .select("value")
+              .eq("key", "job_circular_posts")
+              .maybeSingle(),
+          ]);
+
+          if (postRow && Array.isArray(postRow.value)) {
+            const allPosts = pruneExpiredCircularPosts(normalizeCircularPosts(postRow.value)).keptPosts;
+            const total = allPosts.length;
+            const sliced = allPosts.slice(offset, offset + limit);
+            const categories =
+              !postsOnly && catRow && Array.isArray(catRow.value) && catRow.value.length > 0
+                ? normalizeCircularCategories(catRow.value)
+                : !postsOnly
+                ? DEFAULT_JOB_CIRCULAR_CATEGORIES
+                : undefined;
+            return NextResponse.json({
+              ...(categories ? { categories } : {}),
+              ...(!postsOnly ? { categoryCounts: buildCategoryCounts(allPosts) } : {}),
+              posts: sliced,
+              total,
+              offset,
+              limit,
+              hasMore: offset + sliced.length < total,
+              source: "supabase_app_config_paginated",
+            });
+          }
+        }
+      } catch {}
+
+      const fallbackBundle =
+        getMemoryCircularsCache() ||
+        loadCircularsFromDiskFile(CIRCULAR_TMP_CACHE_FILE) ||
+        loadCircularsFromDiskFile(CIRCULAR_PROJECT_DATA_FILE) ||
+        (await loadCircularsFromKvStore()) || {
+          categories: DEFAULT_JOB_CIRCULAR_CATEGORIES,
+          posts: DEFAULT_JOB_CIRCULAR_POSTS,
+        };
+      const allPosts = pruneExpiredCircularPosts(normalizeCircularPosts(fallbackBundle.posts || [])).keptPosts;
+      const total = allPosts.length;
+      const sliced = allPosts.slice(offset, offset + limit);
+      return NextResponse.json({
+        ...(!postsOnly
+          ? {
+              categories:
+                fallbackBundle.categories.length > 0
+                  ? fallbackBundle.categories
+                  : DEFAULT_JOB_CIRCULAR_CATEGORIES,
+              categoryCounts: buildCategoryCounts(allPosts),
+            }
+          : {}),
+        posts: sliced,
+        total,
+        offset,
+        limit,
+        hasMore: offset + sliced.length < total,
+        source: "fallback_paginated",
+      });
+    }
+
     // 1. Primary: Supabase (dedicated job_circulars table + app_config)
     try {
       const supabase = getSupabase();
@@ -260,6 +427,180 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const action = typeof body?.action === "string" ? body.action : "";
+
+    // Safe single-item mutations for paginated Admin Panel (prevents overwriting un-loaded rows)
+    if (action === "upsert_post" || action === "toggle_post" || action === "delete_post") {
+      const supabase = getSupabase();
+      const nowIso = new Date().toISOString();
+
+      const loadExistingFullPosts = async (): Promise<JobCircularPost[]> => {
+        if (supabase) {
+          try {
+            const { data: postRow } = await supabase
+              .from("app_config")
+              .select("value")
+              .eq("key", "job_circular_posts")
+              .maybeSingle();
+            if (postRow && Array.isArray(postRow.value)) {
+              return normalizeCircularPosts(postRow.value);
+            }
+          } catch {}
+          try {
+            const { data: tableRows, error: tableErr } = await supabase
+              .from("job_circulars")
+              .select("*")
+              .order("published_at", { ascending: false });
+            if (!tableErr && Array.isArray(tableRows)) {
+              return normalizeCircularPosts(tableRows);
+            }
+          } catch {}
+        }
+        const cached =
+          getMemoryCircularsCache() ||
+          loadCircularsFromDiskFile(CIRCULAR_TMP_CACHE_FILE) ||
+          loadCircularsFromDiskFile(CIRCULAR_PROJECT_DATA_FILE) ||
+          (await loadCircularsFromKvStore());
+        return normalizeCircularPosts(cached?.posts || []);
+      };
+
+      const loadExistingCategories = () => {
+        return (
+          getMemoryCircularsCache()?.categories ||
+          loadCircularsFromDiskFile(CIRCULAR_TMP_CACHE_FILE)?.categories ||
+          loadCircularsFromDiskFile(CIRCULAR_PROJECT_DATA_FILE)?.categories ||
+          DEFAULT_JOB_CIRCULAR_CATEGORIES
+        );
+      };
+
+      const persistFullPostsMeta = async (nextPosts: JobCircularPost[]) => {
+        const cleanPosts = pruneExpiredCircularPosts(normalizeCircularPosts(nextPosts)).keptPosts;
+        const bundle: JobCircularsBundle = {
+          categories: loadExistingCategories(),
+          posts: cleanPosts,
+        };
+        setMemoryCircularsCache(bundle);
+        saveCircularsToDiskFile(CIRCULAR_TMP_CACHE_FILE, bundle);
+        saveCircularsToDiskFile(CIRCULAR_PROJECT_DATA_FILE, bundle);
+        await saveCircularsToKvStore(bundle);
+        if (supabase) {
+          try {
+            await supabase.from("app_config").upsert(
+              {
+                key: "job_circular_posts",
+                value: cleanPosts,
+                updated_at: nowIso,
+              },
+              { onConflict: "key" }
+            );
+          } catch {}
+        }
+        return cleanPosts;
+      };
+
+      if (action === "upsert_post") {
+        const rawPost = body?.post;
+        if (!rawPost || typeof rawPost !== "object" || !String(rawPost.title || "").trim()) {
+          return NextResponse.json({ error: "Invalid post payload" }, { status: 400 });
+        }
+        const normalizedPost = normalizeCircularPosts([rawPost])[0];
+        if (!normalizedPost) {
+          return NextResponse.json({ error: "Failed to normalize post" }, { status: 400 });
+        }
+
+        if (supabase) {
+          try {
+            await supabase.from("job_circulars").upsert(
+              {
+                id: normalizedPost.id,
+                category_id:
+                  normalizedPost.categoryIds && normalizedPost.categoryIds.length > 0
+                    ? normalizedPost.categoryIds.join(",")
+                    : normalizedPost.categoryId,
+                title: normalizedPost.title,
+                organization: normalizedPost.organization || "",
+                vacancies: normalizedPost.vacancies || "",
+                deadline: normalizedPost.deadline || "",
+                file_type: normalizedPost.fileType || "pdf",
+                file_url: normalizedPost.fileUrl || "",
+                apply_url: normalizedPost.applyUrl || "",
+                description: normalizedPost.description || "",
+                views: normalizedPost.views ?? 0,
+                active: normalizedPost.active !== false,
+                published_at: normalizedPost.publishedAt || nowIso,
+                updated_at: nowIso,
+              },
+              { onConflict: "id" }
+            );
+          } catch {}
+        }
+
+        const existing = await loadExistingFullPosts();
+        const existsIdx = existing.findIndex((p) => p.id === normalizedPost.id);
+        const merged =
+          existsIdx >= 0
+            ? existing.map((p) => (p.id === normalizedPost.id ? normalizedPost : p))
+            : [normalizedPost, ...existing];
+        const cleanPosts = await persistFullPostsMeta(merged);
+
+        return NextResponse.json({
+          success: true,
+          post: normalizedPost,
+          total: cleanPosts.length,
+        });
+      }
+
+      if (action === "toggle_post") {
+        const id = String(body?.id || "").trim();
+        const active = Boolean(body?.active);
+        if (!id) {
+          return NextResponse.json({ error: "Post id required" }, { status: 400 });
+        }
+
+        if (supabase) {
+          try {
+            await supabase
+              .from("job_circulars")
+              .update({ active, updated_at: nowIso })
+              .eq("id", id);
+          } catch {}
+        }
+
+        const existing = await loadExistingFullPosts();
+        const merged = existing.map((p) => (p.id === id ? { ...p, active } : p));
+        const cleanPosts = await persistFullPostsMeta(merged);
+
+        return NextResponse.json({
+          success: true,
+          id,
+          active,
+          total: cleanPosts.length,
+        });
+      }
+
+      if (action === "delete_post") {
+        const id = String(body?.id || "").trim();
+        if (!id) {
+          return NextResponse.json({ error: "Post id required" }, { status: 400 });
+        }
+
+        if (supabase) {
+          try {
+            await supabase.from("job_circulars").delete().eq("id", id);
+          } catch {}
+        }
+
+        const existing = await loadExistingFullPosts();
+        const merged = existing.filter((p) => p.id !== id);
+        const cleanPosts = await persistFullPostsMeta(merged);
+
+        return NextResponse.json({
+          success: true,
+          id,
+          total: cleanPosts.length,
+        });
+      }
+    }
 
     // Load current bundle so partial updates (categories-only or posts-only) keep the other intact
     const currentFallback =
