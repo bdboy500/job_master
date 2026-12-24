@@ -17,9 +17,17 @@ interface LeaderboardViewProps {
     student_id?: string;
   } | null;
   profileAvatarUrl?: string;
+  refreshSignal?: number;
+  onLoadingChange?: (loading: boolean) => void;
 }
 
-export default function LeaderboardView({ onBack, currentUserProfile, profileAvatarUrl }: LeaderboardViewProps) {
+export default function LeaderboardView({
+  onBack,
+  currentUserProfile,
+  profileAvatarUrl,
+  refreshSignal = 0,
+  onLoadingChange,
+}: LeaderboardViewProps) {
   const [activeTab, setActiveTab] = useState<"Today" | "Week" | "Month" | "All Time">("Week");
   const [leaderboardUsers, setLeaderboardUsers] = useState<LeaderboardUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -30,6 +38,7 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
 
   const loadData = async (force = false) => {
     setIsLoading(true);
+    onLoadingChange?.(true);
     try {
 
       // Always load comprehensive server store & DB aggregated leaderboard users
@@ -72,6 +81,8 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
       const fallbackUsers = await fetchLeaderboard(force);
       setLeaderboardUsers(fallbackUsers);
       setIsLoading(false);
+    } finally {
+      onLoadingChange?.(false);
     }
   };
 
@@ -106,7 +117,7 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
       if (timeoutId) clearTimeout(timeoutId);
       if (intervalId) clearInterval(intervalId);
     };
-  }, [activeTab, currentUserProfile?.id]);
+  }, [activeTab, currentUserProfile?.id, refreshSignal]);
 
   const getScoreForTab = (user?: any) => {
     if (!user) return 0;

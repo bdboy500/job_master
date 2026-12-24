@@ -1103,6 +1103,8 @@ export default function Home() {
   const [submittedCount, setSubmittedCount] = useState<number>(0);
   const [quizSkipCount, setQuizSkipCount] = useState<number>(0);
   const [showQuizGiftRulesModal, setShowQuizGiftRulesModal] = useState<boolean>(false);
+  const [leaderboardRefreshKey, setLeaderboardRefreshKey] = useState<number>(0);
+  const [isRefreshingLeaderboard, setIsRefreshingLeaderboard] = useState<boolean>(false);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [timeLeft, setTimeLeft] = useState<number>(30);
@@ -4925,7 +4927,7 @@ export default function Home() {
                     </>
                   ) : currentScreen === "rankings" ? (
                     <>
-                      Rankings & <span className="text-[#FF6A00]">Leaderboard</span>
+                      Rankings
                     </>
                   ) : currentScreen === "notice" ? (
                     <>
@@ -5166,26 +5168,43 @@ export default function Home() {
               <span className={currentScreen === "prep-sub-detail" ? "hidden sm:inline" : ""}>Share</span>
             </button>
 
-            <button 
-              onClick={() => {
-                setDrawerOpen(false);
-                if (currentScreen === "notice") {
-                  setCurrentScreen(previousScreen || "home");
-                } else {
-                  setPreviousScreen(currentScreen);
-                  setCurrentScreen("notice");
-                }
-                if (soundEnabled) quizAudio.playClick();
-              }}
-              className={`p-2 rounded-xl relative active:scale-95 transition-all cursor-pointer ${
-                currentScreen === "notice" ? "bg-orange-50 text-[#FF6A00]" : "text-slate-600 hover:bg-slate-100"
-              }`}
-              title="নোটিশ ও বিজ্ঞপ্তি"
-            >
-              <Bell className="w-5 h-5 stroke-[2.2px]" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#FF6A00] rounded-full animate-ping" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#FF6A00] rounded-full" />
-            </button>
+            {currentScreen === "rankings" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) quizAudio.playClick();
+                  setIsRefreshingLeaderboard(true);
+                  setLeaderboardRefreshKey((prev) => prev + 1);
+                }}
+                disabled={isRefreshingLeaderboard}
+                className="p-2 rounded-xl border border-slate-200/80 bg-white hover:bg-orange-50 text-slate-700 hover:text-[#FF6A00] active:scale-95 transition-all cursor-pointer flex items-center justify-center shadow-2xs disabled:opacity-70"
+                title="স্কোর রিফ্রেশ করুন"
+                aria-label="স্কোর রিফ্রেশ করুন"
+              >
+                <RefreshCw className={`w-4 h-4 stroke-[2.3px] ${isRefreshingLeaderboard ? "animate-spin text-[#FF6A00]" : ""}`} />
+              </button>
+            ) : (
+              <button 
+                onClick={() => {
+                  setDrawerOpen(false);
+                  if (currentScreen === "notice") {
+                    setCurrentScreen(previousScreen || "home");
+                  } else {
+                    setPreviousScreen(currentScreen);
+                    setCurrentScreen("notice");
+                  }
+                  if (soundEnabled) quizAudio.playClick();
+                }}
+                className={`p-2 rounded-xl relative active:scale-95 transition-all cursor-pointer ${
+                  currentScreen === "notice" ? "bg-orange-50 text-[#FF6A00]" : "text-slate-600 hover:bg-slate-100"
+                }`}
+                title="নোটিশ ও বিজ্ঞপ্তি"
+              >
+                <Bell className="w-5 h-5 stroke-[2.2px]" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#FF6A00] rounded-full animate-ping" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#FF6A00] rounded-full" />
+              </button>
+            )}
 
             {isLoggedIn ? (
               <button
@@ -10303,6 +10322,8 @@ export default function Home() {
               }}
               currentUserProfile={currentUser}
               profileAvatarUrl={profileAvatarUrl}
+              refreshSignal={leaderboardRefreshKey}
+              onLoadingChange={setIsRefreshingLeaderboard}
             />
           )}
 
