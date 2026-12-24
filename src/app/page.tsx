@@ -9774,11 +9774,6 @@ export default function Home() {
                             <p className="text-[11px] sm:text-xs font-light text-slate-500 leading-relaxed">
                               {pkg.desc}
                             </p>
-                            <div className="flex items-center gap-1.5 pt-0.5">
-                              <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md">
-                                Ad-Free Experience Included
-                              </span>
-                            </div>
                           </div>
                           <div className="shrink-0 text-right flex flex-col items-end">
                             <div className="text-base sm:text-lg font-black text-[#1D1D1F] flex items-center gap-1.5">
@@ -9858,11 +9853,6 @@ export default function Home() {
                               <p className="text-[11px] sm:text-xs font-light text-slate-500 leading-relaxed">
                                 {pkg.desc}
                               </p>
-                              <div className="flex items-center gap-1.5 pt-0.5">
-                                <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md">
-                                  Ad-Free Experience Included
-                                </span>
-                              </div>
                             </div>
                             <div className="shrink-0 text-right flex flex-col items-end">
                               <div className="text-base sm:text-lg font-black text-[#1D1D1F] flex items-center gap-1.5">
