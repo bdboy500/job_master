@@ -1054,6 +1054,14 @@ export default function Home() {
     openAuthScreen("signin");
   };
 
+  // Show the same site-entry welcome login popup for unregistered users trying gated features
+  const requireWelcomeLogin = (): boolean => {
+    if (isLoggedIn && currentUser) return true;
+    if (soundEnabled) quizAudio.playClick();
+    setShowWelcomeLoginPopup(true);
+    return false;
+  };
+
   // Smart Custom Exam ("স্মার্ট কাস্টম এক্সাম") State
   const [customExamSubjects, setCustomExamSubjects] = useState<{ name: string; bnName: string; count: number }[]>([]);
   const [isLoadingCustomSubjects, setIsLoadingCustomSubjects] = useState<boolean>(false);
@@ -3033,7 +3041,7 @@ export default function Home() {
 
       const customPaper: ExamPaper = {
         id: `custom_exam_${Date.now()}`,
-        title: `স্মার্ট কাস্টম এক্সাম - ${selectedCustomSubject.bnName}`,
+        title: `কাস্টম লাইভ এক্সাম - ${selectedCustomSubject.bnName}`,
         course: selectedCustomSubject.name,
         categoryType: "custom_exam",
         examType: "subject",
@@ -4857,7 +4865,7 @@ export default function Home() {
                     </>
                   ) : currentScreen === "smart-custom-exam" ? (
                     <>
-                      স্মার্ট কাস্টম <span className="text-[#FF6A00]">এক্সাম</span>
+                      কাস্টম লাইভ <span className="text-[#FF6A00]">এক্সাম</span>
                     </>
                   ) : (
                     <span className="text-[20px] sm:text-[23px] md:text-[26px] leading-none tracking-tight">
@@ -5451,6 +5459,7 @@ export default function Home() {
                               circularHasDraggedRef.current = false;
                               return;
                             }
+                            if (!requireWelcomeLogin()) return;
                             setSelectedCircularCategoryId(cat.id);
                             setSelectedCircularPost(null);
                             setCircularSearchQuery("");
@@ -5618,6 +5627,7 @@ export default function Home() {
                   }).length;
 
                   const openHomeQuestionBank = () => {
+                    if (!requireWelcomeLogin()) return;
                     if (soundEnabled) quizAudio.playClick();
                     setSelectedCourseDetail(null);
                     setIsProSectionActive(false);
@@ -5772,6 +5782,7 @@ export default function Home() {
                       <div 
                         key={subject.id || idx}
                         onClick={() => {
+                          if (!requireWelcomeLogin()) return;
                           setSelectedCourseDetail(null);
                           setIsQuestionBankActive(false);
                           setIsProSectionActive(false);
@@ -5806,8 +5817,8 @@ export default function Home() {
                       <Sparkles className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white stroke-[2.2]" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[17px] sm:text-[19px] font-normal tracking-tight leading-tight text-white truncate">
-                        স্মার্ট কাস্টম এক্সাম
+                      <h3 className="text-[20px] sm:text-[23px] font-bold tracking-tight leading-[1.3] text-white truncate">
+                        কাস্টম লাইভ এক্সাম
                       </h3>
                       <p className="text-[11px] sm:text-xs font-normal text-orange-50/95 leading-snug truncate mt-0.5">
                         বিষয় ও প্রশ্ন বেছে পরীক্ষা দিন
@@ -7157,6 +7168,7 @@ export default function Home() {
                           showShareToast(`${subject.name} — Coming Soon!`, "info");
                           return;
                         }
+                        if (!requireWelcomeLogin()) return;
                         setSelectedCourseDetail(null);
                         setIsQuestionBankActive(false);
                         setSelectedPrepSubject(subject.name);
@@ -10036,6 +10048,7 @@ export default function Home() {
                                   s.name?.toLowerCase() === kLow ||
                                   (s.bnName && s.bnName.toLowerCase() === kLow)
                               );
+                              if (!requireWelcomeLogin()) return;
                               setSelectedCourseDetail(null);
                               setIsQuestionBankActive(false);
                               setIsProSectionActive(false);
@@ -13181,7 +13194,7 @@ export default function Home() {
               </h2>
 
               <p className="text-[15.5px] sm:text-[17px] font-normal text-[#545454] leading-[1.6] mb-7 px-1 sm:px-2">
-                অ্যাপের প্রিমিয়াম সব ফিচার উপভোগ করতে অনুগ্রহ করে আপনার ই-মেইল অথবা মোবাইল নম্বর দিয়ে লগইন করুন।
+                অ্যাপের প্রিমিয়াম সব ফিচার উপভোগ করতে অনুগ্রহ করে এক ক্লিকে লগইন করুন।
               </p>
 
               <div className="flex items-center justify-center gap-3 sm:gap-3.5 relative z-10">
