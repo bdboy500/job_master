@@ -4751,7 +4751,7 @@ export default function Home() {
                     if (isGrade1120) {
                       return (
                         <>
-                          ১১-২০ তম গ্রেডের <span className="text-[#FF6A00]">সকল চাকরি</span>
+                          ১১-২০ গ্রেডের <span className="text-[#FF6A00]">সকল চাকরি</span>
                         </>
                       );
                     }
