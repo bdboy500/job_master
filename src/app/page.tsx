@@ -8082,7 +8082,20 @@ export default function Home() {
               cName.includes("শিক্ষক নিবন্ধন") ||
               cTitle.includes("ntrca") ||
               cTitle.includes("শিক্ষক নিবন্ধন");
-            const showWeeklyModelTestCard = isBcsCourse || isNtrcaCourse;
+            const isPrimaryCourse =
+              cId === "hade_master" ||
+              cId === "primary" ||
+              cName.includes("প্রাইমারি") ||
+              cName.includes("primary") ||
+              cTitle.includes("প্রাইমারি") ||
+              cTitle.includes("প্রধান শিক্ষক");
+            const isOfficeAssistantCourse =
+              cId === "office_assistant" ||
+              cName.includes("অফিস সহায়ক") ||
+              cName.includes("office assistant") ||
+              cTitle.includes("অফিস সহায়ক");
+            const showWeeklyModelTestCard =
+              isBcsCourse || isNtrcaCourse || isPrimaryCourse || isOfficeAssistantCourse;
             const subSubjectsList = Array.isArray(selectedCourseDetail.subSubjects)
               ? selectedCourseDetail.subSubjects
               : [];
@@ -8123,7 +8136,7 @@ export default function Home() {
                       {showWeeklyModelTestCard && (
                         <CourseSubSubjectCard
                           subItem={{
-                            id: isBcsCourse ? "bcs-weekly-model-test" : "ntrca-weekly-model-test",
+                            id: `${cId || "course"}-weekly-model-test`,
                             name: "সাপ্তাহিক মডেল টেস্ট",
                             sub: "সকল পরীক্ষার্থীর জন্য উন্মুক্ত",
                             bannerTitle: "সাপ্তাহিক",
