@@ -5813,14 +5813,14 @@ export default function Home() {
                   className="w-full bg-[#FF6A00] rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 text-white relative overflow-hidden shadow-md shadow-orange-500/15 border border-orange-500/20 flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer active:scale-[0.99] transition-all"
                 >
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white/20 rounded-xl border border-white/30 flex items-center justify-center shrink-0">
-                      <Sparkles className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white stroke-[2.2]" />
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 rounded-2xl border border-white/30 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-white stroke-[2.2]" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[20px] sm:text-[23px] font-bold tracking-tight leading-[1.3] text-white truncate">
+                      <h3 className="text-[19px] sm:text-[22px] font-bold tracking-tight leading-[1.3] text-white truncate">
                         কাস্টম লাইভ এক্সাম
                       </h3>
-                      <p className="text-[11px] sm:text-xs font-normal text-orange-50/95 leading-snug truncate mt-0.5">
+                      <p className="text-[13px] sm:text-[14px] font-medium text-orange-50/95 leading-snug truncate mt-0.5">
                         বিষয় ও প্রশ্ন বেছে পরীক্ষা দিন
                       </p>
                     </div>
@@ -13201,9 +13201,9 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleDismissWelcomeLoginPopup}
-                  className="bg-[#6E7881] hover:bg-[#5E6770] text-white font-medium text-[15px] sm:text-[15.5px] min-w-[122px] sm:min-w-[136px] px-6 py-2.5 sm:py-3 rounded-[5px] transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs pointer-events-auto"
+                  className="bg-[#6E7881]/35 hover:bg-[#6E7881]/50 text-[#3F474E] font-medium text-[15px] sm:text-[15.5px] min-w-[122px] sm:min-w-[136px] px-6 py-2.5 sm:py-3 rounded-[5px] transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs pointer-events-auto"
                 >
-                  বাতিল করুন
+                  বাতিল
                 </button>
                 <button
                   type="button"
