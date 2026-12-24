@@ -92,7 +92,8 @@ import {
   CreditCard,
   CheckCircle2,
   Copy,
-  Crown
+  Crown,
+  Tag
 } from "lucide-react";
 import Link from "next/link";
 import { QUIZ_QUESTIONS, Question, LIVE_QUIZ_ALLOWED_SUBJECTS } from "../data";
@@ -9678,14 +9679,12 @@ export default function Home() {
           {/* ========================================================= */}
           {currentScreen === "packages" && (
             <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-12">
-              {/* Header Banner */}
-              <div className="text-center space-y-1 pt-0 mt-0">
-                <span className="inline-block text-[10px] font-black uppercase tracking-widest text-[#007AFF] bg-[#007AFF]/10 px-3 py-0.5 rounded-full">
-                  PRICING & AD-FREE MEMBERSHIP
-                </span>
-                <p className="text-xs font-semibold text-slate-500 max-w-xs mx-auto pt-1">
-                  প্যাকেজ সাবস্ক্রাইব করে বিজ্ঞাপনমুক্ত (Ad-Free) সম্পূর্ণ প্রস্তুতি উপভোগ করুন
-                </p>
+              {/* Header Banner (Theme Color Gradient Card) */}
+              <div className="bg-gradient-to-r from-[#FF7A1A] via-[#FF6A00] to-[#E5460B] text-white rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 shadow-md shadow-orange-500/20 flex items-center gap-3">
+                <Tag className="w-6 h-6 sm:w-7 sm:h-7 text-white shrink-0" />
+                <h2 className="text-[17px] sm:text-xl font-extrabold tracking-tight leading-snug">
+                  মাসিক ও বাৎসরিক প্যাকেজ প্রাইস
+                </h2>
               </div>
 
               {/* Active Paid Subscription Card */}
@@ -9709,9 +9708,9 @@ export default function Home() {
 
               {/* Email Registration Reminder if guest or missing valid email */}
               {(!isLoggedIn || !isValidRegisteredEmail(currentUser?.email)) && (
-                <div className="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div className="bg-orange-50/80 border border-orange-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">
                   <div className="flex items-start gap-2.5">
-                    <Mail className="w-4 h-4 text-[#007AFF] shrink-0 mt-0.5" />
+                    <Mail className="w-4 h-4 text-[#FF6A00] shrink-0 mt-0.5" />
                     <div className="space-y-0.5">
                       <p className="text-xs font-extrabold text-slate-800">
                         প্যাকেজ কিনতে ইমেইল রেজিস্ট্রেশন আবশ্যক
@@ -9724,7 +9723,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => openAuthScreen("signup")}
-                    className="shrink-0 px-3 py-1.5 bg-[#007AFF] hover:bg-blue-600 text-white text-[11px] font-black rounded-xl transition-all active:scale-95 cursor-pointer"
+                    className="shrink-0 px-3 py-1.5 bg-[#FF6A00] hover:bg-[#E55B00] text-white text-[11px] font-black rounded-xl transition-all active:scale-95 cursor-pointer"
                   >
                     রেজিস্টার / লগইন
                   </button>
@@ -9732,7 +9731,7 @@ export default function Home() {
               )}
 
               {/* Section 1: All Access Packages */}
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 {packagesList
                   .filter((p) => (p.category || "all") !== "course" && p.active !== false)
                   .sort((a, b) => (a.order || 0) - (b.order || 0))
@@ -9746,63 +9745,78 @@ export default function Home() {
                           openPackagePurchaseModal(pkg);
                           if (soundEnabled) quizAudio.playClick();
                         }}
-                        className={`${pkg.bg || "bg-white"} ${
-                          isCurrentActivePkg ? "border-emerald-400 ring-2 ring-emerald-500/20" : pkg.border || "border-slate-200/80"
-                        } border rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-md transition-all active:scale-[0.98] cursor-pointer flex flex-col justify-between relative group`}
+                        className={`bg-white ${
+                          isCurrentActivePkg ? "border-emerald-400 ring-2 ring-emerald-500/20" : "border-slate-200/80"
+                        } border rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:shadow-[0_4px_16px_rgba(15,23,42,0.09)] transition-all active:scale-[0.99] cursor-pointer space-y-2 relative group`}
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="space-y-1.5 pr-2">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <h4 className="font-extrabold text-sm sm:text-base text-[#1D1D1F] group-hover:text-[#007AFF] transition-colors leading-snug">
-                                {pkg.title}
-                              </h4>
-                              {pkg.badge && (
-                                <span className={`text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider ${
-                                  pkg.badge === "NEW"
-                                    ? "bg-[#007AFF] text-white"
-                                    : "bg-amber-100 text-amber-800 border border-amber-200/80"
-                                }`}>
-                                  {pkg.badge}
-                                </span>
-                              )}
-                              {isCurrentActivePkg && (
-                                <span className="text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                  ACTIVE
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-[11px] sm:text-xs font-light text-slate-500 leading-relaxed">
-                              {pkg.desc}
-                            </p>
-                          </div>
-                          <div className="shrink-0 text-right flex flex-col items-end">
-                            <div className="text-base sm:text-lg font-black text-[#1D1D1F] flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleShareLink({
-                                    view: "package",
-                                    id: pkg.id,
-                                    title: `JobMaster - ${pkg.title}`,
-                                    text: `JobMaster এর ${pkg.title} প্যাকেজ সাবস্ক্রাইব করে সকল পরীক্ষার আনলিমিটেড ও অ্যাড-ফ্রি এক্সেস পান!`
-                                  });
-                                }}
-                                className="px-2 py-0.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-500 hover:text-[#007AFF] rounded-lg transition-all active:scale-90 cursor-pointer flex items-center gap-1 text-[10px] font-black"
-                                title="প্যাকেজ লিংক শেয়ার করুন"
-                              >
-                                <Share2 className="w-3 h-3" />
-                                <span>Share</span>
-                              </button>
-                              <span>{pkg.price}</span>
-                              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#007AFF] group-hover:translate-x-0.5 transition-all" />
-                            </div>
-                            {pkg.oldPrice && (
-                              <div className="text-[11px] font-bold text-slate-400 line-through">
-                                {pkg.oldPrice}
-                              </div>
+                        {/* Row 1: Title + Optional Badges + Share Icon */}
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2 flex-wrap min-w-0">
+                            <h4 className="font-extrabold text-[17px] sm:text-[18px] text-slate-900 leading-snug">
+                              {pkg.title}
+                            </h4>
+                            {pkg.badge && (
+                              <span className={`text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider shrink-0 ${
+                                pkg.badge === "NEW"
+                                  ? "bg-[#FF6A00] text-white"
+                                  : "bg-amber-100 text-amber-800 border border-amber-200/80"
+                              }`}>
+                                {pkg.badge}
+                              </span>
+                            )}
+                            {isCurrentActivePkg && (
+                              <span className="text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                                ACTIVE
+                              </span>
                             )}
                           </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShareLink({
+                                view: "package",
+                                id: pkg.id,
+                                title: `JobMaster - ${pkg.title}`,
+                                text: `JobMaster এর ${pkg.title} প্যাকেজ সাবস্ক্রাইব করে সকল পরীক্ষার আনলিমিটেড ও অ্যাড-ফ্রি এক্সেস পান!`
+                              });
+                            }}
+                            className="p-1.5 bg-slate-50 hover:bg-orange-50 border border-slate-200/80 text-slate-500 hover:text-[#FF6A00] rounded-lg transition-all active:scale-90 cursor-pointer shrink-0"
+                            title="প্যাকেজ লিংক শেয়ার করুন"
+                            aria-label="প্যাকেজ লিংক শেয়ার করুন"
+                          >
+                            <Share2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        {/* Row 2: Description */}
+                        <p className="text-[13px] sm:text-sm font-normal text-slate-600 leading-relaxed">
+                          {pkg.desc}
+                        </p>
+
+                        {/* Row 3: Prices (Left) + CTA Button (Right) */}
+                        <div className="flex items-center justify-between gap-3 pt-2">
+                          <div className="flex items-baseline gap-2.5 flex-wrap min-w-0">
+                            {pkg.oldPrice && (
+                              <span className="text-[14px] sm:text-[15px] font-medium text-slate-500 line-through">
+                                {pkg.oldPrice}
+                              </span>
+                            )}
+                            <span className="text-[19px] sm:text-[21px] font-bold text-[#0284C7] tracking-tight">
+                              {pkg.price}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openPackagePurchaseModal(pkg);
+                              if (soundEnabled) quizAudio.playClick();
+                            }}
+                            className="shrink-0 bg-[#FF6A00] hover:bg-[#E55B00] text-white font-bold text-[13px] sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-[0_3px_10px_rgba(255,106,0,0.28)] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                          >
+                            প্যাকেজ কিনুন
+                          </button>
                         </div>
                       </div>
                     );
@@ -9811,7 +9825,7 @@ export default function Home() {
 
               {/* Section 2: Course Based (কোর্সভিত্তিক) */}
               {packagesList.some((p) => p.category === "course" && p.active !== false) && (
-                <div className="space-y-3 pt-2">
+                <div className="space-y-3.5 pt-2">
                   <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider pl-1">
                     কোর্সভিত্তিক
                   </h4>
@@ -9829,59 +9843,74 @@ export default function Home() {
                             openPackagePurchaseModal(pkg);
                             if (soundEnabled) quizAudio.playClick();
                           }}
-                          className={`${pkg.bg || "bg-white"} ${
-                            isCurrentActivePkg ? "border-emerald-400 ring-2 ring-emerald-500/20" : pkg.border || "border-slate-200/80"
-                          } border rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-md transition-all active:scale-[0.98] cursor-pointer flex flex-col justify-between relative group`}
+                          className={`bg-white ${
+                            isCurrentActivePkg ? "border-emerald-400 ring-2 ring-emerald-500/20" : "border-slate-200/80"
+                          } border rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:shadow-[0_4px_16px_rgba(15,23,42,0.09)] transition-all active:scale-[0.99] cursor-pointer space-y-2 relative group`}
                         >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="space-y-1.5 pr-2">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <h4 className="font-extrabold text-sm sm:text-base text-[#1D1D1F] group-hover:text-[#007AFF] transition-colors leading-snug">
-                                  {pkg.title}
-                                </h4>
-                                {pkg.badge && (
-                                  <span className="text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200/80">
-                                    {pkg.badge}
-                                  </span>
-                                )}
-                                {isCurrentActivePkg && (
-                                  <span className="text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                    ACTIVE
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-[11px] sm:text-xs font-light text-slate-500 leading-relaxed">
-                                {pkg.desc}
-                              </p>
-                            </div>
-                            <div className="shrink-0 text-right flex flex-col items-end">
-                              <div className="text-base sm:text-lg font-black text-[#1D1D1F] flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleShareLink({
-                                      view: "package",
-                                      id: pkg.id,
-                                      title: `JobMaster - ${pkg.title}`,
-                                      text: `JobMaster এর ${pkg.title} প্যাকেজ সাবস্ক্রাইব করে সকল পরীক্ষার আনলিমিটেড ও অ্যাড-ফ্রি এক্সেস পান!`
-                                    });
-                                  }}
-                                  className="px-2 py-0.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-500 hover:text-[#007AFF] rounded-lg transition-all active:scale-90 cursor-pointer flex items-center gap-1 text-[10px] font-black"
-                                  title="প্যাকেজ লিংক শেয়ার করুন"
-                                >
-                                  <Share2 className="w-3 h-3" />
-                                  <span>Share</span>
-                                </button>
-                                <span>{pkg.price}</span>
-                                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#007AFF] group-hover:translate-x-0.5 transition-all" />
-                              </div>
-                              {pkg.oldPrice && (
-                                <div className="text-[11px] font-bold text-slate-400 line-through">
-                                  {pkg.oldPrice}
-                                </div>
+                          {/* Row 1: Title + Optional Badges + Share Icon */}
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2 flex-wrap min-w-0">
+                              <h4 className="font-extrabold text-[17px] sm:text-[18px] text-slate-900 leading-snug">
+                                {pkg.title}
+                              </h4>
+                              {pkg.badge && (
+                                <span className="text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200/80 shrink-0">
+                                  {pkg.badge}
+                                </span>
+                              )}
+                              {isCurrentActivePkg && (
+                                <span className="text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                                  ACTIVE
+                                </span>
                               )}
                             </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleShareLink({
+                                  view: "package",
+                                  id: pkg.id,
+                                  title: `JobMaster - ${pkg.title}`,
+                                  text: `JobMaster এর ${pkg.title} প্যাকেজ সাবস্ক্রাইব করে সকল পরীক্ষার আনলিমিটেড ও অ্যাড-ফ্রি এক্সেস পান!`
+                                });
+                              }}
+                              className="p-1.5 bg-slate-50 hover:bg-orange-50 border border-slate-200/80 text-slate-500 hover:text-[#FF6A00] rounded-lg transition-all active:scale-90 cursor-pointer shrink-0"
+                              title="প্যাকেজ লিংক শেয়ার করুন"
+                              aria-label="প্যাকেজ লিংক শেয়ার করুন"
+                            >
+                              <Share2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          {/* Row 2: Description */}
+                          <p className="text-[13px] sm:text-sm font-normal text-slate-600 leading-relaxed">
+                            {pkg.desc}
+                          </p>
+
+                          {/* Row 3: Prices (Left) + CTA Button (Right) */}
+                          <div className="flex items-center justify-between gap-3 pt-2">
+                            <div className="flex items-baseline gap-2.5 flex-wrap min-w-0">
+                              {pkg.oldPrice && (
+                                <span className="text-[14px] sm:text-[15px] font-medium text-slate-500 line-through">
+                                  {pkg.oldPrice}
+                                </span>
+                              )}
+                              <span className="text-[19px] sm:text-[21px] font-bold text-[#0284C7] tracking-tight">
+                                {pkg.price}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openPackagePurchaseModal(pkg);
+                                if (soundEnabled) quizAudio.playClick();
+                              }}
+                              className="shrink-0 bg-[#FF6A00] hover:bg-[#E55B00] text-white font-bold text-[13px] sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-[0_3px_10px_rgba(255,106,0,0.28)] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                            >
+                              প্যাকেজ কিনুন
+                            </button>
                           </div>
                         </div>
                       );
