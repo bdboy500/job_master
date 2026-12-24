@@ -4677,6 +4677,9 @@ export default function Home() {
                   if (previousScreen === "course-detail" && selectedCourseDetail) {
                     setCurrentScreen("course-detail");
                     setPreviousScreen(courseOriginScreen || "home");
+                  } else if (previousScreen === "courses") {
+                    setCurrentScreen("courses");
+                    setPreviousScreen("home");
                   } else {
                     setCurrentScreen("home");
                   }
@@ -5682,7 +5685,7 @@ export default function Home() {
                           onClick={openHomeQuestionBank}
                           className="relative w-full h-full bg-white rounded-[calc(1rem-1px)] sm:rounded-[calc(1.5rem-1px)] px-2 py-2.5 sm:px-3.5 sm:py-3.5 flex items-center justify-between gap-1 sm:gap-2 active:scale-[0.99] cursor-pointer text-center"
                         >
-                          {/* Center Content: Theme-colored button for প্রশ্ন ব্যাংক */}
+                          {/* Center Content: Larger theme-colored button for প্রশ্ন ব্যাংক */}
                           <div className="flex-1 min-w-0 flex flex-col items-center justify-center h-full">
                             <button
                               type="button"
@@ -5690,16 +5693,16 @@ export default function Home() {
                                 e.stopPropagation();
                                 openHomeQuestionBank();
                               }}
-                              className="px-2.5 sm:px-3.5 py-2 sm:py-2.5 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl sm:rounded-2xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1.5 text-[12px] min-[380px]:text-[13px] sm:text-sm font-normal shadow-sm shadow-orange-500/20 max-w-full"
+                              className="w-full px-3 sm:px-5 py-3.5 sm:py-4 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl sm:rounded-2xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1.5 sm:gap-2 text-[13px] min-[380px]:text-[14px] sm:text-[15px] font-bold shadow-sm shadow-orange-500/25"
                             >
                               <span
                                 aria-hidden="true"
-                                className="w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full bg-white text-[#FF6A00] inline-flex items-center justify-center shrink-0 shadow-xs ring-2 ring-white/30 font-black text-[11px] sm:text-[12px] leading-none"
+                                className="w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-white text-[#FF6A00] inline-flex items-center justify-center shrink-0 shadow-xs ring-2 ring-white/30 font-black text-[12px] sm:text-[13px] leading-none"
                               >
                                 ?
                               </span>
                               <span className="truncate">প্রশ্ন ব্যাংক</span>
-                              <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.6px] shrink-0" />
+                              <ChevronRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.8px] shrink-0" />
                             </button>
                           </div>
 
@@ -6970,51 +6973,92 @@ export default function Home() {
           {/* ========================================================= */}
           {/* 3. SCREEN: COURSES SCREEN                                 */}
           {/* ========================================================= */}
-          {currentScreen === "courses" && (
-            <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-12">
-              <div className="pt-1 pb-1 text-center">
-                <h3 className="font-extrabold text-base sm:text-lg text-[#FF6A00] tracking-tight">
-                  আমাদের কোর্স সমূহ
-                </h3>
-              </div>
+          {currentScreen === "courses" && (() => {
+            const allSubCourses = filteredCoursesList.flatMap((course: any) =>
+              (Array.isArray(course.subSubjects) ? course.subSubjects : []).map((subItem: any) => ({
+                course,
+                subItem,
+              }))
+            );
 
-              {/* 8 Course Subjects Grid - Styled exactly like Home Screen & Preparation Hub cards */}
-              {filteredCoursesList.length === 0 ? (
-                <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">
-                  কোনো কোর্স পাওয়া যায়নি।
+            return (
+              <div className="px-4 sm:px-6 pt-3.5 sm:pt-5 pb-12 space-y-3.5 sm:space-y-4 animate-fade-in">
+                <div className="pt-0.5 pb-1 text-center">
+                  <h3 className="font-extrabold text-[15px] sm:text-lg text-[#FF6A00] tracking-tight">
+                    আমাদের কোর্স সমূহ
+                  </h3>
                 </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-1 items-stretch">
-                  {filteredCoursesList.map((course) => {
-                    const CourseIcon = course.icon;
-                    return (
-                      <div 
-                        key={course.id}
+
+                {/* All Sub-Subject Course Cards + 1 Weekly Model Test Card */}
+                {allSubCourses.length === 0 ? (
+                  <div className="space-y-3.5">
+                    <div className="grid grid-cols-1 max-w-sm mx-auto gap-3">
+                      <CourseSubSubjectCard
+                        subItem={{
+                          id: "all-courses-weekly-model-test",
+                          name: "সাপ্তাহিক মডেল টেস্ট",
+                          sub: "সকল পরীক্ষার্থীর জন্য উন্মুক্ত",
+                          bannerTitle: "সাপ্তাহিক",
+                          bannerSubtitle: "মডেল টেস্ট",
+                          icon: "Calendar",
+                          badgeText: "Free",
+                          badgeColor: "green",
+                          bgColor: "orange",
+                        }}
+                        index={0}
+                        onClick={() => {
+                          if (soundEnabled) quizAudio.playClick();
+                          setPreviousScreen("courses");
+                          setCurrentScreen("daily-quick-test");
+                        }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 items-stretch">
+                    {allSubCourses.map(({ course, subItem }, idx) => (
+                      <CourseSubSubjectCard
+                        key={`${course.id}-${subItem.id || idx}`}
+                        subItem={subItem}
+                        index={idx}
                         onClick={() => {
                           setIsQuestionBankActive(false);
                           setIsProSectionActive(false);
                           setSelectedCourseDetail(course);
-                          setActiveExamSection(null);
-                          setCourseOriginScreen("courses");
+                          setSelectedPrepSubject(course.title || course.name || "Course");
+                          setSelectedPrepSubSubject(subItem);
+                          setSelectedLevel3Topic(null);
                           setPreviousScreen("courses");
-                          setCurrentScreen("course-detail");
+                          setCurrentScreen("prep-sub-detail");
                           if (soundEnabled) quizAudio.playClick();
                         }}
-                        className="h-full bg-white border border-slate-100 rounded-2xl pl-1.5 pr-2 min-[360px]:pl-2 min-[360px]:pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-1.5 min-[360px]:gap-1.5 sm:gap-2 shadow-xs hover:shadow-md hover:border-orange-200 transition-all cursor-pointer active:scale-95 min-w-0"
-                      >
-                        <div className={`w-7 h-7 min-[360px]:w-7.5 min-[360px]:h-7.5 sm:w-8.5 sm:h-8.5 ${course.bg} rounded-lg min-[360px]:rounded-xl flex items-center justify-center ${course.iconColor} shrink-0 self-center`}>
-                          <CourseIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
-                        </div>
-                        <span className="text-[12px] min-[360px]:text-[12.5px] min-[480px]:text-[13px] sm:text-[13.5px] lg:text-[14px] font-semibold text-[#334155] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0 flex-1">
-                          {course.name || course.title}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+                      />
+                    ))}
+
+                    <CourseSubSubjectCard
+                      subItem={{
+                        id: "all-courses-weekly-model-test",
+                        name: "সাপ্তাহিক মডেল টেস্ট",
+                        sub: "সকল পরীক্ষার্থীর জন্য উন্মুক্ত",
+                        bannerTitle: "সাপ্তাহিক",
+                        bannerSubtitle: "মডেল টেস্ট",
+                        icon: "Calendar",
+                        badgeText: "Free",
+                        badgeColor: "green",
+                        bgColor: "orange",
+                      }}
+                      index={allSubCourses.length}
+                      onClick={() => {
+                        if (soundEnabled) quizAudio.playClick();
+                        setPreviousScreen("courses");
+                        setCurrentScreen("daily-quick-test");
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* ========================================================= */}
           {/* PREPARATION HUB ALL SUBJECTS SCREEN                        */}
