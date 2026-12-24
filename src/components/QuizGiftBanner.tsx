@@ -554,17 +554,17 @@ export function QuizGiftRulesModal({
             <div className="space-y-2 text-[13px] sm:text-sm font-semibold text-slate-700 leading-relaxed">
               <div className="flex items-start gap-2.5 bg-orange-50/60 border border-orange-100 rounded-xl px-3 py-2.5">
                 <span className="font-black text-[#FF6A00] shrink-0">১।</span>
-                <span>বিজয়ী কে অবশ্যই Job Master ফেসবুক পেজে লাইক দিতে হবে।</span>
+                <span>প্রতিযোগীকে অবশ্যই Job Master ফেসবুক পেজে লাইক দিতে হবে।</span>
               </div>
               <div className="flex items-start gap-2.5 bg-orange-50/60 border border-orange-100 rounded-xl px-3 py-2.5">
                 <span className="font-black text-[#FF6A00] shrink-0">২।</span>
                 <span>
-                  Job Master ফেসবুকে যে কোন একটি ভিডিও পোস্ট নিজের ওয়ালে পাবলিক/ফ্রেন্ড করে ছাড়তে হবে
+                  প্রতিযোগীকে Job Master ফেসবুক পেজের যে কোন একটি &quot;ভিডিও পোস্ট&quot; নিজের ওয়ালে পাবলিক/ফ্রেন্ড করে শেয়ার করতে হবে।
                 </span>
               </div>
               <div className="flex items-start gap-2.5 bg-orange-50/60 border border-orange-100 rounded-xl px-3 py-2.5">
                 <span className="font-black text-[#FF6A00] shrink-0">৩।</span>
-                <span>যে কোন একজন ফ্রেন্ড কে জব মাস্টার এপে যুক্ত করতে হবে।</span>
+                <span>যে কোন একজন ফ্রেন্ড কে জব মাস্টার অ্যাপে ইনভাইট বা যুক্ত করতে হবে।</span>
               </div>
             </div>
           </div>

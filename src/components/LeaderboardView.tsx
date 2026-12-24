@@ -6,6 +6,7 @@ import { LeaderboardUser, fetchLeaderboard } from "@/src/lib/leaderboard";
 import { getSupabase } from "@/src/lib/supabase";
 import { isValidUuid } from "@/src/lib/user_profiles";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
+import { QuizGiftBanner, QuizGiftRulesModal } from "./QuizGiftBanner";
 
 interface LeaderboardViewProps {
   onBack: () => void;
@@ -25,6 +26,7 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
   const [userRank, setUserRank] = useState<number | null>(null);
   const [userScore, setUserScore] = useState<number | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(10);
+  const [showGiftRulesModal, setShowGiftRulesModal] = useState<boolean>(false);
 
   const loadData = async (force = false) => {
     setIsLoading(true);
@@ -527,6 +529,34 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
           </div>
         ) : null}
 
+        {/* Quiz Gift Contest SVG Banner placed directly above Rank #4 */}
+        <div className="space-y-1.5 pt-0.5">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => setShowGiftRulesModal(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setShowGiftRulesModal(true);
+              }
+            }}
+            className="rounded-[22px] overflow-hidden shadow-md shadow-orange-500/15 border border-orange-200/60 cursor-pointer active:scale-[0.99] transition-transform bg-white"
+            aria-label="কুইজ খেলে জিতুন মোবাইল, ওয়াচ এবং এয়ারপড উপহার — নিয়মাবলী দেখুন"
+          >
+            <QuizGiftBanner />
+          </div>
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowGiftRulesModal(true)}
+              className="text-[11.5px] sm:text-xs font-bold text-[#C2410C] hover:text-[#FF6A00] underline underline-offset-4 decoration-orange-300 cursor-pointer transition-colors py-0.5 px-2 active:scale-95"
+            >
+              প্রতিযোগীতার নিয়ম জানতে ক্লিক করুন
+            </button>
+          </div>
+        </div>
+
         <div className="bg-white rounded-3xl p-3.5 sm:p-5 shadow-xl border border-slate-100/80 space-y-3">
 
           <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-100 text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
@@ -630,6 +660,10 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
         </div>
       </div>
 
+      <QuizGiftRulesModal
+        isOpen={showGiftRulesModal}
+        onClose={() => setShowGiftRulesModal(false)}
+      />
     </div>
   );
 }
