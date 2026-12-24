@@ -4,6 +4,7 @@ import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } fr
 import dynamic from "next/dynamic";
 import MathRenderer from "@/src/components/MathRenderer";
 import QuestionMedia from "@/src/components/QuestionMedia";
+import { QuizGiftBanner, QuizGiftRulesModal } from "@/src/components/QuizGiftBanner";
 import {
   QUESTIONS_SELECT_FULL,
   QUESTIONS_SELECT_BASE,
@@ -14,6 +15,7 @@ import {
 import { submitLiveQuizScore } from "@/src/lib/leaderboard";
 import { 
   Play, 
+  SkipForward,
   RotateCcw, 
   Check, 
   X, 
@@ -1099,6 +1101,8 @@ export default function Home() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [score, setScore] = useState<number>(0);
   const [submittedCount, setSubmittedCount] = useState<number>(0);
+  const [quizSkipCount, setQuizSkipCount] = useState<number>(0);
+  const [showQuizGiftRulesModal, setShowQuizGiftRulesModal] = useState<boolean>(false);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [timeLeft, setTimeLeft] = useState<number>(30);
@@ -1132,6 +1136,8 @@ export default function Home() {
     setCurrentQuestionIndex(0);
     setScore(0);
     setSubmittedCount(0);
+    setQuizSkipCount(0);
+    setShowQuizGiftRulesModal(false);
     setCurrentScreen("home");
     if (typeof window !== "undefined") {
       try {
@@ -3370,6 +3376,7 @@ export default function Home() {
       isTimedOut ||
       isCompleted ||
       showQuitConfirmModal ||
+      showQuizGiftRulesModal ||
       isAndroidAdPlaying ||
       isPageHidden
     ) return;
@@ -3393,7 +3400,50 @@ export default function Home() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [currentScreen, quizStarted, loading, isSubmitted, isTimedOut, currentQuestionIndex, isCompleted, showQuitConfirmModal, soundEnabled, isAndroidAdPlaying, isPageHidden]);
+  }, [currentScreen, quizStarted, loading, waitingForQuizAd, isSubmitted, isTimedOut, currentQuestionIndex, isCompleted, showQuitConfirmModal, showQuizGiftRulesModal, soundEnabled, isAndroidAdPlaying, isPageHidden]);
+
+  const handleOpenQuizGiftRules = () => {
+    if (soundEnabled) quizAudio.playClick();
+    if (typeof window !== "undefined") {
+      try {
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+      } catch {}
+    }
+    setShowQuizGiftRulesModal(true);
+  };
+
+  const handleCloseQuizGiftRules = () => {
+    if (soundEnabled) quizAudio.playClick();
+    setShowQuizGiftRulesModal(false);
+    if (typeof window !== "undefined") {
+      const alignQuizToPerfectPosition = () => {
+        if (mainScrollContainerRef.current) {
+          mainScrollContainerRef.current.scrollTo({ top: 0, behavior: "auto" });
+        }
+        window.scrollTo({ top: 0, behavior: "auto" });
+      };
+      requestAnimationFrame(() => {
+        alignQuizToPerfectPosition();
+        setTimeout(alignQuizToPerfectPosition, 45);
+      });
+    }
+  };
+
+  // Prevent background quiz screen scroll drift while rules popup is open
+  useEffect(() => {
+    if (!showQuizGiftRulesModal || typeof document === "undefined") return;
+    const scroller = mainScrollContainerRef.current;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevScrollerOverflow = scroller ? scroller.style.overflow : "";
+    document.body.style.overflow = "hidden";
+    if (scroller) scroller.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      if (scroller) scroller.style.overflow = prevScrollerOverflow;
+    };
+  }, [showQuizGiftRulesModal]);
 
   // Helper function to shuffle options (preserving optionImages correspondence)
   const shuffleQuestionOptions = (q: Question): Question => {
@@ -3474,6 +3524,7 @@ export default function Home() {
     setCurrentQuestionIndex(0);
     setScore(0);
     setSubmittedCount(0);
+    setQuizSkipCount(0);
     setSelectedOptionIndex(null);
     setIsSubmitted(false);
     setTimeLeft(30);
@@ -4424,6 +4475,54 @@ export default function Home() {
     setCurrentQuestionIndex((prev) => prev + 1);
   };
 
+  // Handle skipping the current quiz question (trigger interstitial ad every 2 skips)
+  const handleSkipQuestion = () => {
+    if (!quizStarted || isCompleted || isTimedOut || isSubmitted || !currentQuestion) return;
+    if (soundEnabled) quizAudio.playClick();
+
+    const nextSkipCount = quizSkipCount + 1;
+    setQuizSkipCount(nextSkipCount);
+
+    if (nextSkipCount % 2 === 0) {
+      triggerAndroidInterstitialAd("quiz_skip_2");
+    }
+
+    setSelectedOptionIndex(null);
+    setIsSubmitted(false);
+    setTimeLeft(30);
+    setIsTimedOut(false);
+
+    if (currentQuestionIndex + 1 >= questions.length) {
+      const scoreObtained = score;
+      const totalQuestions = questions.length;
+      const pct = totalQuestions > 0 ? Math.round((scoreObtained / totalQuestions) * 100) : 0;
+
+      const newTestLog: TakenTest = {
+        id: "log_" + Date.now(),
+        name: activeQuizTitle + " (" + activeQuizSubtitle + ")",
+        score: scoreObtained,
+        total: totalQuestions,
+        time: "Just now",
+        percentage: pct,
+      };
+
+      const updatedHistory = [newTestLog, ...takenTests];
+      saveTakenTests(updatedHistory);
+
+      if (scoreObtained > 0 && currentUser?.id) {
+        submitLiveQuizScore({
+          userId: currentUser.id,
+          userName: profileName || currentUser.full_name || "শিক্ষার্থী",
+          studentId: profileId || currentUser.student_id || undefined,
+          avatarUrl: getSafeHttpAvatarUrl(profileAvatarUrl || currentUser.avatar_url),
+          score: scoreObtained,
+        });
+      }
+    }
+
+    setCurrentQuestionIndex((prev) => prev + 1);
+  };
+
   // Handle restart quiz with fresh random questions from allowed subjects
   const handleRestart = async () => {
     if (activeQuizTitle === "Live Quiz Game" && (!isLoggedIn || !currentUser?.id)) {
@@ -4460,6 +4559,7 @@ export default function Home() {
     setCurrentQuestionIndex(0);
     setScore(0);
     setSubmittedCount(0);
+    setQuizSkipCount(0);
     setSelectedOptionIndex(null);
     setIsSubmitted(false);
     setTimeLeft(30);
@@ -6441,14 +6541,26 @@ export default function Home() {
                 </div>
               )}
 
-              {/* Bottom Info & Sound Controls Row */}
+              {/* Bottom Skip & Sound Controls Row */}
               <div className="flex items-center justify-between px-1 pt-1">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF6A00] animate-pulse"></span>
-                  <span className="text-xs font-extrabold text-slate-700 tracking-wide">
-                    কুইজ খেলে Gift জিতুন
-                  </span>
-                </div>
+                {!isCompleted && currentQuestion ? (
+                  <button
+                    type="button"
+                    onClick={handleSkipQuestion}
+                    disabled={isSubmitted || isTimedOut || loading || waitingForQuizAd}
+                    className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold border shadow-xs transition-all ${
+                      isSubmitted || isTimedOut || loading || waitingForQuizAd
+                        ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-70"
+                        : "bg-white hover:bg-orange-50 border-orange-200/90 text-[#FF6A00] active:scale-95 cursor-pointer"
+                    }`}
+                    title="এই প্রশ্ন স্কিপ করুন"
+                  >
+                    <SkipForward className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <span>স্কিপ</span>
+                  </button>
+                ) : (
+                  <div />
+                )}
 
                 <button 
                   onClick={() => {
@@ -6472,6 +6584,35 @@ export default function Home() {
                     </>
                   )}
                 </button>
+              </div>
+
+              {/* Quiz Gift Contest SVG Banner & Rules Link */}
+              <div className="pt-2 space-y-2">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={handleOpenQuizGiftRules}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenQuizGiftRules();
+                    }
+                  }}
+                  className="rounded-[22px] overflow-hidden shadow-md shadow-orange-500/15 border border-orange-200/60 cursor-pointer active:scale-[0.99] transition-transform"
+                  aria-label="কুইজ খেলে জিতুন মোবাইল, ওয়াচ এবং এয়ারপড উপহার — নিয়মাবলী দেখুন"
+                >
+                  <QuizGiftBanner />
+                </div>
+
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={handleOpenQuizGiftRules}
+                    className="text-[11.5px] sm:text-xs font-bold text-[#C2410C] hover:text-[#FF6A00] underline underline-offset-4 decoration-orange-300 cursor-pointer transition-colors py-0.5 px-2 active:scale-95"
+                  >
+                    প্রতিযোগীতার নিয়ম জানতে ক্লিক করুন
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -13218,6 +13359,12 @@ export default function Home() {
           isOpen={showSoftPrompt && currentScreen !== "auth" && currentScreen !== "quiz" && !showAuthModal && !showWelcomeLoginPopup}
           onAccept={handleAcceptSoftPrompt}
           onDismiss={handleDismissSoftPrompt}
+        />
+
+        {/* Quiz Gift Contest Rules Modal */}
+        <QuizGiftRulesModal
+          isOpen={showQuizGiftRulesModal}
+          onClose={handleCloseQuizGiftRules}
         />
 
         {/* Universal In-App Toast Notification (Offline / Success / Error) */}

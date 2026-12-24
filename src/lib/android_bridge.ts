@@ -19,6 +19,7 @@ export type AndroidAdActionEvent =
   | "start_quiz"
   | "quiz_next_3"
   | "quiz_next_6"
+  | "quiz_skip_2"
   | "quiz_replay_reward"
   | "quiz_rankings_reward"
   | "open_cv_maker_reward"
