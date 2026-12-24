@@ -8075,10 +8075,18 @@ export default function Home() {
               cName.includes("বিসিএস") ||
               cTitle.includes("bcs") ||
               cTitle.includes("বিসিএস");
+            const isNtrcaCourse =
+              cId === "ntrca_exam" ||
+              cId === "ntrca" ||
+              cName.includes("ntrca") ||
+              cName.includes("শিক্ষক নিবন্ধন") ||
+              cTitle.includes("ntrca") ||
+              cTitle.includes("শিক্ষক নিবন্ধন");
+            const showWeeklyModelTestCard = isBcsCourse || isNtrcaCourse;
             const subSubjectsList = Array.isArray(selectedCourseDetail.subSubjects)
               ? selectedCourseDetail.subSubjects
               : [];
-            const totalCardCount = subSubjectsList.length + (isBcsCourse ? 1 : 0);
+            const totalCardCount = subSubjectsList.length + (showWeeklyModelTestCard ? 1 : 0);
 
             return (
             <div className="px-4 sm:px-6 pt-4 sm:pt-6 pb-12 animate-fade-in text-left space-y-4 sm:space-y-5">
@@ -8112,10 +8120,10 @@ export default function Home() {
                         />
                       ))}
 
-                      {isBcsCourse && (
+                      {showWeeklyModelTestCard && (
                         <CourseSubSubjectCard
                           subItem={{
-                            id: "bcs-weekly-model-test",
+                            id: isBcsCourse ? "bcs-weekly-model-test" : "ntrca-weekly-model-test",
                             name: "সাপ্তাহিক মডেল টেস্ট",
                             sub: "সকল পরীক্ষার্থীর জন্য উন্মুক্ত",
                             bannerTitle: "সাপ্তাহিক",
