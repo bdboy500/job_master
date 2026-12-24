@@ -4671,7 +4671,15 @@ export default function Home() {
                 } else if (currentScreen === "age-checker") {
                   setDrawerOpen(false);
                   setCurrentScreen(previousScreen === "prep-all-subjects" ? "prep-all-subjects" : "home");
-                } else if (currentScreen === "daily-quick-test" || currentScreen === "smart-custom-exam" || currentScreen === "search" || currentScreen === "routine" || currentScreen === "tests" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "privacy-policy" || currentScreen === "contact") {
+                } else if (currentScreen === "daily-quick-test") {
+                  setDrawerOpen(false);
+                  if (previousScreen === "course-detail" && selectedCourseDetail) {
+                    setCurrentScreen("course-detail");
+                    setPreviousScreen(courseOriginScreen || "home");
+                  } else {
+                    setCurrentScreen("home");
+                  }
+                } else if (currentScreen === "smart-custom-exam" || currentScreen === "search" || currentScreen === "routine" || currentScreen === "tests" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "privacy-policy" || currentScreen === "contact") {
                   setDrawerOpen(false);
                   setSelectedCircularPost(null);
                   setCurrentScreen("home");
@@ -8055,31 +8063,76 @@ export default function Home() {
           {/* ========================================================= */}
           {/* COURSE DETAIL SCREEN                                      */}
           {/* ========================================================= */}
-          {currentScreen === "course-detail" && selectedCourseDetail && (
-            <div className="px-1.5 sm:px-2.5 pt-1 sm:pt-1.5 pb-10 animate-fade-in text-left space-y-2.5 sm:space-y-3">
+          {currentScreen === "course-detail" && selectedCourseDetail && (() => {
+            const cId = (selectedCourseDetail.id || "").trim().toLowerCase();
+            const cName = (selectedCourseDetail.name || "").trim().toLowerCase();
+            const cTitle = (selectedCourseDetail.title || "").trim().toLowerCase();
+            const cCat = (selectedCourseDetail.category || "").trim().toLowerCase();
+            const isBcsCourse =
+              cId === "bcs" ||
+              cCat === "bcs" ||
+              cName.includes("bcs") ||
+              cName.includes("বিসিএস") ||
+              cTitle.includes("bcs") ||
+              cTitle.includes("বিসিএস");
+            const subSubjectsList = Array.isArray(selectedCourseDetail.subSubjects)
+              ? selectedCourseDetail.subSubjects
+              : [];
+            const totalCardCount = subSubjectsList.length + (isBcsCourse ? 1 : 0);
+
+            return (
+            <div className="px-4 sm:px-6 pt-4 sm:pt-6 pb-12 animate-fade-in text-left space-y-4 sm:space-y-5">
               
                   {/* Other Courses & Sub-Subjects Section (Two-Part Banner Cards) */}
-                  {selectedCourseDetail.subSubjects && selectedCourseDetail.subSubjects.length > 0 && (
-                    <div className="space-y-2.5 pt-0.5">
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3.5">
-                        {selectedCourseDetail.subSubjects.map((subItem: any, sIdx: number) => (
-                          <CourseSubSubjectCard
-                            key={subItem.id || sIdx}
-                            subItem={subItem}
-                            index={sIdx}
-                            onClick={() => {
-                              setIsQuestionBankActive(false);
-                              setIsProSectionActive(false);
-                              setSelectedPrepSubject(selectedCourseDetail.title || selectedCourseDetail.name || "Course");
-                              setSelectedPrepSubSubject(subItem);
-                              setSelectedLevel3Topic(null);
-                              setPreviousScreen("course-detail");
-                              setCurrentScreen("prep-sub-detail");
-                              if (soundEnabled) quizAudio.playClick();
-                            }}
-                          />
-                        ))}
-                      </div>
+                  {totalCardCount > 0 && (
+                    <div
+                      className={`grid gap-3 sm:gap-4 ${
+                        totalCardCount === 1
+                          ? "grid-cols-1 max-w-sm mx-auto"
+                          : totalCardCount === 2
+                          ? "grid-cols-2 max-w-2xl mx-auto"
+                          : "grid-cols-2 md:grid-cols-3"
+                      }`}
+                    >
+                      {subSubjectsList.map((subItem: any, sIdx: number) => (
+                        <CourseSubSubjectCard
+                          key={subItem.id || sIdx}
+                          subItem={subItem}
+                          index={sIdx}
+                          onClick={() => {
+                            setIsQuestionBankActive(false);
+                            setIsProSectionActive(false);
+                            setSelectedPrepSubject(selectedCourseDetail.title || selectedCourseDetail.name || "Course");
+                            setSelectedPrepSubSubject(subItem);
+                            setSelectedLevel3Topic(null);
+                            setPreviousScreen("course-detail");
+                            setCurrentScreen("prep-sub-detail");
+                            if (soundEnabled) quizAudio.playClick();
+                          }}
+                        />
+                      ))}
+
+                      {isBcsCourse && (
+                        <CourseSubSubjectCard
+                          subItem={{
+                            id: "bcs-weekly-model-test",
+                            name: "সাপ্তাহিক মডেল টেস্ট",
+                            sub: "সকল পরীক্ষার্থীর জন্য উন্মুক্ত",
+                            bannerTitle: "সাপ্তাহিক",
+                            bannerSubtitle: "মডেল টেস্ট",
+                            icon: "Calendar",
+                            badgeText: "Free",
+                            badgeColor: "green",
+                            bgColor: "orange",
+                          }}
+                          index={subSubjectsList.length}
+                          onClick={() => {
+                            if (soundEnabled) quizAudio.playClick();
+                            setPreviousScreen("course-detail");
+                            setCurrentScreen("daily-quick-test");
+                          }}
+                        />
+                      )}
                     </div>
                   )}
 
@@ -8140,7 +8193,8 @@ export default function Home() {
                   )}
 
             </div>
-          )}
+            );
+          })()}
 
           {/* ========================================================= */}
           {/* 4. SCREEN: ROUTINE & STUDY PLANNER                        */}
