@@ -245,7 +245,7 @@ export default function LeaderboardView({ onBack, currentUserProfile, profileAva
           <div className="bg-black/25 backdrop-blur-md p-1.5 rounded-2xl flex items-center justify-between border border-white/20 shadow-inner gap-1">
             {[
               { id: "Today", label: "Today" },
-              { id: "Week", label: "7 Days" },
+              { id: "Week", label: "Week" },
               { id: "Month", label: "Month" },
               { id: "All Time", label: "All Time" }
             ].map((tab) => {
