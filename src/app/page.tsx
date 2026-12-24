@@ -9377,10 +9377,6 @@ export default function Home() {
               <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl shadow-2xs divide-y divide-slate-100 overflow-hidden">
                 {[
                   { title: "Dashboard", icon: LayoutGrid, iconColor: "text-[#FF6A00] bg-orange-50", action: () => {} },
-                  { title: "My Courses", icon: BookOpen, iconColor: "text-blue-600 bg-blue-50", action: () => {} },
-                  { title: "Study Routine", icon: Calendar, iconColor: "text-emerald-600 bg-emerald-50", action: () => {} },
-                  { title: "Downloads", icon: Download, iconColor: "text-purple-600 bg-purple-50", action: () => {} },
-                  { title: "Performance Analytics", icon: TrendingUp, iconColor: "text-rose-600 bg-rose-50", action: () => {} },
                 ].map((item, idx) => {
                   const IconComp = item.icon;
                   return (
