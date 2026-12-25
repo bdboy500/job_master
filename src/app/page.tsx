@@ -9976,11 +9976,29 @@ export default function Home() {
 
               {/* Manual Payment Methods Info Card */}
               <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-center space-y-3">
-                <div className="flex flex-col items-center justify-center gap-2.5">
-                  <img src="/assets/aistudio/bkash-logo_c340bcfb.webp" alt="bKash" className="h-9 sm:h-10 object-contain" />
-                  <div className="flex items-center justify-center gap-5">
-                    <img src="/assets/aistudio/nagad-logo_4aa87540.webp" alt="Nagad" className="h-8 sm:h-9 object-contain" />
-                    <img src="/assets/aistudio/rocket-logo_43fb5b48.webp" alt="Rocket" className="h-8 sm:h-9 object-contain" />
+                <div className="flex flex-col items-center justify-center gap-2">
+                  <div className="h-10 sm:h-11 w-40 flex items-center justify-center overflow-hidden">
+                    <img
+                      src="/assets/aistudio/bkash-logo_c340bcfb.webp"
+                      alt="bKash"
+                      className="h-10 sm:h-11 w-auto object-contain scale-[2.05]"
+                    />
+                  </div>
+                  <div className="flex items-center justify-center gap-4">
+                    <div className="h-9 sm:h-10 w-32 flex items-center justify-center overflow-hidden">
+                      <img
+                        src="/assets/aistudio/nagad-logo_4aa87540.webp"
+                        alt="Nagad"
+                        className="h-9 sm:h-10 w-auto object-contain scale-[2.15]"
+                      />
+                    </div>
+                    <div className="h-9 sm:h-10 w-28 flex items-center justify-center overflow-hidden">
+                      <img
+                        src="/assets/aistudio/rocket-logo_43fb5b48.webp"
+                        alt="Rocket"
+                        className="h-9 sm:h-10 w-auto object-contain scale-[1.55]"
+                      />
+                    </div>
                   </div>
                 </div>
                 <p className="text-[11px] font-medium text-slate-600 leading-relaxed max-w-sm mx-auto">
@@ -12146,11 +12164,11 @@ export default function Home() {
                             }}
                             className="w-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3.5 px-4 flex items-center justify-center shadow-2xs hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer"
                           >
-                            <div className="h-12 sm:h-14 w-full flex items-center justify-center">
+                            <div className="h-12 sm:h-14 w-full flex items-center justify-center overflow-hidden">
                               <img
                                 src={info.logoPath}
                                 alt={info.en}
-                                className="max-h-12 sm:max-h-14 w-auto max-w-[85%] object-contain"
+                                className="h-12 sm:h-14 w-auto object-contain scale-[2.1]"
                               />
                             </div>
                           </button>
@@ -12161,6 +12179,7 @@ export default function Home() {
                       <div className="grid grid-cols-2 gap-2.5">
                         {(["nagad", "rocket"] as ManualPaymentMethod[]).map((methodKey) => {
                           const info = getManualPaymentMethodInfo(methodKey);
+                          const scaleClass = methodKey === "nagad" ? "scale-[2.2]" : "scale-[1.55]";
                           return (
                             <button
                               key={methodKey}
@@ -12171,13 +12190,13 @@ export default function Home() {
                                 setSelectedManualMethod(methodKey);
                                 if (soundEnabled) quizAudio.playClick();
                               }}
-                              className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3.5 px-3 flex items-center justify-center shadow-2xs hover:shadow-sm active:scale-95 transition-all cursor-pointer"
+                              className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3.5 px-3 flex items-center justify-center shadow-2xs hover:shadow-sm active:scale-95 transition-all cursor-pointer overflow-hidden"
                             >
-                              <div className="h-11 sm:h-12 w-full flex items-center justify-center">
+                              <div className="h-11 sm:h-12 w-full flex items-center justify-center overflow-hidden">
                                 <img
                                   src={info.logoPath}
                                   alt={info.en}
-                                  className="max-h-11 sm:max-h-12 w-auto max-w-[90%] object-contain"
+                                  className={`h-11 sm:h-12 w-auto object-contain ${scaleClass}`}
                                 />
                               </div>
                             </button>
@@ -12189,6 +12208,12 @@ export default function Home() {
                 </div>
               ) : (() => {
                 const methodInfo = getManualPaymentMethodInfo(selectedManualMethod);
+                const chipScaleClass =
+                  selectedManualMethod === "bkash"
+                    ? "scale-[2.0]"
+                    : selectedManualMethod === "nagad"
+                    ? "scale-[2.1]"
+                    : "scale-[1.5]";
                 return (
                   <form onSubmit={(e) => handleSubmitManualPayment(e, selectedPurchasePkg)} className="space-y-3 text-left animate-fade-in">
                     <div className="flex items-center justify-between gap-2">
@@ -12203,8 +12228,8 @@ export default function Home() {
                         <ArrowLeft className="w-3.5 h-3.5" />
                         <span>অন্য মাধ্যম</span>
                       </button>
-                      <div className={`inline-flex items-center justify-center px-2.5 py-1 rounded-xl border ${methodInfo.badgeClass}`}>
-                        <img src={methodInfo.logoPath} alt={methodInfo.en} className="h-5 w-auto object-contain" />
+                      <div className={`inline-flex items-center justify-center min-w-[86px] px-3 py-1 rounded-xl border overflow-hidden h-8 ${methodInfo.badgeClass}`}>
+                        <img src={methodInfo.logoPath} alt={methodInfo.en} className={`h-6 w-auto object-contain ${chipScaleClass}`} />
                       </div>
                     </div>
 
