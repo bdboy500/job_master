@@ -12,6 +12,7 @@ export interface LeaderboardUser {
   all_time_score: number;
   daily_scores?: Record<string, number>;
   updated_at?: string;
+  is_pro?: boolean;
 }
 
 const EMAIL_KEY_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

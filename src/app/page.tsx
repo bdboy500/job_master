@@ -114,6 +114,7 @@ import { useModalHistory, useExamExitProtection, useAppNavigationHistory, genera
 import { UserProfile, fetchUserProfile, upsertUserProfile, generateStudentId } from "../lib/user_profiles";
 import { updateUsernameOnServer, changeUserPasswordOnServer } from "../lib/user_auth";
 import { useOneSignal } from "../hooks/useOneSignal";
+import ProVerifiedBadge from "../components/ProVerifiedBadge";
 import { triggerAndroidInterstitialAd, triggerAndroidRewardedAd, triggerCircularPostInterstitialWithCooldown, subscribeAndroidAdState, isAndroidAdPlayingNow, setAndroidAdsSuppressed } from "../lib/android_bridge";
 import {
   UserSubscription,
@@ -5552,135 +5553,6 @@ export default function Home() {
                 })()}
               </div>
 
-              {/* চাকরির বিজ্ঞপ্তি (Job Circulars Horizontal Scroll Section - Directly below Our Courses) */}
-              {(() => {
-                const activeCircularCats = [...jobCircularCategories]
-                  .filter((c) => c.active !== false)
-                  .sort((a, b) => (a.serial || 99) - (b.serial || 99));
-
-                if (activeCircularCats.length === 0) return null;
-
-                const circularFallbackIcons: Record<string, any> = {
-                  Landmark,
-                  Building2,
-                  Briefcase,
-                  HeartHandshake,
-                  ShieldCheck,
-                  Shield,
-                  GraduationCap,
-                  FlaskConical,
-                  FileText,
-                  Newspaper,
-                };
-
-                const repeatCount = Math.max(1, Math.ceil(12 / activeCircularCats.length));
-                const circularUnitCats = Array.from({ length: repeatCount }, () => activeCircularCats).flat();
-
-                const renderCircularCardsBlock = (blockIndex: number, isMeasuredBlock: boolean) => (
-                  <div
-                    key={`circular-block-${blockIndex}`}
-                    ref={isMeasuredBlock ? circularBlockRef : undefined}
-                    className="flex items-stretch gap-2 shrink-0 pr-2"
-                  >
-                    {circularUnitCats.map((cat, idx) => {
-                      const FallbackIcon = (cat.icon && circularFallbackIcons[cat.icon]) || Briefcase;
-                      return (
-                        <button
-                          key={`${cat.id}-${blockIndex}-${idx}`}
-                          type="button"
-                          onClick={() => {
-                            if (circularHasDraggedRef.current) {
-                              circularHasDraggedRef.current = false;
-                              return;
-                            }
-                            if (!requireWelcomeLogin()) return;
-                            setSelectedCircularCategoryId(cat.id);
-                            setSelectedCircularPost(null);
-                            setCircularSearchQuery("");
-                            setPreviousScreen("home");
-                            setCurrentScreen("job-circulars");
-                            if (soundEnabled) quizAudio.playClick();
-                          }}
-                          className="w-[80px] h-[90px] sm:w-[92px] sm:h-[100px] shrink-0 rounded-xl bg-white border border-orange-200 shadow-xs cursor-pointer overflow-hidden flex flex-col text-center select-none [-webkit-tap-highlight-color:transparent]"
-                        >
-                          <div className="w-full h-[62px] sm:h-[68px] bg-orange-50 relative overflow-hidden flex items-center justify-center shrink-0">
-                            {cat.imageUrl ? (
-                              <img
-                                src={cat.imageUrl}
-                                alt={cat.name}
-                                width={80}
-                                height={62}
-                                loading="eager"
-                                decoding="async"
-                                draggable={false}
-                                referrerPolicy="no-referrer"
-                                className="w-full h-full object-cover block pointer-events-none select-none"
-                              />
-                            ) : (
-                              <div className="relative w-10 h-10 flex items-center justify-center">
-                                <div className="w-8 h-8 bg-orange-200 rounded-full opacity-60" />
-                                <FallbackIcon className="w-4 h-4 text-[#FF6A00] relative z-10 stroke-[2px]" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="w-full flex-1 bg-white px-1 flex items-center justify-center">
-                            <span className="text-[11px] sm:text-xs font-semibold text-slate-900 leading-tight line-clamp-1">
-                              {cat.name}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                );
-
-                return (
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
-                        <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
-                        <span>চাকরির বিজ্ঞপ্তি</span>
-                      </h3>
-                    </div>
-
-                    <div
-                      ref={circularStripRef}
-                      onScroll={handleCircularInfiniteScroll}
-                      onMouseDown={(e) => {
-                        const scroller = circularStripRef.current;
-                        if (!scroller) return;
-                        circularIsDraggingRef.current = true;
-                        circularHasDraggedRef.current = false;
-                        circularDragStartXRef.current = e.clientX;
-                        circularDragStartScrollRef.current = scroller.scrollLeft;
-                      }}
-                      onMouseMove={(e) => {
-                        if (!circularIsDraggingRef.current) return;
-                        const scroller = circularStripRef.current;
-                        if (!scroller) return;
-                        const dx = e.clientX - circularDragStartXRef.current;
-                        if (Math.abs(dx) > 5) {
-                          circularHasDraggedRef.current = true;
-                          scroller.scrollLeft = circularDragStartScrollRef.current - dx;
-                          handleCircularInfiniteScroll();
-                        }
-                      }}
-                      onMouseUp={() => {
-                        circularIsDraggingRef.current = false;
-                      }}
-                      onMouseLeave={() => {
-                        circularIsDraggingRef.current = false;
-                      }}
-                      className="flex items-stretch overflow-x-auto pb-1.5 pt-0.5 cursor-grab active:cursor-grabbing [touch-action:pan-x_pan-y] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-                    >
-                      {renderCircularCardsBlock(0, true)}
-                      {renderCircularCardsBlock(1, false)}
-                      {renderCircularCardsBlock(2, false)}
-                    </div>
-                  </div>
-                );
-              })()}
-
               {/* Live Quiz Game + CV Maker Two-Column Action Cards Row */}
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch my-1.5 sm:my-2">
                 {/* LEFT CARD: Live Quiz Game */}
@@ -5905,6 +5777,135 @@ export default function Home() {
                   );
                 })()}
               </div>
+
+              {/* চাকরির বিজ্ঞপ্তি (Job Circulars Horizontal Scroll Section - Above Preparation Hub) */}
+              {(() => {
+                const activeCircularCats = [...jobCircularCategories]
+                  .filter((c) => c.active !== false)
+                  .sort((a, b) => (a.serial || 99) - (b.serial || 99));
+
+                if (activeCircularCats.length === 0) return null;
+
+                const circularFallbackIcons: Record<string, any> = {
+                  Landmark,
+                  Building2,
+                  Briefcase,
+                  HeartHandshake,
+                  ShieldCheck,
+                  Shield,
+                  GraduationCap,
+                  FlaskConical,
+                  FileText,
+                  Newspaper,
+                };
+
+                const repeatCount = Math.max(1, Math.ceil(12 / activeCircularCats.length));
+                const circularUnitCats = Array.from({ length: repeatCount }, () => activeCircularCats).flat();
+
+                const renderCircularCardsBlock = (blockIndex: number, isMeasuredBlock: boolean) => (
+                  <div
+                    key={`circular-block-${blockIndex}`}
+                    ref={isMeasuredBlock ? circularBlockRef : undefined}
+                    className="flex items-stretch gap-2 shrink-0 pr-2"
+                  >
+                    {circularUnitCats.map((cat, idx) => {
+                      const FallbackIcon = (cat.icon && circularFallbackIcons[cat.icon]) || Briefcase;
+                      return (
+                        <button
+                          key={`${cat.id}-${blockIndex}-${idx}`}
+                          type="button"
+                          onClick={() => {
+                            if (circularHasDraggedRef.current) {
+                              circularHasDraggedRef.current = false;
+                              return;
+                            }
+                            if (!requireWelcomeLogin()) return;
+                            setSelectedCircularCategoryId(cat.id);
+                            setSelectedCircularPost(null);
+                            setCircularSearchQuery("");
+                            setPreviousScreen("home");
+                            setCurrentScreen("job-circulars");
+                            if (soundEnabled) quizAudio.playClick();
+                          }}
+                          className="w-[80px] h-[90px] sm:w-[92px] sm:h-[100px] shrink-0 rounded-xl bg-white border border-orange-200 shadow-xs cursor-pointer overflow-hidden flex flex-col text-center select-none [-webkit-tap-highlight-color:transparent]"
+                        >
+                          <div className="w-full h-[62px] sm:h-[68px] bg-orange-50 relative overflow-hidden flex items-center justify-center shrink-0">
+                            {cat.imageUrl ? (
+                              <img
+                                src={cat.imageUrl}
+                                alt={cat.name}
+                                width={80}
+                                height={62}
+                                loading="eager"
+                                decoding="async"
+                                draggable={false}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover block pointer-events-none select-none"
+                              />
+                            ) : (
+                              <div className="relative w-10 h-10 flex items-center justify-center">
+                                <div className="w-8 h-8 bg-orange-200 rounded-full opacity-60" />
+                                <FallbackIcon className="w-4 h-4 text-[#FF6A00] relative z-10 stroke-[2px]" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="w-full flex-1 bg-white px-1 flex items-center justify-center">
+                            <span className="text-[11px] sm:text-xs font-semibold text-slate-900 leading-tight line-clamp-1">
+                              {cat.name}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+
+                return (
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                        <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
+                        <span>চাকরির বিজ্ঞপ্তি</span>
+                      </h3>
+                    </div>
+
+                    <div
+                      ref={circularStripRef}
+                      onScroll={handleCircularInfiniteScroll}
+                      onMouseDown={(e) => {
+                        const scroller = circularStripRef.current;
+                        if (!scroller) return;
+                        circularIsDraggingRef.current = true;
+                        circularHasDraggedRef.current = false;
+                        circularDragStartXRef.current = e.clientX;
+                        circularDragStartScrollRef.current = scroller.scrollLeft;
+                      }}
+                      onMouseMove={(e) => {
+                        if (!circularIsDraggingRef.current) return;
+                        const scroller = circularStripRef.current;
+                        if (!scroller) return;
+                        const dx = e.clientX - circularDragStartXRef.current;
+                        if (Math.abs(dx) > 5) {
+                          circularHasDraggedRef.current = true;
+                          scroller.scrollLeft = circularDragStartScrollRef.current - dx;
+                          handleCircularInfiniteScroll();
+                        }
+                      }}
+                      onMouseUp={() => {
+                        circularIsDraggingRef.current = false;
+                      }}
+                      onMouseLeave={() => {
+                        circularIsDraggingRef.current = false;
+                      }}
+                      className="flex items-stretch overflow-x-auto pb-1.5 pt-0.5 cursor-grab active:cursor-grabbing [touch-action:pan-x_pan-y] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      {renderCircularCardsBlock(0, true)}
+                      {renderCircularCardsBlock(1, false)}
+                      {renderCircularCardsBlock(2, false)}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Preparation Hub Section */}
               <div className="space-y-2 pt-2 sm:pt-3">
@@ -9485,9 +9486,14 @@ export default function Home() {
 
                 {/* User details (Right side) */}
                 <div className="space-y-1 min-w-0 flex-1 text-left">
-                  <h3 className="text-base sm:text-lg font-black text-slate-900 leading-tight truncate">
-                    {profileName}
-                  </h3>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <h3 className="text-base sm:text-lg font-black text-slate-900 leading-tight truncate">
+                      {profileName}
+                    </h3>
+                    {isLoggedIn && isSubscriptionActive(activeSubscription) && (
+                      <ProVerifiedBadge size="md" />
+                    )}
+                  </div>
 
                   <p className="text-xs font-semibold text-slate-500 truncate leading-tight">
                     {profileEmail}
@@ -9694,9 +9700,9 @@ export default function Home() {
           {currentScreen === "packages" && (
             <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-12">
               {/* Header Banner (Theme Color Gradient Card) */}
-              <div className="bg-gradient-to-r from-[#FF7A1A] via-[#FF6A00] to-[#E5460B] text-white rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 shadow-md shadow-orange-500/20 flex items-center gap-3">
-                <Tag className="w-6 h-6 sm:w-7 sm:h-7 text-white shrink-0" />
-                <h2 className="text-[17px] sm:text-xl font-extrabold tracking-tight leading-snug">
+              <div className="relative bg-gradient-to-r from-[#FF7A1A] via-[#FF6A00] to-[#E5460B] text-white rounded-2xl px-10 sm:px-12 py-3.5 sm:py-4 shadow-md shadow-orange-500/20 flex items-center justify-center">
+                <Tag className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0 absolute left-3.5 sm:left-5" />
+                <h2 className="text-[15px] min-[390px]:text-[17px] sm:text-xl font-extrabold tracking-tight leading-snug text-center w-full">
                   মাসিক ও বাৎসরিক প্যাকেজ প্রাইস
                 </h2>
               </div>
@@ -9929,57 +9935,6 @@ export default function Home() {
                         </div>
                       );
                     })}
-                </div>
-              )}
-
-              {/* User Payment History */}
-              {isLoggedIn && userPaymentTransactions.length > 0 && (
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-2.5 shadow-2xs">
-                  <h4 className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                    <CreditCard className="w-4 h-4 text-[#007AFF]" />
-                    <span>আপনার সাম্প্রতিক পেমেন্ট রিকোয়েস্ট ও হিস্ট্রি</span>
-                  </h4>
-                  <div className="space-y-2">
-                    {userPaymentTransactions.slice(0, 6).map((tx) => {
-                      const methodInfo = getManualPaymentMethodInfo(tx.payerReference);
-                      return (
-                        <div key={tx.id} className="flex items-center justify-between gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-100 text-[11px]">
-                          <div className="min-w-0 space-y-0.5">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <p className="font-extrabold text-slate-800 truncate">{tx.packageTitle}</p>
-                              <span className={`text-[9px] font-black px-1.5 py-0.5 rounded border ${methodInfo.badgeClass}`}>
-                                {methodInfo.bn}
-                              </span>
-                            </div>
-                            <p className="text-[10px] text-slate-500 font-mono truncate">
-                              {tx.customerMsisdn ? `নম্বর: ${tx.customerMsisdn} • ` : ""}
-                              {tx.trxId ? `TrxID: ${tx.trxId}` : `Invoice: ${tx.merchantInvoiceNumber}`}
-                            </p>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <span className="font-black text-slate-800 block">৳{tx.amount}</span>
-                            <span className={`inline-block text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${
-                              tx.status === "completed"
-                                ? "bg-emerald-100 text-emerald-700"
-                                : tx.status === "pending"
-                                  ? "bg-amber-100 text-amber-800"
-                                  : tx.status === "refunded"
-                                    ? "bg-slate-200 text-slate-700"
-                                    : "bg-rose-100 text-rose-700"
-                            }`}>
-                              {tx.status === "completed"
-                                ? "অ্যাক্টিভ"
-                                : tx.status === "pending"
-                                  ? "অপেক্ষমাণ"
-                                  : tx.status === "rejected" || tx.status === "cancelled"
-                                    ? "বাতিল"
-                                    : tx.status}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
                 </div>
               )}
 
@@ -10356,6 +10311,7 @@ export default function Home() {
               currentUserProfile={currentUser}
               userEmail={currentUser?.email || profileEmail || ""}
               profileAvatarUrl={profileAvatarUrl}
+              isCurrentUserPro={isLoggedIn && isSubscriptionActive(activeSubscription)}
               refreshSignal={leaderboardRefreshKey}
               onLoadingChange={setIsRefreshingLeaderboard}
             />
@@ -10438,9 +10394,14 @@ export default function Home() {
                 className="rounded-full shadow-inner ring-2 ring-white/40"
               />
               <div className="flex flex-col items-center min-w-0 w-full">
-                <span className="font-extrabold text-sm tracking-tight leading-tight truncate max-w-full">
-                  {isLoggedIn ? (profileName || currentUser?.full_name || "শিক্ষার্থী") : "Guest User"}
-                </span>
+                <div className="flex items-center justify-center gap-1 max-w-full min-w-0">
+                  <span className="font-extrabold text-sm tracking-tight leading-tight truncate">
+                    {isLoggedIn ? (profileName || currentUser?.full_name || "শিক্ষার্থী") : "Guest User"}
+                  </span>
+                  {isLoggedIn && isSubscriptionActive(activeSubscription) && (
+                    <ProVerifiedBadge size="xs" onDark />
+                  )}
+                </div>
                 <span className="text-[10px] text-white/80 font-semibold truncate max-w-full">
                   {isLoggedIn ? (profileEmail || currentUser?.email || "") : "guest@jobmaster.com"}
                 </span>
@@ -10543,7 +10504,7 @@ export default function Home() {
               } text-base sm:text-lg`}
               id="drawer-item-package"
             >
-              <Package className={`w-6 h-6 ${currentScreen === "packages" ? "text-[#FF6A00]" : "text-slate-500"}`} />
+              <Tag className={`w-6 h-6 ${currentScreen === "packages" ? "text-[#FF6A00]" : "text-slate-500"}`} />
               <span>Package</span>
             </button>
 
@@ -11060,7 +11021,7 @@ export default function Home() {
             className="flex flex-col items-center justify-center flex-1 py-1 active:scale-95 transition-transform cursor-pointer"
             id="bottom-nav-packages"
           >
-            <Package 
+            <Tag 
               className={`w-5 h-5 transition-colors ${
                 currentScreen === "packages" ? "text-[#FF6A00]" : "text-slate-400"
               }`} 
@@ -12046,7 +12007,7 @@ export default function Home() {
               </div>
 
               <div className="w-12 h-12 bg-blue-50 text-[#007AFF] rounded-2xl flex items-center justify-center mx-auto shadow-2xs">
-                <Package className="w-6 h-6" />
+                <Tag className="w-6 h-6" />
               </div>
 
               <div className="space-y-1">

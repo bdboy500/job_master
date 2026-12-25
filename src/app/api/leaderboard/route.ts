@@ -15,8 +15,70 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const CLOUD_KV_URL = "https://kvdb.io/A84N9zB1K2m0P3L4x5Q6/jobmaster_leaderboard_v2";
+const FALLBACK_SUBS_KEY = "user_subscriptions_fallback_v1";
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SEED_USER_ID_REGEX = /^user_top_\d+$/i;
+
+// Dynamically fetch active, unexpired Pro subscriptions so expired/cancelled users lose badge immediately.
+async function fetchActiveProIdentities(): Promise<{ emails: Set<string>; userIds: Set<string> }> {
+  const emails = new Set<string>();
+  const userIds = new Set<string>();
+  const now = Date.now();
+
+  const registerIfActive = (row: any) => {
+    if (!row || typeof row !== "object") return;
+    const status = String(row.status || "").trim().toLowerCase();
+    if (status !== "active") return;
+    const rawExpiry = row.expires_at ?? row.expiresAt;
+    const expiryTs = rawExpiry ? Date.parse(String(rawExpiry)) : NaN;
+    if (!Number.isFinite(expiryTs) || expiryTs <= now) return;
+
+    const email = normalizeEmail(row.user_email ?? row.userEmail);
+    const uid = String(row.user_id ?? row.userId ?? "").trim();
+    if (email) emails.add(email);
+    if (uid) userIds.add(uid);
+  };
+
+  try {
+    const supabase = getSupabase();
+    if (supabase) {
+      const { data: subRows } = await supabase
+        .from("user_subscriptions")
+        .select("user_id, user_email, status, expires_at")
+        .eq("status", "active");
+      if (Array.isArray(subRows)) {
+        for (const row of subRows) registerIfActive(row);
+      }
+
+      const { data: fbData } = await supabase
+        .from("app_config")
+        .select("value")
+        .eq("key", FALLBACK_SUBS_KEY)
+        .maybeSingle();
+      if (fbData && Array.isArray(fbData.value)) {
+        for (const row of fbData.value) registerIfActive(row);
+      }
+    }
+  } catch (e) {
+    console.warn("Could not fetch active Pro subscriptions for leaderboard:", e);
+  }
+
+  return { emails, userIds };
+}
+
+async function attachProStatus(users: LeaderboardUser[]): Promise<LeaderboardUser[]> {
+  if (!Array.isArray(users) || users.length === 0) return users;
+  const { emails, userIds } = await fetchActiveProIdentities();
+  if (emails.size === 0 && userIds.size === 0) {
+    return users.map((u) => ({ ...u, is_pro: false }));
+  }
+  return users.map((u) => {
+    const uEmail = normalizeEmail(u.email);
+    const uId = String(u.id || "").trim();
+    const isPro = Boolean((uEmail && emails.has(uEmail)) || (uId && userIds.has(uId)));
+    return { ...u, is_pro: isPro };
+  });
+}
 
 function isValidUuid(value?: string | null): boolean {
   return Boolean(value && UUID_REGEX.test(value.trim()));
@@ -668,7 +730,9 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
 }
 
 async function saveServerStore(users: LeaderboardUser[]) {
-  const cleanUsers = users.filter((u) => !isFakeSeedUser(u));
+  const cleanUsers = users
+    .filter((u) => !isFakeSeedUser(u))
+    .map(({ is_pro: _omitPro, ...rest }) => rest);
   globalLeaderboardStore = cleanUsers;
   isStoreInitialized = true;
   lastDbSyncTime = Date.now();
@@ -696,7 +760,8 @@ async function saveServerStore(users: LeaderboardUser[]) {
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const force = searchParams.get("force") === "true";
-  const users = await loadServerStore(force);
+  const rawUsers = await loadServerStore(force);
+  const users = await attachProStatus(rawUsers);
   return NextResponse.json(
     { users },
     {
@@ -793,7 +858,7 @@ export async function PUT(req: NextRequest) {
       console.warn("DB quiz_scores sync warning:", dbErr);
     }
 
-    const refreshed = await loadServerStore(true);
+    const refreshed = await attachProStatus(await loadServerStore(true));
     return NextResponse.json({ success: true, matchedCount, users: refreshed });
   } catch (err: any) {
     console.error("PUT /api/leaderboard error:", err);
@@ -965,7 +1030,8 @@ export async function POST(req: NextRequest) {
       console.warn("DB quiz_scores 4-score write notice:", dbErr);
     }
 
-    return NextResponse.json({ success: true, users: currentUsers });
+    const usersWithPro = await attachProStatus(currentUsers);
+    return NextResponse.json({ success: true, users: usersWithPro });
   } catch (e) {
     console.error("POST /api/leaderboard error:", e);
     return NextResponse.json({ error: "Failed to submit score" }, { status: 500 });
@@ -1114,7 +1180,8 @@ export async function PATCH(req: NextRequest) {
       console.warn("PATCH supabase quiz_scores sync notice:", err);
     }
 
-    return NextResponse.json({ success: true, users: currentUsers });
+    const usersWithPro = await attachProStatus(currentUsers);
+    return NextResponse.json({ success: true, users: usersWithPro });
   } catch (e) {
     console.error("PATCH /api/leaderboard error:", e);
     return NextResponse.json({ error: "Failed to update score" }, { status: 500 });

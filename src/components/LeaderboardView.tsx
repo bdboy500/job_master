@@ -5,6 +5,7 @@ import { ArrowLeft, Crown, Trophy, Sparkles, RefreshCw, Award, CheckCircle2, Che
 import { LeaderboardUser, fetchLeaderboard, normalizeEmail } from "@/src/lib/leaderboard";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
 import { QuizGiftBanner, QuizGiftRulesModal } from "./QuizGiftBanner";
+import ProVerifiedBadge from "./ProVerifiedBadge";
 
 interface LeaderboardViewProps {
   onBack: () => void;
@@ -17,6 +18,7 @@ interface LeaderboardViewProps {
   } | null;
   userEmail?: string;
   profileAvatarUrl?: string;
+  isCurrentUserPro?: boolean;
   refreshSignal?: number;
   onLoadingChange?: (loading: boolean) => void;
 }
@@ -26,6 +28,7 @@ export default function LeaderboardView({
   currentUserProfile,
   userEmail,
   profileAvatarUrl,
+  isCurrentUserPro = false,
   refreshSignal = 0,
   onLoadingChange,
 }: LeaderboardViewProps) {
@@ -158,6 +161,9 @@ export default function LeaderboardView({
         if (u.avatar_url && !existing.avatar_url) {
           existing.avatar_url = u.avatar_url;
         }
+        if (u.is_pro) {
+          existing.is_pro = true;
+        }
       }
     }
 
@@ -216,13 +222,17 @@ export default function LeaderboardView({
   const userInActiveListIndex = activeCompetitors.findIndex((u) => isSameAsCurrentUser(u));
   const userInAllListIndex = sortedUsers.findIndex((u) => isSameAsCurrentUser(u));
 
-  const displayScore =
-    userInAllListIndex !== -1 ? getScoreForTab(sortedUsers[userInAllListIndex]) : 0;
+  const matchedCurrentUserRow =
+    userInAllListIndex !== -1 ? sortedUsers[userInAllListIndex] : undefined;
+
+  const displayScore = matchedCurrentUserRow ? getScoreForTab(matchedCurrentUserRow) : 0;
 
   const displayRank =
     displayScore > 0 && userInActiveListIndex !== -1
       ? userInActiveListIndex + 1
       : null;
+
+  const showCurrentUserProBadge = Boolean(isCurrentUserPro || matchedCurrentUserRow?.is_pro);
 
   return (
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 pb-20 flex flex-col font-sans select-none animate-fade-in">
@@ -336,9 +346,12 @@ export default function LeaderboardView({
                     />
                   </div>
                   {/* Name */}
-                  <span className="text-xs font-bold text-white mt-1.5 truncate max-w-[80px] text-center drop-shadow-sm">
-                    {top2.name}
-                  </span>
+                  <div className="mt-1.5 flex items-center justify-center gap-0.5 max-w-[96px] min-w-0">
+                    <span className="text-xs font-bold text-white truncate text-center drop-shadow-sm">
+                      {top2.name}
+                    </span>
+                    {top2.is_pro && <ProVerifiedBadge size="xs" onDark />}
+                  </div>
                 </div>
               ) : (
                 <div className="h-20 flex items-center justify-center">
@@ -377,9 +390,12 @@ export default function LeaderboardView({
                     />
                   </div>
                   {/* Name */}
-                  <span className="text-xs sm:text-sm font-black text-white mt-2 truncate max-w-[90px] text-center drop-shadow-md">
-                    {top1.name}
-                  </span>
+                  <div className="mt-2 flex items-center justify-center gap-1 max-w-[110px] min-w-0">
+                    <span className="text-xs sm:text-sm font-black text-white truncate text-center drop-shadow-md">
+                      {top1.name}
+                    </span>
+                    {top1.is_pro && <ProVerifiedBadge size="sm" onDark />}
+                  </div>
                 </div>
               ) : (
                 <div className="h-24 flex items-center justify-center">
@@ -417,9 +433,12 @@ export default function LeaderboardView({
                     />
                   </div>
                   {/* Name */}
-                  <span className="text-xs font-bold text-white mt-1.5 truncate max-w-[80px] text-center drop-shadow-sm">
-                    {top3.name}
-                  </span>
+                  <div className="mt-1.5 flex items-center justify-center gap-0.5 max-w-[96px] min-w-0">
+                    <span className="text-xs font-bold text-white truncate text-center drop-shadow-sm">
+                      {top3.name}
+                    </span>
+                    {top3.is_pro && <ProVerifiedBadge size="xs" onDark />}
+                  </div>
                 </div>
               ) : (
                 <div className="h-20 flex items-center justify-center">
@@ -504,12 +523,14 @@ export default function LeaderboardView({
 
                 {/* Name & ID */}
                 <div className="flex flex-col min-w-0">
-                  <span className="text-sm sm:text-base font-black text-slate-900 truncate max-w-[130px] sm:max-w-[200px]">
-                    {currentUserProfile.full_name || "ইউজার"}
-                  </span>
+                  <div className="flex items-center gap-1 min-w-0">
+                    <span className="text-sm sm:text-base font-black text-slate-900 truncate max-w-[130px] sm:max-w-[200px]">
+                      {currentUserProfile.full_name || "ইউজার"}
+                    </span>
+                    {showCurrentUserProBadge && <ProVerifiedBadge size="sm" />}
+                  </div>
                   <span className="text-[11px] font-bold text-slate-500 truncate">
                     {currentUserProfile.student_id || "Your Account"}
-                    {currentEmail ? ` • ${currentEmail}` : ""}
                   </span>
                 </div>
               </div>
@@ -616,9 +637,12 @@ export default function LeaderboardView({
 
                     {/* Name & ID */}
                     <div className="flex flex-col min-w-0">
-                      <span className="text-sm font-black text-slate-800 truncate group-hover:text-[#FF6A00] transition-colors">
-                        {user.name}
-                      </span>
+                      <div className="flex items-center gap-1 min-w-0">
+                        <span className="text-sm font-black text-slate-800 truncate group-hover:text-[#FF6A00] transition-colors">
+                          {user.name}
+                        </span>
+                        {user.is_pro && <ProVerifiedBadge size="sm" />}
+                      </div>
                       {user.student_id && (
                         <span className="text-[10px] font-bold text-slate-400 truncate">
                           {user.student_id}

@@ -6336,7 +6336,7 @@ export default function AdminPage() {
                     : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-orange-50 hover:text-[#FF6A00]"
                 }`}
               >
-                <Package className={`w-4 h-4 ${activeTab === "packages" ? "text-white" : "text-[#FF6A00]"}`} />
+                <Tag className={`w-4 h-4 ${activeTab === "packages" ? "text-white" : "text-[#FF6A00]"}`} />
                 <span>প্যাকেজ কন্ট্রোল</span>
               </button>
             )}
@@ -6589,7 +6589,7 @@ export default function AdminPage() {
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
-                <Package className="w-4 h-4" />
+                <Tag className="w-4 h-4" />
                 <span>প্যাকেজ কন্ট্রোল</span>
               </button>
             )}
@@ -10249,7 +10249,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             <div className="bg-white border border-slate-200/70 rounded-xl p-3 space-y-1.5 text-xs">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
-                                  <Package className="w-3.5 h-3.5 text-[#FF6A00]" />
+                                  <Tag className="w-3.5 h-3.5 text-[#FF6A00]" />
                                   প্যাকেজ:
                                 </span>
                                 <span className="font-black text-slate-800 text-right truncate">
@@ -10544,7 +10544,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 bg-blue-50 text-[#007AFF] rounded-xl flex items-center justify-center shrink-0">
-                        <Package className="w-4 h-4 stroke-[2.5px]" />
+                        <Tag className="w-4 h-4 stroke-[2.5px]" />
                       </div>
                       <div>
                         <h3 className="font-extrabold text-sm text-slate-800 tracking-tight">
