@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ArrowLeft, Crown, Trophy, Sparkles, RefreshCw, Award, CheckCircle2, ChevronDown, GraduationCap, Users } from "lucide-react";
 import { LeaderboardUser, fetchLeaderboard } from "@/src/lib/leaderboard";
 import { getSupabase } from "@/src/lib/supabase";
@@ -35,16 +35,20 @@ export default function LeaderboardView({
   const [userScore, setUserScore] = useState<number | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(10);
   const [showGiftRulesModal, setShowGiftRulesModal] = useState<boolean>(false);
+  const requestSeqRef = useRef<number>(0);
 
   const loadData = async (force = false) => {
+    const reqId = ++requestSeqRef.current;
     setIsLoading(true);
     onLoadingChange?.(true);
+    setUserRank(null);
+    setUserScore(null);
     try {
-
       // Always load comprehensive server store & DB aggregated leaderboard users
       const users = await fetchLeaderboard(force);
+      if (reqId !== requestSeqRef.current) return;
 
-      // Check user rank & score via Supabase RPC if logged in with a valid UUID
+      // Check user rank & score via Supabase RPC if logged in with a valid UUID (fallback only)
       const supabase = getSupabase();
       if (supabase && currentUserProfile?.id && isValidUuid(currentUserProfile.id)) {
         try {
@@ -60,6 +64,7 @@ export default function LeaderboardView({
             p_limit: 50,
             p_offset: 0,
           });
+          if (reqId !== requestSeqRef.current) return;
 
           if (!error && data) {
             if (typeof data.user_rank === "number" && data.user_rank > 0) {
@@ -74,15 +79,19 @@ export default function LeaderboardView({
         }
       }
 
+      if (reqId !== requestSeqRef.current) return;
       setLeaderboardUsers(users);
       setIsLoading(false);
     } catch (err) {
       console.warn("Error loading leaderboard data:", err);
-      const fallbackUsers = await fetchLeaderboard(force);
+      const fallbackUsers = await fetchLeaderboard(false);
+      if (reqId !== requestSeqRef.current) return;
       setLeaderboardUsers(fallbackUsers);
       setIsLoading(false);
     } finally {
-      onLoadingChange?.(false);
+      if (reqId === requestSeqRef.current) {
+        onLoadingChange?.(false);
+      }
     }
   };
 
@@ -158,10 +167,15 @@ export default function LeaderboardView({
         userMap.set(canonicalKey, { ...u });
       } else {
         const existing = userMap.get(canonicalKey)!;
-        existing.today_score = Math.max(existing.today_score || 0, u.today_score || 0);
-        existing.week_score = Math.max(existing.week_score || 0, u.week_score || 0);
-        existing.month_score = Math.max(existing.month_score || 0, u.month_score || 0);
-        existing.all_time_score = Math.max(existing.all_time_score || 0, u.all_time_score || 0);
+        const exTime = existing.updated_at ? new Date(existing.updated_at).getTime() : 0;
+        const uTime = u.updated_at ? new Date(u.updated_at).getTime() : 0;
+        if (uTime > exTime) {
+          existing.today_score = u.today_score ?? existing.today_score;
+          existing.week_score = u.week_score ?? existing.week_score;
+          existing.month_score = u.month_score ?? existing.month_score;
+          existing.all_time_score = Math.max(existing.all_time_score || 0, u.all_time_score || 0);
+          existing.updated_at = u.updated_at;
+        }
 
         // Prefer non-default / updated Bengali name
         if (u.name && u.name !== "শিক্ষার্থী" && (!existing.name || existing.name === "শিক্ষার্থী" || existing.name === "Eomsdv")) {
@@ -177,7 +191,11 @@ export default function LeaderboardView({
     }
 
     const deduped = Array.from(userMap.values());
-    return deduped.sort((a, b) => getScoreForTab(b) - getScoreForTab(a));
+    return deduped.sort((a, b) => {
+      const diff = getScoreForTab(b) - getScoreForTab(a);
+      if (diff !== 0) return diff;
+      return String(a.student_id || a.id || "").localeCompare(String(b.student_id || b.id || ""));
+    });
   };
 
   const sortedUsers = getSortedUsers();
@@ -196,15 +214,17 @@ export default function LeaderboardView({
 
   const userAvatar = safeHttpUrl(profileAvatarUrl) || safeHttpUrl(currentUserProfile?.avatar_url);
 
+  const isSameAsCurrentUser = (user?: LeaderboardUser) => {
+    if (!user || !currentUserProfile) return false;
+    if (currentUserProfile.id && user.id === currentUserProfile.id) return true;
+    if (currentUserProfile.student_id && user.student_id && user.student_id === currentUserProfile.student_id) return true;
+    return false;
+  };
+
   // Helper to get avatar URL for any user in the leaderboard (preferring Google/profile avatar if available)
   const getUserAvatarUrl = (user?: LeaderboardUser) => {
     if (!user) return "";
-    const isCurrentUser =
-      (currentUserProfile?.id && user.id === currentUserProfile.id) ||
-      (currentUserProfile?.student_id && user.student_id === currentUserProfile.student_id) ||
-      (currentUserProfile?.full_name && user.name === currentUserProfile.full_name);
-
-    if (isCurrentUser && userAvatar) {
+    if (isSameAsCurrentUser(user) && userAvatar) {
       return userAvatar;
     }
     const listAvatar = safeHttpUrl(user.avatar_url);
@@ -214,20 +234,9 @@ export default function LeaderboardView({
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || "U")}&background=ffedd5&color=c2410c`;
   };
 
-  // Calculate user rank and score dynamically among active competitors
-  const userInActiveListIndex = activeCompetitors.findIndex(
-    (u) =>
-      u.id === currentUserProfile?.id ||
-      (u.student_id && currentUserProfile?.student_id && u.student_id === currentUserProfile.student_id) ||
-      u.name === currentUserProfile?.full_name
-  );
-
-  const userInAllListIndex = sortedUsers.findIndex(
-    (u) =>
-      u.id === currentUserProfile?.id ||
-      (u.student_id && currentUserProfile?.student_id && u.student_id === currentUserProfile.student_id) ||
-      u.name === currentUserProfile?.full_name
-  );
+  // Calculate user rank and score dynamically among active competitors (match by ID / student_id only)
+  const userInActiveListIndex = activeCompetitors.findIndex((u) => isSameAsCurrentUser(u));
+  const userInAllListIndex = sortedUsers.findIndex((u) => isSameAsCurrentUser(u));
 
   const displayScore =
     userInAllListIndex !== -1

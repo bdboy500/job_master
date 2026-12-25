@@ -1115,6 +1115,7 @@ export default function Home() {
   const [waitingForQuizAd, setWaitingForQuizAd] = useState<boolean>(false);
   const [pendingAutoStartLiveQuiz, setPendingAutoStartLiveQuiz] = useState<boolean>(false);
   const quizDataReadyRef = useRef<boolean>(false);
+  const quizScoreSubmittedRef = useRef<boolean>(false);
   const isCompleted = quizStarted && questions.length > 0 && currentQuestionIndex >= questions.length;
 
   const mainScrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -1130,6 +1131,7 @@ export default function Home() {
   const handleResetQuizToHome = useCallback(() => {
     shouldRestoreNextScrollRef.current = true;
     quizDataReadyRef.current = false;
+    quizScoreSubmittedRef.current = false;
     setWaitingForQuizAd(false);
     setQuizStarted(false);
     setLoading(false);
@@ -1393,7 +1395,8 @@ export default function Home() {
       saveTakenTests([newTestLog, ...takenTests]);
     }
 
-    if (activeQuizTitle === "Live Quiz Game" && scoreObtained > 0 && currentUser?.id) {
+    if (activeQuizTitle === "Live Quiz Game" && scoreObtained > 0 && currentUser?.id && !quizScoreSubmittedRef.current) {
+      quizScoreSubmittedRef.current = true;
       submitLiveQuizScore({
         userId: currentUser.id,
         userName: profileName || currentUser.full_name || "শিক্ষার্থী",
@@ -3519,6 +3522,7 @@ export default function Home() {
     const adTriggered = triggerAndroidInterstitialAd("start_quiz");
 
     quizDataReadyRef.current = false;
+    quizScoreSubmittedRef.current = false;
     setActiveQuizTitle(title);
     setActiveQuizSubtitle(subtitle);
     setLoading(true);
@@ -4464,7 +4468,8 @@ export default function Home() {
       const updatedHistory = [newTestLog, ...takenTests];
       saveTakenTests(updatedHistory);
 
-      if (scoreObtained > 0 && currentUser?.id) {
+      if (scoreObtained > 0 && currentUser?.id && !quizScoreSubmittedRef.current) {
+        quizScoreSubmittedRef.current = true;
         submitLiveQuizScore({
           userId: currentUser.id,
           userName: profileName || currentUser.full_name || "শিক্ষার্থী",
@@ -4512,7 +4517,8 @@ export default function Home() {
       const updatedHistory = [newTestLog, ...takenTests];
       saveTakenTests(updatedHistory);
 
-      if (scoreObtained > 0 && currentUser?.id) {
+      if (scoreObtained > 0 && currentUser?.id && !quizScoreSubmittedRef.current) {
+        quizScoreSubmittedRef.current = true;
         submitLiveQuizScore({
           userId: currentUser.id,
           userName: profileName || currentUser.full_name || "শিক্ষার্থী",
@@ -4541,7 +4547,8 @@ export default function Home() {
       return;
     }
 
-    if (score > 0 && currentUser?.id) {
+    if (score > 0 && currentUser?.id && !quizScoreSubmittedRef.current) {
+      quizScoreSubmittedRef.current = true;
       submitLiveQuizScore({
         userId: currentUser.id,
         userName: profileName || currentUser.full_name || "শিক্ষার্থী",
@@ -4556,6 +4563,7 @@ export default function Home() {
 
     // Immediately show quiz screen with skeleton loader (and wait for ad if active)
     quizDataReadyRef.current = false;
+    quizScoreSubmittedRef.current = false;
     setLoading(true);
     setWaitingForQuizAd(adTriggered);
     setQuizStarted(!adTriggered);

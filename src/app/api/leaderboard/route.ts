@@ -15,6 +15,9 @@ import {
   isThisMonth as isBDThisMonth
 } from "@/src/lib/leaderboard";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 const CLOUD_KV_URL = "https://kvdb.io/A84N9zB1K2m0P3L4x5Q6/jobmaster_leaderboard_v2";
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function isValidUuid(value?: string | null): boolean {
@@ -82,37 +85,45 @@ function resolveUserDailyScores(u: Partial<LeaderboardUser>): {
 let globalLeaderboardStore: LeaderboardUser[] = [...INITIAL_LEADERBOARD_USERS];
 let isStoreInitialized = false;
 let lastDbSyncTime = 0;
-const DB_SYNC_INTERVAL_MS = 45000; // 45s server cache TTL to prevent Supabase egress spam
+const DB_SYNC_INTERVAL_MS = 10000; // 10s passive cache TTL; force/mutations always read fresh from DB
 
 async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> {
   const now = Date.now();
 
-  // If already initialized and within cache TTL, return instantly without hitting DB
+  // If already initialized and within passive cache TTL, return instantly without hitting DB
   if (!forceDbSync && isStoreInitialized && globalLeaderboardStore.length > 0 && (now - lastDbSyncTime < DB_SYNC_INTERVAL_MS)) {
     return globalLeaderboardStore;
   }
 
   let baseUsers: LeaderboardUser[] = [];
+  let didReadAppConfigFromDb = false;
 
-  if (isStoreInitialized && globalLeaderboardStore.length > 0) {
-    baseUsers = [...globalLeaderboardStore];
-  } else {
-    try {
-      const supabase = getSupabase();
-      if (supabase) {
-        const { data, error } = await supabase
-          .from("app_config")
-          .select("key, value")
-          .eq("key", "jobmaster_leaderboard_v2")
-          .maybeSingle();
+  // Always read fresh from Supabase app_config when uninitialized OR forceDbSync is requested
+  // (prevents multi-instance / serverless memory drift like 10 -> 12 -> 13 -> 10).
+  try {
+    const supabase = getSupabase();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("app_config")
+        .select("key, value")
+        .eq("key", "jobmaster_leaderboard_v2")
+        .maybeSingle();
 
-        if (!error && data && Array.isArray(data.value) && data.value.length > 0) {
-          baseUsers = data.value;
-          isStoreInitialized = true;
-        }
+      if (!error && data && Array.isArray(data.value) && data.value.length > 0) {
+        baseUsers = data.value.map((u: LeaderboardUser) => ({ ...u }));
+        isStoreInitialized = true;
+        didReadAppConfigFromDb = true;
       }
+    }
+  } catch (e) {
+    console.warn("Could not fetch app_config leaderboard store:", e);
+  }
 
-      if (baseUsers.length === 0) {
+  if (baseUsers.length === 0) {
+    if (isStoreInitialized && globalLeaderboardStore.length > 0) {
+      baseUsers = globalLeaderboardStore.map((u) => ({ ...u }));
+    } else {
+      try {
         const res = await fetch(CLOUD_KV_URL, { cache: "no-store" });
         if (res.ok) {
           const kvData = await res.json();
@@ -121,15 +132,15 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
             isStoreInitialized = true;
           }
         }
+      } catch (e) {
+        console.warn("Could not fetch remote KV leaderboard store:", e);
       }
-    } catch (e) {
-      console.warn("Could not fetch remote leaderboard store, using default:", e);
     }
+  }
 
-    if (baseUsers.length === 0) {
-      baseUsers = [...INITIAL_LEADERBOARD_USERS];
-      isStoreInitialized = true;
-    }
+  if (baseUsers.length === 0) {
+    baseUsers = [...INITIAL_LEADERBOARD_USERS];
+    isStoreInitialized = true;
   }
 
   // Strategy 1, 2 & 3: Synchronize with Supabase profiles and quiz_scores with Auto-Deduplication
@@ -195,10 +206,12 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
           if (!uid) continue;
           
           const rawScore = Number(qs.score) || 0;
-          const rawAllTime = Number(qs.all_time_score) || rawScore;
-          const rawToday = Number(qs.today_score ?? rawScore);
-          const rawWeek = Number(qs.week_score ?? rawScore);
-          const rawMonth = Number(qs.month_score ?? rawScore);
+          const rawAllTime = Number(qs.all_time_score ?? rawScore) || 0;
+          const hasExplicit4Cols =
+            qs.today_score !== undefined || qs.week_score !== undefined || qs.month_score !== undefined;
+          const rawToday = hasExplicit4Cols ? Number(qs.today_score) || 0 : 0;
+          const rawWeek = hasExplicit4Cols ? Number(qs.week_score) || 0 : 0;
+          const rawMonth = hasExplicit4Cols ? Number(qs.month_score) || 0 : rawAllTime;
           const recordDate = qs.updated_at || qs.created_at || new Date().toISOString();
 
           // Calculate cycle freshness based on Bangladesh Time (UTC+6)
@@ -271,31 +284,54 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
           const aggAvatar = sanitizeAvatarUrl(agg.avatarUrl);
 
           const existingIdx = baseUsers.findIndex(
-            (u) => u.id === uid || (pStudentId && u.student_id === pStudentId) || u.name === pName
+            (u) => u.id === uid || (pStudentId && u.student_id === pStudentId)
           );
 
           if (existingIdx >= 0) {
             const ex = baseUsers[existingIdx];
+            const exTime = ex.updated_at ? new Date(ex.updated_at).getTime() : 0;
+            const aggTime = agg.updatedAt ? new Date(agg.updatedAt).getTime() : 0;
+            const dbIsNewer = aggTime > exTime + 1000;
+
             ex.id = uid; // ensure ID is matched
             ex.name = pName || ex.name;
             ex.student_id = pStudentId || ex.student_id;
             const resolvedAvatar = pAvatar || aggAvatar || sanitizeAvatarUrl(ex.avatar_url);
-            if (resolvedAvatar) ex.avatar_url = resolvedAvatar;
-            else ex.avatar_url = "";
+            ex.avatar_url = resolvedAvatar || "";
+
             const { dailyScores: exDaily, hadDailyMap } = resolveUserDailyScores(ex);
-            ex.daily_scores = exDaily;
-            ex.today_score = isBDToday(ex.updated_at) ? Math.max(ex.today_score || 0, agg.today) : agg.today;
-            // When daily_scores map exists, rolling 7-day sum is authoritative (prevents stale 8th-day inflation)
-            ex.week_score = hadDailyMap
-              ? computeRolling7DayScore(exDaily)
-              : (isBDThisWeek(ex.updated_at) ? Math.max(computeRolling7DayScore(exDaily), agg.week) : agg.week);
-            if (!hadDailyMap && agg.week > (exDaily[getBDDateKey(agg.updatedAt || ex.updated_at)] || 0) && isBDThisWeek(agg.updatedAt || ex.updated_at)) {
+            let nextDaily = { ...exDaily };
+            const todayKey = getBDDateKey();
+
+            if (!hadDailyMap && agg.week > 0 && isBDThisWeek(agg.updatedAt || ex.updated_at)) {
               const dKey = getBDDateKey(agg.updatedAt || ex.updated_at);
-              ex.daily_scores = pruneDailyScoresToLast7Days({ ...exDaily, [dKey]: agg.week });
-              ex.week_score = computeRolling7DayScore(ex.daily_scores);
+              nextDaily = pruneDailyScoresToLast7Days({
+                ...nextDaily,
+                [dKey]: Math.max(nextDaily[dKey] || 0, agg.week),
+              });
+            } else if (dbIsNewer && agg.today > 0 && isBDToday(agg.updatedAt)) {
+              nextDaily = pruneDailyScoresToLast7Days({
+                ...nextDaily,
+                [todayKey]: Math.max(nextDaily[todayKey] || 0, agg.today),
+              });
             }
-            ex.month_score = isBDThisMonth(ex.updated_at) ? Math.max(ex.month_score || 0, agg.month) : agg.month;
+
+            ex.daily_scores = nextDaily;
+            const rollingFromMap = computeRolling7DayScore(nextDaily);
+            ex.today_score = isBDToday(ex.updated_at)
+              ? Math.max(ex.today_score || 0, nextDaily[todayKey] || 0, dbIsNewer ? agg.today : 0)
+              : Math.max(nextDaily[todayKey] || 0, isBDToday(agg.updatedAt) ? agg.today : 0);
+            // When daily_scores map exists and is fresh, rolling 7-day sum is strictly authoritative
+            ex.week_score = hadDailyMap
+              ? rollingFromMap
+              : (isBDThisWeek(ex.updated_at) ? Math.max(rollingFromMap, agg.week) : agg.week);
+            ex.month_score = isBDThisMonth(ex.updated_at)
+              ? Math.max(ex.month_score || 0, dbIsNewer ? agg.month : 0)
+              : (isBDThisMonth(agg.updatedAt) ? agg.month : 0);
             ex.all_time_score = Math.max(ex.all_time_score || 0, agg.allTime);
+            if (dbIsNewer && agg.updatedAt) {
+              ex.updated_at = agg.updatedAt;
+            }
             baseUsers[existingIdx] = ex;
           } else {
             const aggDateKey = getBDDateKey(agg.updatedAt);
@@ -321,17 +357,25 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
 
       // Also incorporate any quiz_scores users that were not in profiles table
       userScoresAgg.forEach((agg, uid) => {
-        const found = baseUsers.some((u) => u.id === uid);
+        const found = baseUsers.some(
+          (u) => u.id === uid || (agg.studentId && u.student_id === agg.studentId)
+        );
         if (!found) {
+          const aggDateKey = getBDDateKey(agg.updatedAt);
+          const seededDaily =
+            agg.week > 0 && isBDThisWeek(agg.updatedAt)
+              ? pruneDailyScoresToLast7Days({ [aggDateKey]: agg.week })
+              : {};
           baseUsers.push({
             id: uid,
             name: agg.userName || "শিক্ষার্থী",
             student_id: agg.studentId || `JM-${uid.substring(0, 6)}`,
             avatar_url: sanitizeAvatarUrl(agg.avatarUrl),
             today_score: agg.today,
-            week_score: agg.week,
+            week_score: computeRolling7DayScore(seededDaily),
             month_score: agg.month,
             all_time_score: agg.allTime,
+            daily_scores: seededDaily,
             updated_at: agg.updatedAt || new Date().toISOString()
           });
         }
@@ -464,8 +508,9 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
   globalLeaderboardStore = sanitizedUsers;
   lastDbSyncTime = Date.now();
 
-  // If duplicates were merged/purged, avatars restored, or 8th-day scores pruned, persist cleaned store asynchronously
-  if (hadDuplicates || hadAvatarUpdates || hadRollingPrune) {
+  // Only persist cleaned store back to Supabase when we just read fresh app_config from DB
+  // (never let a stale fallback snapshot overwrite newer DB scores).
+  if (didReadAppConfigFromDb && (hadDuplicates || hadAvatarUpdates || hadRollingPrune)) {
     saveServerStore(sanitizedUsers).catch(() => {});
   }
 
@@ -496,12 +541,21 @@ async function saveServerStore(users: LeaderboardUser[]) {
   }
 }
 
-// GET /api/leaderboard - with 45s server cache
+// GET /api/leaderboard - always non-cached at HTTP layer; fresh DB read on ?force=true
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const force = searchParams.get("force") === "true";
   const users = await loadServerStore(force);
-  return NextResponse.json({ users });
+  return NextResponse.json(
+    { users },
+    {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+        Pragma: "no-cache",
+        Expires: "0",
+      },
+    }
+  );
 }
 
 // PUT /api/leaderboard - Sync Profile changes (Name, Student ID, Avatar) and Deduplicate Leaderboard
@@ -606,9 +660,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
 
-    const currentUsers = await loadServerStore(false);
+    // Always read fresh from Supabase before incrementing score to avoid lost/stale updates
+    const currentUsers = await loadServerStore(true);
     const existingIndex = currentUsers.findIndex(
-      (u) => u.id === userId || (studentId && u.student_id === studentId) || u.name === userName
+      (u) => u.id === userId || (studentId && u.student_id === studentId)
     );
 
     const nowIso = new Date().toISOString();
@@ -622,17 +677,17 @@ export async function POST(req: NextRequest) {
     const safeAvatarUrl = sanitizeAvatarUrl(avatarUrl);
     if (existingIndex >= 0) {
       const u = currentUsers[existingIndex];
-      const validToday = isBDToday(u.updated_at);
       const validMonth = isBDThisMonth(u.updated_at);
 
       // Update per-day rolling 7-day score ledger (drops 8th day & older automatically)
       const { dailyScores: prevDaily } = resolveUserDailyScores(u);
+      const baseToday = Math.max(prevDaily[todayKey] || 0, isBDToday(u.updated_at) ? u.today_score || 0 : 0);
       const nextDaily = pruneDailyScoresToLast7Days({
         ...prevDaily,
-        [todayKey]: (prevDaily[todayKey] || 0) + score,
+        [todayKey]: baseToday + score,
       });
 
-      finalToday = Math.max((validToday ? u.today_score || 0 : 0) + score, nextDaily[todayKey] || 0);
+      finalToday = nextDaily[todayKey] || 0;
       finalWeek = computeRolling7DayScore(nextDaily);
       finalMonth = (validMonth ? u.month_score || 0 : 0) + score;
       finalAllTime = (u.all_time_score || 0) + score;
@@ -816,7 +871,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Missing userId" }, { status: 400 });
     }
 
-    const currentUsers = await loadServerStore();
+    const currentUsers = await loadServerStore(true);
     const existingIndex = currentUsers.findIndex((u) => u.id === userId);
 
     const todayKey = getBDDateKey();
