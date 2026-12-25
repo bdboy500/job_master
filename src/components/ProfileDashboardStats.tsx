@@ -36,26 +36,44 @@ export default function ProfileDashboardStats({ stats }: ProfileDashboardStatsPr
           bg: "bg-slate-50 border-slate-200/80",
           badge: "bg-slate-100 text-slate-600",
         }
-      : accuracyPct >= 70
+      : accuracyPct >= 71
       ? {
           text: "text-emerald-700",
           bar: "bg-emerald-500",
-          bg: "bg-emerald-50/60 border-emerald-200/70",
+          bg: "bg-emerald-50/70 border-emerald-200/70",
           badge: "bg-emerald-100 text-emerald-700",
+        }
+      : accuracyPct >= 51
+      ? {
+          text: "text-blue-700",
+          bar: "bg-blue-500",
+          bg: "bg-blue-50/70 border-blue-200/70",
+          badge: "bg-blue-100 text-blue-700",
         }
       : accuracyPct >= 40
       ? {
-          text: "text-amber-700",
-          bar: "bg-amber-500",
-          bg: "bg-amber-50/60 border-amber-200/70",
-          badge: "bg-amber-100 text-amber-700",
+          text: "text-yellow-700",
+          bar: "bg-yellow-400",
+          bg: "bg-yellow-50/70 border-yellow-200/80",
+          badge: "bg-yellow-100 text-yellow-700",
         }
       : {
           text: "text-rose-700",
           bar: "bg-rose-500",
-          bg: "bg-rose-50/60 border-rose-200/70",
+          bg: "bg-rose-50/70 border-rose-200/70",
           badge: "bg-rose-100 text-rose-700",
         };
+
+  const performanceMessage =
+    attempted === 0
+      ? "এখনও কোনো প্রশ্নের উত্তর দেওয়া হয়নি"
+      : accuracyPct < 40
+      ? "আপনার পারফরম্যান্স খুবই খারাপ"
+      : accuracyPct < 60
+      ? "আপনার পারফরম্যান্স সন্তোষজনক নয়"
+      : accuracyPct < 70
+      ? "আপনার পারফরম্যান্স সন্তোষজনক"
+      : "আপনার পারফরম্যান্স অসাধারণ";
 
   return (
     <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl shadow-2xs overflow-hidden">
@@ -163,7 +181,7 @@ export default function ProfileDashboardStats({ stats }: ProfileDashboardStatsPr
               </div>
               <div className="min-w-0">
                 <p className="text-xs sm:text-[13px] font-black text-slate-800 leading-tight">
-                  একুরেসি (পারফরম্যান্স)
+                  আপনার পারফরম্যান্স
                 </p>
                 <p className="text-[10px] font-semibold text-slate-500 leading-tight mt-0.5">
                   শুধু সঠিক ও ভুল উত্তরের ভিত্তিতে
@@ -175,11 +193,20 @@ export default function ProfileDashboardStats({ stats }: ProfileDashboardStatsPr
             </span>
           </div>
 
-          <div className="w-full h-2 rounded-full bg-white/90 border border-slate-200/50 overflow-hidden">
+          <div className="w-full h-2.5 rounded-full bg-white/90 border border-slate-200/60 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-300 ${accuracyTheme.bar}`}
               style={{ width: `${accuracyPct}%` }}
             />
+          </div>
+
+          <div className="space-y-1 pt-0.5 text-center">
+            <p className={`text-xs sm:text-[13px] font-extrabold leading-snug ${accuracyTheme.text}`}>
+              {performanceMessage}
+            </p>
+            <p className="text-[10.5px] sm:text-[11px] font-semibold text-slate-600 leading-snug">
+              সরকারি চাকরির জন্য ৭০%-এর বেশি পারফরম্যান্স থাকা প্রয়োজন।
+            </p>
           </div>
         </div>
       </div>
