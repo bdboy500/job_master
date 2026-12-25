@@ -229,6 +229,9 @@ export function buildUrlSearchString(navState: {
     case "age-checker":
       params.set("view", "age-checker");
       break;
+    case "lecture-sheets":
+      params.set("view", "lecture-sheets");
+      break;
     case "search":
       params.set("view", "search");
       if (navState.searchQuery) params.set("q", navState.searchQuery);
@@ -707,6 +710,7 @@ export function useAppNavigationHistory(
         navState.currentScreen === "job-circulars" ||
         navState.currentScreen === "cv-maker" ||
         navState.currentScreen === "age-checker" ||
+        navState.currentScreen === "lecture-sheets" ||
         navState.currentScreen === "all-live-exams" ||
         navState.currentScreen === "rankings" ||
         navState.currentScreen === "daily-quick-test" ||

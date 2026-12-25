@@ -122,6 +122,7 @@ import { PwaProvider, BottomInstallBanner, InstallPwaPopup } from "../components
 import SmartAppBanner from "../components/SmartAppBanner";
 import ProfileImage from "../components/ProfileImage";
 import AgeCheckerView from "../components/AgeCheckerView";
+import LectureSheetsView from "../components/LectureSheetsView";
 import LeaderboardSkeleton from "../components/LeaderboardSkeleton";
 import { useModalHistory, useExamExitProtection, useAppNavigationHistory, generateShareUrl, buildUrlSearchString } from "../hooks/useBackButton";
 import { UserProfile, fetchUserProfile, upsertUserProfile, generateStudentId } from "../lib/user_profiles";
@@ -533,14 +534,16 @@ const ALL_COURSES_DATA = [
 
 export default function Home() {
   // Navigation State
-  const [currentScreen, setCurrentScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
+  const [currentScreen, setCurrentScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [selectedCourseDetail, setSelectedCourseDetail] = useState<any | null>(null);
-  const [previousScreen, setPreviousScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
+  const [previousScreen, setPreviousScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [courseOriginScreen, setCourseOriginScreen] = useState<"home" | "courses" | "search">("home");
   const [coursesViewMode, setCoursesViewMode] = useState<"subjects" | "sub-courses">("subjects");
   const [selectedPrepSubject, setSelectedPrepSubject] = useState<string>("");
-  const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
+  const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
+  const [lectureSheetHeaderTitle, setLectureSheetHeaderTitle] = useState<string | null>(null);
+  const lectureSheetBackRef = useRef<(() => boolean) | null>(null);
   const [selectedPrepSubSubject, setSelectedPrepSubSubject] = useState<{ id?: string; name: string; sub: string; questions: Question[]; subCategories2?: any[] } | null>(null);
   const [selectedLevel3Topic, setSelectedLevel3Topic] = useState<string | null>(null);
   const [selectedPrepExamTypeFilter, setSelectedPrepExamTypeFilter] = useState<"daily" | "weekly" | "subject" | null>(null);
@@ -3878,6 +3881,15 @@ export default function Home() {
       active: true,
     },
     {
+      id: "feature-lecture-sheet",
+      name: "লেকচার শিট",
+      sub: "বিষয়ভিত্তিক PDF নোট",
+      icon: BookOpen,
+      bg: "bg-[#FFF1E6]",
+      text: "text-[#FF6A00]",
+      active: true,
+    },
+    {
       id: "feature-pdf-section",
       name: "PDF সেকশন",
       sub: "পিডিএফ ও লেকচার শিট",
@@ -4498,6 +4510,13 @@ export default function Home() {
         return true;
       }
 
+      if (view === "lecture-sheets" || view === "lecture_sheets") {
+        initialDeepLinkHandledRef.current = true;
+        pendingDeepLinkRef.current = null;
+        setCurrentScreen("lecture-sheets");
+        return true;
+      }
+
       if (view === "search") {
         initialDeepLinkHandledRef.current = true;
         pendingDeepLinkRef.current = null;
@@ -4961,6 +4980,14 @@ export default function Home() {
                 } else if (currentScreen === "age-checker") {
                   setDrawerOpen(false);
                   setCurrentScreen(previousScreen === "prep-all-subjects" ? "prep-all-subjects" : "home");
+                } else if (currentScreen === "lecture-sheets") {
+                  setDrawerOpen(false);
+                  if (lectureSheetBackRef.current?.()) {
+                    // Handled nested step (reader -> modal -> subject list)
+                  } else {
+                    setLectureSheetHeaderTitle(null);
+                    setCurrentScreen(previousScreen === "prep-all-subjects" ? "prep-all-subjects" : "home");
+                  }
                 } else if (currentScreen === "daily-quick-test") {
                   setDrawerOpen(false);
                   if (previousScreen === "course-detail" && selectedCourseDetail) {
@@ -4984,7 +5011,7 @@ export default function Home() {
               className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 active:scale-95 transition-all z-50 relative cursor-pointer"
               id="menu-toggle-button"
             >
-              {currentScreen === "all-live-exams" || currentScreen === "course-detail" || currentScreen === "courses" || currentScreen === "prep-all-subjects" || currentScreen === "prep-sub" || currentScreen === "prep-sub-detail" || currentScreen === "quiz" || currentScreen === "search" || currentScreen === "profile" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "age-checker" || currentScreen === "packages" || currentScreen === "privacy-policy" || currentScreen === "contact" || currentScreen === "auth" || currentScreen === "daily-quick-test" || currentScreen === "smart-custom-exam" ? (
+              {currentScreen === "all-live-exams" || currentScreen === "course-detail" || currentScreen === "courses" || currentScreen === "prep-all-subjects" || currentScreen === "prep-sub" || currentScreen === "prep-sub-detail" || currentScreen === "quiz" || currentScreen === "search" || currentScreen === "profile" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "age-checker" || currentScreen === "lecture-sheets" || currentScreen === "packages" || currentScreen === "privacy-policy" || currentScreen === "contact" || currentScreen === "auth" || currentScreen === "daily-quick-test" || currentScreen === "smart-custom-exam" ? (
                 <ArrowLeft className="w-6 h-6 stroke-[2.2px]" />
               ) : drawerOpen ? (
                 <X className="w-6 h-6 stroke-[2.2px] text-orange-600 animate-spin-once" />
@@ -5123,6 +5150,14 @@ export default function Home() {
                     <>
                       বয়স <span className="text-[#FF6A00]">যাচাই</span>
                     </>
+                  ) : currentScreen === "lecture-sheets" ? (
+                    lectureSheetHeaderTitle ? (
+                      <>{lectureSheetHeaderTitle}</>
+                    ) : (
+                      <>
+                        লেকচার <span className="text-[#FF6A00]">শিট</span>
+                      </>
+                    )
                   ) : currentScreen === "privacy-policy" ? (
                     <>
                       Privacy <span className="text-[#FF6A00]">Policy</span>
@@ -6194,6 +6229,12 @@ export default function Home() {
                           if (subject.id === "feature-age-checker") {
                             setPreviousScreen("home");
                             setCurrentScreen("age-checker");
+                            return;
+                          }
+                          if (subject.id === "feature-lecture-sheet") {
+                            setLectureSheetHeaderTitle(null);
+                            setPreviousScreen("home");
+                            setCurrentScreen("lecture-sheets");
                             return;
                           }
                           showShareToast(`${subject.name} — Coming Soon!`, "info");
@@ -7527,6 +7568,12 @@ export default function Home() {
                             setCurrentScreen("age-checker");
                             return;
                           }
+                          if (subject.id === "feature-lecture-sheet") {
+                            setLectureSheetHeaderTitle(null);
+                            setPreviousScreen("prep-all-subjects");
+                            setCurrentScreen("lecture-sheets");
+                            return;
+                          }
                           showShareToast(`${subject.name} — Coming Soon!`, "info");
                           return;
                         }
@@ -7566,6 +7613,19 @@ export default function Home() {
                 }}
               />
             </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* DEDICATED LECTURE SHEETS SCREEN (লেকচার শিট)              */}
+          {/* ========================================================= */}
+          {currentScreen === "lecture-sheets" && (
+            <LectureSheetsView
+              onClickSound={() => {
+                if (soundEnabled) quizAudio.playClick();
+              }}
+              onTitleChange={setLectureSheetHeaderTitle}
+              backHandlerRef={lectureSheetBackRef}
+            />
           )}
 
           {/* ========================================================= */}
@@ -10075,30 +10135,28 @@ export default function Home() {
               )}
 
               {/* Manual Payment Methods Info Card */}
-              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-center space-y-3">
-                <div className="flex flex-col items-center justify-center gap-2">
-                  <div className="h-10 sm:h-11 w-40 flex items-center justify-center overflow-hidden">
+              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 sm:p-4 text-center space-y-2.5 sm:space-y-3">
+                <div className="grid grid-cols-3 items-center gap-2 sm:gap-4 w-full max-w-md mx-auto">
+                  <div className="h-8 min-[380px]:h-9 sm:h-10 w-full flex items-center justify-center overflow-hidden">
                     <img
                       src="/assets/aistudio/bkash-logo_c340bcfb.webp"
                       alt="bKash"
-                      className="h-10 sm:h-11 w-auto object-contain scale-[2.05]"
+                      className="h-full w-auto object-contain scale-[2.05]"
                     />
                   </div>
-                  <div className="flex items-center justify-center gap-4">
-                    <div className="h-9 sm:h-10 w-32 flex items-center justify-center overflow-hidden">
-                      <img
-                        src="/assets/aistudio/nagad-logo_4aa87540.webp"
-                        alt="Nagad"
-                        className="h-9 sm:h-10 w-auto object-contain scale-[2.15]"
-                      />
-                    </div>
-                    <div className="h-9 sm:h-10 w-28 flex items-center justify-center overflow-hidden">
-                      <img
-                        src="/assets/aistudio/rocket-logo_43fb5b48.webp"
-                        alt="Rocket"
-                        className="h-9 sm:h-10 w-auto object-contain scale-[1.55]"
-                      />
-                    </div>
+                  <div className="h-8 min-[380px]:h-9 sm:h-10 w-full flex items-center justify-center overflow-hidden">
+                    <img
+                      src="/assets/aistudio/nagad-logo_4aa87540.webp"
+                      alt="Nagad"
+                      className="h-full w-auto object-contain scale-[2.15]"
+                    />
+                  </div>
+                  <div className="h-8 min-[380px]:h-9 sm:h-10 w-full flex items-center justify-center overflow-hidden">
+                    <img
+                      src="/assets/aistudio/rocket-logo_43fb5b48.webp"
+                      alt="Rocket"
+                      className="h-full w-auto object-contain scale-[1.55]"
+                    />
                   </div>
                 </div>
                 <p className="text-[11px] font-medium text-slate-600 leading-relaxed max-w-sm mx-auto">
