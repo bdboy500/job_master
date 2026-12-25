@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!trxId || trxId.length < 4 || trxId.length > 60 || !/^[A-Za-z0-9._-]+$/.test(trxId)) {
+    if (trxId && (trxId.length < 4 || trxId.length > 60 || !/^[A-Za-z0-9._-]+$/.test(trxId))) {
       return NextResponse.json(
         {
           success: false,
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
       packageId,
       paymentMethod: rawMethod as ManualPaymentMethod,
       senderNumber,
-      trxId,
+      trxId: trxId || undefined,
     });
 
     return NextResponse.json({

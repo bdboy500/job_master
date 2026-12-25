@@ -105,14 +105,12 @@ export default function ProVerifiedBadge({
         onClick={handleToggle}
         aria-label="প্রো ইউজার"
         title="প্রো ইউজার"
-        className={`inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-90 transition-transform focus:outline-none align-middle ${
-          onDark
-            ? "rounded-full bg-white p-[1.5px] shadow-[0_1px_4px_rgba(0,0,0,0.3)] ring-1 ring-white/80"
-            : ""
-        } ${className}`}
+        className={`inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-90 transition-transform focus:outline-none align-middle ${className}`}
       >
         <BadgeCheck
-          className={`${SIZE_CLASSES[size]} fill-[#1877F2] text-white stroke-[2.2]`}
+          className={`${SIZE_CLASSES[size]} text-white stroke-[2.5] [&_path:first-of-type]:fill-[#1877F2] [&_path:first-of-type]:stroke-[#1877F2] ${
+            onDark ? "drop-shadow-[0_0_1px_rgba(255,255,255,0.85)]" : ""
+          }`}
           aria-hidden="true"
         />
       </button>
@@ -130,7 +128,7 @@ export default function ProVerifiedBadge({
               }`}
             >
               <div className="relative bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-lg border border-white/15 whitespace-nowrap flex items-center gap-1">
-                <BadgeCheck className="w-3.5 h-3.5 fill-[#1877F2] text-white shrink-0" />
+                <BadgeCheck className="w-3.5 h-3.5 text-white stroke-[2.5] [&_path:first-of-type]:fill-[#1877F2] [&_path:first-of-type]:stroke-[#1877F2] shrink-0" />
                 <span>প্রো ইউজার</span>
                 <span
                   aria-hidden="true"

@@ -17,7 +17,7 @@ export interface UserSubscription {
 
 export type ManualPaymentMethod = "bkash" | "nagad" | "rocket";
 
-export const MANUAL_PAYMENT_TARGET_NUMBER_DISPLAY = "01830-235 681";
+export const MANUAL_PAYMENT_TARGET_NUMBER_DISPLAY = "01830235681";
 export const MANUAL_PAYMENT_TARGET_NUMBER_RAW = "01830235681";
 
 export interface PaymentTransaction {

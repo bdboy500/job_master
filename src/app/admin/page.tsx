@@ -98,6 +98,7 @@ import {
 import { ExamPaper, fetchExamPapersFromDb, fetchExamPaperById, saveExamPaperToDb, deleteExamPaperFromDb, getExamStatus, sortExamPapersForDisplay, subscribeToExamPapers, isQuestionBankPaper, isPrepHubPaper, isQuestionBankSubject, QUESTION_BANK_SUBJECT, QUESTION_BANK_SUBJECT_VARIANTS, QB_MONTH_NAMES, QB_MONTH_NAMES_BN, formatQuestionBankDisplayDate, parseQuestionBankDateInfo, sortQuestionBankPapers, toBanglaDigits, getCachedExamParticipantCounts, fetchExamParticipantCountsFromDb, subscribeToExamParticipantCounts } from "../../lib/exams";
 import { PackageItem, fetchPackagesFromDb, savePackageToDb, deletePackageFromDb, subscribeToPackages, syncAllPackagesToSupabase } from "../../lib/packages";
 import { PaymentTransaction, UserSubscription, SUBSCRIPTIONS_SUPABASE_SQL, formatSubscriptionDateBn, getManualPaymentMethodInfo, isSubscriptionActive, getPackageDurationDays } from "../../lib/subscriptions";
+import ProVerifiedBadge from "../../components/ProVerifiedBadge";
 import { AppSettings, DEFAULT_APP_SETTINGS, DEFAULT_POPUP_CONFIG, getCachedAppSettings, fetchAppSettingsFromDb, saveAppSettingsToDb, subscribeToAppSettings } from "../../lib/app_settings";
 import { 
   CourseItem, 
@@ -9386,10 +9387,13 @@ export default function AdminPage() {
                                           {user.full_name || "অজ্ঞাত শিক্ষার্থী"}
                                         </span>
                                         {isUserPro && (
-                                          <span className="inline-flex items-center gap-0.5 text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                            <Crown className="w-2.5 h-2.5" />
-                                            PRO
-                                          </span>
+                                          <>
+                                            <ProVerifiedBadge size="sm" />
+                                            <span className="inline-flex items-center gap-0.5 text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                              <Crown className="w-2.5 h-2.5" />
+                                              PRO
+                                            </span>
+                                          </>
                                         )}
                                       </div>
                                       <span className="text-[11px] font-semibold text-slate-500">
@@ -9980,6 +9984,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                 <span className="text-xs font-black text-slate-800 truncate">
                                   {u.full_name || "অজ্ঞাত শিক্ষার্থী"}
                                 </span>
+                                {alreadyPro && <ProVerifiedBadge size="xs" />}
                                 <span className="text-[10px] font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-600">
                                   {u.student_id || `JM-${u.id.substring(0, 6)}`}
                                 </span>
@@ -10220,6 +10225,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                   <span className="text-sm font-black text-slate-900 truncate">
                                     {profile?.full_name || sub.userEmail || "প্রো শিক্ষার্থী"}
                                   </span>
+                                  <ProVerifiedBadge size="sm" />
                                   {profile?.student_id && (
                                     <span className="text-[10px] font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-600">
                                       {profile.student_id}
@@ -14752,7 +14758,14 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                   />
                                 </div>
                                 <div>
-                                  <div className="font-extrabold text-slate-900">{user.name}</div>
+                                  <div className="font-extrabold text-slate-900 flex items-center gap-1">
+                                    <span className="truncate">{user.name}</span>
+                                    {(user.is_pro ||
+                                      (user.id && activeProKeySet.has(String(user.id).trim())) ||
+                                      (user.email && activeProKeySet.has(String(user.email).trim().toLowerCase()))) && (
+                                      <ProVerifiedBadge size="sm" />
+                                    )}
+                                  </div>
                                   {user.updated_at && (
                                     <div className="text-[10px] text-slate-400 font-normal">
                                       আপডেট: {new Date(user.updated_at).toLocaleDateString("bn-BD")}

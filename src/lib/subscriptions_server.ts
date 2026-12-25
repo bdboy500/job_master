@@ -252,7 +252,7 @@ export async function submitManualPaymentServer(params: {
   packageId: string;
   paymentMethod: ManualPaymentMethod;
   senderNumber: string;
-  trxId: string;
+  trxId?: string;
 }): Promise<PaymentTransaction> {
   const pkg = await findPackageByIdServer(params.packageId);
   if (!pkg || pkg.active === false) {
@@ -275,17 +275,19 @@ export async function submitManualPaymentServer(params: {
     throw err;
   }
 
-  const cleanTrx = params.trxId.trim();
-  const existingTx = await findTransactionByTrxIdServer(cleanTrx);
-  if (
-    existingTx &&
-    (existingTx.status === "pending" || existingTx.status === "completed")
-  ) {
-    const err: any = new Error(
-      "এই Transaction ID টি ইতিমধ্যে জমা দেওয়া হয়েছে বা ব্যবহৃত হয়েছে।"
-    );
-    err.code = "DUPLICATE_TRX_ID";
-    throw err;
+  const cleanTrx = (params.trxId || "").trim();
+  if (cleanTrx) {
+    const existingTx = await findTransactionByTrxIdServer(cleanTrx);
+    if (
+      existingTx &&
+      (existingTx.status === "pending" || existingTx.status === "completed")
+    ) {
+      const err: any = new Error(
+        "এই Transaction ID টি ইতিমধ্যে জমা দেওয়া হয়েছে বা ব্যবহৃত হয়েছে।"
+      );
+      err.code = "DUPLICATE_TRX_ID";
+      throw err;
+    }
   }
 
   const nowIso = new Date().toISOString();
@@ -299,7 +301,7 @@ export async function submitManualPaymentServer(params: {
     currency: "BDT",
     merchantInvoiceNumber: `MANUAL-${params.paymentMethod.toUpperCase()}-${Date.now()}`,
     paymentId: `manual_${params.paymentMethod}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    trxId: cleanTrx,
+    trxId: cleanTrx || null,
     payerReference: params.paymentMethod,
     customerMsisdn: normalizedPhone,
     status: "pending",

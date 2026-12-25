@@ -2568,15 +2568,9 @@ export default function Home() {
     }
 
     const cleanSender = manualSenderNumber.trim();
-    const cleanTrx = manualTrxId.trim();
 
     if (!isValidBdPhoneNumber(cleanSender)) {
       setManualPaymentError("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।");
-      return;
-    }
-
-    if (!cleanTrx || cleanTrx.length < 4) {
-      setManualPaymentError("সঠিক Transaction ID লিখুন।");
       return;
     }
 
@@ -2591,7 +2585,6 @@ export default function Home() {
           packageId: pkg.id,
           paymentMethod: selectedManualMethod,
           senderNumber: cleanSender,
-          trxId: cleanTrx,
         }),
       });
       const data = await res.json();
@@ -5276,8 +5269,13 @@ export default function Home() {
                 title="প্রোফাইল"
               >
                 <ProfileImage src={profileAvatarUrl} fallbackName={profileName} size={24} className="rounded-full" />
-                <span className="hidden sm:inline-block text-xs font-black text-slate-800 truncate max-w-[80px]">
-                  {profileName.split(" ")[0]}
+                <span className="hidden sm:inline-flex items-center gap-1 min-w-0">
+                  <span className="text-xs font-black text-slate-800 truncate max-w-[80px]">
+                    {profileName.split(" ")[0]}
+                  </span>
+                  {isLoggedIn && isSubscriptionActive(activeSubscription) && (
+                    <ProVerifiedBadge size="xs" />
+                  )}
                 </span>
               </button>
             ) : currentScreen !== "auth" ? (
@@ -9977,14 +9975,16 @@ export default function Home() {
               )}
 
               {/* Manual Payment Methods Info Card */}
-              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-center space-y-2">
-                <div className="flex items-center justify-center gap-3">
-                  <img src="/assets/aistudio/bkash-logo_c340bcfb.webp" alt="bKash" className="h-6 object-contain" />
-                  <img src="/assets/aistudio/nagad-logo_4aa87540.webp" alt="Nagad" className="h-6 object-contain" />
-                  <img src="/assets/aistudio/rocket-logo_43fb5b48.webp" alt="Rocket" className="h-6 object-contain" />
+              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-center space-y-3">
+                <div className="flex flex-col items-center justify-center gap-2.5">
+                  <img src="/assets/aistudio/bkash-logo_c340bcfb.webp" alt="bKash" className="h-9 sm:h-10 object-contain" />
+                  <div className="flex items-center justify-center gap-5">
+                    <img src="/assets/aistudio/nagad-logo_4aa87540.webp" alt="Nagad" className="h-8 sm:h-9 object-contain" />
+                    <img src="/assets/aistudio/rocket-logo_43fb5b48.webp" alt="Rocket" className="h-8 sm:h-9 object-contain" />
+                  </div>
                 </div>
                 <p className="text-[11px] font-medium text-slate-600 leading-relaxed max-w-sm mx-auto">
-                  বিকাশ, নগদ অথবা রকেটের মাধ্যমে পেমেন্ট করে ট্রানজেকশন আইডি জমা দিলে অ্যাডমিন যাচাই করে আপনার প্যাকেজ ও অ্যাড-ফ্রি মেম্বারশিপ সক্রিয় করে দেবেন।
+                  বিকাশ, নগদ অথবা রকেটের মাধ্যমে পেমেন্ট করে আপনার নাম্বার জমা দিলে অ্যাডমিন যাচাই করে আপনার প্যাকেজ ও অ্যাড-ফ্রি মেম্বারশিপ সক্রিয় করে দেবেন।
                 </p>
               </div>
             </div>
@@ -12062,18 +12062,22 @@ export default function Home() {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 font-light leading-relaxed pt-0.5">
-                  {selectedPurchasePkg.desc}
-                </p>
+                {!selectedManualMethod && (
+                  <p className="text-xs text-slate-500 font-light leading-relaxed pt-0.5">
+                    {selectedPurchasePkg.desc}
+                  </p>
+                )}
               </div>
 
               {/* Ad-Free Subscription Guarantee */}
-              <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-2.5 text-left flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                <p className="text-[11px] font-bold text-emerald-900 leading-snug">
-                  এই প্যাকেজটি কিনলে মেয়াদকালীন সময়ে অ্যাপে কোনো অ্যাড দেখানো হবে না (১০০% Ad-Free)।
-                </p>
-              </div>
+              {!selectedManualMethod && (
+                <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-2.5 text-left flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <p className="text-[11px] font-bold text-emerald-900 leading-snug">
+                    এই প্যাকেজটি কিনলে মেয়াদকালীন সময়ে অ্যাপে কোনো অ্যাড দেখানো হবে না (১০০% Ad-Free)।
+                  </p>
+                </div>
+              )}
 
               {/* Mandatory Email Registration Gate */}
               {!isLoggedIn || !isValidRegisteredEmail(currentUser?.email) ? (
@@ -12127,33 +12131,63 @@ export default function Home() {
                     <p className="text-xs font-black text-slate-800 text-center">
                       পেমেন্ট করার জন্য যেকোনো একটি মাধ্যম বেছে নিন:
                     </p>
-                    <div className="grid grid-cols-3 gap-2">
-                      {(["bkash", "nagad", "rocket"] as ManualPaymentMethod[]).map((methodKey) => {
-                        const info = getManualPaymentMethodInfo(methodKey);
+                    <div className="space-y-2.5">
+                      {/* Row 1: bKash (Full Width) */}
+                      {(() => {
+                        const info = getManualPaymentMethodInfo("bkash");
                         return (
                           <button
-                            key={methodKey}
                             type="button"
                             onClick={() => {
                               setManualPaymentError("");
-                              setSelectedManualMethod(methodKey);
+                              setSelectedManualMethod("bkash");
                               if (soundEnabled) quizAudio.playClick();
                             }}
-                            className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl p-2.5 flex flex-col items-center justify-center gap-1.5 shadow-2xs hover:shadow-sm active:scale-95 transition-all cursor-pointer"
+                            className="w-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3 px-4 flex flex-col items-center justify-center gap-1 shadow-2xs hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer"
                           >
-                            <div className="h-9 w-full flex items-center justify-center">
+                            <div className="h-12 sm:h-14 w-full flex items-center justify-center">
                               <img
                                 src={info.logoPath}
                                 alt={info.en}
-                                className="max-h-9 w-auto max-w-full object-contain"
+                                className="max-h-12 sm:max-h-14 w-auto max-w-[85%] object-contain"
                               />
                             </div>
-                            <span className={`text-[11px] font-black ${info.accentClass}`}>
+                            <span className={`text-xs font-black ${info.accentClass}`}>
                               {info.bn}
                             </span>
                           </button>
                         );
-                      })}
+                      })()}
+
+                      {/* Row 2: Nagad & Rocket Side by Side */}
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {(["nagad", "rocket"] as ManualPaymentMethod[]).map((methodKey) => {
+                          const info = getManualPaymentMethodInfo(methodKey);
+                          return (
+                            <button
+                              key={methodKey}
+                              type="button"
+                              onClick={() => {
+                                setManualPaymentError("");
+                                setSelectedManualMethod(methodKey);
+                                if (soundEnabled) quizAudio.playClick();
+                              }}
+                              className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3 px-3 flex flex-col items-center justify-center gap-1.5 shadow-2xs hover:shadow-sm active:scale-95 transition-all cursor-pointer"
+                            >
+                              <div className="h-11 sm:h-12 w-full flex items-center justify-center">
+                                <img
+                                  src={info.logoPath}
+                                  alt={info.en}
+                                  className="max-h-11 sm:max-h-12 w-auto max-w-[90%] object-contain"
+                                />
+                              </div>
+                              <span className={`text-xs font-black ${info.accentClass}`}>
+                                {info.bn}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -12217,9 +12251,9 @@ export default function Home() {
                       </div>
                     </div>
 
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-black text-slate-700 block">
-                        আপনার {methodInfo.bn} নাম্বার *
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-black text-slate-700 block leading-snug">
+                        যে নাম্বার থেকে টাকা সেন্ড করেছেন সে নাম্বার-টি দিয়ে সাবমিট করুন।
                       </label>
                       <input
                         type="tel"
@@ -12229,20 +12263,6 @@ export default function Home() {
                         onChange={(e) => setManualSenderNumber(e.target.value)}
                         placeholder={`যে ${methodInfo.bn} নাম্বার থেকে টাকা পাঠিয়েছেন (01XXXXXXXXX)`}
                         className="w-full bg-slate-50 border border-slate-200 focus:border-[#007AFF] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none transition-all"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-black text-slate-700 block">
-                        Transaction ID (TrxID) *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={manualTrxId}
-                        onChange={(e) => setManualTrxId(e.target.value)}
-                        placeholder="যেমন: BGH7X2K9LM"
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#007AFF] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 font-mono outline-none transition-all"
                       />
                     </div>
 
