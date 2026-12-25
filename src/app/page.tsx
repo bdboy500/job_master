@@ -9743,24 +9743,32 @@ export default function Home() {
                 </h2>
               </div>
 
-              {/* Active Paid Subscription Card */}
-              {isSubscriptionActive(activeSubscription) && activeSubscription && (
-                <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-md space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      অ্যাক্টিভ মেম্বারশিপ • AD-FREE
-                    </span>
-                    <span className="text-[11px] font-bold bg-white/15 px-2.5 py-0.5 rounded-lg">
-                      মেয়াদ: {formatSubscriptionDateBn(activeSubscription.expiresAt)}
-                    </span>
+              {/* My Package Status Card (Matches Profile 'আমার প্যাকেজ' card, without 'প্যাকেজ দেখুন' button) */}
+              {(() => {
+                const hasActivePkg = isSubscriptionActive(activeSubscription) && Boolean(activeSubscription);
+                return (
+                  <div className="space-y-1.5">
+                    <h3 className="font-black text-sm sm:text-[15px] text-slate-800 tracking-tight px-1 flex items-center gap-1.5">
+                      <Crown className="w-4 h-4 text-[#FF6A00] stroke-[2.3]" />
+                      <span>আমার প্যাকেজ</span>
+                    </h3>
+                    <div className="w-full bg-gradient-to-r from-[#FF6A00] via-[#FF5A00] to-[#E54800] rounded-xl sm:rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center shadow-sm shadow-orange-500/20">
+                      <div className="min-w-0 text-left space-y-0.5">
+                        <p className="text-white font-semibold text-[12px] min-[380px]:text-[13px] sm:text-sm leading-snug">
+                          {hasActivePkg
+                            ? `আপনি ${activeSubscription!.packageTitle} প্যাকেজে আছেন`
+                            : "আপনার কোন প্যাকেজ কেনা নেই"}
+                        </p>
+                        {hasActivePkg && activeSubscription?.expiresAt && (
+                          <p className="text-white/85 font-medium text-[10px] sm:text-[11px] leading-tight">
+                            মেয়াদ: {formatSubscriptionDateBn(activeSubscription.expiresAt)}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <h4 className="font-black text-sm sm:text-base">{activeSubscription.packageTitle}</h4>
-                  <p className="text-[11px] text-emerald-50 font-medium">
-                    আপনার অ্যাকাউন্ট ({activeSubscription.userEmail}) এর জন্য অ্যাপের সকল ইন্টারস্টিশিয়াল ও রিওয়ার্ড অ্যাড সম্পূর্ণভাবে বন্ধ রয়েছে।
-                  </p>
-                </div>
-              )}
+                );
+              })()}
 
               {/* Email Registration Reminder if guest or missing valid email */}
               {(!isLoggedIn || !isValidRegisteredEmail(currentUser?.email)) && (
@@ -12138,12 +12146,13 @@ export default function Home() {
                         return (
                           <button
                             type="button"
+                            aria-label={info.bn}
                             onClick={() => {
                               setManualPaymentError("");
                               setSelectedManualMethod("bkash");
                               if (soundEnabled) quizAudio.playClick();
                             }}
-                            className="w-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3 px-4 flex flex-col items-center justify-center gap-1 shadow-2xs hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer"
+                            className="w-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3.5 px-4 flex items-center justify-center shadow-2xs hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer"
                           >
                             <div className="h-12 sm:h-14 w-full flex items-center justify-center">
                               <img
@@ -12152,9 +12161,6 @@ export default function Home() {
                                 className="max-h-12 sm:max-h-14 w-auto max-w-[85%] object-contain"
                               />
                             </div>
-                            <span className={`text-xs font-black ${info.accentClass}`}>
-                              {info.bn}
-                            </span>
                           </button>
                         );
                       })()}
@@ -12167,12 +12173,13 @@ export default function Home() {
                             <button
                               key={methodKey}
                               type="button"
+                              aria-label={info.bn}
                               onClick={() => {
                                 setManualPaymentError("");
                                 setSelectedManualMethod(methodKey);
                                 if (soundEnabled) quizAudio.playClick();
                               }}
-                              className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3 px-3 flex flex-col items-center justify-center gap-1.5 shadow-2xs hover:shadow-sm active:scale-95 transition-all cursor-pointer"
+                              className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3.5 px-3 flex items-center justify-center shadow-2xs hover:shadow-sm active:scale-95 transition-all cursor-pointer"
                             >
                               <div className="h-11 sm:h-12 w-full flex items-center justify-center">
                                 <img
@@ -12181,9 +12188,6 @@ export default function Home() {
                                   className="max-h-11 sm:max-h-12 w-auto max-w-[90%] object-contain"
                                 />
                               </div>
-                              <span className={`text-xs font-black ${info.accentClass}`}>
-                                {info.bn}
-                              </span>
                             </button>
                           );
                         })}
@@ -12207,9 +12211,8 @@ export default function Home() {
                         <ArrowLeft className="w-3.5 h-3.5" />
                         <span>অন্য মাধ্যম</span>
                       </button>
-                      <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-black ${methodInfo.badgeClass}`}>
-                        <img src={methodInfo.logoPath} alt={methodInfo.en} className="h-4 w-auto object-contain" />
-                        <span>{methodInfo.bn}</span>
+                      <div className={`inline-flex items-center justify-center px-2.5 py-1 rounded-xl border ${methodInfo.badgeClass}`}>
+                        <img src={methodInfo.logoPath} alt={methodInfo.en} className="h-5 w-auto object-contain" />
                       </div>
                     </div>
 
