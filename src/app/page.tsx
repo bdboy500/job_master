@@ -9743,29 +9743,21 @@ export default function Home() {
                 </h2>
               </div>
 
-              {/* My Package Status Card (Matches Profile 'আমার প্যাকেজ' card, without 'প্যাকেজ দেখুন' button) */}
+              {/* My Package Status Text (No heading or background color, centered) */}
               {(() => {
                 const hasActivePkg = isSubscriptionActive(activeSubscription) && Boolean(activeSubscription);
                 return (
-                  <div className="space-y-1.5">
-                    <h3 className="font-black text-sm sm:text-[15px] text-slate-800 tracking-tight px-1 flex items-center gap-1.5">
-                      <Crown className="w-4 h-4 text-[#FF6A00] stroke-[2.3]" />
-                      <span>আমার প্যাকেজ</span>
-                    </h3>
-                    <div className="w-full bg-gradient-to-r from-[#FF6A00] via-[#FF5A00] to-[#E54800] rounded-xl sm:rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center shadow-sm shadow-orange-500/20">
-                      <div className="min-w-0 text-left space-y-0.5">
-                        <p className="text-white font-semibold text-[12px] min-[380px]:text-[13px] sm:text-sm leading-snug">
-                          {hasActivePkg
-                            ? `আপনি ${activeSubscription!.packageTitle} প্যাকেজে আছেন`
-                            : "আপনার কোন প্যাকেজ কেনা নেই"}
-                        </p>
-                        {hasActivePkg && activeSubscription?.expiresAt && (
-                          <p className="text-white/85 font-medium text-[10px] sm:text-[11px] leading-tight">
-                            মেয়াদ: {formatSubscriptionDateBn(activeSubscription.expiresAt)}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                  <div className="w-full px-3 py-1 flex flex-col items-center justify-center text-center space-y-0.5">
+                    <p className="text-slate-900 font-bold text-[13px] min-[380px]:text-sm sm:text-[15px] leading-snug text-center">
+                      {hasActivePkg
+                        ? `আপনি ${activeSubscription!.packageTitle} প্যাকেজে আছেন`
+                        : "আপনার কোন প্যাকেজ কেনা নেই"}
+                    </p>
+                    {hasActivePkg && activeSubscription?.expiresAt && (
+                      <p className="text-slate-600 font-semibold text-[11px] sm:text-xs leading-tight text-center">
+                        মেয়াদ: {formatSubscriptionDateBn(activeSubscription.expiresAt)}
+                      </p>
+                    )}
                   </div>
                 );
               })()}
