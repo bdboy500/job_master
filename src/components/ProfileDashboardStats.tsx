@@ -154,33 +154,6 @@ export default function ProfileDashboardStats({ stats }: ProfileDashboardStatsPr
           </div>
         </div>
 
-        {/* Segmented distribution bar */}
-        {totalSeen > 0 && (
-          <div
-            className="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex"
-            aria-hidden="true"
-          >
-            {correct > 0 && (
-              <div
-                className="h-full bg-emerald-500 transition-all duration-300"
-                style={{ width: `${(correct / totalSeen) * 100}%` }}
-              />
-            )}
-            {wrong > 0 && (
-              <div
-                className="h-full bg-rose-500 transition-all duration-300"
-                style={{ width: `${(wrong / totalSeen) * 100}%` }}
-              />
-            )}
-            {skipped > 0 && (
-              <div
-                className="h-full bg-amber-400 transition-all duration-300"
-                style={{ width: `${(skipped / totalSeen) * 100}%` }}
-              />
-            )}
-          </div>
-        )}
-
         {/* Performance / Accuracy section (Correct vs Wrong only) */}
         <div className={`rounded-xl border p-3 space-y-2 ${accuracyTheme.bg}`}>
           <div className="flex items-center justify-between gap-2">
@@ -207,15 +180,6 @@ export default function ProfileDashboardStats({ stats }: ProfileDashboardStatsPr
               className={`h-full rounded-full transition-all duration-300 ${accuracyTheme.bar}`}
               style={{ width: `${accuracyPct}%` }}
             />
-          </div>
-
-          <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 tabular-nums">
-            <span>
-              সঠিক: {toBanglaDigits(correct)} • ভুল: {toBanglaDigits(wrong)}
-            </span>
-            <span>
-              মোট উত্তর: {toBanglaDigits(attempted)}
-            </span>
           </div>
         </div>
       </div>

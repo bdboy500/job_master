@@ -9687,11 +9687,6 @@ export default function Home() {
                       </span>
                     )}
                   </div>
-                  {isSubscriptionActive(activeSubscription) && activeSubscription && (
-                    <p className="text-[10px] font-bold text-emerald-600 pt-0.5">
-                      অ্যাক্টিভ প্ল্যান: {activeSubscription.packageTitle} (মেয়াদ: {formatSubscriptionDateBn(activeSubscription.expiresAt)})
-                    </p>
-                  )}
                 </div>
               </div>
 
