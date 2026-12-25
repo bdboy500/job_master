@@ -1,5 +1,10 @@
 import { getSupabase } from "./supabase";
 
+export interface ScoreEvent {
+  t: number; // Unix timestamp in ms (minute-bucketed UTC)
+  s: number; // Positive score points added
+}
+
 export interface LeaderboardUser {
   id: string;
   email?: string;
@@ -11,8 +16,213 @@ export interface LeaderboardUser {
   month_score: number;
   all_time_score: number;
   daily_scores?: Record<string, number>;
+  score_events?: ScoreEvent[];
   updated_at?: string;
   is_pro?: boolean;
+}
+
+export const ROLLING_24H_MS = 24 * 60 * 60 * 1000;
+export const ROLLING_7D_MS = 7 * 24 * 60 * 60 * 1000;
+export const ROLLING_30D_MS = 30 * 24 * 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+
+export function bucketTimestampToMinute(tsMs: number): number {
+  return Math.floor(tsMs / MINUTE_MS) * MINUTE_MS;
+}
+
+export function pruneScoreEvents(
+  events?: ScoreEvent[] | null,
+  nowMs: number = Date.now()
+): ScoreEvent[] {
+  if (!Array.isArray(events) || events.length === 0) return [];
+  const cutoff = nowMs - ROLLING_30D_MS;
+  const maxAllowed = nowMs + MINUTE_MS;
+  const bucketMap = new Map<number, number>();
+
+  for (const ev of events) {
+    if (!ev || typeof ev !== "object") continue;
+    const rawT = Number((ev as any).t);
+    const rawS = Number((ev as any).s);
+    if (!Number.isFinite(rawT) || !Number.isFinite(rawS) || rawS <= 0) continue;
+    if (rawT < cutoff || rawT > maxAllowed) continue;
+    const bucket = bucketTimestampToMinute(rawT);
+    bucketMap.set(bucket, (bucketMap.get(bucket) || 0) + rawS);
+  }
+
+  return Array.from(bucketMap.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([t, s]) => ({ t, s }));
+}
+
+export function appendScoreEvent(
+  events: ScoreEvent[] | undefined | null,
+  score: number,
+  tsMs: number = Date.now(),
+  nowMs: number = Date.now()
+): ScoreEvent[] {
+  const base = Array.isArray(events) ? [...events] : [];
+  if (Number.isFinite(score) && score > 0) {
+    base.push({ t: bucketTimestampToMinute(tsMs), s: score });
+  }
+  return pruneScoreEvents(base, nowMs);
+}
+
+// Merges two score_events arrays per minute bucket using Math.max to prevent doubling on dedupe
+export function mergeScoreEvents(
+  a?: ScoreEvent[] | null,
+  b?: ScoreEvent[] | null,
+  nowMs: number = Date.now()
+): ScoreEvent[] {
+  const cutoff = nowMs - ROLLING_30D_MS;
+  const maxAllowed = nowMs + MINUTE_MS;
+  const mapA = new Map<number, number>();
+  const mapB = new Map<number, number>();
+
+  const loadInto = (src: ScoreEvent[] | undefined | null, target: Map<number, number>) => {
+    if (!Array.isArray(src)) return;
+    for (const ev of src) {
+      if (!ev || typeof ev !== "object") continue;
+      const rawT = Number((ev as any).t);
+      const rawS = Number((ev as any).s);
+      if (!Number.isFinite(rawT) || !Number.isFinite(rawS) || rawS <= 0) continue;
+      if (rawT < cutoff || rawT > maxAllowed) continue;
+      const bucket = bucketTimestampToMinute(rawT);
+      target.set(bucket, (target.get(bucket) || 0) + rawS);
+    }
+  };
+
+  loadInto(a, mapA);
+  loadInto(b, mapB);
+
+  const allBuckets = new Set<number>([...mapA.keys(), ...mapB.keys()]);
+  return Array.from(allBuckets)
+    .sort((x, y) => x - y)
+    .map((t) => ({ t, s: Math.max(mapA.get(t) || 0, mapB.get(t) || 0) }))
+    .filter((ev) => ev.s > 0);
+}
+
+export function computeRollingWindowScores(
+  events?: ScoreEvent[] | null,
+  nowMs: number = Date.now()
+): { today: number; week: number; month: number } {
+  if (!Array.isArray(events) || events.length === 0) {
+    return { today: 0, week: 0, month: 0 };
+  }
+  const cutoff24h = nowMs - ROLLING_24H_MS;
+  const cutoff7d = nowMs - ROLLING_7D_MS;
+  const cutoff30d = nowMs - ROLLING_30D_MS;
+  const maxAllowed = nowMs + MINUTE_MS;
+
+  let today = 0;
+  let week = 0;
+  let month = 0;
+
+  for (const ev of events) {
+    if (!ev || typeof ev !== "object") continue;
+    const t = Number(ev.t);
+    const s = Number(ev.s);
+    if (!Number.isFinite(t) || !Number.isFinite(s) || s <= 0) continue;
+    if (t < cutoff30d || t > maxAllowed) continue;
+    month += s;
+    if (t >= cutoff7d) {
+      week += s;
+      if (t >= cutoff24h) {
+        today += s;
+      }
+    }
+  }
+
+  return { today, week, month };
+}
+
+// One-time backfill for legacy users lacking score_events so current Today/Week/Month scores persist and roll out naturally
+export function seedScoreEventsFromLegacyUser(
+  u: Partial<LeaderboardUser>,
+  nowMs: number = Date.now()
+): ScoreEvent[] {
+  const events: ScoreEvent[] = [];
+  const updatedMs = u.updated_at ? Date.parse(String(u.updated_at)) : NaN;
+  const validUpdatedMs = Number.isFinite(updatedMs) ? Math.min(updatedMs, nowMs) : NaN;
+  const updatedBDDateKey = Number.isFinite(validUpdatedMs) ? getBDDateKey(validUpdatedMs) : "";
+  const cutoff30d = nowMs - ROLLING_30D_MS;
+  const cutoff7d = nowMs - ROLLING_7D_MS;
+  const cutoff24h = nowMs - ROLLING_24H_MS;
+
+  const daily = u.daily_scores && typeof u.daily_scores === "object" ? u.daily_scores : {};
+  let seeded30d = 0;
+  let seeded7d = 0;
+  let seeded24h = 0;
+
+  for (const [dateKey, rawVal] of Object.entries(daily)) {
+    const val = Number(rawVal || 0);
+    if (!Number.isFinite(val) || val <= 0) continue;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) continue;
+
+    // Use exact updated_at timestamp for the matching BD day so 24h expiry is hour/minute accurate
+    let tsMs: number;
+    if (updatedBDDateKey && dateKey === updatedBDDateKey && Number.isFinite(validUpdatedMs)) {
+      tsMs = validUpdatedMs;
+    } else {
+      const noonBd = Date.parse(`${dateKey}T12:00:00+06:00`);
+      if (!Number.isFinite(noonBd)) continue;
+      tsMs = Math.min(noonBd, nowMs);
+    }
+
+    if (tsMs < cutoff30d) continue;
+    const bucket = bucketTimestampToMinute(tsMs);
+    events.push({ t: bucket, s: val });
+    seeded30d += val;
+    if (bucket >= cutoff7d) seeded7d += val;
+    if (bucket >= cutoff24h) seeded24h += val;
+  }
+
+  // Ensure legacy today_score is preserved if updated_at is within the last 24h
+  const legacyToday = Number(u.today_score || 0);
+  if (
+    Number.isFinite(legacyToday) &&
+    legacyToday > seeded24h &&
+    Number.isFinite(validUpdatedMs) &&
+    validUpdatedMs >= cutoff24h
+  ) {
+    const diff = legacyToday - seeded24h;
+    events.push({ t: bucketTimestampToMinute(validUpdatedMs), s: diff });
+    seeded24h += diff;
+    seeded7d += diff;
+    seeded30d += diff;
+  }
+
+  // Ensure legacy week_score is preserved if updated_at is within the last 7 days
+  const legacyWeek = Number(u.week_score || 0);
+  if (
+    Number.isFinite(legacyWeek) &&
+    legacyWeek > seeded7d &&
+    Number.isFinite(validUpdatedMs) &&
+    validUpdatedMs >= cutoff7d
+  ) {
+    const diff = legacyWeek - seeded7d;
+    const targetTs =
+      seeded24h > 0 && validUpdatedMs >= cutoff24h
+        ? Math.max(cutoff7d + MINUTE_MS, nowMs - 2 * ROLLING_24H_MS)
+        : validUpdatedMs;
+    events.push({ t: bucketTimestampToMinute(targetTs), s: diff });
+    seeded7d += diff;
+    seeded30d += diff;
+  }
+
+  // Ensure legacy month_score remainder sits cleanly inside (7d..30d] so it does NOT inflate Today or Week
+  const legacyMonth = Number(u.month_score || 0);
+  if (
+    Number.isFinite(legacyMonth) &&
+    legacyMonth > seeded30d &&
+    Number.isFinite(validUpdatedMs) &&
+    validUpdatedMs >= cutoff30d
+  ) {
+    const diff = legacyMonth - seeded30d;
+    const monthOnlyTs = Math.max(cutoff30d + MINUTE_MS, nowMs - 8 * ROLLING_24H_MS);
+    events.push({ t: bucketTimestampToMinute(monthOnlyTs), s: diff });
+  }
+
+  return pruneScoreEvents(events, nowMs);
 }
 
 const EMAIL_KEY_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -240,25 +450,28 @@ export function getBDMonthlyCycleStart(refDate?: Date): Date {
   return bd;
 }
 
-export function isToday(dateStr?: string): boolean {
+// Rolling 24-hour check (replaces midnight calendar reset)
+export function isToday(dateStr?: string, nowMs: number = Date.now()): boolean {
   if (!dateStr) return false;
-  const scoreDate = getBangladeshDate(dateStr);
-  const cycleStart = getBDDailyCycleStart();
-  return scoreDate.getTime() >= cycleStart.getTime();
+  const ts = Date.parse(dateStr);
+  if (!Number.isFinite(ts)) return false;
+  return ts >= nowMs - ROLLING_24H_MS && ts <= nowMs + MINUTE_MS;
 }
 
-export function isThisWeek(dateStr?: string): boolean {
+// Rolling 7-day (168h) check
+export function isThisWeek(dateStr?: string, nowMs: number = Date.now()): boolean {
   if (!dateStr) return false;
-  const scoreDate = getBangladeshDate(dateStr);
-  const cycleStart = getBDWeeklyCycleStart();
-  return scoreDate.getTime() >= cycleStart.getTime();
+  const ts = Date.parse(dateStr);
+  if (!Number.isFinite(ts)) return false;
+  return ts >= nowMs - ROLLING_7D_MS && ts <= nowMs + MINUTE_MS;
 }
 
-export function isThisMonth(dateStr?: string): boolean {
+// Rolling 30-day check (replaces 1st-of-month calendar reset)
+export function isThisMonth(dateStr?: string, nowMs: number = Date.now()): boolean {
   if (!dateStr) return false;
-  const scoreDate = getBangladeshDate(dateStr);
-  const cycleStart = getBDMonthlyCycleStart();
-  return scoreDate.getTime() >= cycleStart.getTime();
+  const ts = Date.parse(dateStr);
+  if (!Number.isFinite(ts)) return false;
+  return ts >= nowMs - ROLLING_30D_MS && ts <= nowMs + MINUTE_MS;
 }
 
 // Client helper API calls with in-memory TTL caching

@@ -2,8 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabase } from "@/src/lib/supabase";
 import {
   LeaderboardUser,
+  ScoreEvent,
+  ROLLING_24H_MS,
+  ROLLING_7D_MS,
+  ROLLING_30D_MS,
   normalizeEmail,
   getBDDateKey,
+  bucketTimestampToMinute,
+  pruneScoreEvents,
+  appendScoreEvent,
+  mergeScoreEvents,
+  computeRollingWindowScores,
+  seedScoreEventsFromLegacyUser,
   computeRolling7DayScore,
   pruneDailyScoresToLast7Days,
   isToday as isBDToday,
@@ -169,29 +179,36 @@ function resolveUserDailyScores(u: Partial<LeaderboardUser>): {
   };
 }
 
-// Enforces strict mathematical consistency across Today, Week (rolling 7 days), Month, and All Time:
-//   0 <= today <= week <= all_time
-//   month >= currentMonthFromDaily && month >= today
-//   all_time >= month
-function enforcePeriodInvariants(u: LeaderboardUser): LeaderboardUser {
-  const todayKey = getBDDateKey();
-  const daily = pruneDailyScoresToLast7Days(u.daily_scores);
-
-  const rawToday = isBDToday(u.updated_at)
-    ? Math.max(Number(u.today_score || 0), Number(daily[todayKey] || 0))
-    : Number(daily[todayKey] || 0);
-  const safeToday = Number.isFinite(rawToday) && rawToday > 0 ? rawToday : 0;
-
-  if (safeToday > 0) {
-    daily[todayKey] = Math.max(daily[todayKey] || 0, safeToday);
+// Returns pruned 30-day minute-bucketed score_events for a user (backfills legacy users once)
+function resolveUserScoreEvents(
+  u: Partial<LeaderboardUser>,
+  nowMs: number = Date.now()
+): { events: ScoreEvent[]; hadEventsArray: boolean } {
+  if (Array.isArray(u.score_events)) {
+    return {
+      events: pruneScoreEvents(u.score_events, nowMs),
+      hadEventsArray: true,
+    };
   }
+  return {
+    events: seedScoreEventsFromLegacyUser(u, nowMs),
+    hadEventsArray: false,
+  };
+}
 
-  const safeWeek = Math.max(computeRolling7DayScore(daily), safeToday);
-  const monthFromDaily = computeCurrentMonthFromDaily(daily);
-  const rawMonth = isBDThisMonth(u.updated_at)
-    ? Math.max(Number(u.month_score || 0), monthFromDaily, safeToday)
-    : monthFromDaily;
-  const safeMonth = Number.isFinite(rawMonth) && rawMonth > 0 ? rawMonth : 0;
+// Recomputes rolling 24h (Today), 7d (Week), and 30d (Month) scores strictly from score_events.
+// All Time never expires and is always >= Month >= Week >= Today.
+function enforcePeriodInvariants(
+  u: LeaderboardUser,
+  nowMs: number = Date.now()
+): LeaderboardUser {
+  const { events } = resolveUserScoreEvents(u, nowMs);
+  const daily = pruneDailyScoresToLast7Days(u.daily_scores);
+  const rolling = computeRollingWindowScores(events, nowMs);
+
+  const safeToday = Math.max(0, rolling.today);
+  const safeWeek = Math.max(0, rolling.week, safeToday);
+  const safeMonth = Math.max(0, rolling.month, safeWeek);
 
   const rawAllTime = Math.max(
     Number(u.all_time_score || 0),
@@ -209,7 +226,60 @@ function enforcePeriodInvariants(u: LeaderboardUser): LeaderboardUser {
     month_score: safeMonth,
     all_time_score: safeAllTime,
     daily_scores: daily,
+    score_events: events,
   };
+}
+
+// Builds updated score_events when Admin manually sets Today (24h), Week (7d), or Month (30d) scores
+function applyAdminScoreOverrides(
+  prevEvents: ScoreEvent[],
+  overrides: { today?: number; week?: number; month?: number },
+  nowMs: number = Date.now()
+): ScoreEvent[] {
+  const MINUTE_MS = 60 * 1000;
+  const cutoff24h = nowMs - ROLLING_24H_MS;
+  const cutoff7d = nowMs - ROLLING_7D_MS;
+  const cutoff30d = nowMs - ROLLING_30D_MS;
+  const nowBucket = bucketTimestampToMinute(nowMs);
+
+  let events = pruneScoreEvents(prevEvents, nowMs);
+
+  if (typeof overrides.today === "number" && Number.isFinite(overrides.today)) {
+    const targetToday = Math.max(0, overrides.today);
+    const olderThan24h = events.filter((e) => e.t < cutoff24h);
+    events = targetToday > 0 ? [...olderThan24h, { t: nowBucket, s: targetToday }] : olderThan24h;
+  }
+
+  if (typeof overrides.week === "number" && Number.isFinite(overrides.week)) {
+    const targetWeek = Math.max(0, overrides.week);
+    const within24h = events.filter((e) => e.t >= cutoff24h);
+    const olderThan7d = events.filter((e) => e.t < cutoff7d);
+    const sum24h = within24h.reduce((acc, e) => acc + e.s, 0);
+    if (targetWeek < sum24h) {
+      // Scale/replace inside 24h so rolling 7d never exceeds admin-set week_score
+      events = targetWeek > 0 ? [...olderThan7d, { t: nowBucket, s: targetWeek }] : olderThan7d;
+    } else {
+      const midDiff = targetWeek - sum24h;
+      const midTs = bucketTimestampToMinute(Math.max(cutoff7d + MINUTE_MS, nowMs - 2 * ROLLING_24H_MS));
+      events = midDiff > 0 ? [...olderThan7d, { t: midTs, s: midDiff }, ...within24h] : [...olderThan7d, ...within24h];
+    }
+  }
+
+  if (typeof overrides.month === "number" && Number.isFinite(overrides.month)) {
+    const targetMonth = Math.max(0, overrides.month);
+    const within7d = events.filter((e) => e.t >= cutoff7d);
+    const sum7d = within7d.reduce((acc, e) => acc + e.s, 0);
+    if (targetMonth < sum7d) {
+      // Replace 7d window so rolling 30d equals admin-set month_score
+      events = targetMonth > 0 ? [{ t: nowBucket, s: targetMonth }] : [];
+    } else {
+      const monthDiff = targetMonth - sum7d;
+      const monthOnlyTs = bucketTimestampToMinute(Math.max(cutoff30d + MINUTE_MS, nowMs - 8 * ROLLING_24H_MS));
+      events = monthDiff > 0 ? [{ t: monthOnlyTs, s: monthDiff }, ...within7d] : [...within7d];
+    }
+  }
+
+  return pruneScoreEvents(events, nowMs);
 }
 
 // Looks up a user's canonical email from Supabase profiles by userId or studentId when missing in payload
@@ -254,7 +324,7 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
     globalLeaderboardStore.length > 0 &&
     now - lastDbSyncTime < DB_SYNC_INTERVAL_MS
   ) {
-    return globalLeaderboardStore;
+    return globalLeaderboardStore.map((u) => enforcePeriodInvariants(u, now));
   }
 
   let baseUsers: LeaderboardUser[] = [];
@@ -532,56 +602,82 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
             ex.student_id = pStudentId || ex.student_id;
             ex.avatar_url = pAvatar || aggAvatar || sanitizeAvatarUrl(ex.avatar_url) || "";
 
+            const { events: exEvents, hadEventsArray } = resolveUserScoreEvents(ex, now);
+            let nextEvents = exEvents;
             const { dailyScores: exDaily, hadDailyMap } = resolveUserDailyScores(ex);
             let nextDaily = { ...exDaily };
             const todayKey = getBDDateKey();
 
-            if (!hadDailyMap && agg.week > 0 && isBDThisWeek(agg.updatedAt || ex.updated_at)) {
-              const dKey = getBDDateKey(agg.updatedAt || ex.updated_at);
-              nextDaily = pruneDailyScoresToLast7Days({
-                ...nextDaily,
-                [dKey]: Math.max(nextDaily[dKey] || 0, agg.week),
-              });
-            } else if (dbIsNewer && agg.today > 0 && isBDToday(agg.updatedAt)) {
-              nextDaily = pruneDailyScoresToLast7Days({
-                ...nextDaily,
-                [todayKey]: Math.max(nextDaily[todayKey] || 0, agg.today),
-              });
+            if (!hadEventsArray) {
+              // Legacy migration path: merge daily_scores once before freezing into score_events
+              if (!hadDailyMap && agg.week > 0 && isBDThisWeek(agg.updatedAt || ex.updated_at, now)) {
+                const dKey = getBDDateKey(agg.updatedAt || ex.updated_at);
+                nextDaily = pruneDailyScoresToLast7Days({
+                  ...nextDaily,
+                  [dKey]: Math.max(nextDaily[dKey] || 0, agg.week),
+                });
+              } else if (dbIsNewer && agg.today > 0 && isBDToday(agg.updatedAt, now)) {
+                nextDaily = pruneDailyScoresToLast7Days({
+                  ...nextDaily,
+                  [todayKey]: Math.max(nextDaily[todayKey] || 0, agg.today),
+                });
+              }
+              nextEvents = seedScoreEventsFromLegacyUser(
+                {
+                  ...ex,
+                  daily_scores: nextDaily,
+                  today_score: Math.max(ex.today_score || 0, isBDToday(agg.updatedAt, now) ? agg.today : 0),
+                  week_score: Math.max(ex.week_score || 0, isBDThisWeek(agg.updatedAt, now) ? agg.week : 0),
+                  month_score: Math.max(ex.month_score || 0, isBDThisMonth(agg.updatedAt, now) ? agg.month : 0),
+                  updated_at: dbIsNewer && agg.updatedAt ? agg.updatedAt : ex.updated_at,
+                },
+                now
+              );
+            } else if (dbIsNewer && agg.allTime > (ex.all_time_score || 0)) {
+              // Only append strictly positive unseen score delta from newer quiz_scores row (prevents resurrecting expired scores)
+              const unseenDelta = agg.allTime - (ex.all_time_score || 0);
+              nextEvents = appendScoreEvent(nextEvents, unseenDelta, aggTime || now, now);
             }
 
             ex.daily_scores = nextDaily;
-            ex.today_score = isBDToday(ex.updated_at)
-              ? Math.max(ex.today_score || 0, nextDaily[todayKey] || 0, dbIsNewer ? agg.today : 0)
-              : Math.max(nextDaily[todayKey] || 0, isBDToday(agg.updatedAt) ? agg.today : 0);
-            ex.week_score = hadDailyMap
-              ? computeRolling7DayScore(nextDaily)
-              : Math.max(computeRolling7DayScore(nextDaily), isBDThisWeek(agg.updatedAt) ? agg.week : 0);
-            ex.month_score = isBDThisMonth(ex.updated_at)
-              ? Math.max(ex.month_score || 0, isBDThisMonth(agg.updatedAt) ? agg.month : 0)
-              : (isBDThisMonth(agg.updatedAt) ? agg.month : 0);
+            ex.score_events = nextEvents;
             ex.all_time_score = Math.max(ex.all_time_score || 0, agg.allTime);
             if (dbIsNewer && agg.updatedAt) ex.updated_at = agg.updatedAt;
-            baseUsers[existingIdx] = enforcePeriodInvariants(ex);
+            baseUsers[existingIdx] = enforcePeriodInvariants(ex, now);
           } else {
             const aggDateKey = getBDDateKey(agg.updatedAt);
             const seededDaily =
-              agg.week > 0 && isBDThisWeek(agg.updatedAt)
+              agg.week > 0 && isBDThisWeek(agg.updatedAt, now)
                 ? pruneDailyScoresToLast7Days({ [aggDateKey]: agg.week })
                 : {};
-            baseUsers.push(
-              enforcePeriodInvariants({
-                id: uid,
-                email: pEmail || undefined,
-                name: pName,
-                student_id: pStudentId,
-                avatar_url: pAvatar || aggAvatar || "",
+            const seededEvents = seedScoreEventsFromLegacyUser(
+              {
                 today_score: agg.today,
-                week_score: computeRolling7DayScore(seededDaily),
+                week_score: agg.week,
                 month_score: agg.month,
-                all_time_score: agg.allTime,
                 daily_scores: seededDaily,
-                updated_at: agg.updatedAt || new Date().toISOString(),
-              })
+                updated_at: agg.updatedAt,
+              },
+              now
+            );
+            baseUsers.push(
+              enforcePeriodInvariants(
+                {
+                  id: uid,
+                  email: pEmail || undefined,
+                  name: pName,
+                  student_id: pStudentId,
+                  avatar_url: pAvatar || aggAvatar || "",
+                  today_score: agg.today,
+                  week_score: agg.week,
+                  month_score: agg.month,
+                  all_time_score: agg.allTime,
+                  daily_scores: seededDaily,
+                  score_events: seededEvents,
+                  updated_at: agg.updatedAt || new Date().toISOString(),
+                },
+                now
+              )
             );
           }
         }
@@ -598,23 +694,37 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
         if (!found) {
           const aggDateKey = getBDDateKey(agg.updatedAt);
           const seededDaily =
-            agg.week > 0 && isBDThisWeek(agg.updatedAt)
+            agg.week > 0 && isBDThisWeek(agg.updatedAt, now)
               ? pruneDailyScoresToLast7Days({ [aggDateKey]: agg.week })
               : {};
-          baseUsers.push(
-            enforcePeriodInvariants({
-              id: agg.uid,
-              email: agg.email || undefined,
-              name: agg.userName || "শিক্ষার্থী",
-              student_id: agg.studentId || `JM-${agg.uid.substring(0, 6)}`,
-              avatar_url: sanitizeAvatarUrl(agg.avatarUrl),
+          const seededEvents = seedScoreEventsFromLegacyUser(
+            {
               today_score: agg.today,
-              week_score: computeRolling7DayScore(seededDaily),
+              week_score: agg.week,
               month_score: agg.month,
-              all_time_score: agg.allTime,
               daily_scores: seededDaily,
-              updated_at: agg.updatedAt || new Date().toISOString(),
-            })
+              updated_at: agg.updatedAt,
+            },
+            now
+          );
+          baseUsers.push(
+            enforcePeriodInvariants(
+              {
+                id: agg.uid,
+                email: agg.email || undefined,
+                name: agg.userName || "শিক্ষার্থী",
+                student_id: agg.studentId || `JM-${agg.uid.substring(0, 6)}`,
+                avatar_url: sanitizeAvatarUrl(agg.avatarUrl),
+                today_score: agg.today,
+                week_score: agg.week,
+                month_score: agg.month,
+                all_time_score: agg.allTime,
+                daily_scores: seededDaily,
+                score_events: seededEvents,
+                updated_at: agg.updatedAt || new Date().toISOString(),
+              },
+              now
+            )
           );
         }
       });
@@ -633,20 +743,28 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
       continue;
     }
 
+    const rawHadEvents = Array.isArray(rawUser.score_events);
+    const { events: uEvents } = resolveUserScoreEvents(rawUser, now);
     const { dailyScores: uDaily } = resolveUserDailyScores(rawUser);
-    const normalized = enforcePeriodInvariants({
-      ...rawUser,
-      email: normalizeEmail(rawUser.email) || undefined,
-      avatar_url: sanitizeAvatarUrl(rawUser.avatar_url),
-      daily_scores: uDaily,
-      updated_at: rawUser.updated_at || new Date().toISOString(),
-    });
+    const normalized = enforcePeriodInvariants(
+      {
+        ...rawUser,
+        email: normalizeEmail(rawUser.email) || undefined,
+        avatar_url: sanitizeAvatarUrl(rawUser.avatar_url),
+        daily_scores: uDaily,
+        score_events: uEvents,
+        updated_at: rawUser.updated_at || new Date().toISOString(),
+      },
+      now
+    );
 
     if (
+      !rawHadEvents ||
       normalized.week_score !== Number(rawUser.week_score || 0) ||
       normalized.month_score !== Number(rawUser.month_score || 0) ||
       normalized.all_time_score !== Number(rawUser.all_time_score || 0) ||
-      normalized.today_score !== Number(rawUser.today_score || 0)
+      normalized.today_score !== Number(rawUser.today_score || 0) ||
+      (rawUser.score_events && normalized.score_events!.length !== rawUser.score_events.length)
     ) {
       hadRollingPruneOrFix = true;
     }
@@ -682,27 +800,29 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
     if (matchedKey) {
       const ex = dedupedMap.get(matchedKey)!;
       const mergedDaily = mergeDailyScores(ex.daily_scores, normalized.daily_scores);
+      const mergedEvents = mergeScoreEvents(ex.score_events, normalized.score_events, now);
       const exTime = ex.updated_at ? new Date(ex.updated_at).getTime() : 0;
       const nTime = normalized.updated_at ? new Date(normalized.updated_at).getTime() : 0;
       const latestUpdatedAt = nTime > exTime ? normalized.updated_at : ex.updated_at;
 
-      const consolidated = enforcePeriodInvariants({
-        ...ex,
-        id: (ex.email ? ex.id : normalized.id) || ex.id || normalized.id,
-        email: normalizeEmail(ex.email) || uEmail || undefined,
-        name:
-          normalized.name && normalized.name !== "শিক্ষার্থী" && (!ex.name || ex.name === "শিক্ষার্থী")
-            ? normalized.name
-            : ex.name,
-        student_id: ex.student_id || uSid,
-        avatar_url: ex.avatar_url || uAvatar,
-        daily_scores: mergedDaily,
-        today_score: Math.max(ex.today_score || 0, normalized.today_score || 0),
-        week_score: Math.max(ex.week_score || 0, normalized.week_score || 0),
-        month_score: Math.max(ex.month_score || 0, normalized.month_score || 0),
-        all_time_score: Math.max(ex.all_time_score || 0, normalized.all_time_score || 0),
-        updated_at: latestUpdatedAt,
-      });
+      const consolidated = enforcePeriodInvariants(
+        {
+          ...ex,
+          id: (ex.email ? ex.id : normalized.id) || ex.id || normalized.id,
+          email: normalizeEmail(ex.email) || uEmail || undefined,
+          name:
+            normalized.name && normalized.name !== "শিক্ষার্থী" && (!ex.name || ex.name === "শিক্ষার্থী")
+              ? normalized.name
+              : ex.name,
+          student_id: ex.student_id || uSid,
+          avatar_url: ex.avatar_url || uAvatar,
+          daily_scores: mergedDaily,
+          score_events: mergedEvents,
+          all_time_score: Math.max(ex.all_time_score || 0, normalized.all_time_score || 0),
+          updated_at: latestUpdatedAt,
+        },
+        now
+      );
 
       dedupedMap.set(matchedKey, consolidated);
       hadRollingPruneOrFix = true;
@@ -819,17 +939,17 @@ export async function PUT(req: NextRequest) {
       if (studentId) primary.student_id = studentId;
       if (safeAvatarUrl) primary.avatar_url = safeAvatarUrl;
 
+      const nowMs = Date.now();
       for (let i = 1; i < matchingIndices.length; i++) {
         const other = currentUsers[matchingIndices[i]];
         const mergedDaily = mergeDailyScores(primary.daily_scores, other.daily_scores);
+        const mergedEvents = mergeScoreEvents(primary.score_events, other.score_events, nowMs);
         primary.daily_scores = mergedDaily;
-        primary.today_score = Math.max(primary.today_score || 0, other.today_score || 0);
-        primary.week_score = Math.max(primary.week_score || 0, other.week_score || 0);
-        primary.month_score = Math.max(primary.month_score || 0, other.month_score || 0);
+        primary.score_events = mergedEvents;
         primary.all_time_score = Math.max(primary.all_time_score || 0, other.all_time_score || 0);
       }
-      primary.updated_at = new Date().toISOString();
-      primary = enforcePeriodInvariants(primary);
+      primary.updated_at = new Date(nowMs).toISOString();
+      primary = enforcePeriodInvariants(primary, nowMs);
       currentUsers[primaryIdx] = primary;
 
       const toRemove = new Set(matchingIndices.slice(1));
@@ -889,8 +1009,9 @@ export async function POST(req: NextRequest) {
       return false;
     });
 
-    const nowIso = new Date().toISOString();
-    const todayKey = getBDDateKey();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const todayKey = getBDDateKey(nowMs);
     const safeAvatarUrl = sanitizeAvatarUrl(avatarUrl);
     let resolvedUserId = userId || "";
     let resolvedStudentId = studentId || "";
@@ -901,36 +1022,30 @@ export async function POST(req: NextRequest) {
 
     if (existingIndex >= 0) {
       const u = currentUsers[existingIndex];
+      const { events: prevEvents } = resolveUserScoreEvents(u, nowMs);
+      const nextEvents = appendScoreEvent(prevEvents, score, nowMs, nowMs);
+
       const { dailyScores: prevDaily } = resolveUserDailyScores(u);
-      const baseToday = Math.max(
-        prevDaily[todayKey] || 0,
-        isBDToday(u.updated_at) ? u.today_score || 0 : 0
-      );
       const nextDaily = pruneDailyScoresToLast7Days({
         ...prevDaily,
-        [todayKey]: baseToday + score,
+        [todayKey]: (prevDaily[todayKey] || 0) + score,
       });
 
-      const validMonth = isBDThisMonth(u.updated_at);
-      const prevMonth = Math.max(
-        validMonth ? u.month_score || 0 : 0,
-        computeCurrentMonthFromDaily(prevDaily)
+      const updated = enforcePeriodInvariants(
+        {
+          ...u,
+          id: userId || u.id,
+          email: userEmail || normalizeEmail(u.email) || undefined,
+          name: userName || u.name,
+          student_id: studentId || u.student_id,
+          avatar_url: safeAvatarUrl || u.avatar_url || "",
+          daily_scores: nextDaily,
+          score_events: nextEvents,
+          all_time_score: (u.all_time_score || 0) + score,
+          updated_at: nowIso,
+        },
+        nowMs
       );
-
-      const updated = enforcePeriodInvariants({
-        ...u,
-        id: userId || u.id,
-        email: userEmail || normalizeEmail(u.email) || undefined,
-        name: userName || u.name,
-        student_id: studentId || u.student_id,
-        avatar_url: safeAvatarUrl || u.avatar_url || "",
-        daily_scores: nextDaily,
-        today_score: nextDaily[todayKey] || 0,
-        week_score: computeRolling7DayScore(nextDaily),
-        month_score: prevMonth + score,
-        all_time_score: (u.all_time_score || 0) + score,
-        updated_at: nowIso,
-      });
 
       finalToday = updated.today_score;
       finalWeek = updated.week_score;
@@ -943,19 +1058,24 @@ export async function POST(req: NextRequest) {
       resolvedStudentId = studentId || `JM-${Math.floor(100000 + Math.random() * 900000)}`;
       resolvedUserId = userId || (userEmail ? `email_${userEmail}` : `user_${Date.now()}`);
       const initialDaily: Record<string, number> = score > 0 ? { [todayKey]: score } : {};
-      const newUser = enforcePeriodInvariants({
-        id: resolvedUserId,
-        email: userEmail || undefined,
-        name: userName || "শিক্ষার্থী",
-        student_id: resolvedStudentId,
-        avatar_url: safeAvatarUrl,
-        today_score: score,
-        week_score: score,
-        month_score: score,
-        all_time_score: score,
-        daily_scores: initialDaily,
-        updated_at: nowIso,
-      });
+      const initialEvents: ScoreEvent[] = appendScoreEvent([], score, nowMs, nowMs);
+      const newUser = enforcePeriodInvariants(
+        {
+          id: resolvedUserId,
+          email: userEmail || undefined,
+          name: userName || "শিক্ষার্থী",
+          student_id: resolvedStudentId,
+          avatar_url: safeAvatarUrl,
+          today_score: score,
+          week_score: score,
+          month_score: score,
+          all_time_score: score,
+          daily_scores: initialDaily,
+          score_events: initialEvents,
+          updated_at: nowIso,
+        },
+        nowMs
+      );
       finalToday = newUser.today_score;
       finalWeek = newUser.week_score;
       finalMonth = newUser.month_score;
@@ -1112,38 +1232,49 @@ export async function PATCH(req: NextRequest) {
       return Boolean(userId && u.id === userId);
     });
 
-    const todayKey = getBDDateKey();
+    const nowMs = Date.now();
+    const todayKey = getBDDateKey(nowMs);
     let updatedUserId = userId || "";
+    const overrides = {
+      ...(typeof today_score === "number" ? { today: today_score } : {}),
+      ...(typeof week_score === "number" ? { week: week_score } : {}),
+      ...(typeof month_score === "number" ? { month: month_score } : {}),
+    };
+
     if (existingIndex >= 0) {
       const u = { ...currentUsers[existingIndex] };
       if (normalizedEmail) u.email = normalizedEmail;
-      if (typeof today_score === "number") u.today_score = today_score;
+      const { events: prevEvents } = resolveUserScoreEvents(u, nowMs);
+      u.score_events = applyAdminScoreOverrides(prevEvents, overrides, nowMs);
       if (typeof week_score === "number") {
-        u.week_score = week_score;
         u.daily_scores = week_score > 0 ? { [todayKey]: week_score } : {};
       }
-      if (typeof month_score === "number") u.month_score = month_score;
       if (typeof all_time_score === "number") u.all_time_score = all_time_score;
       if (name) u.name = name;
-      u.updated_at = new Date().toISOString();
-      const enforced = enforcePeriodInvariants(u);
+      u.updated_at = new Date(nowMs).toISOString();
+      const enforced = enforcePeriodInvariants(u, nowMs);
       updatedUserId = enforced.id;
       currentUsers[existingIndex] = enforced;
     } else {
       const safeWeekVal = week_score || 0;
-      const newUser = enforcePeriodInvariants({
-        id: userId || `email_${normalizedEmail}`,
-        email: normalizedEmail || undefined,
-        name: name || "শিক্ষার্থী",
-        student_id: `JM-${Math.floor(100000 + Math.random() * 900000)}`,
-        avatar_url: "",
-        today_score: today_score || 0,
-        week_score: safeWeekVal,
-        month_score: month_score || 0,
-        all_time_score: all_time_score || 0,
-        daily_scores: safeWeekVal > 0 ? { [todayKey]: safeWeekVal } : {},
-        updated_at: new Date().toISOString(),
-      });
+      const initialEvents = applyAdminScoreOverrides([], overrides, nowMs);
+      const newUser = enforcePeriodInvariants(
+        {
+          id: userId || `email_${normalizedEmail}`,
+          email: normalizedEmail || undefined,
+          name: name || "শিক্ষার্থী",
+          student_id: `JM-${Math.floor(100000 + Math.random() * 900000)}`,
+          avatar_url: "",
+          today_score: today_score || 0,
+          week_score: safeWeekVal,
+          month_score: month_score || 0,
+          all_time_score: all_time_score || 0,
+          daily_scores: safeWeekVal > 0 ? { [todayKey]: safeWeekVal } : {},
+          score_events: initialEvents,
+          updated_at: new Date(nowMs).toISOString(),
+        },
+        nowMs
+      );
       updatedUserId = newUser.id;
       currentUsers.push(newUser);
     }

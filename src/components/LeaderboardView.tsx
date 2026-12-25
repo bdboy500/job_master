@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { ArrowLeft, Crown, Trophy, Sparkles, RefreshCw, Award, CheckCircle2, ChevronDown, GraduationCap, Users } from "lucide-react";
-import { LeaderboardUser, fetchLeaderboard, normalizeEmail } from "@/src/lib/leaderboard";
+import { LeaderboardUser, fetchLeaderboard, normalizeEmail, computeRollingWindowScores, mergeScoreEvents } from "@/src/lib/leaderboard";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
 import { QuizGiftBanner, QuizGiftRulesModal } from "./QuizGiftBanner";
 import ProVerifiedBadge from "./ProVerifiedBadge";
@@ -39,7 +39,14 @@ export default function LeaderboardView({
   const [userScore, setUserScore] = useState<number | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(10);
   const [showGiftRulesModal, setShowGiftRulesModal] = useState<boolean>(false);
+  const [nowTickMs, setNowTickMs] = useState<number>(() => Date.now());
   const requestSeqRef = useRef<number>(0);
+
+  // Tick every 60s so scores older than 24h/7d/30d roll off live minute-by-minute while Rankings is open
+  useEffect(() => {
+    const id = setInterval(() => setNowTickMs(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   const loadData = async (force = false) => {
     const reqId = ++requestSeqRef.current;
@@ -103,6 +110,12 @@ export default function LeaderboardView({
 
   const getScoreForTab = (user?: any) => {
     if (!user) return 0;
+    if (activeTab !== "All Time" && Array.isArray(user.score_events)) {
+      const rolling = computeRollingWindowScores(user.score_events, nowTickMs);
+      if (activeTab === "Today") return rolling.today;
+      if (activeTab === "Week") return rolling.week;
+      if (activeTab === "Month") return rolling.month;
+    }
     let val = 0;
     switch (activeTab) {
       case "Today":
@@ -148,6 +161,9 @@ export default function LeaderboardView({
           existing.month_score = Math.max(existing.month_score || 0, u.month_score || 0);
           existing.all_time_score = Math.max(existing.all_time_score || 0, u.all_time_score || 0);
           existing.updated_at = u.updated_at;
+        }
+        if (Array.isArray(existing.score_events) || Array.isArray(u.score_events)) {
+          existing.score_events = mergeScoreEvents(existing.score_events, u.score_events, nowTickMs);
         }
         if (uEmail && !existing.email) existing.email = uEmail;
 
