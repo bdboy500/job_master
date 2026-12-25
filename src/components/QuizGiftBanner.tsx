@@ -1,16 +1,26 @@
 "use client";
 
-import React from "react";
-import { X, ExternalLink } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { X, ExternalLink, Download, Check, Loader2 } from "lucide-react";
 
 const BANNER_FONT =
   "'BanglaAnekDigits',var(--font-hind-siliguri),'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif";
 
+const EXPORT_FALLBACK_FONT =
+  "'Hind Siliguri','Noto Sans Bengali','Nirmala UI','SolaimanLipi',system-ui,sans-serif";
+
 export const JOB_MASTER_FACEBOOK_URL = "https://www.facebook.com/jobmasterApp/";
 
-export function QuizGiftBanner({ className = "" }: { className?: string }) {
+export function QuizGiftBanner({
+  className = "",
+  svgRef,
+}: {
+  className?: string;
+  svgRef?: React.Ref<SVGSVGElement>;
+}) {
   return (
     <svg
+      ref={svgRef}
       viewBox="0 0 600 190"
       role="img"
       aria-label="কুইজ খেলে জিতুন মোবাইল, ওয়াচ এবং এয়ারপড উপহার — ফলাফল ৩১ জানুয়ারী ২০২৭"
@@ -126,7 +136,84 @@ export function QuizGiftRulesModal({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  const bannerSvgRef = useRef<SVGSVGElement | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+
   if (!isOpen) return null;
+
+  const handleDownloadBannerPng = async () => {
+    const svgEl = bannerSvgRef.current;
+    if (!svgEl || isDownloading) return;
+    setIsDownloading(true);
+    setDownloaded(false);
+
+    try {
+      const exportWidth = 1800;
+      const exportHeight = 570;
+
+      const clone = svgEl.cloneNode(true) as SVGSVGElement;
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.setAttribute("width", String(exportWidth));
+      clone.setAttribute("height", String(exportHeight));
+      clone.removeAttribute("class");
+
+      // Replace CSS var(...) font reference so standalone SVG blob resolves Bengali fonts cleanly
+      clone.querySelectorAll("[font-family]").forEach((node) => {
+        const fam = node.getAttribute("font-family") || "";
+        if (fam.includes("var(")) {
+          node.setAttribute("font-family", EXPORT_FALLBACK_FONT);
+        }
+      });
+
+      const svgMarkup = new XMLSerializer().serializeToString(clone);
+      const svgBlob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+      const svgUrl = URL.createObjectURL(svgBlob);
+
+      try {
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("Failed to load SVG image"));
+          image.src = svgUrl;
+        });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = exportWidth;
+        canvas.height = exportHeight;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas context unavailable");
+
+        // Fill crisp white corners so Facebook/Messenger previews never show black edges
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, exportWidth, exportHeight);
+        ctx.drawImage(img, 0, 0, exportWidth, exportHeight);
+
+        const pngBlob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, "image/png", 1.0)
+        );
+        if (!pngBlob) throw new Error("Failed to generate PNG");
+
+        const pngUrl = URL.createObjectURL(pngBlob);
+        const link = document.createElement("a");
+        link.href = pngUrl;
+        link.download = "jobmaster-quiz-banner.png";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(pngUrl), 1500);
+
+        setDownloaded(true);
+        setTimeout(() => setDownloaded(false), 2600);
+      } finally {
+        URL.revokeObjectURL(svgUrl);
+      }
+    } catch (err) {
+      console.error("Banner PNG download error:", err);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   return (
     <div
@@ -160,9 +247,34 @@ export function QuizGiftRulesModal({
 
         {/* Scrollable Content */}
         <div className="overflow-y-auto p-4 sm:p-5 space-y-4">
-          {/* Same SVG Banner at top */}
-          <div className="rounded-2xl overflow-hidden shadow-md shadow-orange-500/10 border border-orange-200/50">
-            <QuizGiftBanner />
+          {/* Same SVG Banner at top + Download PNG for Facebook */}
+          <div className="space-y-1.5">
+            <div className="rounded-2xl overflow-hidden shadow-md shadow-orange-500/10 border border-orange-200/50">
+              <QuizGiftBanner svgRef={bannerSvgRef} />
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleDownloadBannerPng}
+                disabled={isDownloading}
+                aria-label="ডাউনলোড"
+                title="ডাউনলোড"
+                className={`inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all active:scale-95 cursor-pointer ${
+                  downloaded
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                    : "bg-orange-50 hover:bg-orange-100 border-orange-200 text-[#E5460B]"
+                }`}
+              >
+                {isDownloading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : downloaded ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                <span>{downloaded ? "হয়েছে" : "ডাউনলোড"}</span>
+              </button>
+            </div>
           </div>
 
           {/* Rules List */}
