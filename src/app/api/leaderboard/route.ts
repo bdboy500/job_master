@@ -593,9 +593,9 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
     const uUid = String(normalized.id || "").trim();
     const uSid = String(normalized.student_id || "").trim();
     const uAvatar = sanitizeAvatarUrl(normalized.avatar_url);
-    const isGoogleAvatar = uAvatar.includes("lh3.googleusercontent.com");
 
-    // Match existing entry in dedupedMap: EMAIL FIRST -> Google avatar -> exact ID -> legacy student_id (if email missing)
+    // Match existing entry in dedupedMap strictly by EMAIL first, then exact UUID, then legacy student_id (only if both lack email).
+    // NEVER merge two accounts by avatar URL or name because one person can have multiple distinct email accounts.
     let matchedKey: string | null = null;
     for (const [key, existing] of dedupedMap.entries()) {
       const exEmail = normalizeEmail(existing.email);
@@ -608,10 +608,6 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
         continue;
       }
       if (uUid && existing.id && existing.id === uUid) {
-        matchedKey = key;
-        break;
-      }
-      if (isGoogleAvatar && existing.avatar_url && existing.avatar_url === uAvatar) {
         matchedKey = key;
         break;
       }
@@ -633,17 +629,11 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
         id: (ex.email ? ex.id : normalized.id) || ex.id || normalized.id,
         email: normalizeEmail(ex.email) || uEmail || undefined,
         name:
-          normalized.name && normalized.name !== "শিক্ষার্থী" && (!ex.name || ex.name === "শিক্ষার্থী" || ex.name === "Eomsdv")
+          normalized.name && normalized.name !== "শিক্ষার্থী" && (!ex.name || ex.name === "শিক্ষার্থী")
             ? normalized.name
             : ex.name,
-        student_id:
-          uSid && uSid.startsWith("JM-") && (!ex.student_id || ex.student_id === "JM-748193")
-            ? uSid
-            : ex.student_id,
-        avatar_url:
-          uAvatar && (!ex.avatar_url || (isGoogleAvatar && !ex.avatar_url.includes("lh3.googleusercontent.com")))
-            ? uAvatar
-            : ex.avatar_url,
+        student_id: ex.student_id || uSid,
+        avatar_url: ex.avatar_url || uAvatar,
         daily_scores: mergedDaily,
         today_score: Math.max(ex.today_score || 0, normalized.today_score || 0),
         week_score: Math.max(ex.week_score || 0, normalized.week_score || 0),

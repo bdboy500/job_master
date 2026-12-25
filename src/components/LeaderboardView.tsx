@@ -63,6 +63,8 @@ export default function LeaderboardView({
     }
   };
 
+  const currentEmail = normalizeEmail(currentUserProfile?.email || userEmail);
+
   useEffect(() => {
     loadData(true);
 
@@ -94,7 +96,7 @@ export default function LeaderboardView({
       if (timeoutId) clearTimeout(timeoutId);
       if (intervalId) clearInterval(intervalId);
     };
-  }, [activeTab, currentUserProfile?.id, refreshSignal]);
+  }, [activeTab, currentEmail, currentUserProfile?.id, refreshSignal]);
 
   const getScoreForTab = (user?: any) => {
     if (!user) return 0;
@@ -147,10 +149,10 @@ export default function LeaderboardView({
         if (uEmail && !existing.email) existing.email = uEmail;
 
         // Prefer non-default / updated Bengali name
-        if (u.name && u.name !== "শিক্ষার্থী" && (!existing.name || existing.name === "শিক্ষার্থী" || existing.name === "Eomsdv")) {
+        if (u.name && u.name !== "শিক্ষার্থী" && (!existing.name || existing.name === "শিক্ষার্থী")) {
           existing.name = u.name;
         }
-        if (uSid && uSid.startsWith("JM-") && (!existing.student_id || existing.student_id === "JM-748193")) {
+        if (uSid && !existing.student_id) {
           existing.student_id = uSid;
         }
         if (u.avatar_url && !existing.avatar_url) {
@@ -182,7 +184,6 @@ export default function LeaderboardView({
   };
 
   const userAvatar = safeHttpUrl(profileAvatarUrl) || safeHttpUrl(currentUserProfile?.avatar_url);
-  const currentEmail = normalizeEmail(currentUserProfile?.email || userEmail);
 
   // Match the logged-in user strictly by EMAIL first (fallback to ID only when email is missing)
   const isSameAsCurrentUser = (user?: LeaderboardUser) => {
@@ -508,6 +509,7 @@ export default function LeaderboardView({
                   </span>
                   <span className="text-[11px] font-bold text-slate-500 truncate">
                     {currentUserProfile.student_id || "Your Account"}
+                    {currentEmail ? ` • ${currentEmail}` : ""}
                   </span>
                 </div>
               </div>
