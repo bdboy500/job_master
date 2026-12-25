@@ -1557,11 +1557,27 @@ export default function Home() {
         const pendingPkgId = localStorage.getItem("job_master_pending_package_id");
         if (pendingPkgId) {
           localStorage.removeItem("job_master_pending_package_id");
-          const matchedPkg =
+          localStorage.removeItem("job_master_pending_intent");
+          let matchedPkg =
             packagesList.find((p) => p.id === pendingPkgId) ||
             DEFAULT_PACKAGES.find((p) => p.id === pendingPkgId);
+          if (!matchedPkg) {
+            try {
+              const freshPkgs = await fetchPackagesFromDb();
+              if (freshPkgs && freshPkgs.length > 0) {
+                setPackagesList(freshPkgs);
+                matchedPkg = freshPkgs.find((p) => p.id === pendingPkgId);
+              }
+            } catch (e) {}
+          }
           setCurrentScreen("packages");
           if (matchedPkg) {
+            setSelectedManualMethod(null);
+            setManualSenderNumber("");
+            setManualTrxId("");
+            setManualPaymentError("");
+            setManualPaymentSuccessMsg("");
+            setCopiedManualNumber(false);
             setSelectedPurchasePkg(matchedPkg);
           }
           return;
@@ -2415,11 +2431,26 @@ export default function Home() {
         localStorage.removeItem("job_master_pending_package_id");
         localStorage.removeItem("job_master_pending_intent");
       }
-      const matchedPkg =
+      let matchedPkg =
         packagesList.find((p) => p.id === pendingPkgId) ||
         DEFAULT_PACKAGES.find((p) => p.id === pendingPkgId);
+      if (!matchedPkg) {
+        try {
+          const freshPkgs = await fetchPackagesFromDb();
+          if (freshPkgs && freshPkgs.length > 0) {
+            setPackagesList(freshPkgs);
+            matchedPkg = freshPkgs.find((p) => p.id === pendingPkgId);
+          }
+        } catch (e) {}
+      }
       setCurrentScreen("packages");
       if (matchedPkg) {
+        setSelectedManualMethod(null);
+        setManualSenderNumber("");
+        setManualTrxId("");
+        setManualPaymentError("");
+        setManualPaymentSuccessMsg("");
+        setCopiedManualNumber(false);
         setSelectedPurchasePkg(matchedPkg);
       }
       return;
@@ -2476,6 +2507,10 @@ export default function Home() {
   }, [isLoggedIn, currentUser?.id, currentUser?.email]);
 
   const openPackagePurchaseModal = (pkg: any) => {
+    if (!isLoggedIn || !currentUser || !isValidRegisteredEmail(currentUser.email)) {
+      handleRequireEmailAuthForPackage(pkg, "signin");
+      return;
+    }
     setSelectedManualMethod(null);
     setManualSenderNumber("");
     setManualTrxId("");
@@ -2495,15 +2530,17 @@ export default function Home() {
     setCopiedManualNumber(false);
   };
 
-  const handleRequireEmailAuthForPackage = (pkg: any, mode: "signin" | "signup" = "signup") => {
+  const handleRequireEmailAuthForPackage = (pkg: any, mode: "signin" | "signup" = "signin") => {
     if (typeof window !== "undefined" && pkg?.id) {
+      localStorage.removeItem("job_master_pending_paper_id");
       localStorage.setItem("job_master_pending_package_id", pkg.id);
       localStorage.setItem("job_master_pending_intent", "packages");
     }
     closePackagePurchaseModal();
-    setAuthModalCustomTitle("ইমেইল দিয়ে রেজিস্ট্রেশন করুন");
-    setAuthModalCustomSubtitle("প্যাকেজ কিনতে এবং অ্যাড-ফ্রি সুবিধা পেতে অবশ্যই ইমেইল দিয়ে রেজিস্টার ও লগইন থাকতে হবে।");
-    openAuthScreen(mode);
+    setAuthModalMode(mode);
+    setAuthModalCustomTitle("প্যাকেজ কিনতে সাইন ইন করুন");
+    setAuthModalCustomSubtitle("আপনার নির্বাচিত প্যাকেজটি কিনতে অনুগ্রহ করে সাইন ইন করুন।");
+    setShowAuthModal(true);
   };
 
   const handleCopyManualTargetNumber = async () => {
@@ -2626,6 +2663,7 @@ export default function Home() {
       }
       localStorage.removeItem("job_master_pending_intent");
       localStorage.removeItem("job_master_pending_paper_id");
+      localStorage.removeItem("job_master_pending_package_id");
     }
 
     // If user cancelled login while attempting to take exam modal, safely return to home
@@ -9700,9 +9738,9 @@ export default function Home() {
           {currentScreen === "packages" && (
             <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-12">
               {/* Header Banner (Theme Color Gradient Card) */}
-              <div className="relative bg-gradient-to-r from-[#FF7A1A] via-[#FF6A00] to-[#E5460B] text-white rounded-2xl px-10 sm:px-12 py-3.5 sm:py-4 shadow-md shadow-orange-500/20 flex items-center justify-center">
-                <Tag className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0 absolute left-3.5 sm:left-5" />
-                <h2 className="text-[15px] min-[390px]:text-[17px] sm:text-xl font-extrabold tracking-tight leading-snug text-center w-full">
+              <div className="bg-gradient-to-r from-[#FF7A1A] via-[#FF6A00] to-[#E5460B] text-white rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 shadow-md shadow-orange-500/20 flex items-center justify-center gap-2">
+                <Tag className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0" />
+                <h2 className="text-[15.5px] min-[390px]:text-[17px] sm:text-xl font-extrabold tracking-tight leading-snug text-center">
                   মাসিক ও বাৎসরিক প্যাকেজ প্রাইস
                 </h2>
               </div>
@@ -11980,8 +12018,8 @@ export default function Home() {
 
         {/* Apple UI Package Purchase Modal (Email Required + bKash / Nagad / Rocket Manual Payment) */}
         {selectedPurchasePkg && (
-          <div className="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in">
-            <div className="bg-white rounded-[2rem] p-5 sm:p-6 max-w-sm w-full text-center shadow-2xl space-y-3.5 border border-slate-100 relative max-h-[92vh] overflow-y-auto my-auto">
+          <div className="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-fade-in">
+            <div className="bg-white rounded-[1.75rem] sm:rounded-[2rem] p-4 sm:p-6 max-w-[96vw] sm:max-w-md w-full text-center shadow-2xl space-y-3.5 border border-slate-100 relative max-h-[92vh] overflow-y-auto my-auto">
               <div className="absolute top-4 right-4 flex items-center gap-1.5">
                 <button 
                   onClick={() => {
@@ -12085,16 +12123,6 @@ export default function Home() {
                 </div>
               ) : !selectedManualMethod ? (
                 <div className="space-y-3">
-                  <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-2.5 text-left space-y-0.5">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-                      রেজিস্টার্ড অ্যাকাউন্ট (ইমেইল)
-                    </span>
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 truncate">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span className="truncate">{currentUser?.email}</span>
-                    </div>
-                  </div>
-
                   <div className="text-left space-y-2">
                     <p className="text-xs font-black text-slate-800 text-center">
                       পেমেন্ট করার জন্য যেকোনো একটি মাধ্যম বেছে নিন:

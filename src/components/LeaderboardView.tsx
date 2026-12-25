@@ -232,6 +232,9 @@ export default function LeaderboardView({
       ? userInActiveListIndex + 1
       : null;
 
+  const isUserProRow = (user?: LeaderboardUser) =>
+    Boolean(user && (user.is_pro || (isCurrentUserPro && isSameAsCurrentUser(user))));
+
   const showCurrentUserProBadge = Boolean(isCurrentUserPro || matchedCurrentUserRow?.is_pro);
 
   return (
@@ -326,9 +329,9 @@ export default function LeaderboardView({
           <div className="relative z-10 max-w-sm mx-auto flex items-end justify-center gap-3 sm:gap-4 pt-2">
             
             {/* 2nd Place Podium Block */}
-            <div className="flex flex-col items-center flex-1 z-10">
+            <div className="flex flex-col items-center flex-1 min-w-0 z-10">
               {top2 ? (
-                <div className="flex flex-col items-center mb-2 animate-fade-in">
+                <div className="flex flex-col items-center w-full min-w-0 mb-2 animate-fade-in">
                   {/* Crown Icon */}
                   <div className="mb-0.5 relative">
                     <Crown className="w-6 h-6 text-slate-200 fill-slate-300 drop-shadow-md animate-bounce" />
@@ -346,11 +349,11 @@ export default function LeaderboardView({
                     />
                   </div>
                   {/* Name */}
-                  <div className="mt-1.5 flex items-center justify-center gap-0.5 max-w-[96px] min-w-0">
-                    <span className="text-xs font-bold text-white truncate text-center drop-shadow-sm">
+                  <div className="mt-1.5 flex items-center justify-center gap-1 w-full max-w-[104px] min-w-0 px-0.5">
+                    <span className="text-xs font-bold text-white truncate text-center drop-shadow-sm min-w-0">
                       {top2.name}
                     </span>
-                    {top2.is_pro && <ProVerifiedBadge size="xs" onDark />}
+                    {isUserProRow(top2) && <ProVerifiedBadge size="sm" onDark />}
                   </div>
                 </div>
               ) : (
@@ -369,9 +372,9 @@ export default function LeaderboardView({
             </div>
 
             {/* 1st Place Podium Block (Taller Center) */}
-            <div className="flex flex-col items-center flex-1 z-20 -mt-4">
+            <div className="flex flex-col items-center flex-1 min-w-0 z-20 -mt-4">
               {top1 ? (
-                <div className="flex flex-col items-center mb-2 animate-fade-in">
+                <div className="flex flex-col items-center w-full min-w-0 mb-2 animate-fade-in">
                   {/* Crown Icon */}
                   <div className="mb-0.5 relative">
                     <Crown className="w-8 h-8 text-amber-300 fill-amber-400 drop-shadow-lg animate-bounce" />
@@ -390,11 +393,11 @@ export default function LeaderboardView({
                     />
                   </div>
                   {/* Name */}
-                  <div className="mt-2 flex items-center justify-center gap-1 max-w-[110px] min-w-0">
-                    <span className="text-xs sm:text-sm font-black text-white truncate text-center drop-shadow-md">
+                  <div className="mt-2 flex items-center justify-center gap-1 w-full max-w-[120px] min-w-0 px-0.5">
+                    <span className="text-xs sm:text-sm font-black text-white truncate text-center drop-shadow-md min-w-0">
                       {top1.name}
                     </span>
-                    {top1.is_pro && <ProVerifiedBadge size="sm" onDark />}
+                    {isUserProRow(top1) && <ProVerifiedBadge size="sm" onDark />}
                   </div>
                 </div>
               ) : (
@@ -413,9 +416,9 @@ export default function LeaderboardView({
             </div>
 
             {/* 3rd Place Podium Block */}
-            <div className="flex flex-col items-center flex-1 z-10">
+            <div className="flex flex-col items-center flex-1 min-w-0 z-10">
               {top3 ? (
-                <div className="flex flex-col items-center mb-2 animate-fade-in">
+                <div className="flex flex-col items-center w-full min-w-0 mb-2 animate-fade-in">
                   {/* Crown Icon */}
                   <div className="mb-0.5 relative">
                     <Crown className="w-6 h-6 text-amber-600 fill-amber-700 drop-shadow-md animate-bounce" />
@@ -433,11 +436,11 @@ export default function LeaderboardView({
                     />
                   </div>
                   {/* Name */}
-                  <div className="mt-1.5 flex items-center justify-center gap-0.5 max-w-[96px] min-w-0">
-                    <span className="text-xs font-bold text-white truncate text-center drop-shadow-sm">
+                  <div className="mt-1.5 flex items-center justify-center gap-1 w-full max-w-[104px] min-w-0 px-0.5">
+                    <span className="text-xs font-bold text-white truncate text-center drop-shadow-sm min-w-0">
                       {top3.name}
                     </span>
-                    {top3.is_pro && <ProVerifiedBadge size="xs" onDark />}
+                    {isUserProRow(top3) && <ProVerifiedBadge size="sm" onDark />}
                   </div>
                 </div>
               ) : (
@@ -641,7 +644,7 @@ export default function LeaderboardView({
                         <span className="text-sm font-black text-slate-800 truncate group-hover:text-[#FF6A00] transition-colors">
                           {user.name}
                         </span>
-                        {user.is_pro && <ProVerifiedBadge size="sm" />}
+                        {isUserProRow(user) && <ProVerifiedBadge size="sm" />}
                       </div>
                       {user.student_id && (
                         <span className="text-[10px] font-bold text-slate-400 truncate">

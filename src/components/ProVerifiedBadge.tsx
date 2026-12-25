@@ -105,14 +105,14 @@ export default function ProVerifiedBadge({
         onClick={handleToggle}
         aria-label="প্রো ইউজার"
         title="প্রো ইউজার"
-        className={`inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-90 transition-transform focus:outline-none ${
-          onDark ? "drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]" : ""
+        className={`inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-90 transition-transform focus:outline-none align-middle ${
+          onDark
+            ? "rounded-full bg-white p-[1.5px] shadow-[0_1px_4px_rgba(0,0,0,0.3)] ring-1 ring-white/80"
+            : ""
         } ${className}`}
       >
         <BadgeCheck
-          className={`${SIZE_CLASSES[size]} fill-[#1877F2] text-white ${
-            onDark ? "stroke-[2.2]" : "stroke-[2.1]"
-          }`}
+          className={`${SIZE_CLASSES[size]} fill-[#1877F2] text-white stroke-[2.2]`}
           aria-hidden="true"
         />
       </button>
