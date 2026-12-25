@@ -13,6 +13,19 @@ import {
   hasAnyOptionImages,
 } from "@/src/lib/question_media";
 import { submitLiveQuizScore, normalizeEmail } from "@/src/lib/leaderboard";
+import ProfileDashboardStats from "@/src/components/ProfileDashboardStats";
+import {
+  EMPTY_USER_STATS,
+  UserQuestionStats,
+  UserQuestionStatsDelta,
+  addUserStatsDelta,
+  buildUserStatsKey,
+  fetchServerUserStats,
+  getLocalUserStats,
+  incrementServerUserStats,
+  mergeUserStatsMax,
+  saveLocalUserStats,
+} from "@/src/lib/user_stats";
 import { 
   Play, 
   SkipForward,
@@ -1120,6 +1133,77 @@ export default function Home() {
   const quizScoreSubmittedRef = useRef<boolean>(false);
   const isCompleted = quizStarted && questions.length > 0 && currentQuestionIndex >= questions.length;
 
+  // Per-user cumulative question stats (Total Seen, Correct, Wrong, Skipped, Accuracy)
+  const [userQuestionStats, setUserQuestionStats] = useState<UserQuestionStats>(EMPTY_USER_STATS);
+  const userStatsKeyRef = useRef<string>("guest");
+  const recordedQuizQuestionsRef = useRef<Set<string>>(new Set());
+  const quizSessionCounterRef = useRef<number>(0);
+
+  const activeStatsEmail = isLoggedIn ? (currentUser?.email || profileEmail) : "";
+  const activeStatsUserId = isLoggedIn ? (currentUser?.id || "") : "";
+
+  const recordQuestionStats = useCallback((delta: UserQuestionStatsDelta) => {
+    const key = userStatsKeyRef.current || "guest";
+    setUserQuestionStats((prev) => {
+      const next = addUserStatsDelta(prev, delta);
+      saveLocalUserStats(key, next);
+      return next;
+    });
+    if (key !== "guest") {
+      incrementServerUserStats(key, delta).then((serverStats) => {
+        if (!serverStats || userStatsKeyRef.current !== key) return;
+        setUserQuestionStats((prev) => {
+          const merged = mergeUserStatsMax(prev, serverStats);
+          saveLocalUserStats(key, merged);
+          return merged;
+        });
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const key = buildUserStatsKey({
+      email: activeStatsEmail,
+      userId: activeStatsUserId,
+    });
+    userStatsKeyRef.current = key;
+    const local = getLocalUserStats(key);
+    setUserQuestionStats(local);
+
+    if (key === "guest") return;
+    let cancelled = false;
+    fetchServerUserStats(key).then((serverStats) => {
+      if (cancelled || !serverStats || userStatsKeyRef.current !== key) return;
+      setUserQuestionStats((prev) => {
+        const merged = mergeUserStatsMax(prev, serverStats);
+        saveLocalUserStats(key, merged);
+        return merged;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeStatsEmail, activeStatsUserId]);
+
+  // Refresh stats from server whenever Profile screen is opened
+  useEffect(() => {
+    if (currentScreen !== "profile") return;
+    const key = userStatsKeyRef.current;
+    if (!key || key === "guest") return;
+    let cancelled = false;
+    fetchServerUserStats(key).then((serverStats) => {
+      if (cancelled || !serverStats || userStatsKeyRef.current !== key) return;
+      setUserQuestionStats((prev) => {
+        const merged = mergeUserStatsMax(prev, serverStats);
+        saveLocalUserStats(key, merged);
+        return merged;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentScreen]);
+
   const mainScrollContainerRef = useRef<HTMLDivElement | null>(null);
   const scrollPositionsRef = useRef<Record<string, number>>({});
   const activeViewKeyRef = useRef<string>("home");
@@ -1134,6 +1218,8 @@ export default function Home() {
     shouldRestoreNextScrollRef.current = true;
     quizDataReadyRef.current = false;
     quizScoreSubmittedRef.current = false;
+    recordedQuizQuestionsRef.current.clear();
+    quizSessionCounterRef.current += 1;
     setWaitingForQuizAd(false);
     setQuizStarted(false);
     setLoading(false);
@@ -2938,6 +3024,16 @@ export default function Home() {
       });
     }
 
+    // Track cumulative profile dashboard question stats
+    if (totalQuestions > 0) {
+      recordQuestionStats({
+        seen: totalQuestions,
+        correct: correctCount,
+        wrong: wrongCount,
+        skipped: skippedCount,
+      });
+    }
+
     if (soundEnabled) {
       if (percentage >= 50) quizAudio.playSuccess();
       else quizAudio.playError();
@@ -3443,6 +3539,15 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [currentScreen, quizStarted, loading, waitingForQuizAd, isSubmitted, isTimedOut, currentQuestionIndex, isCompleted, showQuitConfirmModal, showQuizGiftRulesModal, soundEnabled, isAndroidAdPlaying, isPageHidden]);
 
+  // Count timed-out quiz question once as skipped in user stats
+  useEffect(() => {
+    if (!isTimedOut || isSubmitted || isCompleted || !quizStarted || !currentQuestion) return;
+    const qKey = `${quizSessionCounterRef.current}:${currentQuestionIndex}:${(currentQuestion as any).id ?? ""}`;
+    if (recordedQuizQuestionsRef.current.has(qKey)) return;
+    recordedQuizQuestionsRef.current.add(qKey);
+    recordQuestionStats({ seen: 1, correct: 0, wrong: 0, skipped: 1 });
+  }, [isTimedOut, isSubmitted, isCompleted, quizStarted, currentQuestionIndex, currentQuestion, recordQuestionStats]);
+
   const handleOpenQuizGiftRules = () => {
     if (soundEnabled) quizAudio.playClick();
     if (typeof window !== "undefined") {
@@ -3558,6 +3663,8 @@ export default function Home() {
 
     quizDataReadyRef.current = false;
     quizScoreSubmittedRef.current = false;
+    recordedQuizQuestionsRef.current.clear();
+    quizSessionCounterRef.current += 1;
     setActiveQuizTitle(title);
     setActiveQuizSubtitle(subtitle);
     setLoading(true);
@@ -4467,6 +4574,17 @@ export default function Home() {
       if (soundEnabled) quizAudio.playError();
     }
 
+    const qKey = `${quizSessionCounterRef.current}:${currentQuestionIndex}:${(currentQuestion as any).id ?? ""}`;
+    if (!recordedQuizQuestionsRef.current.has(qKey)) {
+      recordedQuizQuestionsRef.current.add(qKey);
+      recordQuestionStats({
+        seen: 1,
+        correct: correct ? 1 : 0,
+        wrong: correct ? 0 : 1,
+        skipped: 0,
+      });
+    }
+
     setSubmittedCount((prev) => prev + 1);
     setIsSubmitted(true);
   };
@@ -4526,6 +4644,17 @@ export default function Home() {
 
     const nextSkipCount = quizSkipCount + 1;
     setQuizSkipCount(nextSkipCount);
+
+    const qKey = `${quizSessionCounterRef.current}:${currentQuestionIndex}:${(currentQuestion as any).id ?? ""}`;
+    if (!recordedQuizQuestionsRef.current.has(qKey)) {
+      recordedQuizQuestionsRef.current.add(qKey);
+      recordQuestionStats({
+        seen: 1,
+        correct: 0,
+        wrong: 0,
+        skipped: 1,
+      });
+    }
 
     if (nextSkipCount % 2 === 0) {
       triggerAndroidInterstitialAd("quiz_skip_2");
@@ -4602,6 +4731,8 @@ export default function Home() {
     // Immediately show quiz screen with skeleton loader (and wait for ad if active)
     quizDataReadyRef.current = false;
     quizScoreSubmittedRef.current = false;
+    recordedQuizQuestionsRef.current.clear();
+    quizSessionCounterRef.current += 1;
     setLoading(true);
     setWaitingForQuizAd(adTriggered);
     setQuizStarted(!adTriggered);
@@ -9609,34 +9740,8 @@ export default function Home() {
                 );
               })()}
 
-              {/* Menu Options List ABOVE Personal Information (Ref Pic 2 & Pic 3) */}
-              <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl shadow-2xs divide-y divide-slate-100 overflow-hidden">
-                {[
-                  { title: "Dashboard", icon: LayoutGrid, iconColor: "text-[#FF6A00] bg-orange-50", action: () => {} },
-                ].map((item, idx) => {
-                  const IconComp = item.icon;
-                  return (
-                    <button
-                      key={idx}
-                      onClick={() => {
-                        item.action();
-                        if (soundEnabled) quizAudio.playClick();
-                      }}
-                      className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition-colors group cursor-pointer text-left active:bg-slate-100"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-9 h-9 rounded-xl ${item.iconColor} flex items-center justify-center shrink-0`}>
-                          <IconComp className="w-4.5 h-4.5 stroke-[2.2]" />
-                        </div>
-                        <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-[#FF6A00] transition-colors truncate">
-                          {item.title}
-                        </span>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#FF6A00] group-hover:translate-x-0.5 transition-all shrink-0" />
-                    </button>
-                  );
-                })}
-              </div>
+              {/* Dashboard Stats & Performance Card */}
+              <ProfileDashboardStats stats={userQuestionStats} />
 
               {/* PERSONAL INFORMATION Section (Ref Pic 1) */}
               <div className="space-y-2 pt-1">
@@ -13359,6 +13464,14 @@ export default function Home() {
               marks: Math.max(0, marks),
               timeSpentSeconds: timeSpent,
             });
+            if (questions.length > 0) {
+              recordQuestionStats({
+                seen: questions.length,
+                correct,
+                wrong,
+                skipped,
+              });
+            }
             if (soundEnabled) quizAudio.playSuccess();
           }}
         />
