@@ -60,13 +60,18 @@ export default function ProfileDashboardStats({ stats }: ProfileDashboardStatsPr
   return (
     <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl shadow-2xs overflow-hidden">
       {/* Header Row */}
-      <div className="px-4 py-3.5 flex items-center gap-3 border-b border-slate-100">
-        <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#FF6A00] flex items-center justify-center shrink-0">
+      <div className="px-4 py-3.5 flex items-center gap-3 border-b border-slate-100 bg-orange-50/40">
+        <div className="w-9 h-9 rounded-xl bg-orange-100/80 text-[#FF6A00] flex items-center justify-center shrink-0">
           <LayoutGrid className="w-4.5 h-4.5 stroke-[2.2]" />
         </div>
-        <span className="text-xs sm:text-sm font-bold text-slate-800">
-          Dashboard
-        </span>
+        <div className="min-w-0">
+          <h3 className="text-sm sm:text-[15px] font-black text-slate-800 leading-tight">
+            রেজাল্ট বোর্ড
+          </h3>
+          <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 leading-tight mt-0.5">
+            আপনার মোট কুইজ ও পরীক্ষার ফলাফল
+          </p>
+        </div>
       </div>
 
       {/* Stats Body */}
