@@ -12,7 +12,7 @@ import {
   extractQuestionMediaFields,
   hasAnyOptionImages,
 } from "@/src/lib/question_media";
-import { submitLiveQuizScore } from "@/src/lib/leaderboard";
+import { submitLiveQuizScore, normalizeEmail } from "@/src/lib/leaderboard";
 import { 
   Play, 
   SkipForward,
@@ -788,6 +788,7 @@ export default function Home() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userId,
+            email: normalizeEmail(newEmail || res.user.email || profileEmail) || undefined,
             userName: newName,
             studentId: confirmedStudentId,
             avatarUrl: safeAvatarToSave || undefined,
@@ -1399,6 +1400,7 @@ export default function Home() {
       quizScoreSubmittedRef.current = true;
       submitLiveQuizScore({
         userId: currentUser.id,
+        email: normalizeEmail(currentUser.email || profileEmail) || undefined,
         userName: profileName || currentUser.full_name || "শিক্ষার্থী",
         studentId: profileId || currentUser.student_id || undefined,
         avatarUrl: getSafeHttpAvatarUrl(profileAvatarUrl || currentUser.avatar_url),
@@ -2896,6 +2898,7 @@ export default function Home() {
     if (correctCount > 0 && currentUser?.id) {
       submitLiveQuizScore({
         userId: currentUser.id,
+        email: normalizeEmail(currentUser.email || profileEmail) || undefined,
         userName: profileName || currentUser.full_name || "শিক্ষার্থী",
         studentId: profileId || currentUser.student_id || undefined,
         avatarUrl: getSafeHttpAvatarUrl(profileAvatarUrl || currentUser.avatar_url),
@@ -4472,6 +4475,7 @@ export default function Home() {
         quizScoreSubmittedRef.current = true;
         submitLiveQuizScore({
           userId: currentUser.id,
+          email: normalizeEmail(currentUser.email || profileEmail) || undefined,
           userName: profileName || currentUser.full_name || "শিক্ষার্থী",
           studentId: profileId || currentUser.student_id || undefined,
           avatarUrl: getSafeHttpAvatarUrl(profileAvatarUrl || currentUser.avatar_url),
@@ -4521,6 +4525,7 @@ export default function Home() {
         quizScoreSubmittedRef.current = true;
         submitLiveQuizScore({
           userId: currentUser.id,
+          email: normalizeEmail(currentUser.email || profileEmail) || undefined,
           userName: profileName || currentUser.full_name || "শিক্ষার্থী",
           studentId: profileId || currentUser.student_id || undefined,
           avatarUrl: getSafeHttpAvatarUrl(profileAvatarUrl || currentUser.avatar_url),
@@ -4551,6 +4556,7 @@ export default function Home() {
       quizScoreSubmittedRef.current = true;
       submitLiveQuizScore({
         userId: currentUser.id,
+        email: normalizeEmail(currentUser.email || profileEmail) || undefined,
         userName: profileName || currentUser.full_name || "শিক্ষার্থী",
         studentId: profileId || currentUser.student_id || undefined,
         avatarUrl: getSafeHttpAvatarUrl(profileAvatarUrl || currentUser.avatar_url),
@@ -10348,6 +10354,7 @@ export default function Home() {
                 setCurrentScreen("home");
               }}
               currentUserProfile={currentUser}
+              userEmail={currentUser?.email || profileEmail || ""}
               profileAvatarUrl={profileAvatarUrl}
               refreshSignal={leaderboardRefreshKey}
               onLoadingChange={setIsRefreshingLeaderboard}

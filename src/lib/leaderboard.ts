@@ -2,6 +2,7 @@ import { getSupabase } from "./supabase";
 
 export interface LeaderboardUser {
   id: string;
+  email?: string;
   name: string;
   student_id: string;
   avatar_url?: string;
@@ -11,6 +12,16 @@ export interface LeaderboardUser {
   all_time_score: number;
   daily_scores?: Record<string, number>;
   updated_at?: string;
+}
+
+const EMAIL_KEY_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Canonical lowercase email key used as the primary user identity across all ranking periods.
+export function normalizeEmail(value?: string | null): string {
+  const cleaned = String(value || "").trim().toLowerCase();
+  if (!cleaned || !EMAIL_KEY_REGEX.test(cleaned)) return "";
+  if (cleaned === "guest@jobmaster.com") return "";
+  return cleaned;
 }
 
 export interface QuizScoreRecord {
@@ -264,7 +275,7 @@ export async function fetchLeaderboard(forceRefresh = false): Promise<Leaderboar
     const res = await fetch(url, { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
-      if (Array.isArray(data.users) && data.users.length > 0) {
+      if (Array.isArray(data.users)) {
         clientLeaderboardCache = { users: data.users, timestamp: Date.now() };
         return data.users;
       }
@@ -272,11 +283,12 @@ export async function fetchLeaderboard(forceRefresh = false): Promise<Leaderboar
   } catch (e) {
     console.error("Failed to fetch leaderboard:", e);
   }
-  return clientLeaderboardCache?.users || INITIAL_LEADERBOARD_USERS;
+  return clientLeaderboardCache?.users || [];
 }
 
 export async function submitLiveQuizScore(payload: {
   userId: string;
+  email?: string;
   userName: string;
   studentId?: string;
   avatarUrl?: string;
@@ -298,11 +310,12 @@ export async function submitLiveQuizScore(payload: {
   } catch (e) {
     console.error("Failed to submit live quiz score:", e);
   }
-  return clientLeaderboardCache?.users || INITIAL_LEADERBOARD_USERS;
+  return clientLeaderboardCache?.users || [];
 }
 
 export async function adminUpdateLeaderboardUser(payload: {
   userId: string;
+  email?: string;
   today_score?: number;
   week_score?: number;
   month_score?: number;
@@ -324,5 +337,5 @@ export async function adminUpdateLeaderboardUser(payload: {
   } catch (e) {
     console.error("Failed to update user score by admin:", e);
   }
-  return INITIAL_LEADERBOARD_USERS;
+  return clientLeaderboardCache?.users || [];
 }

@@ -2,11 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabase } from "@/src/lib/supabase";
 import {
   LeaderboardUser,
-  INITIAL_LEADERBOARD_USERS,
-  getBangladeshDate,
-  getBDDailyCycleStart,
-  getBDWeeklyCycleStart,
-  getBDMonthlyCycleStart,
+  normalizeEmail,
   getBDDateKey,
   computeRolling7DayScore,
   pruneDailyScoresToLast7Days,
@@ -20,8 +16,16 @@ export const revalidate = 0;
 
 const CLOUD_KV_URL = "https://kvdb.io/A84N9zB1K2m0P3L4x5Q6/jobmaster_leaderboard_v2";
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SEED_USER_ID_REGEX = /^user_top_\d+$/i;
+
 function isValidUuid(value?: string | null): boolean {
   return Boolean(value && UUID_REGEX.test(value.trim()));
+}
+
+function isFakeSeedUser(u?: Partial<LeaderboardUser> | null): boolean {
+  if (!u) return true;
+  const uid = String(u.id || "").trim();
+  return SEED_USER_ID_REGEX.test(uid);
 }
 
 function sanitizeAvatarUrl(value?: string | null): string {
@@ -29,6 +33,24 @@ function sanitizeAvatarUrl(value?: string | null): string {
   if (!trimmed) return "";
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return "";
+}
+
+function getCurrentMonthPrefix(): string {
+  return getBDDateKey().slice(0, 7); // "YYYY-MM" in Bangladesh Time
+}
+
+function computeCurrentMonthFromDaily(dailyScores?: Record<string, number> | null): number {
+  if (!dailyScores || typeof dailyScores !== "object") return 0;
+  const prefix = getCurrentMonthPrefix();
+  let total = 0;
+  for (const [k, raw] of Object.entries(dailyScores)) {
+    if (!k.startsWith(prefix)) continue;
+    const val = Number(raw || 0);
+    if (!Number.isNaN(val) && val > 0) {
+      total += val;
+    }
+  }
+  return total;
 }
 
 function mergeDailyScores(
@@ -54,7 +76,11 @@ function resolveUserDailyScores(u: Partial<LeaderboardUser>): {
   dailyScores: Record<string, number>;
   hadDailyMap: boolean;
 } {
-  const hasMap = Boolean(u.daily_scores && typeof u.daily_scores === "object" && Object.keys(u.daily_scores).length > 0);
+  const hasMap = Boolean(
+    u.daily_scores &&
+      typeof u.daily_scores === "object" &&
+      Object.keys(u.daily_scores).length > 0
+  );
   if (hasMap) {
     return {
       dailyScores: pruneDailyScoresToLast7Days(u.daily_scores),
@@ -62,6 +88,7 @@ function resolveUserDailyScores(u: Partial<LeaderboardUser>): {
     };
   }
   const seeded: Record<string, number> = {};
+  const todayKey = getBDDateKey();
   if (isBDThisWeek(u.updated_at)) {
     const rawWeek = Number(u.week_score ?? (u as any).score ?? 0);
     if (!Number.isNaN(rawWeek) && rawWeek > 0) {
@@ -70,7 +97,6 @@ function resolveUserDailyScores(u: Partial<LeaderboardUser>): {
   }
   if (isBDToday(u.updated_at)) {
     const rawToday = Number(u.today_score ?? 0);
-    const todayKey = getBDDateKey();
     if (!Number.isNaN(rawToday) && rawToday > 0) {
       seeded[todayKey] = Math.max(seeded[todayKey] || 0, rawToday);
     }
@@ -81,25 +107,98 @@ function resolveUserDailyScores(u: Partial<LeaderboardUser>): {
   };
 }
 
-// In-memory cache for server persistence & lightning-fast SWR caching (Strategy 4)
-let globalLeaderboardStore: LeaderboardUser[] = [...INITIAL_LEADERBOARD_USERS];
+// Enforces strict mathematical consistency across Today, Week (rolling 7 days), Month, and All Time:
+//   0 <= today <= week <= all_time
+//   month >= currentMonthFromDaily && month >= today
+//   all_time >= month
+function enforcePeriodInvariants(u: LeaderboardUser): LeaderboardUser {
+  const todayKey = getBDDateKey();
+  const daily = pruneDailyScoresToLast7Days(u.daily_scores);
+
+  const rawToday = isBDToday(u.updated_at)
+    ? Math.max(Number(u.today_score || 0), Number(daily[todayKey] || 0))
+    : Number(daily[todayKey] || 0);
+  const safeToday = Number.isFinite(rawToday) && rawToday > 0 ? rawToday : 0;
+
+  if (safeToday > 0) {
+    daily[todayKey] = Math.max(daily[todayKey] || 0, safeToday);
+  }
+
+  const safeWeek = Math.max(computeRolling7DayScore(daily), safeToday);
+  const monthFromDaily = computeCurrentMonthFromDaily(daily);
+  const rawMonth = isBDThisMonth(u.updated_at)
+    ? Math.max(Number(u.month_score || 0), monthFromDaily, safeToday)
+    : monthFromDaily;
+  const safeMonth = Number.isFinite(rawMonth) && rawMonth > 0 ? rawMonth : 0;
+
+  const rawAllTime = Math.max(
+    Number(u.all_time_score || 0),
+    safeMonth,
+    safeWeek,
+    safeToday
+  );
+  const safeAllTime = Number.isFinite(rawAllTime) && rawAllTime > 0 ? rawAllTime : 0;
+
+  return {
+    ...u,
+    email: normalizeEmail(u.email) || undefined,
+    today_score: safeToday,
+    week_score: safeWeek,
+    month_score: safeMonth,
+    all_time_score: safeAllTime,
+    daily_scores: daily,
+  };
+}
+
+// Looks up a user's canonical email from Supabase profiles by userId or studentId when missing in payload
+async function lookupEmailFromProfiles(userId?: string | null, studentId?: string | null): Promise<string> {
+  try {
+    const supabase = getSupabase();
+    if (!supabase) return "";
+    if (isValidUuid(userId)) {
+      const { data } = await supabase
+        .from("profiles")
+        .select("email")
+        .eq("id", userId!.trim())
+        .maybeSingle();
+      const found = normalizeEmail((data as any)?.email);
+      if (found) return found;
+    }
+    if (studentId && studentId.trim()) {
+      const { data } = await supabase
+        .from("profiles")
+        .select("email")
+        .eq("student_id", studentId.trim())
+        .maybeSingle();
+      const found = normalizeEmail((data as any)?.email);
+      if (found) return found;
+    }
+  } catch {}
+  return "";
+}
+
+// In-memory cache for passive reads only; force=true and all mutations read fresh from Supabase.
+let globalLeaderboardStore: LeaderboardUser[] = [];
 let isStoreInitialized = false;
 let lastDbSyncTime = 0;
-const DB_SYNC_INTERVAL_MS = 10000; // 10s passive cache TTL; force/mutations always read fresh from DB
+const DB_SYNC_INTERVAL_MS = 10000;
 
 async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> {
   const now = Date.now();
 
-  // If already initialized and within passive cache TTL, return instantly without hitting DB
-  if (!forceDbSync && isStoreInitialized && globalLeaderboardStore.length > 0 && (now - lastDbSyncTime < DB_SYNC_INTERVAL_MS)) {
+  if (
+    !forceDbSync &&
+    isStoreInitialized &&
+    globalLeaderboardStore.length > 0 &&
+    now - lastDbSyncTime < DB_SYNC_INTERVAL_MS
+  ) {
     return globalLeaderboardStore;
   }
 
   let baseUsers: LeaderboardUser[] = [];
   let didReadAppConfigFromDb = false;
 
-  // Always read fresh from Supabase app_config when uninitialized OR forceDbSync is requested
-  // (prevents multi-instance / serverless memory drift like 10 -> 12 -> 13 -> 10).
+  // 1. Always read fresh from Supabase app_config when forceDbSync=true or uninitialized
   try {
     const supabase = getSupabase();
     if (supabase) {
@@ -110,7 +209,9 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
         .maybeSingle();
 
       if (!error && data && Array.isArray(data.value) && data.value.length > 0) {
-        baseUsers = data.value.map((u: LeaderboardUser) => ({ ...u }));
+        baseUsers = data.value
+          .filter((u: LeaderboardUser) => !isFakeSeedUser(u))
+          .map((u: LeaderboardUser) => ({ ...u }));
         isStoreInitialized = true;
         didReadAppConfigFromDb = true;
       }
@@ -128,7 +229,9 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
         if (res.ok) {
           const kvData = await res.json();
           if (Array.isArray(kvData) && kvData.length > 0) {
-            baseUsers = kvData;
+            baseUsers = kvData
+              .filter((u: LeaderboardUser) => !isFakeSeedUser(u))
+              .map((u: LeaderboardUser) => ({ ...u }));
             isStoreInitialized = true;
           }
         }
@@ -138,33 +241,79 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
     }
   }
 
-  if (baseUsers.length === 0) {
-    baseUsers = [...INITIAL_LEADERBOARD_USERS];
-    isStoreInitialized = true;
+  let rawAppConfigHadFakeSeeds = false;
+  if (didReadAppConfigFromDb) {
+    try {
+      const supabase = getSupabase();
+      if (supabase) {
+        const { data } = await supabase
+          .from("app_config")
+          .select("value")
+          .eq("key", "jobmaster_leaderboard_v2")
+          .maybeSingle();
+        if (Array.isArray(data?.value) && data.value.some((u: LeaderboardUser) => isFakeSeedUser(u))) {
+          rawAppConfigHadFakeSeeds = true;
+        }
+      }
+    } catch {}
   }
 
-  // Strategy 1, 2 & 3: Synchronize with Supabase profiles and quiz_scores with Auto-Deduplication
+  // 2. Synchronize with Supabase profiles (including EMAIL as primary identity) & quiz_scores
   try {
     const supabase = getSupabase();
     if (supabase) {
       let profiles: any[] | null = null;
       const profilesFullRes = await supabase
         .from("profiles")
-        .select("id, full_name, student_id, avatar_url");
+        .select("id, email, full_name, student_id, avatar_url");
       if (!profilesFullRes.error && Array.isArray(profilesFullRes.data)) {
         profiles = profilesFullRes.data;
       } else {
         const profilesFallbackRes = await supabase
           .from("profiles")
-          .select("id, full_name, student_id");
+          .select("id, email, full_name, student_id");
         if (!profilesFallbackRes.error && Array.isArray(profilesFallbackRes.data)) {
           profiles = profilesFallbackRes.data;
+        } else {
+          const profilesLegacyRes = await supabase
+            .from("profiles")
+            .select("id, full_name, student_id");
+          if (!profilesLegacyRes.error && Array.isArray(profilesLegacyRes.data)) {
+            profiles = profilesLegacyRes.data;
+          }
+        }
+      }
+
+      const profileById = new Map<string, any>();
+      const profileByStudentId = new Map<string, any>();
+      const profileByEmail = new Map<string, any>();
+      if (Array.isArray(profiles)) {
+        for (const p of profiles) {
+          const pid = String(p.id || "").trim();
+          const pSid = String(p.student_id || "").trim();
+          const pEmail = normalizeEmail(p.email);
+          if (pid) profileById.set(pid, p);
+          if (pSid) profileByStudentId.set(pSid, p);
+          if (pEmail) profileByEmail.set(pEmail, p);
+        }
+      }
+
+      // Backfill canonical email onto existing baseUsers from profiles
+      for (const u of baseUsers) {
+        if (!normalizeEmail(u.email)) {
+          const matchedP =
+            (u.id && profileById.get(String(u.id).trim())) ||
+            (u.student_id && profileByStudentId.get(String(u.student_id).trim()));
+          const foundEmail = normalizeEmail(matchedP?.email);
+          if (foundEmail) {
+            u.email = foundEmail;
+          }
+        } else {
+          u.email = normalizeEmail(u.email);
         }
       }
 
       let quizScores: any[] | null = null;
-      
-      // Attempt to select full 4-score columns first
       const fullRes = await supabase
         .from("quiz_scores")
         .select("id, user_id, user_name, student_id, avatar_url, today_score, week_score, month_score, all_time_score, score, updated_at, created_at")
@@ -173,7 +322,6 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
       if (!fullRes.error && Array.isArray(fullRes.data)) {
         quizScores = fullRes.data;
       } else {
-        // Fallback to legacy columns if table doesn't have 4 columns yet
         const legacyRes = await supabase
           .from("quiz_scores")
           .select("id, user_id, score, created_at")
@@ -183,10 +331,12 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
         }
       }
 
-      // Aggregate quiz scores per user according to cycles and detect duplicates to clean
+      // Aggregate quiz_scores per canonical identity (EMAIL FIRST, fallback user_id)
       const userScoresAgg = new Map<
         string,
         {
+          uid: string;
+          email: string;
           today: number;
           week: number;
           month: number;
@@ -199,93 +349,114 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
           duplicateIds: string[];
         }
       >();
-      
+
       if (Array.isArray(quizScores)) {
         for (const qs of quizScores) {
-          const uid = String(qs.user_id || "");
+          const uid = String(qs.user_id || "").trim();
           if (!uid) continue;
-          
+
+          const matchedProfile =
+            profileById.get(uid) ||
+            (qs.student_id ? profileByStudentId.get(String(qs.student_id).trim()) : null);
+          const resolvedEmail = normalizeEmail(matchedProfile?.email);
+          const aggKey = resolvedEmail ? `email:${resolvedEmail}` : `uid:${uid}`;
+
           const rawScore = Number(qs.score) || 0;
           const rawAllTime = Number(qs.all_time_score ?? rawScore) || 0;
           const hasExplicit4Cols =
-            qs.today_score !== undefined || qs.week_score !== undefined || qs.month_score !== undefined;
+            qs.today_score !== undefined ||
+            qs.week_score !== undefined ||
+            qs.month_score !== undefined;
           const rawToday = hasExplicit4Cols ? Number(qs.today_score) || 0 : 0;
           const rawWeek = hasExplicit4Cols ? Number(qs.week_score) || 0 : 0;
           const rawMonth = hasExplicit4Cols ? Number(qs.month_score) || 0 : rawAllTime;
           const recordDate = qs.updated_at || qs.created_at || new Date().toISOString();
 
-          // Calculate cycle freshness based on Bangladesh Time (UTC+6)
-          const validToday = isBDToday(recordDate);
-          const validWeek = isBDThisWeek(recordDate);
-          const validMonth = isBDThisMonth(recordDate);
-
-          const finalToday = validToday ? rawToday : 0;
-          const finalWeek = validWeek ? rawWeek : 0;
-          const finalMonth = validMonth ? rawMonth : 0;
+          const finalToday = isBDToday(recordDate) ? rawToday : 0;
+          const finalWeek = isBDThisWeek(recordDate) ? rawWeek : 0;
+          const finalMonth = isBDThisMonth(recordDate) ? rawMonth : 0;
           const finalAllTime = rawAllTime;
 
-          if (!userScoresAgg.has(uid)) {
-            userScoresAgg.set(uid, { 
-              today: finalToday, 
-              week: finalWeek, 
-              month: finalMonth, 
+          if (!userScoresAgg.has(aggKey)) {
+            userScoresAgg.set(aggKey, {
+              uid: matchedProfile?.id ? String(matchedProfile.id) : uid,
+              email: resolvedEmail,
+              today: finalToday,
+              week: finalWeek,
+              month: finalMonth,
               allTime: finalAllTime,
-              userName: qs.user_name || undefined,
-              studentId: qs.student_id || undefined,
-              avatarUrl: sanitizeAvatarUrl(qs.avatar_url) || undefined,
+              userName: matchedProfile?.full_name || qs.user_name || undefined,
+              studentId: matchedProfile?.student_id || qs.student_id || undefined,
+              avatarUrl: sanitizeAvatarUrl(matchedProfile?.avatar_url || qs.avatar_url) || undefined,
               updatedAt: recordDate,
               primaryId: qs.id,
-              duplicateIds: []
+              duplicateIds: [],
             });
           } else {
-            // Found a duplicate row for this user! (Strategy 3: auto cleanup)
-            const agg = userScoresAgg.get(uid)!;
+            const agg = userScoresAgg.get(aggKey)!;
             if (qs.id && qs.id !== agg.primaryId) {
               agg.duplicateIds.push(qs.id);
             }
+            const aggTime = agg.updatedAt ? new Date(agg.updatedAt).getTime() : 0;
+            const qsTime = new Date(recordDate).getTime();
+            if (qsTime > aggTime) agg.updatedAt = recordDate;
             agg.allTime = Math.max(agg.allTime, finalAllTime);
-            if (validToday) agg.today = Math.max(agg.today, finalToday);
-            if (validWeek) agg.week = Math.max(agg.week, finalWeek);
-            if (validMonth) agg.month = Math.max(agg.month, finalMonth);
-            if (!agg.userName && qs.user_name) agg.userName = qs.user_name;
-            if (!agg.studentId && qs.student_id) agg.studentId = qs.student_id;
-            const qsSafeAvatar = sanitizeAvatarUrl(qs.avatar_url);
-            if (!agg.avatarUrl && qsSafeAvatar) agg.avatarUrl = qsSafeAvatar;
+            if (isBDToday(recordDate)) agg.today = Math.max(agg.today, finalToday);
+            if (isBDThisWeek(recordDate)) agg.week = Math.max(agg.week, finalWeek);
+            if (isBDThisMonth(recordDate)) agg.month = Math.max(agg.month, finalMonth);
+            if (!agg.userName && (matchedProfile?.full_name || qs.user_name)) {
+              agg.userName = matchedProfile?.full_name || qs.user_name;
+            }
+            if (!agg.studentId && (matchedProfile?.student_id || qs.student_id)) {
+              agg.studentId = matchedProfile?.student_id || qs.student_id;
+            }
+            const safeAv = sanitizeAvatarUrl(matchedProfile?.avatar_url || qs.avatar_url);
+            if (!agg.avatarUrl && safeAv) agg.avatarUrl = safeAv;
           }
         }
 
-        // Background cleanup of duplicate IDs if found (keeps DB lean and compact)
+        // Background cleanup of duplicate rows inside quiz_scores
         const allDuplicateIds: string[] = [];
         userScoresAgg.forEach((agg) => {
-          if (agg.duplicateIds.length > 0) {
-            allDuplicateIds.push(...agg.duplicateIds);
-          }
+          if (agg.duplicateIds.length > 0) allDuplicateIds.push(...agg.duplicateIds);
         });
-
         if (allDuplicateIds.length > 0) {
-          // Asynchronously prune redundant duplicates
           void Promise.resolve(
             supabase.from("quiz_scores").delete().in("id", allDuplicateIds.slice(0, 100))
-          ).then(
-            () => console.log(`[Auto-Clean] Pruned ${allDuplicateIds.length} duplicate quiz_scores rows`),
-            (err) => console.warn("Prune error:", err)
-          );
+          ).catch(() => {});
         }
       }
 
-      // Merge profiles & aggregated scores into baseUsers
+      // Merge profiles + quiz_scores into baseUsers (EMAIL FIRST — never name matching!)
       if (Array.isArray(profiles) && profiles.length > 0) {
         for (const p of profiles) {
-          const uid = String(p.id);
+          const uid = String(p.id || "").trim();
+          const pEmail = normalizeEmail(p.email);
           const pName = p.full_name || "শিক্ষার্থী";
           const pStudentId = p.student_id || `JM-${uid.substring(0, 6)}`;
           const pAvatar = sanitizeAvatarUrl((p as any).avatar_url);
-          const agg = userScoresAgg.get(uid) || { today: 0, week: 0, month: 0, allTime: 0, avatarUrl: "", primaryId: "", duplicateIds: [] };
+          const aggKey = pEmail ? `email:${pEmail}` : `uid:${uid}`;
+          const agg = userScoresAgg.get(aggKey) || userScoresAgg.get(`uid:${uid}`) || {
+            uid,
+            email: pEmail,
+            today: 0,
+            week: 0,
+            month: 0,
+            allTime: 0,
+            avatarUrl: "",
+            updatedAt: undefined,
+            primaryId: "",
+            duplicateIds: [],
+          };
           const aggAvatar = sanitizeAvatarUrl(agg.avatarUrl);
 
-          const existingIdx = baseUsers.findIndex(
-            (u) => u.id === uid || (pStudentId && u.student_id === pStudentId)
-          );
+          const existingIdx = baseUsers.findIndex((u) => {
+            const uEmail = normalizeEmail(u.email);
+            if (pEmail && uEmail) return uEmail === pEmail;
+            if (uid && u.id && String(u.id).trim() === uid) return true;
+            if (!pEmail && !uEmail && pStudentId && u.student_id === pStudentId) return true;
+            return false;
+          });
 
           if (existingIdx >= 0) {
             const ex = baseUsers[existingIdx];
@@ -293,11 +464,11 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
             const aggTime = agg.updatedAt ? new Date(agg.updatedAt).getTime() : 0;
             const dbIsNewer = aggTime > exTime + 1000;
 
-            ex.id = uid; // ensure ID is matched
+            ex.id = uid || ex.id;
+            if (pEmail) ex.email = pEmail;
             ex.name = pName || ex.name;
             ex.student_id = pStudentId || ex.student_id;
-            const resolvedAvatar = pAvatar || aggAvatar || sanitizeAvatarUrl(ex.avatar_url);
-            ex.avatar_url = resolvedAvatar || "";
+            ex.avatar_url = pAvatar || aggAvatar || sanitizeAvatarUrl(ex.avatar_url) || "";
 
             const { dailyScores: exDaily, hadDailyMap } = resolveUserDailyScores(ex);
             let nextDaily = { ...exDaily };
@@ -317,67 +488,72 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
             }
 
             ex.daily_scores = nextDaily;
-            const rollingFromMap = computeRolling7DayScore(nextDaily);
             ex.today_score = isBDToday(ex.updated_at)
               ? Math.max(ex.today_score || 0, nextDaily[todayKey] || 0, dbIsNewer ? agg.today : 0)
               : Math.max(nextDaily[todayKey] || 0, isBDToday(agg.updatedAt) ? agg.today : 0);
-            // When daily_scores map exists and is fresh, rolling 7-day sum is strictly authoritative
             ex.week_score = hadDailyMap
-              ? rollingFromMap
-              : (isBDThisWeek(ex.updated_at) ? Math.max(rollingFromMap, agg.week) : agg.week);
+              ? computeRolling7DayScore(nextDaily)
+              : Math.max(computeRolling7DayScore(nextDaily), isBDThisWeek(agg.updatedAt) ? agg.week : 0);
             ex.month_score = isBDThisMonth(ex.updated_at)
-              ? Math.max(ex.month_score || 0, dbIsNewer ? agg.month : 0)
+              ? Math.max(ex.month_score || 0, isBDThisMonth(agg.updatedAt) ? agg.month : 0)
               : (isBDThisMonth(agg.updatedAt) ? agg.month : 0);
             ex.all_time_score = Math.max(ex.all_time_score || 0, agg.allTime);
-            if (dbIsNewer && agg.updatedAt) {
-              ex.updated_at = agg.updatedAt;
-            }
-            baseUsers[existingIdx] = ex;
+            if (dbIsNewer && agg.updatedAt) ex.updated_at = agg.updatedAt;
+            baseUsers[existingIdx] = enforcePeriodInvariants(ex);
           } else {
             const aggDateKey = getBDDateKey(agg.updatedAt);
             const seededDaily =
               agg.week > 0 && isBDThisWeek(agg.updatedAt)
                 ? pruneDailyScoresToLast7Days({ [aggDateKey]: agg.week })
                 : {};
-            baseUsers.push({
-              id: uid,
-              name: pName,
-              student_id: pStudentId,
-              avatar_url: pAvatar || aggAvatar || "",
-              today_score: agg.today,
-              week_score: computeRolling7DayScore(seededDaily),
-              month_score: agg.month,
-              all_time_score: agg.allTime,
-              daily_scores: seededDaily,
-              updated_at: agg.updatedAt || new Date().toISOString()
-            });
+            baseUsers.push(
+              enforcePeriodInvariants({
+                id: uid,
+                email: pEmail || undefined,
+                name: pName,
+                student_id: pStudentId,
+                avatar_url: pAvatar || aggAvatar || "",
+                today_score: agg.today,
+                week_score: computeRolling7DayScore(seededDaily),
+                month_score: agg.month,
+                all_time_score: agg.allTime,
+                daily_scores: seededDaily,
+                updated_at: agg.updatedAt || new Date().toISOString(),
+              })
+            );
           }
         }
       }
 
-      // Also incorporate any quiz_scores users that were not in profiles table
-      userScoresAgg.forEach((agg, uid) => {
-        const found = baseUsers.some(
-          (u) => u.id === uid || (agg.studentId && u.student_id === agg.studentId)
-        );
+      // Incorporate any quiz_scores users that were not in profiles table
+      userScoresAgg.forEach((agg) => {
+        const found = baseUsers.some((u) => {
+          const uEmail = normalizeEmail(u.email);
+          if (agg.email && uEmail) return uEmail === agg.email;
+          if (agg.uid && u.id === agg.uid) return true;
+          return false;
+        });
         if (!found) {
           const aggDateKey = getBDDateKey(agg.updatedAt);
           const seededDaily =
             agg.week > 0 && isBDThisWeek(agg.updatedAt)
               ? pruneDailyScoresToLast7Days({ [aggDateKey]: agg.week })
               : {};
-          baseUsers.push({
-            id: uid,
-            name: agg.userName || "শিক্ষার্থী",
-            student_id: agg.studentId || `JM-${uid.substring(0, 6)}`,
-            avatar_url: sanitizeAvatarUrl(agg.avatarUrl),
-            today_score: agg.today,
-            week_score: computeRolling7DayScore(seededDaily),
-            month_score: agg.month,
-            all_time_score: agg.allTime,
-            daily_scores: seededDaily,
-            updated_at: agg.updatedAt || new Date().toISOString()
-          });
+          baseUsers.push(
+            enforcePeriodInvariants({
+              id: agg.uid,
+              email: agg.email || undefined,
+              name: agg.userName || "শিক্ষার্থী",
+              student_id: agg.studentId || `JM-${agg.uid.substring(0, 6)}`,
+              avatar_url: sanitizeAvatarUrl(agg.avatarUrl),
+              today_score: agg.today,
+              week_score: computeRolling7DayScore(seededDaily),
+              month_score: agg.month,
+              all_time_score: agg.allTime,
+              daily_scores: seededDaily,
+              updated_at: agg.updatedAt || new Date().toISOString(),
+            })
+          );
         }
       });
     }
@@ -385,65 +561,61 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
     console.warn("Error augmenting store from Supabase DB:", err);
   }
 
-  // Deduplicate and consolidate all users by canonical identity
-  // (ID, Student ID, Unique Google Avatar, or known profile alias)
+  // 3. Deduplicate & consolidate strictly by EMAIL FIRST (never by name!)
   const dedupedMap = new Map<string, LeaderboardUser>();
+  let hadRollingPruneOrFix = rawAppConfigHadFakeSeeds;
 
-  let hadRollingPrune = false;
-  for (const u of baseUsers) {
-    const isTodayScoreValid = isBDToday(u.updated_at);
-    const isMonthScoreValid = isBDThisMonth(u.updated_at);
-    const { dailyScores: uDaily } = resolveUserDailyScores(u);
-    const rollingWeek = computeRolling7DayScore(uDaily);
-    const prevKeyCount = u.daily_scores && typeof u.daily_scores === "object" ? Object.keys(u.daily_scores).length : 0;
-    const nextKeyCount = Object.keys(uDaily).length;
-    if (prevKeyCount !== nextKeyCount || (Number(u.week_score || 0) !== rollingWeek)) {
-      hadRollingPrune = true;
+  for (const rawUser of baseUsers) {
+    if (isFakeSeedUser(rawUser)) {
+      hadRollingPruneOrFix = true;
+      continue;
     }
 
-    const todayKey = getBDDateKey();
-    const rawToday = isTodayScoreValid
-      ? Math.max(Number(u.today_score ?? (u as any).score ?? 0), uDaily[todayKey] || 0)
-      : (uDaily[todayKey] || 0);
-    const rawWeek = rollingWeek;
-    const rawMonth = isMonthScoreValid ? Number(u.month_score ?? (u as any).score ?? rawWeek) : 0;
-    const rawAllTime = Number(u.all_time_score ?? (u as any).score ?? rawMonth);
+    const { dailyScores: uDaily } = resolveUserDailyScores(rawUser);
+    const normalized = enforcePeriodInvariants({
+      ...rawUser,
+      email: normalizeEmail(rawUser.email) || undefined,
+      avatar_url: sanitizeAvatarUrl(rawUser.avatar_url),
+      daily_scores: uDaily,
+      updated_at: rawUser.updated_at || new Date().toISOString(),
+    });
 
-    const safeToday = isNaN(rawToday) ? 0 : rawToday;
-    const safeWeek = isNaN(rawWeek) ? 0 : rawWeek;
-    const safeMonth = isNaN(rawMonth) ? 0 : rawMonth;
-    const safeAllTime = isNaN(rawAllTime) ? 0 : rawAllTime;
+    if (
+      normalized.week_score !== Number(rawUser.week_score || 0) ||
+      normalized.month_score !== Number(rawUser.month_score || 0) ||
+      normalized.all_time_score !== Number(rawUser.all_time_score || 0) ||
+      normalized.today_score !== Number(rawUser.today_score || 0)
+    ) {
+      hadRollingPruneOrFix = true;
+    }
 
-    const uUid = String(u.id || "").trim();
-    const uSid = String(u.student_id || "").trim();
-    const uAvatar = sanitizeAvatarUrl(u.avatar_url);
+    const uEmail = normalizeEmail(normalized.email);
+    const uUid = String(normalized.id || "").trim();
+    const uSid = String(normalized.student_id || "").trim();
+    const uAvatar = sanitizeAvatarUrl(normalized.avatar_url);
     const isGoogleAvatar = uAvatar.includes("lh3.googleusercontent.com");
 
-    // Look for matching existing user in dedupedMap
+    // Match existing entry in dedupedMap: EMAIL FIRST -> Google avatar -> exact ID -> legacy student_id (if email missing)
     let matchedKey: string | null = null;
     for (const [key, existing] of dedupedMap.entries()) {
-      // 1. Same user ID
+      const exEmail = normalizeEmail(existing.email);
+      if (uEmail && exEmail) {
+        if (uEmail === exEmail) {
+          matchedKey = key;
+          break;
+        }
+        // Two different verified emails are NEVER the same user.
+        continue;
+      }
       if (uUid && existing.id && existing.id === uUid) {
         matchedKey = key;
         break;
       }
-      // 2. Same student ID
-      if (uSid && existing.student_id && existing.student_id === uSid) {
-        matchedKey = key;
-        break;
-      }
-      // 3. Same Google avatar URL (identifies the same person across profile renames/student ID shifts)
       if (isGoogleAvatar && existing.avatar_url && existing.avatar_url === uAvatar) {
         matchedKey = key;
         break;
       }
-      // 4. Known profile alias ("Eomsdv" with "JM-748193" <-> "আহসান হাবীব" with "JM-863962")
-      const isAhsanHabibAlias =
-        (uSid === "JM-748193" && existing.student_id === "JM-863962") ||
-        (uSid === "JM-863962" && existing.student_id === "JM-748193") ||
-        (u.name === "Eomsdv" && existing.name === "আহসান হাবীব") ||
-        (u.name === "আহসান হাবীব" && existing.name === "Eomsdv");
-      if (isAhsanHabibAlias) {
+      if (!uEmail && !exEmail && uSid && existing.student_id && existing.student_id === uSid) {
         matchedKey = key;
         break;
       }
@@ -451,66 +623,54 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
 
     if (matchedKey) {
       const ex = dedupedMap.get(matchedKey)!;
-      // Consolidate scores (merge rolling 7-day buckets by date key so no day is double-counted)
-      const mergedDaily = mergeDailyScores(ex.daily_scores, uDaily);
-      ex.daily_scores = mergedDaily;
-      ex.today_score = Math.max(ex.today_score || 0, safeToday);
-      ex.week_score = computeRolling7DayScore(mergedDaily);
-      ex.month_score = Math.max(ex.month_score || 0, safeMonth);
-      ex.all_time_score = Math.max(ex.all_time_score || 0, safeAllTime);
+      const mergedDaily = mergeDailyScores(ex.daily_scores, normalized.daily_scores);
+      const exTime = ex.updated_at ? new Date(ex.updated_at).getTime() : 0;
+      const nTime = normalized.updated_at ? new Date(normalized.updated_at).getTime() : 0;
+      const latestUpdatedAt = nTime > exTime ? normalized.updated_at : ex.updated_at;
 
-      // Always choose the updated real name over placeholder or old name
-      if (u.name && u.name !== "শিক্ষার্থী") {
-        if (!ex.name || ex.name === "শিক্ষার্থী" || ex.name === "Eomsdv" || u.name === "আহসান হাবীব") {
-          ex.name = u.name;
-        }
-      }
-
-      // Preserve canonical modern student ID
-      if (uSid && uSid.startsWith("JM-") && (!ex.student_id || ex.student_id === "JM-748193")) {
-        ex.student_id = uSid;
-      }
-
-      // Preserve HTTP/HTTPS avatar (prefer Google profile URL if present)
-      if (uAvatar && (!ex.avatar_url || (isGoogleAvatar && !ex.avatar_url.includes("lh3.googleusercontent.com")))) {
-        ex.avatar_url = uAvatar;
-      }
-
-      // Keep latest timestamp
-      if (u.updated_at && (!ex.updated_at || new Date(u.updated_at) > new Date(ex.updated_at))) {
-        ex.updated_at = u.updated_at;
-      }
-
-      dedupedMap.set(matchedKey, ex);
-    } else {
-      const canonicalKey = uSid || uUid || `user_${Date.now()}_${Math.random()}`;
-      dedupedMap.set(canonicalKey, {
-        id: uUid || canonicalKey,
-        name: u.name || "শিক্ষার্থী",
-        student_id: uSid || `JM-${Math.floor(100000 + Math.random() * 900000)}`,
-        avatar_url: uAvatar || "",
-        today_score: safeToday,
-        week_score: safeWeek,
-        month_score: safeMonth,
-        all_time_score: safeAllTime,
-        daily_scores: uDaily,
-        updated_at: u.updated_at || new Date().toISOString()
+      const consolidated = enforcePeriodInvariants({
+        ...ex,
+        id: (ex.email ? ex.id : normalized.id) || ex.id || normalized.id,
+        email: normalizeEmail(ex.email) || uEmail || undefined,
+        name:
+          normalized.name && normalized.name !== "শিক্ষার্থী" && (!ex.name || ex.name === "শিক্ষার্থী" || ex.name === "Eomsdv")
+            ? normalized.name
+            : ex.name,
+        student_id:
+          uSid && uSid.startsWith("JM-") && (!ex.student_id || ex.student_id === "JM-748193")
+            ? uSid
+            : ex.student_id,
+        avatar_url:
+          uAvatar && (!ex.avatar_url || (isGoogleAvatar && !ex.avatar_url.includes("lh3.googleusercontent.com")))
+            ? uAvatar
+            : ex.avatar_url,
+        daily_scores: mergedDaily,
+        today_score: Math.max(ex.today_score || 0, normalized.today_score || 0),
+        week_score: Math.max(ex.week_score || 0, normalized.week_score || 0),
+        month_score: Math.max(ex.month_score || 0, normalized.month_score || 0),
+        all_time_score: Math.max(ex.all_time_score || 0, normalized.all_time_score || 0),
+        updated_at: latestUpdatedAt,
       });
+
+      dedupedMap.set(matchedKey, consolidated);
+      hadRollingPruneOrFix = true;
+    } else {
+      const canonicalKey = uEmail
+        ? `email:${uEmail}`
+        : uUid
+        ? `uid:${uUid}`
+        : `sid:${uSid}`;
+      dedupedMap.set(canonicalKey, normalized);
     }
   }
 
   const sanitizedUsers = Array.from(dedupedMap.values());
-  const prevAvatarCount = globalLeaderboardStore.filter((u) => sanitizeAvatarUrl(u.avatar_url)).length;
-  const nextAvatarCount = sanitizedUsers.filter((u) => sanitizeAvatarUrl(u.avatar_url)).length;
   const hadDuplicates = sanitizedUsers.length < baseUsers.length;
-  const hadAvatarUpdates = nextAvatarCount !== prevAvatarCount;
 
   globalLeaderboardStore = sanitizedUsers;
   lastDbSyncTime = Date.now();
 
-  // Only persist cleaned store back to Supabase when we just read fresh app_config from DB
-  // (never let a stale fallback snapshot overwrite newer DB scores).
-  if (didReadAppConfigFromDb && (hadDuplicates || hadAvatarUpdates || hadRollingPrune)) {
+  if (didReadAppConfigFromDb && (hadDuplicates || hadRollingPruneOrFix)) {
     saveServerStore(sanitizedUsers).catch(() => {});
   }
 
@@ -518,7 +678,8 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
 }
 
 async function saveServerStore(users: LeaderboardUser[]) {
-  globalLeaderboardStore = users;
+  const cleanUsers = users.filter((u) => !isFakeSeedUser(u));
+  globalLeaderboardStore = cleanUsers;
   isStoreInitialized = true;
   lastDbSyncTime = Date.now();
 
@@ -526,7 +687,7 @@ async function saveServerStore(users: LeaderboardUser[]) {
     const supabase = getSupabase();
     if (supabase) {
       await supabase.from("app_config").upsert(
-        { key: "jobmaster_leaderboard_v2", value: users, updated_at: new Date().toISOString() },
+        { key: "jobmaster_leaderboard_v2", value: cleanUsers, updated_at: new Date().toISOString() },
         { onConflict: "key" }
       );
     }
@@ -534,14 +695,14 @@ async function saveServerStore(users: LeaderboardUser[]) {
     await fetch(CLOUD_KV_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(users)
+      body: JSON.stringify(cleanUsers),
     });
   } catch (e) {
     console.warn("Could not persist leaderboard store remotely:", e);
   }
 }
 
-// GET /api/leaderboard - always non-cached at HTTP layer; fresh DB read on ?force=true
+// GET /api/leaderboard
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const force = searchParams.get("force") === "true";
@@ -558,56 +719,62 @@ export async function GET(req: NextRequest) {
   );
 }
 
-// PUT /api/leaderboard - Sync Profile changes (Name, Student ID, Avatar) and Deduplicate Leaderboard
+// PUT /api/leaderboard - Sync Profile changes & merge duplicates by EMAIL
 export async function PUT(req: NextRequest) {
   try {
     const body = await req.json();
-    const { userId, userName, studentId, avatarUrl, oldStudentId } = body;
+    const { userId, email, userName, studentId, avatarUrl, oldStudentId } = body;
+    let normalizedEmail = normalizeEmail(email);
 
-    if (!userId && !studentId) {
-      return NextResponse.json({ error: "Missing userId or studentId" }, { status: 400 });
+    if (!normalizedEmail) {
+      normalizedEmail = await lookupEmailFromProfiles(userId, studentId || oldStudentId);
+    }
+
+    if (!normalizedEmail && !userId && !studentId) {
+      return NextResponse.json({ error: "Missing email, userId or studentId" }, { status: 400 });
     }
 
     const currentUsers = await loadServerStore(true);
-    let matchedCount = 0;
-
-    // Search and update all matching entries
     const matchingIndices: number[] = [];
+
     for (let i = 0; i < currentUsers.length; i++) {
       const u = currentUsers[i];
+      const uEmail = normalizeEmail(u.email);
+      if (normalizedEmail && uEmail) {
+        if (uEmail === normalizedEmail) matchingIndices.push(i);
+        continue;
+      }
       const idMatch = userId && u.id === userId;
       const sidMatch = studentId && u.student_id === studentId;
       const oldSidMatch = oldStudentId && u.student_id === oldStudentId;
-      const avatarMatch = avatarUrl && u.avatar_url && u.avatar_url === avatarUrl && avatarUrl.includes("lh3.googleusercontent.com");
-      const aliasMatch =
-        (u.name === "Eomsdv" && (userName === "আহসান হাবীব" || studentId === "JM-863962")) ||
-        (u.student_id === "JM-748193" && (studentId === "JM-863962" || userName === "আহসান হাবীব"));
-
-      if (idMatch || sidMatch || oldSidMatch || avatarMatch || aliasMatch) {
+      if (idMatch || sidMatch || oldSidMatch) {
         matchingIndices.push(i);
       }
     }
 
     const safeAvatarUrl = sanitizeAvatarUrl(avatarUrl);
+    let matchedCount = 0;
+
     if (matchingIndices.length > 0) {
       const primaryIdx = matchingIndices[0];
-      const primary = currentUsers[primaryIdx];
+      let primary = currentUsers[primaryIdx];
       if (userId) primary.id = userId;
+      if (normalizedEmail) primary.email = normalizedEmail;
       if (userName) primary.name = userName;
       if (studentId) primary.student_id = studentId;
       if (safeAvatarUrl) primary.avatar_url = safeAvatarUrl;
 
-      // Merge scores from any duplicate records
       for (let i = 1; i < matchingIndices.length; i++) {
         const other = currentUsers[matchingIndices[i]];
         const mergedDaily = mergeDailyScores(primary.daily_scores, other.daily_scores);
         primary.daily_scores = mergedDaily;
         primary.today_score = Math.max(primary.today_score || 0, other.today_score || 0);
-        primary.week_score = computeRolling7DayScore(mergedDaily);
+        primary.week_score = Math.max(primary.week_score || 0, other.week_score || 0);
         primary.month_score = Math.max(primary.month_score || 0, other.month_score || 0);
         primary.all_time_score = Math.max(primary.all_time_score || 0, other.all_time_score || 0);
       }
       primary.updated_at = new Date().toISOString();
+      primary = enforcePeriodInvariants(primary);
       currentUsers[primaryIdx] = primary;
 
       const toRemove = new Set(matchingIndices.slice(1));
@@ -616,13 +783,10 @@ export async function PUT(req: NextRequest) {
       matchedCount = matchingIndices.length;
     }
 
-    // Also update Supabase quiz_scores table so DB is completely synced
     try {
       const supabase = getSupabase();
       if (supabase) {
-        const scorePayload: any = {
-          updated_at: new Date().toISOString()
-        };
+        const scorePayload: any = { updated_at: new Date().toISOString() };
         if (userName) scorePayload.user_name = userName;
         if (studentId) scorePayload.student_id = studentId;
         if (safeAvatarUrl) scorePayload.avatar_url = safeAvatarUrl;
@@ -632,10 +796,7 @@ export async function PUT(req: NextRequest) {
         if (studentId) filters.push(`student_id.eq.${studentId}`);
         if (oldStudentId) filters.push(`student_id.eq.${oldStudentId}`);
         if (filters.length > 0) {
-          await supabase
-            .from("quiz_scores")
-            .update(scorePayload)
-            .or(filters.join(","));
+          await supabase.from("quiz_scores").update(scorePayload).or(filters.join(","));
         }
       }
     } catch (dbErr) {
@@ -650,102 +811,125 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-// POST /api/leaderboard - Submit Live Quiz score with 4-score Supabase update & Cycle resets
+// POST /api/leaderboard - Submit quiz score keyed strictly by EMAIL across all 4 periods
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { userId, userName, studentId, avatarUrl, score } = body;
+    const { userId, email, userName, studentId, avatarUrl, score } = body;
 
-    if (!userId || typeof score !== "number" || score < 0) {
+    if ((!userId && !email) || typeof score !== "number" || score < 0) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
 
-    // Always read fresh from Supabase before incrementing score to avoid lost/stale updates
+    let userEmail = normalizeEmail(email);
+    if (!userEmail) {
+      userEmail = await lookupEmailFromProfiles(userId, studentId);
+    }
+
     const currentUsers = await loadServerStore(true);
-    const existingIndex = currentUsers.findIndex(
-      (u) => u.id === userId || (studentId && u.student_id === studentId)
-    );
+    const existingIndex = currentUsers.findIndex((u) => {
+      const uEmail = normalizeEmail(u.email);
+      if (userEmail && uEmail) return uEmail === userEmail;
+      if (userId && u.id === userId) return true;
+      return false;
+    });
 
     const nowIso = new Date().toISOString();
     const todayKey = getBDDateKey();
+    const safeAvatarUrl = sanitizeAvatarUrl(avatarUrl);
+    let resolvedUserId = userId || "";
+    let resolvedStudentId = studentId || "";
     let finalToday = score;
     let finalWeek = score;
     let finalMonth = score;
     let finalAllTime = score;
-    let resolvedStudentId = studentId;
 
-    const safeAvatarUrl = sanitizeAvatarUrl(avatarUrl);
     if (existingIndex >= 0) {
       const u = currentUsers[existingIndex];
-      const validMonth = isBDThisMonth(u.updated_at);
-
-      // Update per-day rolling 7-day score ledger (drops 8th day & older automatically)
       const { dailyScores: prevDaily } = resolveUserDailyScores(u);
-      const baseToday = Math.max(prevDaily[todayKey] || 0, isBDToday(u.updated_at) ? u.today_score || 0 : 0);
+      const baseToday = Math.max(
+        prevDaily[todayKey] || 0,
+        isBDToday(u.updated_at) ? u.today_score || 0 : 0
+      );
       const nextDaily = pruneDailyScoresToLast7Days({
         ...prevDaily,
         [todayKey]: baseToday + score,
       });
 
-      finalToday = nextDaily[todayKey] || 0;
-      finalWeek = computeRolling7DayScore(nextDaily);
-      finalMonth = (validMonth ? u.month_score || 0 : 0) + score;
-      finalAllTime = (u.all_time_score || 0) + score;
+      const validMonth = isBDThisMonth(u.updated_at);
+      const prevMonth = Math.max(
+        validMonth ? u.month_score || 0 : 0,
+        computeCurrentMonthFromDaily(prevDaily)
+      );
 
-      u.daily_scores = nextDaily;
-      u.today_score = finalToday;
-      u.week_score = finalWeek;
-      u.month_score = finalMonth;
-      u.all_time_score = finalAllTime;
-      if (userName) u.name = userName;
-      if (safeAvatarUrl) u.avatar_url = safeAvatarUrl;
-      if (studentId) u.student_id = studentId;
-      resolvedStudentId = u.student_id;
-      u.updated_at = nowIso;
-      currentUsers[existingIndex] = u;
+      const updated = enforcePeriodInvariants({
+        ...u,
+        id: userId || u.id,
+        email: userEmail || normalizeEmail(u.email) || undefined,
+        name: userName || u.name,
+        student_id: studentId || u.student_id,
+        avatar_url: safeAvatarUrl || u.avatar_url || "",
+        daily_scores: nextDaily,
+        today_score: nextDaily[todayKey] || 0,
+        week_score: computeRolling7DayScore(nextDaily),
+        month_score: prevMonth + score,
+        all_time_score: (u.all_time_score || 0) + score,
+        updated_at: nowIso,
+      });
+
+      finalToday = updated.today_score;
+      finalWeek = updated.week_score;
+      finalMonth = updated.month_score;
+      finalAllTime = updated.all_time_score;
+      resolvedUserId = updated.id;
+      resolvedStudentId = updated.student_id;
+      currentUsers[existingIndex] = updated;
     } else {
       resolvedStudentId = studentId || `JM-${Math.floor(100000 + Math.random() * 900000)}`;
+      resolvedUserId = userId || (userEmail ? `email_${userEmail}` : `user_${Date.now()}`);
       const initialDaily: Record<string, number> = score > 0 ? { [todayKey]: score } : {};
-      const newUser: LeaderboardUser = {
-        id: userId,
+      const newUser = enforcePeriodInvariants({
+        id: resolvedUserId,
+        email: userEmail || undefined,
         name: userName || "শিক্ষার্থী",
         student_id: resolvedStudentId,
         avatar_url: safeAvatarUrl,
-        today_score: finalToday,
-        week_score: finalWeek,
-        month_score: finalMonth,
-        all_time_score: finalAllTime,
+        today_score: score,
+        week_score: score,
+        month_score: score,
+        all_time_score: score,
         daily_scores: initialDaily,
-        updated_at: nowIso
-      };
+        updated_at: nowIso,
+      });
+      finalToday = newUser.today_score;
+      finalWeek = newUser.week_score;
+      finalMonth = newUser.month_score;
+      finalAllTime = newUser.all_time_score;
       currentUsers.push(newUser);
     }
 
-    // Save in server store / app_config
     await saveServerStore(currentUsers);
 
-    // Save & update in Supabase quiz_scores table directly with 4 scores
+    // Mirror to Supabase quiz_scores table
     try {
       const supabase = getSupabase();
-      if (supabase && isValidUuid(userId)) {
+      if (supabase && isValidUuid(resolvedUserId)) {
         const { data: existingRows } = await supabase
           .from("quiz_scores")
-          .select("id, user_id, today_score, week_score, month_score, all_time_score, score, updated_at, created_at")
-          .eq("user_id", userId);
+          .select("id")
+          .eq("user_id", resolvedUserId);
 
         if (existingRows && existingRows.length > 0) {
           const primary = existingRows[0];
-          
-          // Try updating all 4 score columns
           const updatePayload: any = {
             today_score: finalToday,
             week_score: finalWeek,
             month_score: finalMonth,
             all_time_score: finalAllTime,
             score: finalAllTime,
-            user_name: userName,
+            user_name: userName || "শিক্ষার্থী",
             student_id: resolvedStudentId,
-            updated_at: nowIso
+            updated_at: nowIso,
           };
           if (safeAvatarUrl) updatePayload.avatar_url = safeAvatarUrl;
 
@@ -755,22 +939,19 @@ export async function POST(req: NextRequest) {
             .eq("id", primary.id);
 
           if (updateErr) {
-            // Fallback for legacy schema (only score column)
             await supabase
               .from("quiz_scores")
               .update({ score: finalAllTime, created_at: nowIso })
               .eq("id", primary.id);
           }
 
-          // Prune duplicates if multiple rows existed
           if (existingRows.length > 1) {
             const dups = existingRows.slice(1).map((r) => r.id);
             await supabase.from("quiz_scores").delete().in("id", dups);
           }
         } else {
-          // Insert new record into quiz_scores
           const insertPayload: any = {
-            user_id: userId,
+            user_id: resolvedUserId,
             user_name: userName || "শিক্ষার্থী",
             student_id: resolvedStudentId,
             avatar_url: safeAvatarUrl,
@@ -780,15 +961,13 @@ export async function POST(req: NextRequest) {
             all_time_score: finalAllTime,
             score: finalAllTime,
             updated_at: nowIso,
-            created_at: nowIso
+            created_at: nowIso,
           };
-
           const { error: insertErr } = await supabase.from("quiz_scores").insert([insertPayload]);
           if (insertErr) {
-            // Fallback for legacy schema
-            await supabase.from("quiz_scores").insert([
-              { user_id: userId, score: finalAllTime, created_at: nowIso }
-            ]);
+            await supabase
+              .from("quiz_scores")
+              .insert([{ user_id: resolvedUserId, score: finalAllTime, created_at: nowIso }]);
           }
         }
       }
@@ -803,15 +982,14 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// DELETE /api/leaderboard - Admin Trigger to Clean & Consolidate Database Scores (Strategy 3)
-export async function DELETE(req: NextRequest) {
+// DELETE /api/leaderboard - Admin cleanup of duplicate quiz_scores rows
+export async function DELETE() {
   try {
     const supabase = getSupabase();
     if (!supabase) {
       return NextResponse.json({ error: "Supabase not configured" }, { status: 400 });
     }
 
-    // Fetch all quiz_scores
     const { data: allScores, error } = await supabase
       .from("quiz_scores")
       .select("id, user_id, score, created_at")
@@ -820,7 +998,7 @@ export async function DELETE(req: NextRequest) {
     if (error) throw error;
 
     let deletedCount = 0;
-    const userMap = new Map<string, string>(); // user_id -> primary row id
+    const userMap = new Map<string, string>();
     const duplicateIdsToDelete: string[] = [];
 
     if (Array.isArray(allScores)) {
@@ -846,14 +1024,13 @@ export async function DELETE(req: NextRequest) {
       }
     }
 
-    // Reload and clean store
     await loadServerStore(true);
 
     return NextResponse.json({
       success: true,
       message: `ক্লিনআপ সম্পন্ন হয়েছে! ${deletedCount} টি অপ্রয়োজনীয় ডুপ্লিকেট রেকর্ড মুছে ফেলা হয়েছে এবং ১ ইউজার = ১ রেকর্ড বজায় রাখা হয়েছে।`,
       deletedCount,
-      uniqueUsersCount: userMap.size
+      uniqueUsersCount: userMap.size,
     });
   } catch (e: any) {
     console.error("DELETE /api/leaderboard error:", e);
@@ -861,22 +1038,29 @@ export async function DELETE(req: NextRequest) {
   }
 }
 
-// PATCH /api/leaderboard - Admin modify user score
+// PATCH /api/leaderboard - Admin modify user score (matched by EMAIL or userId)
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
-    const { userId, today_score, week_score, month_score, all_time_score, name } = body;
+    const { userId, email, today_score, week_score, month_score, all_time_score, name } = body;
+    const normalizedEmail = normalizeEmail(email);
 
-    if (!userId) {
-      return NextResponse.json({ error: "Missing userId" }, { status: 400 });
+    if (!userId && !normalizedEmail) {
+      return NextResponse.json({ error: "Missing userId or email" }, { status: 400 });
     }
 
     const currentUsers = await loadServerStore(true);
-    const existingIndex = currentUsers.findIndex((u) => u.id === userId);
+    const existingIndex = currentUsers.findIndex((u) => {
+      const uEmail = normalizeEmail(u.email);
+      if (normalizedEmail && uEmail) return uEmail === normalizedEmail;
+      return Boolean(userId && u.id === userId);
+    });
 
     const todayKey = getBDDateKey();
+    let updatedUserId = userId || "";
     if (existingIndex >= 0) {
-      const u = currentUsers[existingIndex];
+      const u = { ...currentUsers[existingIndex] };
+      if (normalizedEmail) u.email = normalizedEmail;
       if (typeof today_score === "number") u.today_score = today_score;
       if (typeof week_score === "number") {
         u.week_score = week_score;
@@ -886,12 +1070,14 @@ export async function PATCH(req: NextRequest) {
       if (typeof all_time_score === "number") u.all_time_score = all_time_score;
       if (name) u.name = name;
       u.updated_at = new Date().toISOString();
-      currentUsers[existingIndex] = u;
+      const enforced = enforcePeriodInvariants(u);
+      updatedUserId = enforced.id;
+      currentUsers[existingIndex] = enforced;
     } else {
-      // Create new custom entry if admin modifies non-existent
       const safeWeekVal = week_score || 0;
-      const newUser: LeaderboardUser = {
-        id: userId,
+      const newUser = enforcePeriodInvariants({
+        id: userId || `email_${normalizedEmail}`,
+        email: normalizedEmail || undefined,
         name: name || "শিক্ষার্থী",
         student_id: `JM-${Math.floor(100000 + Math.random() * 900000)}`,
         avatar_url: "",
@@ -900,18 +1086,18 @@ export async function PATCH(req: NextRequest) {
         month_score: month_score || 0,
         all_time_score: all_time_score || 0,
         daily_scores: safeWeekVal > 0 ? { [todayKey]: safeWeekVal } : {},
-        updated_at: new Date().toISOString()
-      };
+        updated_at: new Date().toISOString(),
+      });
+      updatedUserId = newUser.id;
       currentUsers.push(newUser);
     }
 
     await saveServerStore(currentUsers);
 
-    // Also update Supabase quiz_scores table if configured
     try {
       const supabase = getSupabase();
-      if (supabase && isValidUuid(userId)) {
-        const u = currentUsers.find((user) => user.id === userId);
+      if (supabase && isValidUuid(updatedUserId)) {
+        const u = currentUsers.find((user) => user.id === updatedUserId);
         if (u) {
           const updatePayload: any = {
             today_score: u.today_score || 0,
@@ -920,18 +1106,17 @@ export async function PATCH(req: NextRequest) {
             all_time_score: u.all_time_score || 0,
             score: u.all_time_score || 0,
             user_name: u.name,
-            updated_at: new Date().toISOString()
+            updated_at: new Date().toISOString(),
           };
           const { error } = await supabase
             .from("quiz_scores")
             .update(updatePayload)
-            .eq("user_id", userId);
-
+            .eq("user_id", updatedUserId);
           if (error) {
             await supabase
               .from("quiz_scores")
               .update({ score: u.all_time_score || 0, created_at: new Date().toISOString() })
-              .eq("user_id", userId);
+              .eq("user_id", updatedUserId);
           }
         }
       }

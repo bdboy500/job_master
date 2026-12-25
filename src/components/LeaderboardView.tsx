@@ -2,9 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { ArrowLeft, Crown, Trophy, Sparkles, RefreshCw, Award, CheckCircle2, ChevronDown, GraduationCap, Users } from "lucide-react";
-import { LeaderboardUser, fetchLeaderboard } from "@/src/lib/leaderboard";
-import { getSupabase } from "@/src/lib/supabase";
-import { isValidUuid } from "@/src/lib/user_profiles";
+import { LeaderboardUser, fetchLeaderboard, normalizeEmail } from "@/src/lib/leaderboard";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
 import { QuizGiftBanner, QuizGiftRulesModal } from "./QuizGiftBanner";
 
@@ -12,10 +10,12 @@ interface LeaderboardViewProps {
   onBack: () => void;
   currentUserProfile?: {
     id: string;
+    email?: string;
     full_name: string;
     avatar_url?: string;
     student_id?: string;
   } | null;
+  userEmail?: string;
   profileAvatarUrl?: string;
   refreshSignal?: number;
   onLoadingChange?: (loading: boolean) => void;
@@ -24,6 +24,7 @@ interface LeaderboardViewProps {
 export default function LeaderboardView({
   onBack,
   currentUserProfile,
+  userEmail,
   profileAvatarUrl,
   refreshSignal = 0,
   onLoadingChange,
@@ -44,41 +45,8 @@ export default function LeaderboardView({
     setUserRank(null);
     setUserScore(null);
     try {
-      // Always load comprehensive server store & DB aggregated leaderboard users
+      // Single source of truth: email-keyed server store & Supabase sync
       const users = await fetchLeaderboard(force);
-      if (reqId !== requestSeqRef.current) return;
-
-      // Check user rank & score via Supabase RPC if logged in with a valid UUID (fallback only)
-      const supabase = getSupabase();
-      if (supabase && currentUserProfile?.id && isValidUuid(currentUserProfile.id)) {
-        try {
-          const periodMap: Record<string, string> = {
-            Today: "today",
-            Week: "week",
-            Month: "month",
-            "All Time": "all_time",
-          };
-          const { data, error } = await supabase.rpc("get_leaderboard_with_user_rank", {
-            p_user_id: currentUserProfile.id,
-            p_period: periodMap[activeTab] || "week",
-            p_limit: 50,
-            p_offset: 0,
-          });
-          if (reqId !== requestSeqRef.current) return;
-
-          if (!error && data) {
-            if (typeof data.user_rank === "number" && data.user_rank > 0) {
-              setUserRank(data.user_rank);
-            }
-            if (typeof data.user_score === "number") {
-              setUserScore(data.user_score);
-            }
-          }
-        } catch (rpcErr) {
-          console.warn("Supabase RPC error, fallback to client calculation:", rpcErr);
-        }
-      }
-
       if (reqId !== requestSeqRef.current) return;
       setLeaderboardUsers(users);
       setIsLoading(false);
@@ -150,32 +118,33 @@ export default function LeaderboardView({
     return typeof val === "number" && !isNaN(val) ? val : Number(val) || 0;
   };
 
-  // Sort users according to active tab score with strict client-side deduplication
+  // Sort users according to active tab score with strict EMAIL-FIRST deduplication
   const getSortedUsers = () => {
     const userMap = new Map<string, LeaderboardUser>();
 
     for (const u of leaderboardUsers) {
       const uUid = String(u.id || "").trim();
-      const uSid = String(u.student_id || "").trim();
-      const uAvatar = String(u.avatar_url || "").trim();
-      const isGoogleAvatar = uAvatar.includes("lh3.googleusercontent.com");
+      // Exclude legacy fake seed rows so only real users appear across Today, Week, Month, and All Time
+      if (/^user_top_\d+$/i.test(uUid)) continue;
 
-      // Key by Google avatar if available, or student_id, or user ID
-      const canonicalKey = isGoogleAvatar ? uAvatar : (uSid || uUid);
+      const uEmail = normalizeEmail(u.email);
+      const uSid = String(u.student_id || "").trim();
+      const canonicalKey = uEmail ? `email:${uEmail}` : uUid ? `uid:${uUid}` : `sid:${uSid}`;
 
       if (!userMap.has(canonicalKey)) {
-        userMap.set(canonicalKey, { ...u });
+        userMap.set(canonicalKey, { ...u, email: uEmail || undefined });
       } else {
         const existing = userMap.get(canonicalKey)!;
         const exTime = existing.updated_at ? new Date(existing.updated_at).getTime() : 0;
         const uTime = u.updated_at ? new Date(u.updated_at).getTime() : 0;
         if (uTime > exTime) {
-          existing.today_score = u.today_score ?? existing.today_score;
-          existing.week_score = u.week_score ?? existing.week_score;
-          existing.month_score = u.month_score ?? existing.month_score;
+          existing.today_score = Math.max(existing.today_score || 0, u.today_score || 0);
+          existing.week_score = Math.max(existing.week_score || 0, u.week_score || 0);
+          existing.month_score = Math.max(existing.month_score || 0, u.month_score || 0);
           existing.all_time_score = Math.max(existing.all_time_score || 0, u.all_time_score || 0);
           existing.updated_at = u.updated_at;
         }
+        if (uEmail && !existing.email) existing.email = uEmail;
 
         // Prefer non-default / updated Bengali name
         if (u.name && u.name !== "শিক্ষার্থী" && (!existing.name || existing.name === "শিক্ষার্থী" || existing.name === "Eomsdv")) {
@@ -184,8 +153,8 @@ export default function LeaderboardView({
         if (uSid && uSid.startsWith("JM-") && (!existing.student_id || existing.student_id === "JM-748193")) {
           existing.student_id = uSid;
         }
-        if (uAvatar && !existing.avatar_url) {
-          existing.avatar_url = uAvatar;
+        if (u.avatar_url && !existing.avatar_url) {
+          existing.avatar_url = u.avatar_url;
         }
       }
     }
@@ -194,7 +163,7 @@ export default function LeaderboardView({
     return deduped.sort((a, b) => {
       const diff = getScoreForTab(b) - getScoreForTab(a);
       if (diff !== 0) return diff;
-      return String(a.student_id || a.id || "").localeCompare(String(b.student_id || b.id || ""));
+      return String(a.email || a.student_id || a.id || "").localeCompare(String(b.email || b.student_id || b.id || ""));
     });
   };
 
@@ -213,11 +182,19 @@ export default function LeaderboardView({
   };
 
   const userAvatar = safeHttpUrl(profileAvatarUrl) || safeHttpUrl(currentUserProfile?.avatar_url);
+  const currentEmail = normalizeEmail(currentUserProfile?.email || userEmail);
 
+  // Match the logged-in user strictly by EMAIL first (fallback to ID only when email is missing)
   const isSameAsCurrentUser = (user?: LeaderboardUser) => {
     if (!user || !currentUserProfile) return false;
+    const rowEmail = normalizeEmail(user.email);
+    if (currentEmail && rowEmail) {
+      return rowEmail === currentEmail;
+    }
     if (currentUserProfile.id && user.id === currentUserProfile.id) return true;
-    if (currentUserProfile.student_id && user.student_id && user.student_id === currentUserProfile.student_id) return true;
+    if (!currentEmail && !rowEmail && currentUserProfile.student_id && user.student_id && user.student_id === currentUserProfile.student_id) {
+      return true;
+    }
     return false;
   };
 
@@ -234,16 +211,12 @@ export default function LeaderboardView({
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || "U")}&background=ffedd5&color=c2410c`;
   };
 
-  // Calculate user rank and score dynamically among active competitors (match by ID / student_id only)
+  // Calculate user rank and score directly from the exact same sorted dataset as the podium & list
   const userInActiveListIndex = activeCompetitors.findIndex((u) => isSameAsCurrentUser(u));
   const userInAllListIndex = sortedUsers.findIndex((u) => isSameAsCurrentUser(u));
 
   const displayScore =
-    userInAllListIndex !== -1
-      ? getScoreForTab(sortedUsers[userInAllListIndex])
-      : userScore !== null
-      ? userScore
-      : 0;
+    userInAllListIndex !== -1 ? getScoreForTab(sortedUsers[userInAllListIndex]) : 0;
 
   const displayRank =
     displayScore > 0 && userInActiveListIndex !== -1
