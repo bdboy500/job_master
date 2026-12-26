@@ -40,8 +40,8 @@ interface PageCanvasProps {
 }
 
 const MIN_ZOOM = 0.6;
-const MAX_ZOOM = 2.4;
-const ZOOM_STEP = 0.2;
+const MAX_ZOOM = 3.0;
+const ZOOM_STEP = 0.25;
 
 function PageCanvas({
   pdfDoc,
@@ -362,12 +362,16 @@ export default function LecturePdfReader({
     []
   );
 
+  const lastTapRef = useRef<number>(0);
+
   // Measure actual container width via ResizeObserver so initial pages render once at exact crisp width
   useEffect(() => {
     const container = scrollContainerRef.current;
     const updateWidth = () => {
       const el = scrollContainerRef.current;
-      const available = el ? el.clientWidth - 20 : window.innerWidth - 20;
+      const isMobile = window.innerWidth < 640;
+      const sidePad = isMobile ? 8 : 20;
+      const available = el ? el.clientWidth - sidePad : window.innerWidth - sidePad;
       const clamped = Math.max(280, Math.min(820, available));
       setBaseWidth((prev) => (Math.abs(prev - clamped) > 1 ? clamped : prev));
       setWidthReady(true);
@@ -546,12 +550,44 @@ export default function LecturePdfReader({
 
   const handleZoomOut = () => {
     onClickSound?.();
-    setZoom((z) => Math.max(MIN_ZOOM, Math.round((z - ZOOM_STEP) * 10) / 10));
+    setZoom((z) => Math.max(MIN_ZOOM, Math.round((z - ZOOM_STEP) * 100) / 100));
   };
 
   const handleZoomIn = () => {
     onClickSound?.();
-    setZoom((z) => Math.min(MAX_ZOOM, Math.round((z + ZOOM_STEP) * 10) / 10));
+    setZoom((z) => Math.min(MAX_ZOOM, Math.round((z + ZOOM_STEP) * 100) / 100));
+  };
+
+  const handleZoomReset = () => {
+    onClickSound?.();
+    setZoom(1);
+  };
+
+  const handleSurfaceDoubleTap = (e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement)?.closest("button,input,a")) return;
+    const now = Date.now();
+    if (now - lastTapRef.current < 320) {
+      lastTapRef.current = 0;
+      const container = scrollContainerRef.current;
+      const nextZoom = zoom > 1.2 ? 1 : 1.75;
+      if (container && nextZoom > 1) {
+        const rect = container.getBoundingClientRect();
+        const tapXRatio = (e.clientX - rect.left + container.scrollLeft) / Math.max(1, container.scrollWidth);
+        const tapYRatio = (e.clientY - rect.top + container.scrollTop) / Math.max(1, container.scrollHeight);
+        setZoom(nextZoom);
+        requestAnimationFrame(() => {
+          container.scrollTo({
+            left: Math.max(0, tapXRatio * container.scrollWidth - container.clientWidth / 2),
+            top: Math.max(0, tapYRatio * container.scrollHeight - container.clientHeight / 2),
+            behavior: "smooth",
+          });
+        });
+      } else {
+        setZoom(nextZoom);
+      }
+      return;
+    }
+    lastTapRef.current = now;
   };
 
   const runSearch = async (e?: React.FormEvent) => {
@@ -715,16 +751,26 @@ export default function LecturePdfReader({
           </span>
         </form>
 
-        {/* Zoom Controls: - | + */}
+        {/* Zoom Controls: - | 100% | + */}
         <div className="flex items-center rounded-md border border-slate-200 bg-slate-50 overflow-hidden">
           <button
             type="button"
             onClick={handleZoomOut}
             disabled={zoom <= MIN_ZOOM}
             aria-label="জুম কমান"
-            className="w-8 h-7 flex items-center justify-center text-slate-700 hover:bg-slate-200/70 disabled:opacity-40 transition-colors cursor-pointer"
+            className="w-7 sm:w-8 h-7 flex items-center justify-center text-slate-700 hover:bg-slate-200/70 disabled:opacity-40 transition-colors cursor-pointer"
           >
             <Minus className="w-3.5 h-3.5" />
+          </button>
+          <span className="w-px h-4 bg-slate-200" />
+          <button
+            type="button"
+            onClick={handleZoomReset}
+            aria-label="জুম রিসেট"
+            title="১০০% করতে চাপুন"
+            className="min-w-[42px] h-7 px-1 text-[11px] font-bold text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer tabular-nums"
+          >
+            {Math.round(zoom * 100)}%
           </button>
           <span className="w-px h-4 bg-slate-200" />
           <button
@@ -732,7 +778,7 @@ export default function LecturePdfReader({
             onClick={handleZoomIn}
             disabled={zoom >= MAX_ZOOM}
             aria-label="জুম বাড়ান"
-            className="w-8 h-7 flex items-center justify-center text-slate-700 hover:bg-slate-200/70 disabled:opacity-40 transition-colors cursor-pointer"
+            className="w-7 sm:w-8 h-7 flex items-center justify-center text-slate-700 hover:bg-slate-200/70 disabled:opacity-40 transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
@@ -835,7 +881,8 @@ export default function LecturePdfReader({
         {/* Scrollable PDF Pages */}
         <div
           ref={scrollContainerRef}
-          className="flex-1 overflow-auto bg-[#E2E4E8] px-2.5 py-3 sm:py-4"
+          onClick={handleSurfaceDoubleTap}
+          className="flex-1 overflow-auto bg-[#E2E4E8] px-1 sm:px-2.5 py-2 sm:py-4 touch-pan-x touch-pan-y"
         >
           {loading ? (
             <div className="h-full min-h-[320px] flex flex-col items-center justify-center gap-3 text-slate-600">
