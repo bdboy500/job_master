@@ -56,9 +56,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ০১: প্রাচীন যুগ (চর্যাপদ)",
     description:
       "বাংলা সাহিত্যের প্রাচীন যুগ ও চর্যাপদের বিস্তারিত আলোচনা, কবি পরিচিতি, পদসংখ্যা এবং বিসিএস ও সরকারি চাকরির পরীক্ষার জন্য গুরুত্বপূর্ণ তথ্যসংগ্রহ।",
-    pdfUrl: "/assets/lecture-sheets/bangla-lecture-01-charyapad.pdf?v=4",
+    pdfUrl: "/assets/lecture-sheets/bangla-lecture-01-charyapad.pdf?v=5",
     fileName: "লেকচার_০১_প্রাচীন_যুগ_(চর্যাপদ)_Job_Master.pdf",
-    pageCount: 21,
+    pageCount: 30,
     tag: "নতুন",
   },
 ];
