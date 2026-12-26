@@ -104,16 +104,16 @@ function PageCanvas({
           );
         }
 
-        // Render crisply across 1x laptops and 2x-3x phones while staying within safe GPU canvas limits
+        // Render at native phone DPR (up to 3.5x) for razor-sharp Bengali glyphs while staying within safe GPU canvas limits
         const nativeDpr =
           typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-        const targetDpr = Math.min(3, Math.max(nativeDpr, 2.25));
+        const targetDpr = Math.min(3.5, Math.max(nativeDpr, 2.5));
         const cssScale = displayWidth / baseViewport.width;
         let renderScale = cssScale * targetDpr;
         const estW = baseViewport.width * renderScale;
         const estH = baseViewport.height * renderScale;
         const maxSide = 4096;
-        const maxArea = 12_000_000;
+        const maxArea = 14_000_000;
         const limitFactor = Math.min(
           1,
           maxSide / Math.max(1, estW, estH),
@@ -169,8 +169,8 @@ function PageCanvas({
         canvas.height = pixelHeight;
         canvas.style.width = `${displayWidth}px`;
         canvas.style.height = `${exactCssHeight}px`;
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
+        // Exact 1:1 copy from offscreen buffer — keep smoothing off to prevent bilinear softness
+        ctx.imageSmoothingEnabled = false;
         ctx.drawImage(bufferCanvas, 0, 0);
 
         releaseBuffer();
@@ -370,7 +370,7 @@ export default function LecturePdfReader({
     const updateWidth = () => {
       const el = scrollContainerRef.current;
       const isMobile = window.innerWidth < 640;
-      const sidePad = isMobile ? 8 : 20;
+      const sidePad = isMobile ? 2 : 16;
       const available = el ? el.clientWidth - sidePad : window.innerWidth - sidePad;
       const clamped = Math.max(280, Math.min(820, available));
       setBaseWidth((prev) => (Math.abs(prev - clamped) > 1 ? clamped : prev));
@@ -882,7 +882,7 @@ export default function LecturePdfReader({
         <div
           ref={scrollContainerRef}
           onClick={handleSurfaceDoubleTap}
-          className="flex-1 overflow-auto bg-[#E2E4E8] px-1 sm:px-2.5 py-2 sm:py-4 touch-pan-x touch-pan-y"
+          className="flex-1 overflow-auto bg-[#E2E4E8] px-0.5 sm:px-2.5 py-2 sm:py-4 touch-pan-x touch-pan-y"
         >
           {loading ? (
             <div className="h-full min-h-[320px] flex flex-col items-center justify-center gap-3 text-slate-600">
