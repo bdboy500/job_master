@@ -14,6 +14,7 @@ import { toBanglaDigits } from "@/src/lib/exams";
 import {
   INITIAL_LECTURE_SHEETS,
   LECTURE_SUBJECTS,
+  REFERENCE_PDF_SHEETS,
   LectureSheet,
   LectureSubject,
   triggerLecturePdfDownload,
@@ -21,16 +22,19 @@ import {
 import LecturePdfReader from "./LecturePdfReader";
 
 interface LectureSheetsViewProps {
+  mode?: "lecture-sheets" | "pdf-section";
   onClickSound?: () => void;
   onTitleChange?: (title: string | null) => void;
   backHandlerRef?: React.MutableRefObject<(() => boolean) | null>;
 }
 
 export default function LectureSheetsView({
+  mode = "lecture-sheets",
   onClickSound,
   onTitleChange,
   backHandlerRef,
 }: LectureSheetsViewProps) {
+  const isPdfSection = mode === "pdf-section";
   const [selectedSubject, setSelectedSubject] = useState<LectureSubject | null>(null);
   const [modalSheet, setModalSheet] = useState<LectureSheet | null>(null);
   const [readingSheet, setReadingSheet] = useState<LectureSheet | null>(null);
@@ -38,11 +42,15 @@ export default function LectureSheetsView({
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isPdfSection) {
+      onTitleChange?.(null);
+      return;
+    }
     onTitleChange?.(selectedSubject ? selectedSubject.name : null);
     return () => {
       onTitleChange?.(null);
     };
-  }, [selectedSubject, onTitleChange]);
+  }, [selectedSubject, onTitleChange, isPdfSection]);
 
   useEffect(() => {
     if (!backHandlerRef) return;
@@ -81,14 +89,16 @@ export default function LectureSheetsView({
     }
   };
 
-  const activeSheets = selectedSubject
+  const activeSheets = isPdfSection
+    ? REFERENCE_PDF_SHEETS
+    : selectedSubject
     ? INITIAL_LECTURE_SHEETS.filter((s) => s.subjectId === selectedSubject.id)
     : [];
 
   return (
     <div className="px-2 sm:px-3 pt-2.5 sm:pt-3 pb-12 text-left">
       {/* Step 1: Subject List ("বাংলা সাহিত্য" & "সাধারণ জ্ঞান") */}
-      {!selectedSubject && (
+      {!isPdfSection && !selectedSubject && (
         <div className="space-y-3">
           <div className="px-1">
             <h2 className="text-[15px] sm:text-base font-bold text-slate-800">
@@ -148,8 +158,18 @@ export default function LectureSheetsView({
       )}
 
       {/* Step 2: 2-Column Notebook Spiral Cover Grid */}
-      {selectedSubject && (
+      {(isPdfSection || selectedSubject) && (
         <div className="space-y-3.5">
+          {isPdfSection && (
+            <div className="px-1">
+              <h2 className="text-[15px] sm:text-base font-bold text-slate-800">
+                পিডিএফ ও রেফারেন্স নোট
+              </h2>
+              <p className="text-xs sm:text-[13px] text-slate-500 mt-0.5">
+                পড়তে বা ডাউনলোড করতে নিচের PDF-এ ট্যাপ করুন
+              </p>
+            </div>
+          )}
           {activeSheets.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
               {activeSheets.map((sheet) => (
@@ -199,7 +219,7 @@ export default function LectureSheetsView({
                         {sheet.shortTitle}
                       </h3>
                       <p className="text-[11px] font-medium text-orange-100 mt-1 line-clamp-1">
-                        {selectedSubject.name}
+                        {isPdfSection ? "বাংলা সাহিত্য" : selectedSubject?.name}
                       </p>
                     </div>
 
@@ -225,7 +245,7 @@ export default function LectureSheetsView({
                 শীঘ্রই যুক্ত হচ্ছে
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 max-w-xs mx-auto leading-relaxed">
-                {selectedSubject.name} বিষয়ের লেকচার শিটগুলো প্রস্তুত করা হচ্ছে। খুব শীঘ্রই এখানে পেয়ে যাবেন।
+                {selectedSubject?.name || "PDF"} বিষয়ের লেকচার শিটগুলো প্রস্তুত করা হচ্ছে। খুব শীঘ্রই এখানে পেয়ে যাবেন।
               </p>
             </div>
           )}

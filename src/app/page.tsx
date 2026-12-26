@@ -534,14 +534,14 @@ const ALL_COURSES_DATA = [
 
 export default function Home() {
   // Navigation State
-  const [currentScreen, setCurrentScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
+  const [currentScreen, setCurrentScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "pdf-section" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [selectedCourseDetail, setSelectedCourseDetail] = useState<any | null>(null);
-  const [previousScreen, setPreviousScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
+  const [previousScreen, setPreviousScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "pdf-section" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [courseOriginScreen, setCourseOriginScreen] = useState<"home" | "courses" | "search">("home");
   const [coursesViewMode, setCoursesViewMode] = useState<"subjects" | "sub-courses">("subjects");
   const [selectedPrepSubject, setSelectedPrepSubject] = useState<string>("");
-  const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
+  const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "pdf-section" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [lectureSheetHeaderTitle, setLectureSheetHeaderTitle] = useState<string | null>(null);
   const lectureSheetBackRef = useRef<(() => boolean) | null>(null);
   const [showLectureSheetProModal, setShowLectureSheetProModal] = useState<boolean>(false);
@@ -4518,6 +4518,13 @@ export default function Home() {
         return true;
       }
 
+      if (view === "pdf-section" || view === "pdf_section") {
+        initialDeepLinkHandledRef.current = true;
+        pendingDeepLinkRef.current = null;
+        setCurrentScreen("pdf-section");
+        return true;
+      }
+
       if (view === "search") {
         initialDeepLinkHandledRef.current = true;
         pendingDeepLinkRef.current = null;
@@ -4981,7 +4988,7 @@ export default function Home() {
                 } else if (currentScreen === "age-checker") {
                   setDrawerOpen(false);
                   setCurrentScreen(previousScreen === "prep-all-subjects" ? "prep-all-subjects" : "home");
-                } else if (currentScreen === "lecture-sheets") {
+                } else if (currentScreen === "lecture-sheets" || currentScreen === "pdf-section") {
                   setDrawerOpen(false);
                   if (lectureSheetBackRef.current?.()) {
                     // Handled nested step (reader -> modal -> subject list)
@@ -5012,7 +5019,7 @@ export default function Home() {
               className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 active:scale-95 transition-all z-50 relative cursor-pointer"
               id="menu-toggle-button"
             >
-              {currentScreen === "all-live-exams" || currentScreen === "course-detail" || currentScreen === "courses" || currentScreen === "prep-all-subjects" || currentScreen === "prep-sub" || currentScreen === "prep-sub-detail" || currentScreen === "quiz" || currentScreen === "search" || currentScreen === "profile" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "age-checker" || currentScreen === "lecture-sheets" || currentScreen === "packages" || currentScreen === "privacy-policy" || currentScreen === "contact" || currentScreen === "auth" || currentScreen === "daily-quick-test" || currentScreen === "smart-custom-exam" ? (
+              {currentScreen === "all-live-exams" || currentScreen === "course-detail" || currentScreen === "courses" || currentScreen === "prep-all-subjects" || currentScreen === "prep-sub" || currentScreen === "prep-sub-detail" || currentScreen === "quiz" || currentScreen === "search" || currentScreen === "profile" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "age-checker" || currentScreen === "lecture-sheets" || currentScreen === "pdf-section" || currentScreen === "packages" || currentScreen === "privacy-policy" || currentScreen === "contact" || currentScreen === "auth" || currentScreen === "daily-quick-test" || currentScreen === "smart-custom-exam" ? (
                 <ArrowLeft className="w-6 h-6 stroke-[2.2px]" />
               ) : drawerOpen ? (
                 <X className="w-6 h-6 stroke-[2.2px] text-orange-600 animate-spin-once" />
@@ -5159,6 +5166,10 @@ export default function Home() {
                         লেকচার <span className="text-[#FF6A00]">শিট</span>
                       </>
                     )
+                  ) : currentScreen === "pdf-section" ? (
+                    <>
+                      PDF <span className="text-[#FF6A00]">সেকশন</span>
+                    </>
                   ) : currentScreen === "privacy-policy" ? (
                     <>
                       Privacy <span className="text-[#FF6A00]">Policy</span>
@@ -6240,6 +6251,16 @@ export default function Home() {
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("home");
                             setCurrentScreen("lecture-sheets");
+                            return;
+                          }
+                          if (subject.id === "feature-pdf-section") {
+                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
+                              setShowLectureSheetProModal(true);
+                              return;
+                            }
+                            setLectureSheetHeaderTitle(null);
+                            setPreviousScreen("home");
+                            setCurrentScreen("pdf-section");
                             return;
                           }
                           showShareToast(`${subject.name} — Coming Soon!`, "info");
@@ -7549,7 +7570,7 @@ export default function Home() {
                   {isProSectionActive ? "অন্যান্য ফিচার" : "বিষয়সমূহ সিলেক্ট করুন (Select Subject)"}
                 </h3>
                 <p className="text-xs font-extrabold text-slate-400">
-                  {isProSectionActive ? "এই ফিচারগুলো শীঘ্রই আসছে (Coming Soon)" : "নিচের যেকোনো বিষয় সিলেক্ট করে কুইজ ও প্রশ্নপত্র প্র্যাকটিস করুন"}
+                  {isProSectionActive ? "আপনার প্রস্তুতির সহায়ক ফিচারসমূহ" : "নিচের যেকোনো বিষয় সিলেক্ট করে কুইজ ও প্রশ্নপত্র প্র্যাকটিস করুন"}
                 </p>
               </div>
 
@@ -7578,6 +7599,16 @@ export default function Home() {
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("prep-all-subjects");
                             setCurrentScreen("lecture-sheets");
+                            return;
+                          }
+                          if (subject.id === "feature-pdf-section") {
+                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
+                              setShowLectureSheetProModal(true);
+                              return;
+                            }
+                            setLectureSheetHeaderTitle(null);
+                            setPreviousScreen("prep-all-subjects");
+                            setCurrentScreen("pdf-section");
                             return;
                           }
                           showShareToast(`${subject.name} — Coming Soon!`, "info");
@@ -7622,11 +7653,12 @@ export default function Home() {
           )}
 
           {/* ========================================================= */}
-          {/* DEDICATED LECTURE SHEETS SCREEN (লেকচার শিট)              */}
+          {/* DEDICATED LECTURE SHEETS & PDF SECTION SCREENS             */}
           {/* ========================================================= */}
-          {currentScreen === "lecture-sheets" && (
+          {(currentScreen === "lecture-sheets" || currentScreen === "pdf-section") && (
             isLoggedIn && isSubscriptionActive(activeSubscription) ? (
               <LectureSheetsView
+                mode={currentScreen === "pdf-section" ? "pdf-section" : "lecture-sheets"}
                 onClickSound={() => {
                   if (soundEnabled) quizAudio.playClick();
                 }}
@@ -7640,7 +7672,7 @@ export default function Home() {
                     <Crown className="w-7 h-7 stroke-[2.2]" />
                   </div>
                   <p className="text-[15px] sm:text-base font-bold text-slate-800 leading-relaxed">
-                    লেকচার শিট দেখতে যে কোনো একটি প্যাকেজ কিনুন।
+                    লেকচার শিট ও PDF দেখতে যে কোনো একটি প্যাকেজ কিনুন।
                   </p>
                   <button
                     type="button"
@@ -13697,7 +13729,7 @@ export default function Home() {
               </div>
 
               <p className="text-[15px] sm:text-base font-bold text-slate-800 leading-relaxed px-1">
-                লেকচার শিট দেখতে যে কোনো একটি প্যাকেজ কিনুন।
+                লেকচার শিট ও PDF দেখতে যে কোনো একটি প্যাকেজ কিনুন।
               </p>
 
               <button

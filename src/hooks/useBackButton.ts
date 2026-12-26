@@ -232,6 +232,9 @@ export function buildUrlSearchString(navState: {
     case "lecture-sheets":
       params.set("view", "lecture-sheets");
       break;
+    case "pdf-section":
+      params.set("view", "pdf-section");
+      break;
     case "search":
       params.set("view", "search");
       if (navState.searchQuery) params.set("q", navState.searchQuery);
@@ -711,6 +714,7 @@ export function useAppNavigationHistory(
         navState.currentScreen === "cv-maker" ||
         navState.currentScreen === "age-checker" ||
         navState.currentScreen === "lecture-sheets" ||
+        navState.currentScreen === "pdf-section" ||
         navState.currentScreen === "all-live-exams" ||
         navState.currentScreen === "rankings" ||
         navState.currentScreen === "daily-quick-test" ||
