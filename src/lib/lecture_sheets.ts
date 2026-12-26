@@ -61,6 +61,19 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     pageCount: 30,
     tag: "নতুন",
   },
+  {
+    id: "bl-lecture-02-yugbibhag",
+    subjectId: "bangla-literature",
+    lectureNumber: "লেকচার - ০২",
+    shortTitle: "যুগবিভাগ, অক্ষরছন্দ ও অলংকার",
+    title: "লেকচার - ০২: যুগবিভাগ, অক্ষরছন্দ ও অলংকার",
+    description:
+      "বাংলা সাহিত্যের যুগবিভাগ, ইতিহাস বিষয়ক গ্রন্থ, অক্ষর, ছন্দ ও অলংকারের বিস্তারিত আলোচনা এবং বিসিএস ও সরকারি চাকরির পরীক্ষার গুরুত্বপূর্ণ প্রশ্নোত্তর।",
+    pdfUrl: "/assets/lecture-sheets/bangla-lecture-02-yugbibhag.pdf?v=1",
+    fileName: "লেকচার_০২_যুগবিভাগ_অক্ষরছন্দ_ও_অলংকার_Job_Master.pdf",
+    pageCount: 17,
+    tag: "নতুন",
+  },
 ];
 
 /**
