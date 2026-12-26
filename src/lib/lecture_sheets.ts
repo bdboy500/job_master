@@ -74,6 +74,58 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     pageCount: 17,
     tag: "নতুন",
   },
+  {
+    id: "bl-lecture-03-srikrishnakirtan",
+    subjectId: "bangla-literature",
+    lectureNumber: "লেকচার - ০৩",
+    shortTitle: "মধ্যযুগ (শ্রীকৃষ্ণকীর্তন কাব্য)",
+    title: "লেকচার - ০৩: মধ্যযুগ (শ্রীকৃষ্ণকীর্তন কাব্য)",
+    description:
+      "বড়ু চণ্ডীদাসের শ্রীকৃষ্ণকীর্তন কাব্যের আবিষ্কার, খণ্ডসংখ্যা, চরিত্র পরিচিতি, গুরুত্বপূর্ণ তথ্য এবং বিসিএস ও নিয়োগ পরীক্ষার প্রশ্নোত্তর।",
+    pdfUrl: "/assets/lecture-sheets/bangla-lecture-03-srikrishnakirtan.pdf?v=1",
+    fileName: "লেকচার_০৩_মধ্যযুগ_(শ্রীকৃষ্ণকীর্তন_কাব্য)_Job_Master.pdf",
+    pageCount: 6,
+    tag: "নতুন",
+  },
+  {
+    id: "bl-lecture-04-andhakaryug",
+    subjectId: "bangla-literature",
+    lectureNumber: "লেকচার - ০৪",
+    shortTitle: "মধ্যযুগ (অন্ধকারযুগ)",
+    title: "লেকচার - ০৪: মধ্যযুগ (অন্ধকারযুগ)",
+    description:
+      "বাংলা সাহিত্যের অন্ধকারযুগ, মঙ্গলকাব্য (মনসামঙ্গল, চণ্ডীমঙ্গল, অন্নদামঙ্গল, কালিকামঙ্গল, শিবায়ন, ধর্মমঙ্গল), পৃষ্ঠপোষকসমূহ ও গুরুত্বপূর্ণ প্রশ্নোত্তর।",
+    pdfUrl: "/assets/lecture-sheets/bangla-lecture-04-andhakaryug.pdf?v=1",
+    fileName: "লেকচার_০৪_মধ্যযুগ_(অন্ধকারযুগ)_Job_Master.pdf",
+    pageCount: 15,
+    tag: "নতুন",
+  },
+  {
+    id: "bl-lecture-05-anubad-sahitya",
+    subjectId: "bangla-literature",
+    lectureNumber: "লেকচার - ০৫",
+    shortTitle: "মধ্যযুগ (অনুবাদ সাহিত্য)",
+    title: "লেকচার - ০৫: মধ্যযুগ (অনুবাদ সাহিত্য)",
+    description:
+      "সংস্কৃত, ফারসি, আরবি ও হিন্দি অনুবাদ সাহিত্য, রামায়ণ, মহাভারত, ভাগবত, রোমান্টিক প্রণয়োপাখ্যান, রোসাঙ্গ রাজসভা, কবিওয়ালা-শায়ের ও জীবনী সাহিত্য।",
+    pdfUrl: "/assets/lecture-sheets/bangla-lecture-05-anubad-sahitya.pdf?v=1",
+    fileName: "লেকচার_০৫_মধ্যযুগ_(অনুবাদ_সাহিত্য)_Job_Master.pdf",
+    pageCount: 18,
+    tag: "নতুন",
+  },
+  {
+    id: "bl-lecture-06-loksahitya",
+    subjectId: "bangla-literature",
+    lectureNumber: "লেকচার - ০৬",
+    shortTitle: "মধ্যযুগ (লোকসাহিত্য)",
+    title: "লেকচার - ০৬: মধ্যযুগ (লোকসাহিত্য)",
+    description:
+      "লোকসাহিত্যের শাখা, ছড়া, প্রবাদ, ধাঁধা, গীতিকা (নাথ, মৈমনসিংহ, পূর্ববঙ্গ), লোককথা, বিভিন্ন লোকসংগীত ও বিসিএস-নিয়োগ পরীক্ষার প্রশ্নোত্তর।",
+    pdfUrl: "/assets/lecture-sheets/bangla-lecture-06-loksahitya.pdf?v=1",
+    fileName: "লেকচার_০৬_মধ্যযুগ_(লোকসাহিত্য)_Job_Master.pdf",
+    pageCount: 10,
+    tag: "নতুন",
+  },
 ];
 
 /**
