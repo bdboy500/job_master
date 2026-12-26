@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { X, ExternalLink, Download, Check, Loader2 } from "lucide-react";
+import { X, ExternalLink, Download, Check, Loader2, Star } from "lucide-react";
 
 const BANNER_FONT =
   "'BanglaAnekDigits',var(--font-hind-siliguri),'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif";
@@ -10,6 +10,8 @@ const EXPORT_FALLBACK_FONT =
   "'Hind Siliguri','Noto Sans Bengali','Nirmala UI','SolaimanLipi',system-ui,sans-serif";
 
 export const JOB_MASTER_FACEBOOK_URL = "https://www.facebook.com/jobmasterApp/";
+export const JOB_MASTER_PLAY_STORE_URL =
+  "https://play.google.com/store/apps/details?id=com.bd.jobmaster.app";
 
 export function QuizGiftBanner({
   className = "",
@@ -286,17 +288,17 @@ export function QuizGiftRulesModal({
             <div className="space-y-2 text-[13px] sm:text-sm font-semibold text-slate-700 leading-relaxed">
               <div className="flex items-start gap-2.5 bg-orange-50/60 border border-orange-100 rounded-xl px-3 py-2.5">
                 <span className="font-black text-[#FF6A00] shrink-0">১।</span>
-                <span>প্রতিযোগীকে অবশ্যই Job Master ফেসবুক পেজে লাইক দিতে হবে।</span>
+                <span>প্লে স্টোরে Job Master অ্যাপকে ৫ স্টার রেটিং দিয়ে একটি সুন্দর পজিটিভ রিভিউ দিতে হবে।</span>
               </div>
               <div className="flex items-start gap-2.5 bg-orange-50/60 border border-orange-100 rounded-xl px-3 py-2.5">
                 <span className="font-black text-[#FF6A00] shrink-0">২।</span>
-                <span>
-                  প্রতিযোগীকে Job Master ফেসবুক পেজের যে কোন একটি &quot;ভিডিও পোস্ট&quot; নিজের ওয়ালে পাবলিক/ফ্রেন্ড করে শেয়ার করতে হবে।
-                </span>
+                <span>প্রতিযোগীকে অবশ্যই Job Master ফেসবুক পেজে লাইক দিতে হবে।</span>
               </div>
               <div className="flex items-start gap-2.5 bg-orange-50/60 border border-orange-100 rounded-xl px-3 py-2.5">
                 <span className="font-black text-[#FF6A00] shrink-0">৩।</span>
-                <span>যে কোন একজন ফ্রেন্ড কে জব মাস্টার অ্যাপে ইনভাইট বা যুক্ত করতে হবে।</span>
+                <span>
+                  প্রতিযোগীকে Job Master ফেসবুক পেজের যে কোনো একটি &quot;ভিডিও পোস্ট&quot; নিজের ওয়ালে পাবলিক/ফ্রেন্ড করে শেয়ার করতে হবে।
+                </span>
               </div>
             </div>
           </div>
@@ -305,6 +307,23 @@ export function QuizGiftRulesModal({
           <p className="text-[13px] sm:text-sm font-bold text-slate-800 bg-amber-50/80 border border-amber-200/80 rounded-2xl px-3.5 py-3 leading-relaxed text-center">
             তো আর দেরী কেন ? এখনি দেখাও তোমার প্রতিভা। আর জিতে নাও হাজার হাজার টাকার উপহার।
           </p>
+
+          {/* App Review Link Row (above Facebook Page) */}
+          <div className="flex items-center justify-center flex-wrap gap-2 pt-0.5">
+            <span className="text-[13px] sm:text-sm font-bold text-slate-700">
+              প্লে স্টোরে অ্যাপ রিভিউঃ
+            </span>
+            <a
+              href={JOB_MASTER_PLAY_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300/80 text-amber-700 font-extrabold text-xs sm:text-sm transition-all active:scale-95"
+            >
+              <Star className="w-4 h-4 fill-amber-400 text-amber-500 shrink-0" />
+              <span>রিভিউ দিন</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            </a>
+          </div>
 
           {/* Facebook Page Row */}
           <div className="flex items-center justify-center flex-wrap gap-2 pt-0.5">
