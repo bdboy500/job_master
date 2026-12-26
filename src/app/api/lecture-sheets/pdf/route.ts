@@ -102,7 +102,7 @@ export async function GET(req: NextRequest) {
     const headers = new Headers();
     headers.set("Content-Type", "application/pdf");
     headers.set("Content-Length", String(arrayBuffer.byteLength));
-    headers.set("Cache-Control", "public, max-age=3600");
+    headers.set("Cache-Control", "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800");
     headers.set("X-Content-Type-Options", "nosniff");
     if (isDownload) {
       headers.set(

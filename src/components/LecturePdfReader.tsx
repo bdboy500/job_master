@@ -18,7 +18,6 @@ import {
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import {
   LectureSheet,
-  getGoogleDrivePreviewUrl,
   getPdfReaderUrl,
   triggerLecturePdfDownload,
 } from "@/src/lib/lecture_sheets";
@@ -351,11 +350,6 @@ export default function LecturePdfReader({
 
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [downloadNote, setDownloadNote] = useState<string | null>(null);
-  const [driveLoaded, setDriveLoaded] = useState<boolean>(false);
-
-  const drivePreviewUrl = getGoogleDrivePreviewUrl(
-    (sheet.pdfUrl || sheet.driveUrl || "").trim()
-  );
 
   const registerPageRef = useCallback(
     (pageNumber: number, el: HTMLDivElement | null) => {
@@ -405,16 +399,8 @@ export default function LecturePdfReader({
     };
   }, []);
 
-  // Load PDF document via pdfjs-dist for local PDFs only (Google Drive uses direct /preview iframe for zero egress)
+  // Load PDF document via pdfjs-dist (dynamic import keeps SSR clean; Drive PDFs load via cached proxy with zero Supabase egress)
   useEffect(() => {
-    if (drivePreviewUrl) {
-      setDriveLoaded(false);
-      setLoading(false);
-      setErrorMsg(null);
-      setPdfDoc(null);
-      return;
-    }
-
     let destroyed = false;
     let activeTask: { destroy: () => Promise<void> } | null = null;
     pageTextsCache.current.clear();
@@ -479,7 +465,7 @@ export default function LecturePdfReader({
         activeTask.destroy().catch(() => {});
       }
     };
-  }, [sheet, reloadTick, drivePreviewUrl]);
+  }, [sheet, reloadTick]);
 
   // Track current visible page on scroll
   useEffect(() => {
@@ -707,8 +693,7 @@ export default function LecturePdfReader({
         </button>
       </header>
 
-      {/* Sub-toolbar — White strip for local pdf.js reader */}
-      {!drivePreviewUrl && (
+      {/* Sub-toolbar — White strip matching reference controls */}
       <div className="shrink-0 h-11 px-2 sm:px-4 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shadow-xs z-20">
         <div className="flex items-center gap-1 sm:gap-1.5">
           <button
@@ -799,10 +784,9 @@ export default function LecturePdfReader({
           </button>
         </div>
       </div>
-      )}
 
       {/* Collapsible Search Bar */}
-      {!drivePreviewUrl && showSearch && (
+      {showSearch && (
         <div className="shrink-0 px-3 py-2 bg-orange-50/80 border-b border-orange-200/70 flex items-center gap-2 z-20">
           <form onSubmit={runSearch} className="flex-1 flex items-center gap-2">
             <input
@@ -872,24 +856,6 @@ export default function LecturePdfReader({
       )}
 
       {/* Main Content Area */}
-      {drivePreviewUrl ? (
-        <div className="relative flex-1 min-h-0 bg-[#E2E4E8]">
-          {!driveLoaded && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#E2E4E8] text-slate-600 pointer-events-none">
-              <Loader2 className="w-9 h-9 animate-spin text-[#FF6A00]" />
-              <p className="text-sm font-semibold">Google Drive থেকে PDF লোড হচ্ছে...</p>
-            </div>
-          )}
-          <iframe
-            key={drivePreviewUrl}
-            src={drivePreviewUrl}
-            title={sheet.title}
-            allow="autoplay"
-            onLoad={() => setDriveLoaded(true)}
-            className="w-full h-full border-0 bg-white block"
-          />
-        </div>
-      ) : (
       <div className="relative flex-1 flex min-h-0 overflow-hidden">
         {/* Left Thumbnail Drawer */}
         {showDrawer && pdfDoc && (
@@ -978,7 +944,6 @@ export default function LecturePdfReader({
           ) : null}
         </div>
       </div>
-      )}
     </div>
   );
 }
