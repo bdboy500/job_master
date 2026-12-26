@@ -54,25 +54,26 @@ function PageCanvas({
 }: PageCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [shouldRender, setShouldRender] = useState<boolean>(pageNumber <= 2);
+  const [shouldRender, setShouldRender] = useState<boolean>(pageNumber <= 3);
   const [aspectRatio, setAspectRatio] = useState<number>(defaultAspectRatio);
   const [isRendered, setIsRendered] = useState<boolean>(false);
   const renderTaskRef = useRef<{ cancel: () => void } | null>(null);
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || shouldRender) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           setShouldRender(true);
+          observer.disconnect();
         }
       },
-      { rootMargin: "700px 0px 700px 0px", threshold: 0.01 }
+      { rootMargin: "600px 0px 600px 0px", threshold: 0.01 }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [shouldRender]);
 
   const displayWidth = Math.max(220, Math.round(baseWidth * zoom));
   const displayHeight = Math.round(displayWidth * aspectRatio);
@@ -80,6 +81,15 @@ function PageCanvas({
   useEffect(() => {
     if (!shouldRender) return;
     let cancelled = false;
+    let bufferCanvas: HTMLCanvasElement | null = null;
+
+    const releaseBuffer = () => {
+      if (bufferCanvas) {
+        bufferCanvas.width = 0;
+        bufferCanvas.height = 0;
+        bufferCanvas = null;
+      }
+    };
 
     const renderPage = async () => {
       try {
@@ -94,19 +104,27 @@ function PageCanvas({
           );
         }
 
-        const scale = (displayWidth / baseViewport.width);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = page.getViewport({ scale: scale * dpr });
+        // Render crisply across 1x laptops and 2x-3x phones while staying within safe GPU canvas limits
+        const nativeDpr =
+          typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+        const targetDpr = Math.min(3, Math.max(nativeDpr, 2.25));
+        const cssScale = displayWidth / baseViewport.width;
+        let renderScale = cssScale * targetDpr;
+        const estW = baseViewport.width * renderScale;
+        const estH = baseViewport.height * renderScale;
+        const maxSide = 4096;
+        const maxArea = 12_000_000;
+        const limitFactor = Math.min(
+          1,
+          maxSide / Math.max(1, estW, estH),
+          Math.sqrt(maxArea / Math.max(1, estW * estH))
+        );
+        renderScale *= limitFactor;
 
-        const canvas = canvasRef.current;
-        if (!canvas || cancelled) return;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        canvas.style.width = `${displayWidth}px`;
-        canvas.style.height = `${Math.round(displayWidth * (baseViewport.height / baseViewport.width))}px`;
+        const viewport = page.getViewport({ scale: renderScale });
+        const pixelWidth = Math.max(1, Math.floor(viewport.width));
+        const pixelHeight = Math.max(1, Math.floor(viewport.height));
+        const exactCssHeight = Math.round(displayWidth * nextAspect);
 
         if (renderTaskRef.current) {
           try {
@@ -114,20 +132,51 @@ function PageCanvas({
           } catch {
             // ignore cancel errors
           }
+          renderTaskRef.current = null;
         }
 
+        // Double-buffer render so pages never flash blurry/partial frames during initial load or zoom
+        bufferCanvas = document.createElement("canvas");
+        bufferCanvas.width = pixelWidth;
+        bufferCanvas.height = pixelHeight;
+
         const task = page.render({
-          canvas,
-          canvasContext: ctx,
+          canvas: bufferCanvas,
           viewport,
+          intent: "display",
+          background: "#FFFFFF",
         });
         renderTaskRef.current = task;
 
         await task.promise;
-        if (!cancelled) {
-          setIsRendered(true);
+        if (cancelled || !bufferCanvas) {
+          releaseBuffer();
+          return;
         }
+
+        const canvas = canvasRef.current;
+        if (!canvas) {
+          releaseBuffer();
+          return;
+        }
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          releaseBuffer();
+          return;
+        }
+
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+        canvas.style.width = `${displayWidth}px`;
+        canvas.style.height = `${exactCssHeight}px`;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(bufferCanvas, 0, 0);
+
+        releaseBuffer();
+        setIsRendered(true);
       } catch (err: unknown) {
+        releaseBuffer();
         const name = (err as { name?: string })?.name;
         if (name !== "RenderingCancelledException") {
           // Leave placeholder white sheet visible
@@ -145,7 +194,9 @@ function PageCanvas({
         } catch {
           // ignore
         }
+        renderTaskRef.current = null;
       }
+      releaseBuffer();
     };
   }, [pdfDoc, pageNumber, shouldRender, displayWidth]);
 
@@ -160,7 +211,7 @@ function PageCanvas({
         width: `${displayWidth}px`,
         minHeight: `${displayHeight}px`,
       }}
-      className={`relative mx-auto bg-white shadow-[0_2px_10px_rgba(15,23,42,0.14)] overflow-hidden transition-shadow ${
+      className={`relative mx-auto bg-white shadow-[0_2px_10px_rgba(15,23,42,0.14)] overflow-hidden transition-shadow shrink-0 ${
         isHighlighted ? "ring-2 ring-[#FF6A00]" : ""
       }`}
     >
@@ -172,7 +223,7 @@ function PageCanvas({
           </div>
         </div>
       )}
-      <canvas ref={canvasRef} className="block mx-auto bg-white" />
+      <canvas ref={canvasRef} className="block max-w-none bg-white" />
     </div>
   );
 }
@@ -220,14 +271,19 @@ function ThumbnailItem({
         if (cancelled) return;
         const base = page.getViewport({ scale: 1 });
         const targetWidth = 88;
-        const viewport = page.getViewport({ scale: targetWidth / base.width });
+        const viewport = page.getViewport({
+          scale: (targetWidth * 2) / base.width,
+        });
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
         canvas.width = Math.floor(viewport.width);
         canvas.height = Math.floor(viewport.height);
-        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+        await page.render({
+          canvas,
+          viewport,
+          intent: "display",
+          background: "#FFFFFF",
+        }).promise;
         if (!cancelled) renderedRef.current = true;
       } catch {
         // ignore thumbnail errors
@@ -278,6 +334,7 @@ export default function LecturePdfReader({
   const [pageInput, setPageInput] = useState<string>("1");
   const [zoom, setZoom] = useState<number>(1);
   const [baseWidth, setBaseWidth] = useState<number>(680);
+  const [widthReady, setWidthReady] = useState<boolean>(false);
   const [defaultAspectRatio, setDefaultAspectRatio] = useState<number>(1.414);
 
   const [loading, setLoading] = useState<boolean>(true);
@@ -305,17 +362,28 @@ export default function LecturePdfReader({
     []
   );
 
-  // Measure available width for crisp page fit on mobile & desktop
+  // Measure actual container width via ResizeObserver so initial pages render once at exact crisp width
   useEffect(() => {
+    const container = scrollContainerRef.current;
     const updateWidth = () => {
-      const container = scrollContainerRef.current;
-      const available = container ? container.clientWidth - 20 : window.innerWidth - 20;
+      const el = scrollContainerRef.current;
+      const available = el ? el.clientWidth - 20 : window.innerWidth - 20;
       const clamped = Math.max(280, Math.min(820, available));
-      setBaseWidth(clamped);
+      setBaseWidth((prev) => (Math.abs(prev - clamped) > 1 ? clamped : prev));
+      setWidthReady(true);
     };
     updateWidth();
+
+    let ro: ResizeObserver | null = null;
+    if (container && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(updateWidth);
+      ro.observe(container);
+    }
     window.addEventListener("resize", updateWidth);
-    return () => window.removeEventListener("resize", updateWidth);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", updateWidth);
+    };
   }, [showDrawer]);
 
   // Lock body scroll while reader is open
@@ -808,7 +876,7 @@ export default function LecturePdfReader({
                 </div>
               </div>
             </div>
-          ) : pdfDoc ? (
+          ) : pdfDoc && widthReady ? (
             <div className="flex flex-col items-center gap-3 pb-8">
               {Array.from({ length: numPages }, (_, idx) => {
                 const pNum = idx + 1;
