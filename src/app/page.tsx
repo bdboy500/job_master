@@ -544,6 +544,7 @@ export default function Home() {
   const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [lectureSheetHeaderTitle, setLectureSheetHeaderTitle] = useState<string | null>(null);
   const lectureSheetBackRef = useRef<(() => boolean) | null>(null);
+  const [showLectureSheetProModal, setShowLectureSheetProModal] = useState<boolean>(false);
   const [selectedPrepSubSubject, setSelectedPrepSubSubject] = useState<{ id?: string; name: string; sub: string; questions: Question[]; subCategories2?: any[] } | null>(null);
   const [selectedLevel3Topic, setSelectedLevel3Topic] = useState<string | null>(null);
   const [selectedPrepExamTypeFilter, setSelectedPrepExamTypeFilter] = useState<"daily" | "weekly" | "subject" | null>(null);
@@ -6232,6 +6233,10 @@ export default function Home() {
                             return;
                           }
                           if (subject.id === "feature-lecture-sheet") {
+                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
+                              setShowLectureSheetProModal(true);
+                              return;
+                            }
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("home");
                             setCurrentScreen("lecture-sheets");
@@ -6738,7 +6743,7 @@ export default function Home() {
                   </div>
 
                   {/* Action row (Submit / Next button) */}
-                  <div className="pt-2">
+                  <div className="pt-2 space-y-2.5">
                     <button
                       onClick={handleNext}
                       disabled={!isSubmitted}
@@ -6759,6 +6764,22 @@ export default function Home() {
                           <ChevronRight className="w-4 h-4 stroke-[3px]" />
                         </>
                       )}
+                    </button>
+
+                    {/* Skip Question Button */}
+                    <button
+                      type="button"
+                      onClick={handleSkipQuestion}
+                      disabled={isSubmitted || isTimedOut || loading || waitingForQuizAd}
+                      className={`w-full py-3 px-6 rounded-2xl text-sm font-black tracking-widest uppercase border transition-all flex items-center justify-center gap-2 ${
+                        isSubmitted || isTimedOut || loading || waitingForQuizAd
+                          ? "bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed opacity-75"
+                          : "bg-orange-50 hover:bg-orange-100/90 border-orange-200 text-[#FF6A00] shadow-xs active:scale-[0.98] cursor-pointer"
+                      }`}
+                      title="এই প্রশ্ন স্কিপ করুন"
+                    >
+                      <SkipForward className="w-4.5 h-4.5 stroke-[2.5]" />
+                      <span>SKIP</span>
                     </button>
                   </div>
 
@@ -6803,27 +6824,8 @@ export default function Home() {
                 </div>
               )}
 
-              {/* Bottom Skip & Sound Controls Row */}
-              <div className="flex items-center justify-between px-1 pt-1">
-                {!isCompleted && currentQuestion ? (
-                  <button
-                    type="button"
-                    onClick={handleSkipQuestion}
-                    disabled={isSubmitted || isTimedOut || loading || waitingForQuizAd}
-                    className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold border shadow-xs transition-all ${
-                      isSubmitted || isTimedOut || loading || waitingForQuizAd
-                        ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-70"
-                        : "bg-white hover:bg-orange-50 border-orange-200/90 text-[#FF6A00] active:scale-95 cursor-pointer"
-                    }`}
-                    title="এই প্রশ্ন স্কিপ করুন"
-                  >
-                    <SkipForward className="w-3.5 h-3.5 stroke-[2.5]" />
-                    <span>স্কিপ</span>
-                  </button>
-                ) : (
-                  <div />
-                )}
-
+              {/* Bottom Sound Control Row */}
+              <div className="flex items-center justify-end px-1 pt-1">
                 <button 
                   onClick={() => {
                     setSoundEnabled(!soundEnabled);
@@ -7569,6 +7571,10 @@ export default function Home() {
                             return;
                           }
                           if (subject.id === "feature-lecture-sheet") {
+                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
+                              setShowLectureSheetProModal(true);
+                              return;
+                            }
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("prep-all-subjects");
                             setCurrentScreen("lecture-sheets");
@@ -7619,13 +7625,38 @@ export default function Home() {
           {/* DEDICATED LECTURE SHEETS SCREEN (লেকচার শিট)              */}
           {/* ========================================================= */}
           {currentScreen === "lecture-sheets" && (
-            <LectureSheetsView
-              onClickSound={() => {
-                if (soundEnabled) quizAudio.playClick();
-              }}
-              onTitleChange={setLectureSheetHeaderTitle}
-              backHandlerRef={lectureSheetBackRef}
-            />
+            isLoggedIn && isSubscriptionActive(activeSubscription) ? (
+              <LectureSheetsView
+                onClickSound={() => {
+                  if (soundEnabled) quizAudio.playClick();
+                }}
+                onTitleChange={setLectureSheetHeaderTitle}
+                backHandlerRef={lectureSheetBackRef}
+              />
+            ) : (
+              <div className="px-4 py-10 sm:py-14 flex items-center justify-center">
+                <div className="max-w-sm w-full bg-white border border-orange-200/80 rounded-2xl p-6 text-center shadow-sm space-y-4">
+                  <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FFF1E6] text-[#FF6A00] flex items-center justify-center">
+                    <Crown className="w-7 h-7 stroke-[2.2]" />
+                  </div>
+                  <p className="text-[15px] sm:text-base font-bold text-slate-800 leading-relaxed">
+                    লেকচার শিট দেখতে যে কোনো একটি প্যাকেজ কিনুন।
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (soundEnabled) quizAudio.playClick();
+                      setPreviousScreen("home");
+                      setCurrentScreen("packages");
+                    }}
+                    className="w-full h-11 rounded-xl bg-[#FF6A00] hover:bg-[#EA580C] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                  >
+                    <Crown className="w-4 h-4 stroke-[2.3]" />
+                    <span>প্যাকেজ কিনুন</span>
+                  </button>
+                </div>
+              </div>
+            )
           )}
 
           {/* ========================================================= */}
@@ -13635,6 +13666,56 @@ export default function Home() {
           isOpen={showQuizGiftRulesModal}
           onClose={handleCloseQuizGiftRules}
         />
+
+        {/* Lecture Sheet Pro-Only Access Popup Modal */}
+        {showLectureSheetProModal && (
+          <div
+            className="fixed inset-0 z-[150] bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4 animate-fade-in"
+            role="dialog"
+            aria-modal="true"
+            aria-label="প্যাকেজ প্রয়োজন"
+            onClick={() => setShowLectureSheetProModal(false)}
+          >
+            <div
+              className="relative w-full max-w-xs sm:max-w-sm bg-white rounded-2xl p-6 pt-8 text-center shadow-2xl border border-orange-100 space-y-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) quizAudio.playClick();
+                  setShowLectureSheetProModal(false);
+                }}
+                aria-label="বন্ধ করুন"
+                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+              >
+                <X className="w-4.5 h-4.5 stroke-[2.4]" />
+              </button>
+
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FFF1E6] text-[#FF6A00] flex items-center justify-center shadow-2xs">
+                <Crown className="w-7 h-7 stroke-[2.2]" />
+              </div>
+
+              <p className="text-[15px] sm:text-base font-bold text-slate-800 leading-relaxed px-1">
+                লেকচার শিট দেখতে যে কোনো একটি প্যাকেজ কিনুন।
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) quizAudio.playClick();
+                  setShowLectureSheetProModal(false);
+                  setPreviousScreen(currentScreen);
+                  setCurrentScreen("packages");
+                }}
+                className="w-full h-11 rounded-xl bg-[#FF6A00] hover:bg-[#EA580C] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+              >
+                <Crown className="w-4 h-4 stroke-[2.3]" />
+                <span>প্যাকেজ কিনুন</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Universal In-App Toast Notification (Offline / Success / Error) */}
         {shareToastMessage && (
