@@ -3908,15 +3908,6 @@ export default function Home() {
       text: "text-green-600",
       active: true,
     },
-    {
-      id: "feature-live-class",
-      name: "লাইভ ক্লাস",
-      sub: "অভিজ্ঞ শিক্ষকদের লাইভ",
-      icon: Video,
-      bg: "bg-[#F3E8FF]",
-      text: "text-purple-600",
-      active: true,
-    },
   ], []);
 
   const isCurrentSubjectProFeature = useMemo(() => {
@@ -6121,94 +6112,7 @@ export default function Home() {
                 );
               })()}
 
-              {/* Preparation Hub Section */}
-              <div className="space-y-2 pt-2 sm:pt-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
-                    <span>প্রিপারেশন হাব</span>
-                  </h3>
-                  <button 
-                    onClick={() => {
-                      setSelectedCourseDetail(null);
-                      setIsQuestionBankActive(false);
-                      setIsProSectionActive(false);
-                      setPreviousScreen("home");
-                      setCurrentScreen("prep-all-subjects");
-                      if (soundEnabled) quizAudio.playClick();
-                    }}
-                    className="text-xs font-extrabold text-[#FF6A00] bg-orange-100/90 border border-orange-200/60 px-3 py-1 rounded-full hover:bg-orange-200/80 active:scale-95 transition-all cursor-pointer"
-                  >
-                    সকল বিষয় দেখুন
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 items-stretch">
-                  {allPrepSubjectsData.slice(0, appSettings.prepHubHomeLimit || 4).map((subject, idx) => {
-                    const SubIcon = subject.icon || BookOpen;
-                    return (
-                      <div 
-                        key={subject.id || idx}
-                        onClick={() => {
-                          if (!requireWelcomeLogin()) return;
-                          setSelectedCourseDetail(null);
-                          setIsQuestionBankActive(false);
-                          setIsProSectionActive(false);
-                          setSelectedPrepSubject(subject.name);
-                          setPrepSubjectOrigin("home");
-                          setPreviousScreen("home");
-                          setCurrentScreen("prep-sub");
-                          if (soundEnabled) quizAudio.playClick();
-                        }}
-                        className="bg-white border border-slate-100 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-2 sm:gap-2.5 shadow-xs hover:shadow-md hover:border-slate-200 transition-all cursor-pointer active:scale-95 min-w-0 h-full"
-                      >
-                        <div className={`w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-8.5 sm:h-8.5 ${subject.bg || "bg-orange-50"} rounded-lg min-[360px]:rounded-xl flex items-center justify-center ${subject.text || "text-orange-600"} shrink-0 self-center`}>
-                          <SubIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
-                        </div>
-                        <span className="text-[12.5px] min-[360px]:text-[13px] min-[380px]:text-[13.5px] sm:text-base font-semibold text-[#334155] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0 flex-1 text-left">
-                          {subject.name}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Smart Custom Exam Full-Width Card (Above Pro Feature, styled like Live Quiz Game) */}
-              <div className="pt-1.5 sm:pt-2">
-                <div
-                  onClick={handleOpenSmartCustomExam}
-                  className="w-full bg-[#FF6A00] rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 text-white relative overflow-hidden shadow-md shadow-orange-500/15 border border-orange-500/20 flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer active:scale-[0.99] transition-all"
-                >
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 rounded-2xl border border-white/30 flex items-center justify-center shrink-0">
-                      <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-white stroke-[2.2]" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-[19px] sm:text-[22px] font-bold tracking-tight leading-[1.3] text-white truncate">
-                        কাস্টম লাইভ এক্সাম
-                      </h3>
-                      <p className="text-[13px] sm:text-[14px] font-medium text-orange-50/95 leading-snug truncate mt-0.5">
-                        বিষয় ও প্রশ্ন বেছে পরীক্ষা দিন
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenSmartCustomExam();
-                    }}
-                    className="shrink-0 bg-white hover:bg-orange-50 text-[#FF4E00] font-normal text-[11px] sm:text-xs px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1 border border-white/80"
-                  >
-                    <span>শুরু করুন</span>
-                    <ChevronRight className="w-3.5 h-3.5 stroke-[2.8]" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Other Features Section (অন্যান্য ফিচার — static Coming Soon design) */}
+              {/* Other Features Section (অন্যান্য ফিচার) */}
               <div className="space-y-2 pt-2 sm:pt-3">
                 <div className="flex items-center justify-between">
                   <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
@@ -6280,6 +6184,86 @@ export default function Home() {
                             </span>
                           )}
                         </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Smart Custom Exam Full-Width Card (Above Pro Feature, styled like Live Quiz Game) */}
+              <div className="pt-1.5 sm:pt-2">
+                <div
+                  onClick={handleOpenSmartCustomExam}
+                  className="w-full bg-[#FF6A00] rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 text-white relative overflow-hidden shadow-md shadow-orange-500/15 border border-orange-500/20 flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer active:scale-[0.99] transition-all"
+                >
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 rounded-2xl border border-white/30 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-white stroke-[2.2]" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[19px] sm:text-[22px] font-bold tracking-tight leading-[1.3] text-white truncate">
+                        কাস্টম লাইভ এক্সাম
+                      </h3>
+                      <p className="text-[13px] sm:text-[14px] font-medium text-orange-50/95 leading-snug truncate mt-0.5">
+                        বিষয় ও প্রশ্ন বেছে পরীক্ষা দিন
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenSmartCustomExam();
+                    }}
+                    className="shrink-0 bg-white hover:bg-orange-50 text-[#FF4E00] font-normal text-[11px] sm:text-xs px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1 border border-white/80"
+                  >
+                    <span>শুরু করুন</span>
+                    <ChevronRight className="w-3.5 h-3.5 stroke-[2.8]" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Preparation Hub Section */}
+              <div className="space-y-2 pt-2 sm:pt-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
+                    <span>প্রিপারেশন হাব</span>
+                  </h3>
+                  <button 
+                    onClick={() => {
+                      setSelectedCourseDetail(null);
+                      setIsQuestionBankActive(false);
+                      setIsProSectionActive(false);
+                      setPreviousScreen("home");
+                      setCurrentScreen("prep-all-subjects");
+                      if (soundEnabled) quizAudio.playClick();
+                    }}
+                    className="text-xs font-extrabold text-[#FF6A00] bg-orange-100/90 border border-orange-200/60 px-3 py-1 rounded-full hover:bg-orange-200/80 active:scale-95 transition-all cursor-pointer"
+                  >
+                    সকল বিষয় দেখুন
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 items-stretch">
+                  {allPrepSubjectsData.slice(0, appSettings.prepHubHomeLimit || 4).map((subject, idx) => {
+                    const SubIcon = subject.icon || BookOpen;
+                    return (
+                      <div 
+                        key={subject.id || idx}
+                        onClick={() => {
+                          if (soundEnabled) quizAudio.playClick();
+                          showShareToast(`${subject.name} — শীঘ্রই আসিতেছে!`, "info");
+                        }}
+                        className="bg-white border border-slate-100 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-2 sm:gap-2.5 shadow-xs hover:shadow-md hover:border-slate-200 transition-all cursor-pointer active:scale-95 min-w-0 h-full"
+                      >
+                        <div className={`w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-8.5 sm:h-8.5 ${subject.bg || "bg-orange-50"} rounded-lg min-[360px]:rounded-xl flex items-center justify-center ${subject.text || "text-orange-600"} shrink-0 self-center`}>
+                          <SubIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
+                        </div>
+                        <span className="text-[12.5px] min-[360px]:text-[13px] min-[380px]:text-[13.5px] sm:text-base font-semibold text-[#334155] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0 flex-1 text-left">
+                          {subject.name}
+                        </span>
                       </div>
                     );
                   })}
@@ -7614,12 +7598,7 @@ export default function Home() {
                           showShareToast(`${subject.name} — Coming Soon!`, "info");
                           return;
                         }
-                        if (!requireWelcomeLogin()) return;
-                        setSelectedCourseDetail(null);
-                        setIsQuestionBankActive(false);
-                        setSelectedPrepSubject(subject.name);
-                        setPreviousScreen("prep-all-subjects");
-                        setCurrentScreen("prep-sub");
+                        showShareToast(`${subject.name} — শীঘ্রই আসিতেছে!`, "info");
                       }}
                       className="h-full bg-white border border-slate-100 hover:border-[#FF6A00]/40 rounded-2xl pl-1.5 pr-2 min-[360px]:pl-2 min-[360px]:pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-1.5 min-[360px]:gap-1.5 sm:gap-2 shadow-xs hover:shadow-md transition-all cursor-pointer active:scale-95 group text-left min-w-0"
                     >
