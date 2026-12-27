@@ -187,7 +187,7 @@ export default function LectureSheetsView({
             </div>
           )}
           {activeSheets.length > 0 ? (
-            <div className="w-full px-0.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-3 gap-y-3.5 sm:gap-x-3.5 sm:gap-y-4.5">
+            <div className="w-full px-0.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-5 sm:gap-x-7 sm:gap-y-6">
               {activeSheets.map((sheet) => (
                 <button
                   key={sheet.id}
