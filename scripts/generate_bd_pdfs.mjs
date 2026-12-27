@@ -139,7 +139,7 @@ function isTableContinuationLine(line, curTable) {
 function parseSourceLinesToBlocks(pages) {
   const blocks = [];
   const ANS_RE = /উত্তর\s*[:ঃ]\s*([কখগঘ])/;
-  const SECTION_BANNER_HINTS = /^(বিগত\s*(সাল|সালের|পরীক্ষা|বিসিএস)|এক\s*নজরে|পিএসসি\s*ও\s*অন্যান্য|মৌর্য\s*সাম্রাজ্য|গুপ্ত\s*শাসন|পাল\s*বংশ|সেন\s*বংশ|দিল্লী\s*সালতানাত|পানিপথের\s*যুদ্ধ|তরাইনের\s*যুদ্ধ|মুঘল\s*শাসনামল|শূর\s*শাসন|বারো\s*ভূঁইয়া|বাংলায়\s*নবাবী\s*শাসন|বাংলায়\s*তুর্কি\s*শাসন|বাংলায়\s*স্বাধীন\s*সুলতানী|বাংলায়\s*সুবেদারী|উপমহাদেশে\s*ইংরেজ|গভর্নরের\s*শাসন|গভর্নর\s*জেনারেলের|ভারতের\s*গভর্নর|ব্রিটিশ\s*বিরোধী|নবজাগরণ\s*ও\s*সংস্কার|উপমহাদেশে\s*রাজনৈতিক|বাংলায়\s*সশস্ত্র|১৯৫৪\s*সালের\s*প্রাদেশিক|পাকিস্তানের\s*প্রথম\s*শাসনতন্ত্র|সামরিক\s*শাসন\s*জারি|১৯৫৯|ছয়-দফা|আগরতলা\s*ষড়যন্ত্র|সর্বদলীয়\s*ছাত্র|গণ-অভ্যুত্থান|১৯৭০\s*এর\s*সাধারণ|পূর্ব\s*পাকিস্তানের\s*প্রাদেশিক|ভাষা\s*আন্দোলনের\s*শহিদ|শহিদ\s*মিনার|ভাষা\s*আন্দোলনভিত্তিক|ভাষা\s*আন্দোলন\s*ভিত্তিক|বিভিন্ন\s*শাসনামলে|বাংলার\s*প্রাচীন\s*জনপদ|বাংলায়\s*ব্রিটিশ\s*শাসকদের|সংবিধান\s*সংশোধনীসমূহ|বাংলাদেশের\s*সংবিধানের\s*সংশোধনীসমূহ)/;
+  const SECTION_BANNER_HINTS = /^(বিগত\s*(সাল|সালের|পরীক্ষা|বিসিএস)|এক\s*নজরে|পিএসসি\s*ও\s*অন্যান্য|মৌর্য\s*সাম্রাজ্য|গুপ্ত\s*শাসন|পাল\s*বংশ|সেন\s*বংশ|দিল্লী\s*সালতানাত|পানিপথের\s*যুদ্ধ|তরাইনের\s*যুদ্ধ|মুঘল\s*শাসনামল|শূর\s*শাসন|বারো\s*ভূঁইয়া|বাংলায়\s*নবাবী\s*শাসন|বাংলায়\s*তুর্কি\s*শাসন|বাংলায়\s*স্বাধীন\s*সুলতানী|বাংলায়\s*সুবেদারী|উপমহাদেশে\s*ইংরেজ|গভর্নরের\s*শাসন|গভর্নর\s*জেনারেলের|ভারতের\s*গভর্নর|ব্রিটিশ\s*বিরোধী|নবজাগরণ\s*ও\s*সংস্কার|উপমহাদেশে\s*রাজনৈতিক|বাংলায়\s*সশস্ত্র|১৯৫৪\s*সালের\s*প্রাদেশিক|পাকিস্তানের\s*প্রথম\s*শাসনতন্ত্র|সামরিক\s*শাসন\s*জারি|১৯৫৯|ছয়-দফা|আগরতলা\s*ষড়যন্ত্র|সর্বদলীয়\s*ছাত্র|গণ-অভ্যুত্থান|১৯৭০\s*এর\s*সাধারণ|পূর্ব\s*পাকিস্তানের\s*প্রাদেশিক|ভাষা\s*আন্দোলনের\s*শহিদ|শহিদ\s*মিনার|ভাষা\s*আন্দোলনভিত্তিক|ভাষা\s*আন্দোলন\s*ভিত্তিক|বিভিন্ন\s*শাসনামলে|বাংলার\s*প্রাচীন\s*জনপদ|বাংলায়\s*ব্রিটিশ\s*শাসকদের|সংবিধান\s*সংশোধনীসমূহ|বাংলাদেশের\s*সংবিধানের\s*সংশোধনীসমূহ|শিল্প\s*সম্পদ|সাংবিধানিক\s*প্রতিষ্ঠান|বিচার\s*বিভাগ)/;
 
   let curMcq = null;
   let inMcqMode = false;
@@ -359,12 +359,32 @@ function parseSourceLinesToBlocks(pages) {
         // Detect MCQ start (now allows zero spaces after dot like "০৭.হিউয়েন"!)
         const mcqMatch = sText.match(/^([০-৯]{1,3})\s*[\.\)।]\s*(.+)/) || (inMcqMode ? sText.match(/^([০-৯]{1,3})\s+(.+)/) : null);
         const isOptionLine = /^[কখগঘ][\.\)]\s*/.test(sText) || /\s[খগঘ][\.\)]\s*/.test(sText);
+        const nextFewHaveMcqCue = [1, 2, 3].some((off) => {
+          const nl = pg.lines[li + off];
+          if (!nl) return false;
+          const nt = nl.text.trim();
+          return /^[কখগঘ][\.\)]/.test(nt) || ANS_RE.test(nt) || /\s[খগঘ][\.\)]\s*/.test(nt);
+        });
         const looksLikeMcqStart =
           mcqMatch &&
           !isOptionLine &&
-          (inMcqMode || sText.includes("?") || sText.includes("[") || (li + 1 < pg.lines.length && /^[কখ][\.\)]/.test(pg.lines[li + 1].text.trim())));
+          ((inMcqMode && (sText.includes("?") || sText.includes("[") || ANS_RE.test(sText) || nextFewHaveMcqCue)) ||
+            sText.includes("?") ||
+            sText.includes("[") ||
+            (li + 1 < pg.lines.length && /^[কখ][\.\)]/.test(pg.lines[li + 1].text.trim())));
 
         const isNumberedTheory = !inMcqMode && mcqMatch && mcqMatch[2].length > 75 && !sText.includes("?");
+
+        if (curMcq && curMcq.ans && curMcq.opts.length >= 4 && !looksLikeMcqStart) {
+          const isNewContentAfterMcq =
+            /^[✓•▸▪★]/.test(sClean) ||
+            (/^([^।]{2,52})[-:]$/.test(sClean) && !sClean.includes("উত্তর")) ||
+            (!isOptionLine && !ANS_RE.test(sText) && !/^\[/.test(sText) && (/[।]/.test(sClean) || sClean.length > 28));
+          if (isNewContentAfterMcq) {
+            flushMcq();
+            inMcqMode = false;
+          }
+        }
 
         if (looksLikeMcqStart && !isNumberedTheory) {
           flushMcq();
@@ -386,6 +406,11 @@ function parseSourceLinesToBlocks(pages) {
           }
           curMcq = { n: qNum, q: qBody, src, opts: [], ans };
           continue;
+        }
+
+        // Exit MCQ mode if a previous MCQ was already flushed/closed and now theory content starts
+        if (!curMcq && inMcqMode && (/^[✓•▸▪★]/.test(sClean) || (/^([^।]{2,52})[-:]$/.test(sClean) && !sClean.includes("উত্তর")))) {
+          inMcqMode = false;
         }
 
         // If currently parsing an MCQ
@@ -644,7 +669,7 @@ function renderBlock(b) {
   if (b.type === "mcq") {
     const opts = (b.opts || []).slice(0, 4);
     const maxLen = Math.max(...opts.map((o) => String(o.text || "").length), 1);
-    const singleCol = maxLen > 34;
+    const singleCol = maxLen > 20;
     const optsHtml = opts
       .map((o) => `<div class="mcq-opt"><span class="opt-lbl">${esc(o.label)}.</span> <span>${esc(o.text)}</span></div>`)
       .join("");
@@ -836,18 +861,18 @@ function buildBaseStyles() {
   }
   .page-num-pill {
     position: absolute;
-    top: -12px;
+    top: -13px;
     left: 50%;
     transform: translateX(-50%);
     background: #ffffff;
     border: 1.5px solid #FF6B00;
     border-radius: 999px;
-    padding: 1.5px 18px 2px;
+    padding: 2px 18px 2.5px;
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     color: #C2410C;
-    line-height: 1.3;
+    line-height: 1.28;
     z-index: 10;
     white-space: nowrap;
   }
@@ -856,9 +881,9 @@ function buildBaseStyles() {
     background: #FF6B00;
     color: #ffffff;
     text-align: center;
-    padding: 6px 10px 7px;
+    padding: 6.5px 10px 7.5px;
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 13px;
+    font-size: 14.5px;
     font-weight: 700;
     letter-spacing: 0.1px;
     border-bottom-left-radius: 7.5px;
@@ -974,17 +999,18 @@ function buildBaseStyles() {
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
   }
 
-  /* Content Page — EXACT Reference PDF mobile-readable sizing! */
+  /* Content Page — 150% Mobile-Zoom Large Readable Typography! */
   .page-body {
     flex: 1;
     min-height: 0;
-    padding: 19px 18px 10px;
+    padding: 21px 15px 10px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
   }
   .page-body > * {
     flex-shrink: 0;
+    max-width: 100%;
   }
   .page-body.mcq-spread {
     justify-content: space-between;
@@ -996,86 +1022,104 @@ function buildBaseStyles() {
     background: #FF6B00;
     color: #ffffff;
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 23px;
+    font-size: 31px;
     font-weight: 700;
     text-align: center;
-    padding: 7px 16px 8px;
-    border-radius: 8px;
-    margin: 9px 0 11px;
+    padding: 9px 14px 10px;
+    border-radius: 9px;
+    margin: 10px 0 12px;
     line-height: 1.28;
     flex-shrink: 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .page-body > .section-banner:first-child {
     margin-top: 2px;
   }
   .subhead-pill {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     align-self: flex-start;
-    gap: 8px;
+    max-width: 100%;
+    gap: 9px;
     background: #FF6B00;
     color: #ffffff;
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 18px;
+    font-size: 25px;
     font-weight: 700;
-    padding: 4.5px 15px 5.5px;
-    border-radius: 7px;
-    margin: 10px 0 8px;
-    line-height: 1.3;
+    padding: 6px 15px 7px;
+    border-radius: 8px;
+    margin: 11px 0 9px;
+    line-height: 1.28;
     flex-shrink: 0;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .subhead-check {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
-    border: 1.6px solid #ffffff;
-    border-radius: 3.5px;
-    font-size: 11px;
+    width: 21px;
+    height: 21px;
+    border: 1.8px solid #ffffff;
+    border-radius: 4px;
+    font-size: 13.5px;
     line-height: 1;
+    margin-top: 5px;
+    flex-shrink: 0;
   }
   .body-para {
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 18px;
-    line-height: 1.5;
+    font-size: 27px;
+    line-height: 1.44;
     color: #0F172A;
-    margin-bottom: 8px;
-    text-align: justify;
+    margin-bottom: 10px;
+    text-align: left;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .kv-key {
     color: #9A3412;
     font-weight: 700;
   }
   .callout-box {
-    border-left: 4px solid #FF6B00;
+    border-left: 4.5px solid #FF6B00;
     background: #FFF7ED;
-    padding: 10px 14px;
-    margin: 8px 0 10px;
-    font-size: 17.8px;
-    line-height: 1.5;
+    padding: 11px 14px;
+    margin: 9px 0 11px;
+    font-size: 26px;
+    line-height: 1.44;
     color: #1F2937;
-    border-radius: 0 7px 7px 0;
+    border-radius: 0 8px 8px 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .bullet-list {
     list-style: none;
-    margin: 4px 0 8px;
+    margin: 5px 0 9px;
   }
   .bullet-list li {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: 10px;
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 18px;
-    line-height: 1.48;
+    font-size: 27px;
+    line-height: 1.42;
     color: #0F172A;
-    margin-bottom: 7.5px;
+    margin-bottom: 9.5px;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  .bullet-list li > *:last-child {
+    min-width: 0;
+    flex: 1;
   }
   .b-arrow {
     color: #FF6B00;
     font-weight: 700;
     flex-shrink: 0;
-    font-size: 16px;
+    font-size: 22px;
     line-height: 1.62;
   }
   .stats-row {
@@ -1093,28 +1137,31 @@ function buildBaseStyles() {
   }
   .stat-val {
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 24px;
+    font-size: 31px;
     font-weight: 700;
     color: #EA580C;
-    line-height: 1.25;
+    line-height: 1.24;
   }
   .stat-lbl {
-    font-size: 13.5px;
+    font-size: 17.5px;
     font-weight: 600;
     color: #374151;
     margin-top: 3px;
+    line-height: 1.25;
   }
   .tbl-wrap {
+    width: 100%;
     border: 1.5px solid #F97316;
     border-radius: 8px;
     overflow: hidden;
-    margin: 8px 0 11px;
+    margin: 9px 0 12px;
   }
   .data-tbl {
     width: 100%;
+    table-layout: auto;
     border-collapse: collapse;
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 16px;
+    font-size: 22px;
   }
   .data-tbl thead tr {
     background: #FFF1E6;
@@ -1123,22 +1170,26 @@ function buildBaseStyles() {
   .data-tbl th {
     color: #C2410C;
     font-weight: 700;
-    font-size: 17px;
+    font-size: 23.5px;
     text-align: left;
-    padding: 7px 11px;
+    padding: 8px 9px;
     border-right: 1px solid #FED7AA;
-    line-height: 1.3;
+    line-height: 1.28;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .data-tbl th:last-child, .data-tbl td:last-child {
     border-right: none;
   }
   .data-tbl td {
-    padding: 6.5px 11px;
+    padding: 7.5px 9px;
     color: #0F172A;
     border-top: 1px solid #FDE6D2;
     border-right: 1px solid #FDE6D2;
-    line-height: 1.38;
+    line-height: 1.36;
     vertical-align: top;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .data-tbl tbody tr:nth-child(even) {
     background: #FFFAF5;
@@ -1146,29 +1197,31 @@ function buildBaseStyles() {
   .data-tbl td.td-first {
     font-weight: 600;
     color: #0F172A;
-    width: 34%;
   }
 
-  /* MCQs — EXACT Reference PDF large readable layout! */
+  /* MCQs — 150% Mobile-Zoom Large Readable Layout! */
   .mcq-item {
-    border-bottom: 1.2px solid #FDBA74;
-    padding: 9px 0 10px;
+    border-bottom: 1.3px solid #FDBA74;
+    padding: 11px 0 12px;
+    width: 100%;
   }
   .mcq-q {
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 18.5px;
+    font-size: 26.5px;
     font-weight: 700;
     color: #0F172A;
-    line-height: 1.38;
-    margin-bottom: 6px;
+    line-height: 1.36;
+    margin-bottom: 8px;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .mcq-num {
     color: #EA580C;
     font-weight: 700;
-    margin-right: 3px;
+    margin-right: 4px;
   }
   .mcq-src {
-    font-size: 13.5px;
+    font-size: 18px;
     font-weight: 500;
     color: #4B5563;
   }
@@ -1176,16 +1229,23 @@ function buildBaseStyles() {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
+    width: 100%;
   }
   .mcq-opts {
     flex: 1;
+    min-width: 0;
     display: grid;
-    gap: 4px 16px;
+    gap: 6px 14px;
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 17px;
+    font-size: 24.5px;
     color: #1F2937;
-    line-height: 1.38;
+    line-height: 1.34;
+  }
+  .mcq-opt {
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .mcq-opts.cols-2 {
     grid-template-columns: 1fr 1fr;
@@ -1201,16 +1261,17 @@ function buildBaseStyles() {
     background: #FF6B00;
     color: #ffffff;
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 15px;
+    font-size: 20px;
     font-weight: 700;
-    padding: 4px 13px 4.5px;
-    border-radius: 6px;
+    padding: 5px 13px 6px;
+    border-radius: 7px;
     white-space: nowrap;
     flex-shrink: 0;
+    align-self: center;
   }
 
   .end-pill-wrap {
-    margin-top: 16px;
+    margin-top: 18px;
     display: flex;
     justify-content: center;
   }
@@ -1218,9 +1279,9 @@ function buildBaseStyles() {
     background: #FF6B00;
     color: #ffffff;
     font-family: "Hind Siliguri", sans-serif;
-    font-size: 20px;
+    font-size: 26px;
     font-weight: 700;
-    padding: 6px 46px 7px;
+    padding: 8px 50px 9px;
     border-radius: 999px;
   }
 
@@ -1736,7 +1797,7 @@ ${stagingBlocksHtml}
       const body = getBody(sec);
       const kids = Array.from(body.children);
       const mcqCount = kids.filter((k) => k.classList.contains("mcq-item")).length;
-      if (kids.length >= 4 && mcqCount === kids.length) {
+      if (kids.length >= 3 && mcqCount === kids.length) {
         const contentH = kids.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0);
         if (contentH > body.clientHeight * 0.52 && contentH <= body.clientHeight) {
           body.classList.add("mcq-spread");
@@ -1795,7 +1856,7 @@ ${stagingBlocksHtml}
   await page.close();
 
   execSync(
-    `gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook -dNOPAUSE -dQUIET -dBATCH -dDownsampleColorImages=true -dColorImageResolution=150 -sOutputFile="${finalPdf}" "${rawPdf}"`
+    `gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook -dNOPAUSE -dQUIET -dBATCH -dDetectDuplicateImages=true -dCompressStreams=true -dCompressFonts=true -dSubsetFonts=true -dEmbedAllFonts=true -dDownsampleColorImages=true -dColorImageDownsampleType=/Bicubic -dColorImageResolution=110 -dAutoFilterColorImages=false -dColorImageFilter=/DCTEncode -dJPEGQ=62 -sOutputFile="${finalPdf}" "${rawPdf}"`
   );
 
   const sizeKB = Math.round(fs.statSync(finalPdf).size / 1024);
