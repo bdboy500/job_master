@@ -28,9 +28,6 @@ import {
 import {
   loginUserAccount,
   registerUserAccount,
-  sendPasswordResetOtp,
-  verifyPasswordResetOtp,
-  resetPasswordWithOtp,
 } from "../lib/user_auth";
 
 interface AuthViewProps {
@@ -79,7 +76,7 @@ export default function AuthView({
   const [isResetting, setIsResetting] = useState(false);
   const [resetSuccessMsg, setResetSuccessMsg] = useState("");
   const [resetErrorMsg, setResetErrorMsg] = useState("");
-  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
+  const [resetCooldown, setResetCooldown] = useState(0);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const isLoading = isSubmitting || isGoogleLoading;
   const [oauthPopupUrl, setOauthPopupUrl] = useState<string | null>(null);
@@ -103,6 +100,14 @@ export default function AuthView({
       setStudentId(generateStudentId());
     }
   }, [initialMode]);
+
+  useEffect(() => {
+    if (resetCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResetCooldown((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resetCooldown]);
 
   // Helper to process session and complete auth
   const handleCompleteSessionAuth = useCallback(async (code?: string | null, hash?: string | null) => {
@@ -351,7 +356,6 @@ export default function AuthView({
     if (e) e.preventDefault();
     setResetErrorMsg("");
     setResetSuccessMsg("");
-    setDevOtpHint(null);
 
     const idVal = resetIdentifier.trim();
     if (!idVal) {
@@ -362,35 +366,30 @@ export default function AuthView({
     setIsResetting(true);
 
     try {
-      let result: any;
-      try {
-        const res = await fetch("/api/user/auth", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "send-reset-otp",
-            identifier: idVal,
-          }),
-        });
-        result = await res.json();
-      } catch (e) {
-        result = await sendPasswordResetOtp(idVal);
-      }
+      const res = await fetch("/api/user/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "send-reset-otp",
+          identifier: idVal,
+        }),
+      });
+      const result = await res.json();
 
       if (!result.success) {
         setResetErrorMsg(result.error || "ভেরিফিকেশন কোড পাঠানো সম্ভব হয়নি।");
-        setIsResetting(false);
+        if (typeof result.cooldownSeconds === "number" && result.cooldownSeconds > 0) {
+          setResetCooldown(result.cooldownSeconds);
+        }
         return;
       }
 
       setResetMaskedEmail(result.emailMasked || idVal);
-      if (result.devOtp) {
-        setDevOtpHint(result.devOtp);
-      }
+      setResetCooldown(typeof result.cooldownSeconds === "number" ? result.cooldownSeconds : 60);
       setResetStep("verify");
       setResetSuccessMsg(result.message || "আপনার নিবন্ধিত ইমেইলে ৬ ডিজিটের ভেরিফিকেশন কোড পাঠানো হয়েছে।");
-    } catch (err: any) {
-      setResetErrorMsg(err?.message || "সার্ভার এরর: অনুগ্রহ করে আবার চেষ্টা করুন।");
+    } catch {
+      setResetErrorMsg("সার্ভারের সাথে সংযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
     } finally {
       setIsResetting(false);
     }
@@ -423,30 +422,24 @@ export default function AuthView({
     setIsResetting(true);
 
     try {
-      let result: any;
-      try {
-        const res = await fetch("/api/user/auth", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "reset-password-otp",
-            identifier: idVal,
-            code,
-            newPassword: newPass,
-          }),
-        });
-        result = await res.json();
-      } catch (e) {
-        result = await resetPasswordWithOtp(idVal, code, newPass);
-      }
+      const res = await fetch("/api/user/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "reset-password-otp",
+          identifier: idVal,
+          code,
+          newPassword: newPass,
+        }),
+      });
+      const result = await res.json();
 
       if (!result.success) {
         setResetErrorMsg(result.error || "পাসওয়ার্ড রিসেট করতে সমস্যা হয়েছে।");
-        setIsResetting(false);
         return;
       }
 
-      setResetSuccessMsg(result.message || "🎉 নতুন পাসওয়ার্ড সফলভাবে সংরক্ষিত হয়েছে!");
+      setResetSuccessMsg(result.message || "নতুন পাসওয়ার্ড সফলভাবে সংরক্ষিত হয়েছে!");
       setPassword(newPass);
       setEmail(idVal);
 
@@ -455,11 +448,11 @@ export default function AuthView({
         setResetStep("request");
         setResetOtpCode("");
         setResetSuccessMsg("");
-        setDevOtpHint(null);
-        setSuccessMsg("🎉 পাসওয়ার্ড সফলভাবে রিসেট হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।");
+        setResetCooldown(0);
+        setSuccessMsg("পাসওয়ার্ড সফলভাবে রিসেট হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।");
       }, 1500);
-    } catch (err: any) {
-      setResetErrorMsg(err?.message || "সার্ভার এরর: পাসওয়ার্ড রিসেট করা সম্ভব হয়নি।");
+    } catch {
+      setResetErrorMsg("সার্ভারের সাথে সংযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
     } finally {
       setIsResetting(false);
     }
@@ -646,7 +639,6 @@ export default function AuthView({
     setResetOtpCode("");
     setResetErrorMsg("");
     setResetSuccessMsg("");
-    setDevOtpHint(null);
     setErrorMsg("");
     setSuccessMsg("");
     if (newMode === "signup" && !studentId) {
@@ -800,6 +792,27 @@ export default function AuthView({
             <Mail className={`w-5.5 h-5.5 sm:w-6 sm:h-6 shrink-0 ${showEmailSignInForm ? "text-white" : "text-[#FF6A00]"}`} />
             <span>Sign in With Email</span>
           </button>
+
+          {!isResetPasswordView && (
+            <div className="text-center pt-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMsg("");
+                  setSuccessMsg("");
+                  setResetIdentifier(email);
+                  setShowEmailSignInForm(true);
+                  setIsResetPasswordView(true);
+                  setResetStep("request");
+                  setResetErrorMsg("");
+                  setResetSuccessMsg("");
+                }}
+                className="text-xs font-bold text-[#FF6A00] hover:underline cursor-pointer"
+              >
+                পাসওয়ার্ড ভুলে গেছেন? ইমেইল থেকে রিসেট করুন
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -828,7 +841,7 @@ export default function AuthView({
                 setResetOtpCode("");
                 setResetErrorMsg("");
                 setResetSuccessMsg("");
-                setDevOtpHint(null);
+                setResetCooldown(0);
               }}
               className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs rounded-xl flex items-center gap-1 cursor-pointer transition-all"
             >
@@ -909,11 +922,12 @@ export default function AuthView({
                   <span>কোড পাঠানো হয়েছে: <span className="font-mono font-bold text-slate-900">{resetMaskedEmail}</span></span>
                   <button
                     type="button"
+                    disabled={isResetting || resetCooldown > 0}
                     onClick={() => handleSendResetOtp()}
-                    className="text-[#FF6A00] hover:underline flex items-center gap-1 cursor-pointer font-bold"
+                    className="text-[#FF6A00] disabled:text-slate-400 hover:underline flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed font-bold"
                   >
                     <RefreshCw className="w-3 h-3" />
-                    <span>আবার পাঠান</span>
+                    <span>{resetCooldown > 0 ? `${resetCooldown}s` : "আবার পাঠান"}</span>
                   </button>
                 </p>
                 <p className="text-[11px] text-slate-500 bg-slate-100/80 px-2.5 py-1.5 rounded-lg mt-1 font-medium">
@@ -1033,6 +1047,7 @@ export default function AuthView({
                 type="button"
                 onClick={() => {
                   setResetIdentifier(email);
+                  setResetStep("request");
                   setIsResetPasswordView(true);
                   setResetErrorMsg("");
                   setResetSuccessMsg("");

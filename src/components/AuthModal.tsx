@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { X, Lock, Mail, Phone, User, IdCard, LogIn, UserPlus, Sparkles, AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, ArrowLeft, Send, RefreshCw, ShieldCheck } from "lucide-react";
 import { getSupabase } from "../lib/supabase";
 import { UserProfile, generateStudentId, upsertUserProfile, fetchUserProfile } from "../lib/user_profiles";
-import { loginUserAccount, registerUserAccount, sendPasswordResetOtp, resetPasswordWithOtp } from "../lib/user_auth";
+import { loginUserAccount, registerUserAccount } from "../lib/user_auth";
 import { useModalHistory } from "../hooks/useBackButton";
 
 interface AuthModalProps {
@@ -56,7 +56,7 @@ export default function AuthModal({
   const [isResetting, setIsResetting] = useState(false);
   const [resetSuccessMsg, setResetSuccessMsg] = useState("");
   const [resetErrorMsg, setResetErrorMsg] = useState("");
-  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
+  const [resetCooldown, setResetCooldown] = useState(0);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const isLoading = isSubmitting || isGoogleLoading;
   const [oauthPopupUrl, setOauthPopupUrl] = useState<string | null>(null);
@@ -70,7 +70,7 @@ export default function AuthModal({
       setResetOtpCode("");
       setResetErrorMsg("");
       setResetSuccessMsg("");
-      setDevOtpHint(null);
+      setResetCooldown(0);
       setErrorMsg("");
       setSuccessMsg("");
       setIsSubmitting(false);
@@ -87,6 +87,14 @@ export default function AuthModal({
       setActiveHandoffId(null);
     }
   }, [isOpen, initialMode]);
+
+  useEffect(() => {
+    if (resetCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResetCooldown((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resetCooldown]);
 
   // Helper to process session and complete auth
   const handleCompleteSessionAuth = React.useCallback(async (code?: string | null, hash?: string | null) => {
@@ -307,12 +315,11 @@ export default function AuthModal({
 
   if (!isOpen) return null;
 
-  // Step 1: Send OTP to user email
+  // Step 1: Send OTP to user email (server-only)
   const handleSendResetOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setResetErrorMsg("");
     setResetSuccessMsg("");
-    setDevOtpHint(null);
 
     const idVal = resetIdentifier.trim();
     if (!idVal) {
@@ -323,35 +330,30 @@ export default function AuthModal({
     setIsResetting(true);
 
     try {
-      let result: any;
-      try {
-        const res = await fetch("/api/user/auth", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "send-reset-otp",
-            identifier: idVal,
-          }),
-        });
-        result = await res.json();
-      } catch (e) {
-        result = await sendPasswordResetOtp(idVal);
-      }
+      const res = await fetch("/api/user/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "send-reset-otp",
+          identifier: idVal,
+        }),
+      });
+      const result = await res.json();
 
       if (!result.success) {
         setResetErrorMsg(result.error || "ভেরিফিকেশন কোড পাঠানো সম্ভব হয়নি।");
-        setIsResetting(false);
+        if (typeof result.cooldownSeconds === "number" && result.cooldownSeconds > 0) {
+          setResetCooldown(result.cooldownSeconds);
+        }
         return;
       }
 
       setResetMaskedEmail(result.emailMasked || idVal);
-      if (result.devOtp) {
-        setDevOtpHint(result.devOtp);
-      }
+      setResetCooldown(typeof result.cooldownSeconds === "number" ? result.cooldownSeconds : 60);
       setResetStep("verify");
       setResetSuccessMsg(result.message || "আপনার নিবন্ধিত ইমেইলে ৬ ডিজিটের ভেরিফিকেশন কোড পাঠানো হয়েছে।");
-    } catch (err: any) {
-      setResetErrorMsg(err?.message || "সার্ভার এরর: অনুগ্রহ করে আবার চেষ্টা করুন।");
+    } catch {
+      setResetErrorMsg("সার্ভারের সাথে সংযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
     } finally {
       setIsResetting(false);
     }
@@ -384,30 +386,24 @@ export default function AuthModal({
     setIsResetting(true);
 
     try {
-      let result: any;
-      try {
-        const res = await fetch("/api/user/auth", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "reset-password-otp",
-            identifier: idVal,
-            code,
-            newPassword: newPass,
-          }),
-        });
-        result = await res.json();
-      } catch (e) {
-        result = await resetPasswordWithOtp(idVal, code, newPass);
-      }
+      const res = await fetch("/api/user/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "reset-password-otp",
+          identifier: idVal,
+          code,
+          newPassword: newPass,
+        }),
+      });
+      const result = await res.json();
 
       if (!result.success) {
         setResetErrorMsg(result.error || "পাসওয়ার্ড রিসেট করতে সমস্যা হয়েছে।");
-        setIsResetting(false);
         return;
       }
 
-      setResetSuccessMsg(result.message || "🎉 নতুন পাসওয়ার্ড সফলভাবে সংরক্ষিত হয়েছে!");
+      setResetSuccessMsg(result.message || "নতুন পাসওয়ার্ড সফলভাবে সংরক্ষিত হয়েছে!");
       setPassword(newPass);
       setEmail(idVal);
 
@@ -416,11 +412,11 @@ export default function AuthModal({
         setResetStep("request");
         setResetOtpCode("");
         setResetSuccessMsg("");
-        setDevOtpHint(null);
-        setSuccessMsg("🎉 পাসওয়ার্ড সফলভাবে রিসেট হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।");
+        setResetCooldown(0);
+        setSuccessMsg("পাসওয়ার্ড সফলভাবে রিসেট হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।");
       }, 1500);
-    } catch (err: any) {
-      setResetErrorMsg(err?.message || "সার্ভার এরর: পাসওয়ার্ড রিসেট করা সম্ভব হয়নি।");
+    } catch {
+      setResetErrorMsg("সার্ভারের সাথে সংযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
     } finally {
       setIsResetting(false);
     }
@@ -737,7 +733,6 @@ export default function AuthModal({
                     setResetOtpCode("");
                     setResetErrorMsg("");
                     setResetSuccessMsg("");
-                    setDevOtpHint(null);
                   }}
                   className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg flex items-center gap-1 cursor-pointer transition-all"
                 >
@@ -818,11 +813,12 @@ export default function AuthModal({
                       <span className="font-bold">কোড পাঠানো হয়েছে: <span className="font-mono text-slate-900">{resetMaskedEmail}</span></span>
                       <button
                         type="button"
+                        disabled={isResetting || resetCooldown > 0}
                         onClick={() => handleSendResetOtp()}
-                        className="text-[#FF6A00] hover:underline flex items-center gap-0.5 cursor-pointer font-bold text-[10px]"
+                        className="text-[#FF6A00] disabled:text-slate-400 hover:underline flex items-center gap-0.5 cursor-pointer disabled:cursor-not-allowed font-bold text-[10px]"
                       >
                         <RefreshCw className="w-2.5 h-2.5" />
-                        <span>আবার পাঠান</span>
+                        <span>{resetCooldown > 0 ? `${resetCooldown}s` : "আবার পাঠান"}</span>
                       </button>
                     </div>
                     <p className="text-[10px] text-slate-500 bg-slate-100/90 px-2 py-1 rounded font-medium">
@@ -945,7 +941,7 @@ export default function AuthModal({
                       setResetStep("request");
                       setResetErrorMsg("");
                       setResetSuccessMsg("");
-                      setDevOtpHint(null);
+                      setResetCooldown(0);
                     }}
                     className="text-[10px] font-black text-[#FF6A00] hover:underline cursor-pointer"
                   >

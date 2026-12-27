@@ -4,18 +4,33 @@ import {
   loginUserAccount,
   updateUsernameOnServer,
   changeUserPasswordOnServer,
-  sendPasswordResetOtp,
-  verifyPasswordResetOtp,
-  resetPasswordWithOtp,
 } from "@/src/lib/user_auth";
-import { sendPasswordResetEmail } from "@/src/lib/email_service";
+import {
+  sendPasswordResetOtpServer,
+  verifyPasswordResetOtpServer,
+  resetPasswordWithOtpServer,
+} from "@/src/lib/password_reset";
 
 export const dynamic = "force-dynamic";
+
+function resolveAppOrigin(req: NextRequest): string | undefined {
+  const forwardedHost = req.headers.get("x-forwarded-host");
+  const forwardedProto = req.headers.get("x-forwarded-proto") || "https";
+  if (forwardedHost) {
+    return `${forwardedProto}://${forwardedHost.split(",")[0].trim()}`;
+  }
+  const host = req.headers.get("host");
+  if (host) {
+    const proto = host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https";
+    return `${proto}://${host}`;
+  }
+  return undefined;
+}
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { action } = body;
+    const action = typeof body?.action === "string" ? body.action : "";
 
     if (action === "signup") {
       const { fullName, phoneNumber, email, password } = body;
@@ -53,44 +68,46 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, message: res.message });
     }
 
-    // OTP-based secure password reset actions
+    // Server-authoritative OTP-based password reset
     if (action === "send-reset-otp") {
-      const { identifier } = body;
-      const res = await sendPasswordResetOtp(identifier);
+      const identifier = typeof body?.identifier === "string" ? body.identifier : "";
+      const res = await sendPasswordResetOtpServer(identifier, resolveAppOrigin(req));
       if (!res.success) {
-        return NextResponse.json({ success: false, error: res.error }, { status: 400 });
-      }
-
-      // Send 6-digit OTP to user email via SMTP server
-      if (res.targetEmail && res.code) {
-        try {
-          await sendPasswordResetEmail(res.targetEmail, res.studentName || "শিক্ষার্থী", res.code);
-        } catch (mailErr) {
-          console.error("Failed to send OTP email:", mailErr);
-        }
+        return NextResponse.json(
+          {
+            success: false,
+            error: res.error,
+            cooldownSeconds: res.cooldownSeconds,
+          },
+          { status: res.status || 400 }
+        );
       }
 
       return NextResponse.json({
         success: true,
         message: res.message,
         emailMasked: res.emailMasked,
+        cooldownSeconds: res.cooldownSeconds,
       });
     }
 
     if (action === "verify-reset-otp") {
-      const { identifier, code } = body;
-      const res = await verifyPasswordResetOtp(identifier, code);
+      const identifier = typeof body?.identifier === "string" ? body.identifier : "";
+      const code = typeof body?.code === "string" ? body.code : "";
+      const res = await verifyPasswordResetOtpServer(identifier, code);
       if (!res.success) {
-        return NextResponse.json({ success: false, error: res.error }, { status: 400 });
+        return NextResponse.json({ success: false, error: res.error }, { status: res.status || 400 });
       }
       return NextResponse.json({ success: true, message: res.message });
     }
 
     if (action === "reset-password-otp" || action === "reset-password") {
-      const { identifier, code, newPassword } = body;
-      const res = await resetPasswordWithOtp(identifier, code, newPassword);
+      const identifier = typeof body?.identifier === "string" ? body.identifier : "";
+      const code = typeof body?.code === "string" ? body.code : "";
+      const newPassword = typeof body?.newPassword === "string" ? body.newPassword : "";
+      const res = await resetPasswordWithOtpServer(identifier, code, newPassword);
       if (!res.success) {
-        return NextResponse.json({ success: false, error: res.error }, { status: 400 });
+        return NextResponse.json({ success: false, error: res.error }, { status: res.status || 400 });
       }
       return NextResponse.json({ success: true, message: res.message });
     }

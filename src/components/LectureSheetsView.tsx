@@ -178,7 +178,7 @@ export default function LectureSheetsView({
             </div>
           )}
           {activeSheets.length > 0 ? (
-            <div className="px-2.5 sm:px-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5 justify-items-center">
+            <div className="mx-auto w-full max-w-[336px] sm:max-w-[520px] md:max-w-[700px] px-2.5 sm:px-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-3 gap-y-4 sm:gap-x-3.5 sm:gap-y-5">
               {activeSheets.map((sheet) => (
                 <button
                   key={sheet.id}
@@ -188,7 +188,7 @@ export default function LectureSheetsView({
                     setDownloadError(null);
                     setModalSheet(sheet);
                   }}
-                  className="group relative flex flex-col w-full max-w-[152px] sm:max-w-[164px] text-left cursor-pointer active:scale-[0.98] transition-transform focus:outline-none"
+                  className="group relative flex flex-col w-full text-left cursor-pointer active:scale-[0.98] transition-transform focus:outline-none"
                 >
                   {/* Spiral notebook cover card in Job Master orange theme */}
                   <div className="relative w-full aspect-[3/4] rounded-r-2xl rounded-l-md bg-gradient-to-br from-[#FF7A18] via-[#FF6A00] to-[#C2410C] shadow-[0_5px_15px_rgba(234,88,12,0.26)] group-hover:shadow-[0_8px_20px_rgba(234,88,12,0.34)] overflow-hidden flex flex-col justify-between p-2.5 pl-5 transition-shadow border border-orange-400/40">
