@@ -170,6 +170,13 @@ export default function LectureSheetsView({
               </p>
             </div>
           )}
+          {!isPdfSection && selectedSubject?.id === "bangla-literature" && (
+            <div className="px-1 pt-0.5 text-center">
+              <h2 className="text-[16px] sm:text-[18px] font-bold text-slate-800 tracking-tight">
+                বাংলা সাহিত্যের লেকচার শিট
+              </h2>
+            </div>
+          )}
           {activeSheets.length > 0 ? (
             <div className="px-2.5 sm:px-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5 justify-items-center">
               {activeSheets.map((sheet) => (

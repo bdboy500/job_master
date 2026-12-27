@@ -474,30 +474,192 @@ export function isThisMonth(dateStr?: string, nowMs: number = Date.now()): boole
   return ts >= nowMs - ROLLING_30D_MS && ts <= nowMs + MINUTE_MS;
 }
 
-// Client helper API calls with in-memory TTL caching
-let clientLeaderboardCache: { users: LeaderboardUser[]; timestamp: number } | null = null;
-const CLIENT_CACHE_TTL_MS = 30000; // 30 seconds client-side cache
+// Client helper API calls with in-memory + localStorage stale-while-revalidate caching
+const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes client-side cache
+const COMPACT_STORAGE_KEY = "jm_leaderboard_compact_v1";
 
-export async function fetchLeaderboard(forceRefresh = false): Promise<LeaderboardUser[]> {
-  const now = Date.now();
-  if (!forceRefresh && clientLeaderboardCache && (now - clientLeaderboardCache.timestamp) < CLIENT_CACHE_TTL_MS) {
-    return clientLeaderboardCache.users;
+interface LeaderboardCacheEntry {
+  users: LeaderboardUser[];
+  timestamp: number;
+}
+
+let clientFullCache: LeaderboardCacheEntry | null = null;
+let clientCompactCache: LeaderboardCacheEntry | null = null;
+let inFlightFullRequest: Promise<LeaderboardUser[]> | null = null;
+let inFlightCompactRequest: Promise<LeaderboardUser[]> | null = null;
+
+function toCompactList(users: LeaderboardUser[]): LeaderboardUser[] {
+  const compact: LeaderboardUser[] = [];
+  for (const u of users) {
+    const hasScore =
+      (Number(u.today_score) || 0) > 0 ||
+      (Number(u.week_score) || 0) > 0 ||
+      (Number(u.month_score) || 0) > 0 ||
+      (Number(u.all_time_score) || 0) > 0;
+    if (!hasScore) continue;
+    compact.push({
+      id: u.id,
+      ...(u.email ? { email: u.email } : {}),
+      name: u.name,
+      student_id: u.student_id,
+      ...(u.avatar_url ? { avatar_url: u.avatar_url } : {}),
+      today_score: Number(u.today_score) || 0,
+      week_score: Number(u.week_score) || 0,
+      month_score: Number(u.month_score) || 0,
+      all_time_score: Number(u.all_time_score) || 0,
+      ...(Array.isArray(u.score_events) && u.score_events.length > 0
+        ? { score_events: u.score_events }
+        : {}),
+      ...(u.updated_at ? { updated_at: u.updated_at } : {}),
+      ...(u.is_pro ? { is_pro: true } : {}),
+    });
   }
+  return compact;
+}
 
+function readCompactSnapshotFromStorage(): LeaderboardCacheEntry | null {
+  if (typeof window === "undefined") return null;
   try {
-    const url = forceRefresh ? `/api/leaderboard?force=true&t=${Date.now()}` : "/api/leaderboard";
-    const res = await fetch(url, { cache: "no-store" });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.users)) {
-        clientLeaderboardCache = { users: data.users, timestamp: Date.now() };
-        return data.users;
+    const raw = window.localStorage.getItem(COMPACT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.users) && typeof parsed.timestamp === "number") {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
+function writeCompactSnapshotToStorage(entry: LeaderboardCacheEntry) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(COMPACT_STORAGE_KEY, JSON.stringify(entry));
+  } catch {}
+}
+
+/**
+ * Returns the fastest available leaderboard snapshot synchronously (0ms, 0 egress)
+ * for instant rendering while refreshing quietly in the background if stale.
+ */
+export function getCachedLeaderboardSnapshot(): { users: LeaderboardUser[]; isFresh: boolean } {
+  const now = Date.now();
+  if (clientCompactCache && clientCompactCache.users.length > 0) {
+    return {
+      users: clientCompactCache.users,
+      isFresh: now - clientCompactCache.timestamp < CLIENT_CACHE_TTL_MS,
+    };
+  }
+  if (clientFullCache && clientFullCache.users.length > 0) {
+    const compact = toCompactList(clientFullCache.users);
+    clientCompactCache = { users: compact, timestamp: clientFullCache.timestamp };
+    return {
+      users: compact,
+      isFresh: now - clientFullCache.timestamp < CLIENT_CACHE_TTL_MS,
+    };
+  }
+  const stored = readCompactSnapshotFromStorage();
+  if (stored && stored.users.length > 0) {
+    clientCompactCache = stored;
+    return {
+      users: stored.users,
+      isFresh: now - stored.timestamp < CLIENT_CACHE_TTL_MS,
+    };
+  }
+  return { users: [], isFresh: false };
+}
+
+function syncCachesFromFullList(users: LeaderboardUser[]) {
+  const ts = Date.now();
+  clientFullCache = { users, timestamp: ts };
+  const compactEntry = { users: toCompactList(users), timestamp: ts };
+  clientCompactCache = compactEntry;
+  writeCompactSnapshotToStorage(compactEntry);
+}
+
+export async function fetchLeaderboard(
+  forceRefresh = false,
+  options?: { compact?: boolean }
+): Promise<LeaderboardUser[]> {
+  const compact = Boolean(options?.compact);
+  const now = Date.now();
+
+  if (compact) {
+    if (!forceRefresh) {
+      const mem = clientCompactCache || readCompactSnapshotFromStorage();
+      if (mem && mem.users.length > 0) {
+        clientCompactCache = mem;
+        if (now - mem.timestamp < CLIENT_CACHE_TTL_MS) {
+          return mem.users;
+        }
+      }
+      if (inFlightCompactRequest) {
+        return inFlightCompactRequest;
       }
     }
-  } catch (e) {
-    console.error("Failed to fetch leaderboard:", e);
+
+    const req = (async () => {
+      try {
+        const url = forceRefresh
+          ? `/api/leaderboard?compact=1&force=true&t=${Date.now()}`
+          : "/api/leaderboard?compact=1";
+        const res = await fetch(url, forceRefresh ? { cache: "no-store" } : undefined);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.users)) {
+            const entry = { users: data.users, timestamp: Date.now() };
+            clientCompactCache = entry;
+            writeCompactSnapshotToStorage(entry);
+            return data.users;
+          }
+        }
+      } catch (e) {
+        console.error("Failed to fetch compact leaderboard:", e);
+      }
+      return clientCompactCache?.users || readCompactSnapshotFromStorage()?.users || [];
+    })().finally(() => {
+      if (inFlightCompactRequest === req) {
+        inFlightCompactRequest = null;
+      }
+    });
+
+    if (!forceRefresh) {
+      inFlightCompactRequest = req;
+    }
+    return req;
   }
-  return clientLeaderboardCache?.users || [];
+
+  if (!forceRefresh && clientFullCache && now - clientFullCache.timestamp < CLIENT_CACHE_TTL_MS) {
+    return clientFullCache.users;
+  }
+  if (!forceRefresh && inFlightFullRequest) {
+    return inFlightFullRequest;
+  }
+
+  const req = (async () => {
+    try {
+      const url = forceRefresh ? `/api/leaderboard?force=true&t=${Date.now()}` : "/api/leaderboard";
+      const res = await fetch(url, forceRefresh ? { cache: "no-store" } : undefined);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.users)) {
+          syncCachesFromFullList(data.users);
+          return data.users;
+        }
+      }
+    } catch (e) {
+      console.error("Failed to fetch leaderboard:", e);
+    }
+    return clientFullCache?.users || [];
+  })().finally(() => {
+    if (inFlightFullRequest === req) {
+      inFlightFullRequest = null;
+    }
+  });
+
+  if (!forceRefresh) {
+    inFlightFullRequest = req;
+  }
+  return req;
 }
 
 export async function submitLiveQuizScore(payload: {
@@ -517,14 +679,14 @@ export async function submitLiveQuizScore(payload: {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.users)) {
-        clientLeaderboardCache = { users: data.users, timestamp: Date.now() };
+        syncCachesFromFullList(data.users);
         return data.users;
       }
     }
   } catch (e) {
     console.error("Failed to submit live quiz score:", e);
   }
-  return clientLeaderboardCache?.users || [];
+  return clientFullCache?.users || [];
 }
 
 export async function adminUpdateLeaderboardUser(payload: {
@@ -545,11 +707,12 @@ export async function adminUpdateLeaderboardUser(payload: {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.users)) {
+        syncCachesFromFullList(data.users);
         return data.users;
       }
     }
   } catch (e) {
     console.error("Failed to update user score by admin:", e);
   }
-  return clientLeaderboardCache?.users || [];
+  return clientFullCache?.users || [];
 }

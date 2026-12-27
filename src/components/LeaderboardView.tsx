@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { ArrowLeft, Crown, Trophy, Sparkles, RefreshCw, Award, CheckCircle2, ChevronDown, GraduationCap, Users } from "lucide-react";
-import { LeaderboardUser, fetchLeaderboard, normalizeEmail, computeRollingWindowScores, mergeScoreEvents } from "@/src/lib/leaderboard";
+import { LeaderboardUser, fetchLeaderboard, getCachedLeaderboardSnapshot, normalizeEmail, computeRollingWindowScores, mergeScoreEvents } from "@/src/lib/leaderboard";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
 import { QuizGiftBanner, QuizGiftRulesModal } from "./QuizGiftBanner";
 import ProVerifiedBadge from "./ProVerifiedBadge";
@@ -41,6 +41,8 @@ export default function LeaderboardView({
   const [showGiftRulesModal, setShowGiftRulesModal] = useState<boolean>(false);
   const [nowTickMs, setNowTickMs] = useState<number>(() => Date.now());
   const requestSeqRef = useRef<number>(0);
+  const hasLoadedUsersRef = useRef<boolean>(false);
+  const prevRefreshSignalRef = useRef<number>(refreshSignal);
 
   // Tick every 60s so scores older than 24h/7d/30d roll off live minute-by-minute while Rankings is open
   useEffect(() => {
@@ -50,21 +52,32 @@ export default function LeaderboardView({
 
   const loadData = async (force = false) => {
     const reqId = ++requestSeqRef.current;
-    setIsLoading(true);
-    onLoadingChange?.(true);
-    setUserRank(null);
-    setUserScore(null);
+    // Only show full skeleton / blocking spinner when there are no cached users yet or user explicitly forced refresh
+    if (!hasLoadedUsersRef.current) {
+      setIsLoading(true);
+      setUserRank(null);
+      setUserScore(null);
+    }
+    if (force || !hasLoadedUsersRef.current) {
+      onLoadingChange?.(true);
+    }
     try {
-      // Single source of truth: email-keyed server store & Supabase sync
-      const users = await fetchLeaderboard(force);
+      // Compact public payload (active competitors only, cached on client & server)
+      const users = await fetchLeaderboard(force, { compact: true });
       if (reqId !== requestSeqRef.current) return;
-      setLeaderboardUsers(users);
+      if (users.length > 0 || !hasLoadedUsersRef.current) {
+        setLeaderboardUsers(users);
+        hasLoadedUsersRef.current = users.length > 0;
+      }
       setIsLoading(false);
     } catch (err) {
       console.warn("Error loading leaderboard data:", err);
-      const fallbackUsers = await fetchLeaderboard(false);
+      const fallbackUsers = await fetchLeaderboard(false, { compact: true });
       if (reqId !== requestSeqRef.current) return;
-      setLeaderboardUsers(fallbackUsers);
+      if (fallbackUsers.length > 0 || !hasLoadedUsersRef.current) {
+        setLeaderboardUsers(fallbackUsers);
+        hasLoadedUsersRef.current = fallbackUsers.length > 0;
+      }
       setIsLoading(false);
     } finally {
       if (reqId === requestSeqRef.current) {
@@ -75,8 +88,17 @@ export default function LeaderboardView({
 
   const currentEmail = normalizeEmail(currentUserProfile?.email || userEmail);
 
+  // Hydrate instantly from cache/localStorage on mount, then refresh quietly only if stale (0ms, 0 wasted egress)
   useEffect(() => {
-    loadData(true);
+    const snapshot = getCachedLeaderboardSnapshot();
+    if (snapshot.users.length > 0) {
+      setLeaderboardUsers(snapshot.users);
+      hasLoadedUsersRef.current = true;
+      setIsLoading(false);
+    }
+    if (!snapshot.isFresh || snapshot.users.length === 0) {
+      loadData(false);
+    }
 
     let timeoutId: NodeJS.Timeout | null = null;
     let intervalId: NodeJS.Timeout | null = null;
@@ -93,9 +115,9 @@ export default function LeaderboardView({
       const msToNextBoundary = minutesToBoundary * 60 * 1000 - (seconds * 1000 + ms);
 
       timeoutId = setTimeout(() => {
-        loadData(true);
+        loadData(false);
         intervalId = setInterval(() => {
-          loadData(true);
+          loadData(false);
         }, 30 * 60 * 1000);
       }, msToNextBoundary);
     };
@@ -106,18 +128,19 @@ export default function LeaderboardView({
       if (timeoutId) clearTimeout(timeoutId);
       if (intervalId) clearInterval(intervalId);
     };
-  }, [activeTab, currentEmail, currentUserProfile?.id, refreshSignal]);
+  }, [currentEmail, currentUserProfile?.id]);
 
-  const getScoreForTab = (user?: any) => {
-    if (!user) return 0;
-    if (activeTab !== "All Time" && Array.isArray(user.score_events)) {
-      const rolling = computeRollingWindowScores(user.score_events, nowTickMs);
-      if (activeTab === "Today") return rolling.today;
-      if (activeTab === "Week") return rolling.week;
-      if (activeTab === "Month") return rolling.month;
+  // Explicit manual refresh button trigger only
+  useEffect(() => {
+    if (refreshSignal !== prevRefreshSignalRef.current) {
+      prevRefreshSignalRef.current = refreshSignal;
+      loadData(true);
     }
+  }, [refreshSignal]);
+
+  const getFallbackScore = (user: any, tab: "Today" | "Week" | "Month" | "All Time") => {
     let val = 0;
-    switch (activeTab) {
+    switch (tab) {
       case "Today":
         val = user.today_score ?? user.score ?? user.points ?? user.total_score ?? 0;
         break;
@@ -136,8 +159,8 @@ export default function LeaderboardView({
     return typeof val === "number" && !isNaN(val) ? val : Number(val) || 0;
   };
 
-  // Sort users according to active tab score with strict EMAIL-FIRST deduplication
-  const getSortedUsers = () => {
+  // Deduplicate strictly by EMAIL once when raw users change (avoids repeating mergeScoreEvents on tab switches)
+  const dedupedUsers = useMemo(() => {
     const userMap = new Map<string, LeaderboardUser>();
 
     for (const u of leaderboardUsers) {
@@ -183,17 +206,37 @@ export default function LeaderboardView({
       }
     }
 
-    const deduped = Array.from(userMap.values());
-    return deduped.sort((a, b) => {
-      const diff = getScoreForTab(b) - getScoreForTab(a);
+    return Array.from(userMap.values());
+  }, [leaderboardUsers, nowTickMs]);
+
+  // Compute each user's score ONCE per tab/tick instead of inside the sort comparator (makes tab switches instant)
+  const { sortedUsers, activeCompetitors, scoreByUser } = useMemo(() => {
+    const scores = new WeakMap<LeaderboardUser, number>();
+    for (const u of dedupedUsers) {
+      let val: number;
+      if (activeTab !== "All Time" && Array.isArray(u.score_events)) {
+        const rolling = computeRollingWindowScores(u.score_events, nowTickMs);
+        val = activeTab === "Today" ? rolling.today : activeTab === "Week" ? rolling.week : rolling.month;
+      } else {
+        val = getFallbackScore(u, activeTab);
+      }
+      scores.set(u, val);
+    }
+
+    const sorted = [...dedupedUsers].sort((a, b) => {
+      const diff = (scores.get(b) || 0) - (scores.get(a) || 0);
       if (diff !== 0) return diff;
       return String(a.email || a.student_id || a.id || "").localeCompare(String(b.email || b.student_id || b.id || ""));
     });
-  };
 
-  const sortedUsers = getSortedUsers();
-  // Filter active competitors who have score > 0 for this cycle period
-  const activeCompetitors = sortedUsers.filter((u) => getScoreForTab(u) > 0);
+    const active = sorted.filter((u) => (scores.get(u) || 0) > 0);
+    return { sortedUsers: sorted, activeCompetitors: active, scoreByUser: scores };
+  }, [dedupedUsers, activeTab, nowTickMs]);
+
+  const getScoreForTab = (user?: LeaderboardUser) => {
+    if (!user) return 0;
+    return scoreByUser.get(user) ?? getFallbackScore(user, activeTab);
+  };
 
   const top1 = activeCompetitors[0];
   const top2 = activeCompetitors[1];
@@ -646,6 +689,8 @@ export default function LeaderboardView({
                       <img
                         src={getUserAvatarUrl(user)}
                         alt={user.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                         referrerPolicy="no-referrer"
                         onError={(e) => {

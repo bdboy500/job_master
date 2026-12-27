@@ -29,8 +29,13 @@ const FALLBACK_SUBS_KEY = "user_subscriptions_fallback_v1";
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SEED_USER_ID_REGEX = /^user_top_\d+$/i;
 
-// Dynamically fetch active, unexpired Pro subscriptions so expired/cancelled users lose badge immediately.
-async function fetchActiveProIdentities(): Promise<{ emails: Set<string>; userIds: Set<string> }> {
+// Cached active Pro identities (5m TTL) with stale-while-revalidate so reads never block on Supabase.
+const PRO_CACHE_TTL_MS = 5 * 60 * 1000;
+let cachedProIdentities: { emails: Set<string>; userIds: Set<string> } | null = null;
+let lastProSyncTime = 0;
+let activeProPromise: Promise<{ emails: Set<string>; userIds: Set<string> }> | null = null;
+
+function buildProIdentitiesFromRows(subRows: any[] | null | undefined, fallbackRows: any[] | null | undefined): { emails: Set<string>; userIds: Set<string> } {
   const emails = new Set<string>();
   const userIds = new Set<string>();
   const now = Date.now();
@@ -49,36 +54,76 @@ async function fetchActiveProIdentities(): Promise<{ emails: Set<string>; userId
     if (uid) userIds.add(uid);
   };
 
-  try {
-    const supabase = getSupabase();
-    if (supabase) {
-      const { data: subRows } = await supabase
-        .from("user_subscriptions")
-        .select("user_id, user_email, status, expires_at")
-        .eq("status", "active");
-      if (Array.isArray(subRows)) {
-        for (const row of subRows) registerIfActive(row);
-      }
-
-      const { data: fbData } = await supabase
-        .from("app_config")
-        .select("value")
-        .eq("key", FALLBACK_SUBS_KEY)
-        .maybeSingle();
-      if (fbData && Array.isArray(fbData.value)) {
-        for (const row of fbData.value) registerIfActive(row);
-      }
-    }
-  } catch (e) {
-    console.warn("Could not fetch active Pro subscriptions for leaderboard:", e);
+  if (Array.isArray(subRows)) {
+    for (const row of subRows) registerIfActive(row);
+  }
+  if (Array.isArray(fallbackRows)) {
+    for (const row of fallbackRows) registerIfActive(row);
   }
 
   return { emails, userIds };
 }
 
-async function attachProStatus(users: LeaderboardUser[]): Promise<LeaderboardUser[]> {
+function updateCachedProIdentities(subRows: any[] | null | undefined, fallbackRows: any[] | null | undefined) {
+  cachedProIdentities = buildProIdentitiesFromRows(subRows, fallbackRows);
+  lastProSyncTime = Date.now();
+}
+
+// Dynamically fetch active, unexpired Pro subscriptions so expired/cancelled users lose badge promptly.
+async function fetchActiveProIdentities(force = false): Promise<{ emails: Set<string>; userIds: Set<string> }> {
+  const now = Date.now();
+  const isFresh = Boolean(cachedProIdentities && now - lastProSyncTime < PRO_CACHE_TTL_MS);
+  if (!force && isFresh) {
+    return cachedProIdentities!;
+  }
+
+  const startRefresh = () => {
+    if (activeProPromise) return activeProPromise;
+    activeProPromise = (async () => {
+      try {
+        const supabase = getSupabase();
+        if (supabase) {
+          const [subRes, fbRes] = await Promise.all([
+            supabase
+              .from("user_subscriptions")
+              .select("user_id, user_email, status, expires_at")
+              .eq("status", "active"),
+            supabase
+              .from("app_config")
+              .select("value")
+              .eq("key", FALLBACK_SUBS_KEY)
+              .maybeSingle(),
+          ]);
+          const result = buildProIdentitiesFromRows(
+            subRes.data as any[] | null,
+            Array.isArray(fbRes.data?.value) ? fbRes.data.value : null
+          );
+          cachedProIdentities = result;
+          lastProSyncTime = Date.now();
+          return result;
+        }
+      } catch (e) {
+        console.warn("Could not fetch active Pro subscriptions for leaderboard:", e);
+      }
+      return cachedProIdentities || { emails: new Set<string>(), userIds: new Set<string>() };
+    })().finally(() => {
+      activeProPromise = null;
+    });
+    return activeProPromise;
+  };
+
+  // Serve stale cache immediately while refreshing Pro statuses in the background.
+  if (!force && cachedProIdentities) {
+    void startRefresh().catch(() => {});
+    return cachedProIdentities;
+  }
+
+  return startRefresh();
+}
+
+async function attachProStatus(users: LeaderboardUser[], forceProRefresh = false): Promise<LeaderboardUser[]> {
   if (!Array.isArray(users) || users.length === 0) return users;
-  const { emails, userIds } = await fetchActiveProIdentities();
+  const { emails, userIds } = await fetchActiveProIdentities(forceProRefresh);
   if (emails.size === 0 && userIds.size === 0) {
     return users.map((u) => ({ ...u, is_pro: false }));
   }
@@ -88,6 +133,36 @@ async function attachProStatus(users: LeaderboardUser[]): Promise<LeaderboardUse
     const isPro = Boolean((uEmail && emails.has(uEmail)) || (uId && userIds.has(uId)));
     return { ...u, is_pro: isPro };
   });
+}
+
+function toCompactPublicUsers(users: LeaderboardUser[]): LeaderboardUser[] {
+  const out: LeaderboardUser[] = [];
+  for (const u of users) {
+    const hasScore =
+      (Number(u.today_score) || 0) > 0 ||
+      (Number(u.week_score) || 0) > 0 ||
+      (Number(u.month_score) || 0) > 0 ||
+      (Number(u.all_time_score) || 0) > 0;
+    if (!hasScore) continue;
+    const compact: LeaderboardUser = {
+      id: u.id,
+      ...(u.email ? { email: u.email } : {}),
+      name: u.name,
+      student_id: u.student_id,
+      ...(u.avatar_url ? { avatar_url: u.avatar_url } : {}),
+      today_score: Number(u.today_score) || 0,
+      week_score: Number(u.week_score) || 0,
+      month_score: Number(u.month_score) || 0,
+      all_time_score: Number(u.all_time_score) || 0,
+      ...(Array.isArray(u.score_events) && u.score_events.length > 0
+        ? { score_events: u.score_events }
+        : {}),
+      ...(u.updated_at ? { updated_at: u.updated_at } : {}),
+      ...(u.is_pro ? { is_pro: true } : {}),
+    };
+    out.push(compact);
+  }
+  return out;
 }
 
 function isValidUuid(value?: string | null): boolean {
@@ -309,159 +384,174 @@ async function lookupEmailFromProfiles(userId?: string | null, studentId?: strin
   return "";
 }
 
-// In-memory cache for passive reads only; force=true and all mutations read fresh from Supabase.
+// In-memory cache with 5-minute TTL + stale-while-revalidate and in-flight deduplication.
+// Mutations (POST/PUT/PATCH) update the cache immediately; force=true reads fresh from Supabase.
 let globalLeaderboardStore: LeaderboardUser[] = [];
 let isStoreInitialized = false;
 let lastDbSyncTime = 0;
-const DB_SYNC_INTERVAL_MS = 10000;
+let lastAutoSaveTime = 0;
+let activeLoadPromise: Promise<LeaderboardUser[]> | null = null;
+const DB_SYNC_INTERVAL_MS = 5 * 60 * 1000;
+const AUTO_SAVE_THROTTLE_MS = 10 * 60 * 1000;
 
 async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> {
   const now = Date.now();
+  const hasWarmStore = isStoreInitialized && globalLeaderboardStore.length > 0;
+  const isFresh = hasWarmStore && now - lastDbSyncTime < DB_SYNC_INTERVAL_MS;
 
-  if (
-    !forceDbSync &&
-    isStoreInitialized &&
-    globalLeaderboardStore.length > 0 &&
-    now - lastDbSyncTime < DB_SYNC_INTERVAL_MS
-  ) {
+  if (!forceDbSync && isFresh) {
     return globalLeaderboardStore.map((u) => enforcePeriodInvariants(u, now));
   }
 
-  let baseUsers: LeaderboardUser[] = [];
-  let didReadAppConfigFromDb = false;
-
-  // 1. Always read fresh from Supabase app_config when forceDbSync=true or uninitialized
-  try {
-    const supabase = getSupabase();
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("app_config")
-        .select("key, value")
-        .eq("key", "jobmaster_leaderboard_v2")
-        .maybeSingle();
-
-      if (!error && data && Array.isArray(data.value) && data.value.length > 0) {
-        baseUsers = data.value
-          .filter((u: LeaderboardUser) => !isFakeSeedUser(u))
-          .map((u: LeaderboardUser) => ({ ...u }));
-        isStoreInitialized = true;
-        didReadAppConfigFromDb = true;
-      }
+  if (activeLoadPromise && !forceDbSync) {
+    // Serve warm stale data immediately instead of blocking behind an in-flight background sync.
+    if (hasWarmStore) {
+      return globalLeaderboardStore.map((u) => enforcePeriodInvariants(u, now));
     }
-  } catch (e) {
-    console.warn("Could not fetch app_config leaderboard store:", e);
+    return activeLoadPromise;
   }
 
-  if (baseUsers.length === 0) {
-    if (isStoreInitialized && globalLeaderboardStore.length > 0) {
-      baseUsers = globalLeaderboardStore.map((u) => ({ ...u }));
-    } else {
+  const runLoad = async (): Promise<LeaderboardUser[]> => {
+    const loadNow = Date.now();
+    let baseUsers: LeaderboardUser[] = [];
+    let didReadAppConfigFromDb = false;
+    let rawAppConfigHadFakeSeeds = false;
+
+    // Fetch all independent Supabase tables in ONE parallel batch (no duplicate app_config download).
+    let profiles: any[] | null = null;
+    let quizScores: any[] | null = null;
+    const supabase = getSupabase();
+
+    if (supabase) {
       try {
-        const res = await fetch(CLOUD_KV_URL, { cache: "no-store" });
-        if (res.ok) {
-          const kvData = await res.json();
-          if (Array.isArray(kvData) && kvData.length > 0) {
-            baseUsers = kvData
-              .filter((u: LeaderboardUser) => !isFakeSeedUser(u))
-              .map((u: LeaderboardUser) => ({ ...u }));
-            isStoreInitialized = true;
+        const [appConfigRes, profilesRes, quizScoresRes, subRes] = await Promise.all([
+          supabase
+            .from("app_config")
+            .select("key, value")
+            .in("key", ["jobmaster_leaderboard_v2", FALLBACK_SUBS_KEY]),
+          supabase
+            .from("profiles")
+            .select("id, email, full_name, student_id, avatar_url"),
+          supabase
+            .from("quiz_scores")
+            .select("id, user_id, user_name, student_id, avatar_url, today_score, week_score, month_score, all_time_score, score, updated_at, created_at")
+            .order("updated_at", { ascending: false }),
+          supabase
+            .from("user_subscriptions")
+            .select("user_id, user_email, status, expires_at")
+            .eq("status", "active"),
+        ]);
+
+        // Process app_config rows (both leaderboard store and fallback subscriptions in one round-trip)
+        let fallbackSubsRows: any[] | null = null;
+        if (!appConfigRes.error && Array.isArray(appConfigRes.data)) {
+          for (const row of appConfigRes.data) {
+            if (row.key === "jobmaster_leaderboard_v2" && Array.isArray(row.value) && row.value.length > 0) {
+              rawAppConfigHadFakeSeeds = row.value.some((u: LeaderboardUser) => isFakeSeedUser(u));
+              baseUsers = row.value
+                .filter((u: LeaderboardUser) => !isFakeSeedUser(u))
+                .map((u: LeaderboardUser) => ({ ...u }));
+              isStoreInitialized = true;
+              didReadAppConfigFromDb = true;
+            } else if (row.key === FALLBACK_SUBS_KEY && Array.isArray(row.value)) {
+              fallbackSubsRows = row.value;
+            }
+          }
+        }
+
+        // Warm the Pro identities cache immediately from the parallel batch (0 extra DB round-trips)
+        if (!subRes.error) {
+          updateCachedProIdentities(subRes.data as any[] | null, fallbackSubsRows);
+        }
+
+        // Handle profiles (with legacy schema fallbacks only if the full query errored)
+        if (!profilesRes.error && Array.isArray(profilesRes.data)) {
+          profiles = profilesRes.data;
+        } else {
+          const profilesFallbackRes = await supabase
+            .from("profiles")
+            .select("id, email, full_name, student_id");
+          if (!profilesFallbackRes.error && Array.isArray(profilesFallbackRes.data)) {
+            profiles = profilesFallbackRes.data;
+          } else {
+            const profilesLegacyRes = await supabase
+              .from("profiles")
+              .select("id, full_name, student_id");
+            if (!profilesLegacyRes.error && Array.isArray(profilesLegacyRes.data)) {
+              profiles = profilesLegacyRes.data;
+            }
+          }
+        }
+
+        // Handle quiz_scores (with legacy schema fallback only if the full query errored)
+        if (!quizScoresRes.error && Array.isArray(quizScoresRes.data)) {
+          quizScores = quizScoresRes.data;
+        } else {
+          const legacyRes = await supabase
+            .from("quiz_scores")
+            .select("id, user_id, score, created_at")
+            .order("created_at", { ascending: false });
+          if (!legacyRes.error && Array.isArray(legacyRes.data)) {
+            quizScores = legacyRes.data;
           }
         }
       } catch (e) {
-        console.warn("Could not fetch remote KV leaderboard store:", e);
+        console.warn("Could not fetch leaderboard data from Supabase:", e);
       }
     }
-  }
 
-  let rawAppConfigHadFakeSeeds = false;
-  if (didReadAppConfigFromDb) {
+    if (baseUsers.length === 0) {
+      if (isStoreInitialized && globalLeaderboardStore.length > 0) {
+        baseUsers = globalLeaderboardStore.map((u) => ({ ...u }));
+      } else {
+        try {
+          const res = await fetch(CLOUD_KV_URL, { cache: "no-store" });
+          if (res.ok) {
+            const kvData = await res.json();
+            if (Array.isArray(kvData) && kvData.length > 0) {
+              baseUsers = kvData
+                .filter((u: LeaderboardUser) => !isFakeSeedUser(u))
+                .map((u: LeaderboardUser) => ({ ...u }));
+              isStoreInitialized = true;
+            }
+          }
+        } catch (e) {
+          console.warn("Could not fetch remote KV leaderboard store:", e);
+        }
+      }
+    }
+
+    // 2. Synchronize with Supabase profiles (including EMAIL as primary identity) & quiz_scores
     try {
-      const supabase = getSupabase();
       if (supabase) {
-        const { data } = await supabase
-          .from("app_config")
-          .select("value")
-          .eq("key", "jobmaster_leaderboard_v2")
-          .maybeSingle();
-        if (Array.isArray(data?.value) && data.value.some((u: LeaderboardUser) => isFakeSeedUser(u))) {
-          rawAppConfigHadFakeSeeds = true;
-        }
-      }
-    } catch {}
-  }
-
-  // 2. Synchronize with Supabase profiles (including EMAIL as primary identity) & quiz_scores
-  try {
-    const supabase = getSupabase();
-    if (supabase) {
-      let profiles: any[] | null = null;
-      const profilesFullRes = await supabase
-        .from("profiles")
-        .select("id, email, full_name, student_id, avatar_url");
-      if (!profilesFullRes.error && Array.isArray(profilesFullRes.data)) {
-        profiles = profilesFullRes.data;
-      } else {
-        const profilesFallbackRes = await supabase
-          .from("profiles")
-          .select("id, email, full_name, student_id");
-        if (!profilesFallbackRes.error && Array.isArray(profilesFallbackRes.data)) {
-          profiles = profilesFallbackRes.data;
-        } else {
-          const profilesLegacyRes = await supabase
-            .from("profiles")
-            .select("id, full_name, student_id");
-          if (!profilesLegacyRes.error && Array.isArray(profilesLegacyRes.data)) {
-            profiles = profilesLegacyRes.data;
+        const profileById = new Map<string, any>();
+        const profileByStudentId = new Map<string, any>();
+        const profileByEmail = new Map<string, any>();
+        if (Array.isArray(profiles)) {
+          for (const p of profiles) {
+            const pid = String(p.id || "").trim();
+            const pSid = String(p.student_id || "").trim();
+            const pEmail = normalizeEmail(p.email);
+            if (pid) profileById.set(pid, p);
+            if (pSid) profileByStudentId.set(pSid, p);
+            if (pEmail) profileByEmail.set(pEmail, p);
           }
         }
-      }
 
-      const profileById = new Map<string, any>();
-      const profileByStudentId = new Map<string, any>();
-      const profileByEmail = new Map<string, any>();
-      if (Array.isArray(profiles)) {
-        for (const p of profiles) {
-          const pid = String(p.id || "").trim();
-          const pSid = String(p.student_id || "").trim();
-          const pEmail = normalizeEmail(p.email);
-          if (pid) profileById.set(pid, p);
-          if (pSid) profileByStudentId.set(pSid, p);
-          if (pEmail) profileByEmail.set(pEmail, p);
-        }
-      }
-
-      // Backfill canonical email onto existing baseUsers from profiles
-      for (const u of baseUsers) {
-        if (!normalizeEmail(u.email)) {
-          const matchedP =
-            (u.id && profileById.get(String(u.id).trim())) ||
-            (u.student_id && profileByStudentId.get(String(u.student_id).trim()));
-          const foundEmail = normalizeEmail(matchedP?.email);
-          if (foundEmail) {
-            u.email = foundEmail;
+        // Backfill canonical email onto existing baseUsers from profiles
+        for (const u of baseUsers) {
+          if (!normalizeEmail(u.email)) {
+            const matchedP =
+              (u.id && profileById.get(String(u.id).trim())) ||
+              (u.student_id && profileByStudentId.get(String(u.student_id).trim()));
+            const foundEmail = normalizeEmail(matchedP?.email);
+            if (foundEmail) {
+              u.email = foundEmail;
+            }
+          } else {
+            u.email = normalizeEmail(u.email);
           }
-        } else {
-          u.email = normalizeEmail(u.email);
         }
-      }
-
-      let quizScores: any[] | null = null;
-      const fullRes = await supabase
-        .from("quiz_scores")
-        .select("id, user_id, user_name, student_id, avatar_url, today_score, week_score, month_score, all_time_score, score, updated_at, created_at")
-        .order("updated_at", { ascending: false });
-
-      if (!fullRes.error && Array.isArray(fullRes.data)) {
-        quizScores = fullRes.data;
-      } else {
-        const legacyRes = await supabase
-          .from("quiz_scores")
-          .select("id, user_id, score, created_at")
-          .order("created_at", { ascending: false });
-        if (!legacyRes.error && Array.isArray(legacyRes.data)) {
-          quizScores = legacyRes.data;
-        }
-      }
 
       // Aggregate quiz_scores per canonical identity (EMAIL FIRST, fallback user_id)
       const userScoresAgg = new Map<
@@ -839,14 +929,37 @@ async function loadServerStore(forceDbSync = false): Promise<LeaderboardUser[]> 
   const sanitizedUsers = Array.from(dedupedMap.values());
   const hadDuplicates = sanitizedUsers.length < baseUsers.length;
 
-  globalLeaderboardStore = sanitizedUsers;
-  lastDbSyncTime = Date.now();
+    globalLeaderboardStore = sanitizedUsers;
+    lastDbSyncTime = Date.now();
 
-  if (didReadAppConfigFromDb && (hadDuplicates || hadRollingPruneOrFix)) {
-    saveServerStore(sanitizedUsers).catch(() => {});
+    const shouldAutoSaveNow =
+      didReadAppConfigFromDb &&
+      (rawAppConfigHadFakeSeeds ||
+        hadDuplicates ||
+        (hadRollingPruneOrFix && loadNow - lastAutoSaveTime >= AUTO_SAVE_THROTTLE_MS));
+
+    if (shouldAutoSaveNow) {
+      lastAutoSaveTime = loadNow;
+      saveServerStore(sanitizedUsers).catch(() => {});
+    }
+
+    return globalLeaderboardStore;
+  };
+
+  const promise = runLoad().finally(() => {
+    if (activeLoadPromise === promise) {
+      activeLoadPromise = null;
+    }
+  });
+  if (!forceDbSync) {
+    activeLoadPromise = promise;
+    // True stale-while-revalidate: return warm snapshot immediately while Supabase syncs in background.
+    if (hasWarmStore) {
+      void promise.catch(() => {});
+      return globalLeaderboardStore.map((u) => enforcePeriodInvariants(u, now));
+    }
   }
-
-  return globalLeaderboardStore;
+  return promise;
 }
 
 async function saveServerStore(users: LeaderboardUser[]) {
@@ -866,11 +979,17 @@ async function saveServerStore(users: LeaderboardUser[]) {
       );
     }
 
-    await fetch(CLOUD_KV_URL, {
+    // Fire-and-forget external KV backup so slow/unresponsive kvdb.io never blocks API responses.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    void fetch(CLOUD_KV_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(cleanUsers),
-    });
+      signal: controller.signal,
+    })
+      .catch(() => {})
+      .finally(() => clearTimeout(timer));
   } catch (e) {
     console.warn("Could not persist leaderboard store remotely:", e);
   }
@@ -880,15 +999,21 @@ async function saveServerStore(users: LeaderboardUser[]) {
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const force = searchParams.get("force") === "true";
+  const compact = searchParams.get("compact") === "1" || searchParams.get("view") === "public";
   const rawUsers = await loadServerStore(force);
-  const users = await attachProStatus(rawUsers);
+  const usersWithPro = await attachProStatus(rawUsers, force);
+  const users = compact ? toCompactPublicUsers(usersWithPro) : usersWithPro;
+  const cacheHeader =
+    compact && !force
+      ? "public, max-age=60, s-maxage=120, stale-while-revalidate=600"
+      : "no-store, no-cache, must-revalidate, proxy-revalidate";
+
   return NextResponse.json(
     { users },
     {
       headers: {
-        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-        Pragma: "no-cache",
-        Expires: "0",
+        "Cache-Control": cacheHeader,
+        ...(force || !compact ? { Pragma: "no-cache", Expires: "0" } : {}),
       },
     }
   );
