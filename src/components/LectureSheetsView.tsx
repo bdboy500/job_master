@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   BookOpen,
   ChevronRight,
   Download,
   Globe,
   Loader2,
+  Lock,
   X,
 } from "lucide-react";
 import { toBanglaDigits } from "@/src/lib/exams";
@@ -19,7 +21,27 @@ import {
   triggerLecturePdfDownload,
 } from "@/src/lib/lecture_sheets";
 import LectureBookCover from "./LectureBookCover";
-import LecturePdfReader from "./LecturePdfReader";
+
+const LecturePdfReader = dynamic(() => import("./LecturePdfReader"), {
+  ssr: false,
+  loading: () => (
+    <div className="fixed inset-0 z-[120] bg-[#E2E4E8] flex flex-col items-center justify-center gap-2.5">
+      <Loader2 className="w-8 h-8 animate-spin text-[#FF6A00]" />
+      <p className="text-xs font-bold text-slate-600">পিডিএফ রিডার লোড হচ্ছে...</p>
+    </div>
+  ),
+});
+
+function isFirstLectureSheet(sheet: LectureSheet): boolean {
+  const num = (sheet.lectureNumber || "").replace(/\s+/g, "");
+  return (
+    num.endsWith("-০১") ||
+    num.endsWith("-01") ||
+    num.endsWith("-১") ||
+    num.endsWith("-1") ||
+    sheet.id.includes("-lecture-01-")
+  );
+}
 
 interface LectureSheetsViewProps {
   mode?: "lecture-sheets" | "pdf-section";
@@ -195,31 +217,42 @@ export default function LectureSheetsView({
           )}
           {activeSheets.length > 0 ? (
             <div className="w-full px-0.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-5 sm:gap-x-7 sm:gap-y-6">
-              {activeSheets.map((sheet) => (
-                <button
-                  key={sheet.id}
-                  type="button"
-                  onClick={() => {
-                    onClickSound?.();
-                    if (isLocked) {
-                      onRequirePackage?.();
-                      return;
-                    }
-                    setDownloadError(null);
-                    setModalSheet(sheet);
-                  }}
-                  className="group relative flex flex-col w-full text-left cursor-pointer active:scale-[0.98] transition-transform focus:outline-none"
-                >
-                  <LectureBookCover
-                    sheet={sheet}
-                    subjectLabel={
-                      isPdfSection
-                        ? "বাংলা সাহিত্য"
-                        : selectedSubject?.name || "বাংলা সাহিত্য"
-                    }
-                  />
-                </button>
-              ))}
+              {activeSheets.map((sheet, idx) => {
+                const isFreePreview =
+                  !isPdfSection && (idx === 0 || isFirstLectureSheet(sheet));
+                const canOpenSheet = !isLocked || isFreePreview;
+
+                return (
+                  <button
+                    key={sheet.id}
+                    type="button"
+                    onClick={() => {
+                      onClickSound?.();
+                      if (!canOpenSheet) {
+                        onRequirePackage?.();
+                        return;
+                      }
+                      setDownloadError(null);
+                      setModalSheet(sheet);
+                    }}
+                    className="group relative flex flex-col w-full text-left cursor-pointer active:scale-[0.98] transition-transform focus:outline-none"
+                  >
+                    <LectureBookCover
+                      sheet={sheet}
+                      subjectLabel={
+                        isPdfSection
+                          ? "বাংলা সাহিত্য"
+                          : selectedSubject?.name || "বাংলা সাহিত্য"
+                      }
+                    />
+                    {isLocked && isFreePreview && (
+                      <span className="pointer-events-none absolute top-1.5 right-1.5 z-30 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold shadow-sm border border-emerald-400/50">
+                        ফ্রি
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           ) : (
             <div className="bg-white border border-slate-200/80 rounded-2xl p-8 text-center shadow-xs space-y-2.5">
@@ -300,16 +333,28 @@ export default function LectureSheetsView({
                 </p>
               )}
 
+              {isLocked && (
+                <p className="text-[11.5px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/80 rounded-lg px-3 py-1.5 leading-snug">
+                  ফ্রি ইউজাররা শুধু পড়তে পারবেন; ডাউনলোড করতে প্যাকেজ কিনুন।
+                </p>
+              )}
+
               {/* Side-by-side Download (Red) & Read (Orange) buttons */}
               <div className="grid grid-cols-2 gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => handleDownloadSheet(modalSheet)}
                   disabled={downloadingId === modalSheet.id}
-                  className="h-11 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-70"
+                  className={`h-11 rounded-xl active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-70 ${
+                    isLocked
+                      ? "bg-slate-600 hover:bg-slate-700"
+                      : "bg-rose-600 hover:bg-rose-700"
+                  }`}
                 >
                   {downloadingId === modalSheet.id ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : isLocked ? (
+                    <Lock className="w-4 h-4 stroke-[2.3]" />
                   ) : (
                     <Download className="w-4 h-4 stroke-[2.3]" />
                   )}
@@ -341,6 +386,8 @@ export default function LectureSheetsView({
           sheet={readingSheet}
           onClose={() => setReadingSheet(null)}
           onClickSound={onClickSound}
+          canDownload={!isLocked}
+          onRequirePackage={onRequirePackage}
         />
       )}
     </div>

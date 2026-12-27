@@ -122,7 +122,6 @@ import { PwaProvider, BottomInstallBanner, InstallPwaPopup } from "../components
 import SmartAppBanner from "../components/SmartAppBanner";
 import ProfileImage from "../components/ProfileImage";
 import AgeCheckerView from "../components/AgeCheckerView";
-import LectureSheetsView from "../components/LectureSheetsView";
 import LeaderboardSkeleton from "../components/LeaderboardSkeleton";
 import { useModalHistory, useExamExitProtection, useAppNavigationHistory, generateShareUrl, buildUrlSearchString } from "../hooks/useBackButton";
 import { UserProfile, fetchUserProfile, upsertUserProfile, generateStudentId } from "../lib/user_profiles";
@@ -162,6 +161,16 @@ const ExamStartModal = dynamic(() => import("../components/ExamStartModal"), { s
 const IntroOffer = dynamic(() => import("../components/intro-offer"), { ssr: false });
 const PushPermissionModal = dynamic(() => import("../components/PushPermissionModal"), { ssr: false });
 import CourseSubSubjectCard from "../components/CourseSubSubjectCard";
+import CourseLectureSheetCard from "../components/CourseLectureSheetCard";
+const LectureSheetsView = dynamic(() => import("../components/LectureSheetsView"), {
+  loading: () => (
+    <div className="px-4 py-12 flex flex-col items-center justify-center gap-2.5">
+      <Loader2 className="w-7 h-7 animate-spin text-[#FF6A00]" />
+      <p className="text-xs font-bold text-slate-500">লেকচার শিট লোড হচ্ছে...</p>
+    </div>
+  ),
+  ssr: false,
+});
 const CvMakerView = dynamic(() => import("../components/CvMakerView"), {
   loading: () => (
     <div className="bg-white border border-purple-100 rounded-[2rem] p-8 flex flex-col items-center justify-center gap-3 shadow-2xs">
@@ -4988,7 +4997,17 @@ export default function Home() {
                     // Handled nested step (reader -> modal -> subject list)
                   } else {
                     setLectureSheetHeaderTitle(null);
-                    setCurrentScreen(previousScreen === "prep-all-subjects" ? "prep-all-subjects" : "home");
+                    if (previousScreen === "course-detail" && selectedCourseDetail) {
+                      setCurrentScreen("course-detail");
+                      setPreviousScreen(courseOriginScreen || "home");
+                    } else if (previousScreen === "courses") {
+                      setCurrentScreen("courses");
+                      setPreviousScreen("home");
+                    } else if (previousScreen === "prep-all-subjects") {
+                      setCurrentScreen("prep-all-subjects");
+                    } else {
+                      setCurrentScreen("home");
+                    }
                   }
                 } else if (currentScreen === "daily-quick-test") {
                   setDrawerOpen(false);
@@ -7470,7 +7489,7 @@ export default function Home() {
                 {/* All Sub-Subject Course Cards + 1 Weekly Model Test Card */}
                 {allSubCourses.length === 0 ? (
                   <div className="space-y-3.5">
-                    <div className="grid grid-cols-1 max-w-sm mx-auto gap-3">
+                    <div className="grid grid-cols-2 max-w-2xl mx-auto gap-3">
                       <CourseSubSubjectCard
                         subItem={{
                           id: "all-courses-weekly-model-test",
@@ -7488,6 +7507,14 @@ export default function Home() {
                           if (soundEnabled) quizAudio.playClick();
                           setPreviousScreen("courses");
                           setCurrentScreen("daily-quick-test");
+                        }}
+                      />
+                      <CourseLectureSheetCard
+                        onClick={() => {
+                          if (soundEnabled) quizAudio.playClick();
+                          setLectureSheetHeaderTitle(null);
+                          setPreviousScreen("courses");
+                          setCurrentScreen("lecture-sheets");
                         }}
                       />
                     </div>
@@ -7530,6 +7557,15 @@ export default function Home() {
                         if (soundEnabled) quizAudio.playClick();
                         setPreviousScreen("courses");
                         setCurrentScreen("daily-quick-test");
+                      }}
+                    />
+
+                    <CourseLectureSheetCard
+                      onClick={() => {
+                        if (soundEnabled) quizAudio.playClick();
+                        setLectureSheetHeaderTitle(null);
+                        setPreviousScreen("courses");
+                        setCurrentScreen("lecture-sheets");
                       }}
                     />
                   </div>
@@ -8680,7 +8716,7 @@ export default function Home() {
             const subSubjectsList = Array.isArray(selectedCourseDetail.subSubjects)
               ? selectedCourseDetail.subSubjects
               : [];
-            const totalCardCount = subSubjectsList.length + (showWeeklyModelTestCard ? 1 : 0);
+            const totalCardCount = subSubjectsList.length + (showWeeklyModelTestCard ? 1 : 0) + 1;
             const directCoursePapers = examPapers.filter(p => {
               const pCat = (p.categoryType || "").trim().toLowerCase();
               if (isQuestionBankPaper(p) || pCat === "prep_hub" || pCat === "pro_feature" || pCat === "weekly_model_test") return false;
@@ -8767,6 +8803,15 @@ export default function Home() {
                       }}
                     />
                   )}
+
+                  <CourseLectureSheetCard
+                    onClick={() => {
+                      if (soundEnabled) quizAudio.playClick();
+                      setLectureSheetHeaderTitle(null);
+                      setPreviousScreen("course-detail");
+                      setCurrentScreen("lecture-sheets");
+                    }}
+                  />
                 </div>
               )}
 

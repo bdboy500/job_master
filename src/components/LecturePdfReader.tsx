@@ -8,6 +8,7 @@ import {
   ChevronUp,
   Download,
   Loader2,
+  Lock,
   Minus,
   PanelLeft,
   Plus,
@@ -26,6 +27,8 @@ interface LecturePdfReaderProps {
   sheet: LectureSheet;
   onClose: () => void;
   onClickSound?: () => void;
+  canDownload?: boolean;
+  onRequirePackage?: () => void;
 }
 
 interface PageCanvasProps {
@@ -323,6 +326,8 @@ export default function LecturePdfReader({
   sheet,
   onClose,
   onClickSound,
+  canDownload = true,
+  onRequirePackage,
 }: LecturePdfReaderProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const pageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -638,6 +643,11 @@ export default function LecturePdfReader({
   };
 
   const handleDownload = async () => {
+    if (!canDownload) {
+      onClickSound?.();
+      onRequirePackage?.();
+      return;
+    }
     if (isDownloading) return;
     onClickSound?.();
     setIsDownloading(true);
@@ -682,13 +692,16 @@ export default function LecturePdfReader({
           type="button"
           onClick={handleDownload}
           disabled={isDownloading}
-          aria-label="PDF ডাউনলোড করুন"
+          aria-label={canDownload ? "PDF ডাউনলোড করুন" : "ডাউনলোড করতে প্যাকেজ কিনুন"}
+          title={canDownload ? "PDF ডাউনলোড করুন" : "ডাউনলোড করতে প্যাকেজ কিনুন"}
           className="w-9 h-9 rounded-full border-2 border-white/90 bg-white/10 hover:bg-white/25 active:scale-95 flex items-center justify-center transition-all shrink-0 cursor-pointer disabled:opacity-70"
         >
           {isDownloading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
+          ) : canDownload ? (
             <Download className="w-4 h-4 stroke-[2.4]" />
+          ) : (
+            <Lock className="w-4 h-4 stroke-[2.4]" />
           )}
         </button>
       </header>
@@ -917,7 +930,11 @@ export default function LecturePdfReader({
                     onClick={handleDownload}
                     className="h-9 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    {canDownload ? (
+                      <Download className="w-3.5 h-3.5" />
+                    ) : (
+                      <Lock className="w-3.5 h-3.5" />
+                    )}
                     ডাউনলোড
                   </button>
                 </div>
