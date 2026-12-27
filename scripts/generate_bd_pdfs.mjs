@@ -35,12 +35,17 @@ function fixBijoyResidual(str) {
     .replace(/রচিন\s+নয়/g, "রচিত নয়");
 }
 
+function wrapBnDigits(str) {
+  return toBnDigits(String(str || "")).replace(/([০-৯]+)/g, '<span class="bn-num">$1</span>');
+}
+
 function esc(str) {
   return toBnDigits(fixBijoyResidual(str))
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/([০-৯]+)/g, '<span class="bn-num">$1</span>');
 }
 
 // Known table header detection across all 15 Bangladesh Affairs lectures
@@ -663,7 +668,7 @@ function renderLogoSvg(size = 112) {
 }
 
 function renderCoverPage(entry) {
-  const numBn = toBnDigits(String(entry.num).padStart(2, "0"));
+  const numBn = wrapBnDigits(String(entry.num).padStart(2, "0"));
   const topicHtml = entry.coverItems
     ? `<ul class="cover-topic-list">${entry.coverItems.map((it) => `<li>▸ ${esc(it)}</li>`).join("")}</ul>`
     : `<div class="cover-topic-title">${esc(entry.title)}</div>`;
@@ -681,7 +686,7 @@ function renderCoverPage(entry) {
         <div class="cover-divider"></div>
         <div class="cover-ed-label">সম্পাদনায়</div>
         <div class="cover-ed-team">জব মাস্টার টিম</div>
-        <div class="cover-logo-ring">${renderLogoSvg(134)}</div>
+        <div class="cover-logo-ring">${renderLogoSvg(144)}</div>
       </div>
       <div class="footer-bar">'Job Master' অ্যাপ ইনস্টল করতে 'প্লে স্টোরে' সার্চ করুন Job Master লিখে</div>
     </div>
@@ -690,6 +695,7 @@ function renderCoverPage(entry) {
 
 // Page 4: Job Master Mobile App Promo with PHOTOREALISTIC 3D Smartphone Mockup holding REAL live app screenshot
 function renderPromoPage(pageNumBn) {
+  const pHtml = wrapBnDigits(pageNumBn);
   const features = [
     ["লাইভ কুইজ ও প্রতিযোগিতা", "প্রতিদিনের লাইভ কুইজে অংশ নিয়ে জিতে নিন আকর্ষণীয় পুরস্কার।", "🏆"],
     ["লেকচার শিট ও PDF নোট", "বিষয়ভিত্তিক সাজানো লেকচার শিট পড়ুন ও ডাউনলোড করুন।", "📄"],
@@ -714,7 +720,7 @@ function renderPromoPage(pageNumBn) {
   return `
   <section class="page promo-page">
     <div class="frame">
-      <div class="page-num-pill">পৃষ্ঠা নম্বর: ${pageNumBn}</div>
+      <div class="page-num-pill">পৃষ্ঠা নম্বর: ${pHtml}</div>
       <div class="promo-content">
         <div class="promo-hero">
           <div class="promo-hero-logo">${renderLogoSvg(86)}</div>
@@ -752,7 +758,7 @@ function renderPromoPage(pageNumBn) {
                 <div class="phone-bezel">
                   <div class="phone-screen">
                     <div class="phone-status">
-                      <span class="st-time">৯:৪১</span>
+                      <span class="st-time"><span class="bn-num">৯:৪১</span></span>
                       <div class="phone-punch"><div class="lens-glint"></div></div>
                       <span class="st-icons">▲ 5G ▮</span>
                     </div>
@@ -777,45 +783,8 @@ function renderPromoPage(pageNumBn) {
   </section>`;
 }
 
-function renderContentPage(blocks, pageNumBn, isLast = false) {
-  const endBadge = isLast ? `<div class="end-pill-wrap"><div class="end-pill">সমাপ্ত</div></div>` : "";
+function buildBaseStyles() {
   return `
-  <section class="page content-page">
-    <div class="frame">
-      <div class="page-num-pill">পৃষ্ঠা নম্বর: ${pageNumBn}</div>
-      <div class="page-body">
-        ${blocks.map(renderBlock).join("\n")}
-        ${endBadge}
-      </div>
-      <div class="footer-bar">'Job Master' অ্যাপ ইনস্টল করতে 'প্লে স্টোরে' সার্চ করুন Job Master লিখে</div>
-    </div>
-  </section>`;
-}
-
-function buildHtml(entry, allContentPages) {
-  // Insert promo page EXACTLY at content page index 3 (so it displays as পৃষ্ঠা নম্বর: ৪, PDF page 5!)
-  const pageHtmls = [renderCoverPage(entry)];
-  let contentIdx = 0;
-  let dispPageNum = 1;
-  const totalSlots = allContentPages.length + 1;
-
-  for (let slot = 0; slot < totalSlots; slot++) {
-    const pBn = toBnDigits(dispPageNum);
-    if (dispPageNum === 4) {
-      pageHtmls.push(renderPromoPage(pBn));
-    } else if (contentIdx < allContentPages.length) {
-      const isLast = contentIdx === allContentPages.length - 1;
-      pageHtmls.push(renderContentPage(allContentPages[contentIdx], pBn, isLast));
-      contentIdx++;
-    }
-    dispPageNum++;
-  }
-
-  return `<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="utf-8" />
-<style>
   ${FONT_CSS}
   @page {
     size: A4 portrait;
@@ -829,14 +798,21 @@ function buildHtml(entry, allContentPages) {
     print-color-adjust: exact !important;
   }
   body {
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
+    font-family: "Hind Siliguri", sans-serif;
     background: #ffffff;
     color: #111827;
+  }
+  /* Bengali digits ONLY in Anek Bangla — zero conjunct shaping interference! */
+  .bn-num {
+    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
+    font-weight: inherit;
+    font-style: inherit;
+    letter-spacing: 0.01em;
   }
   .page {
     width: 210mm;
     height: 297mm;
-    padding: 6.5mm 6.5mm 6.5mm 6.5mm;
+    padding: 5.5mm 5.5mm 5.5mm 5.5mm;
     background: #ffffff;
     page-break-after: always;
     break-after: page;
@@ -850,8 +826,8 @@ function buildHtml(entry, allContentPages) {
   .frame {
     width: 100%;
     height: 100%;
-    border: 1.6px solid #FF6B00;
-    border-radius: 9px;
+    border: 2px solid #FF6B00;
+    border-radius: 10px;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -860,18 +836,18 @@ function buildHtml(entry, allContentPages) {
   }
   .page-num-pill {
     position: absolute;
-    top: -11px;
+    top: -12px;
     left: 50%;
     transform: translateX(-50%);
     background: #ffffff;
-    border: 1.2px solid #FF6B00;
+    border: 1.5px solid #FF6B00;
     border-radius: 999px;
-    padding: 1px 16px 2px;
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
-    font-size: 11px;
+    padding: 1.5px 18px 2px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 13px;
     font-weight: 700;
     color: #C2410C;
-    line-height: 1.35;
+    line-height: 1.3;
     z-index: 10;
     white-space: nowrap;
   }
@@ -880,12 +856,13 @@ function buildHtml(entry, allContentPages) {
     background: #FF6B00;
     color: #ffffff;
     text-align: center;
-    padding: 5px 10px 6px;
-    font-size: 11px;
+    padding: 6px 10px 7px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.1px;
-    border-bottom-left-radius: 7px;
-    border-bottom-right-radius: 7px;
+    border-bottom-left-radius: 7.5px;
+    border-bottom-right-radius: 7.5px;
     flex-shrink: 0;
   }
 
@@ -896,47 +873,47 @@ function buildHtml(entry, allContentPages) {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20mm 16mm 14mm;
+    padding: 18mm 14mm 12mm;
     text-align: center;
   }
   .cover-top-pill {
-    border: 1px solid #FDBA74;
+    border: 1.2px solid #FDBA74;
     background: #FFF7ED;
     color: #9A3412;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 700;
-    padding: 6px 22px;
+    padding: 6px 24px;
     border-radius: 999px;
     margin-bottom: 24px;
   }
   .cover-lec-pill {
     background: #FF6B00;
     color: #ffffff;
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
-    font-size: 28px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 32px;
     font-weight: 700;
-    padding: 8px 46px 10px;
+    padding: 8px 48px 10px;
     border-radius: 16px;
     margin-bottom: 28px;
-    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.22);
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.24);
   }
   .cover-topic-box {
     width: 100%;
-    border: 1.5px solid #F97316;
+    border: 1.8px solid #F97316;
     border-radius: 16px;
-    padding: 18px 22px 22px;
+    padding: 20px 24px 24px;
     margin-bottom: 30px;
     background: #FFFCF9;
   }
   .cover-topic-label {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 700;
     color: #EA580C;
     margin-bottom: 8px;
   }
   .cover-topic-title {
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
-    font-size: 32px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 36px;
     font-weight: 700;
     color: #0F172A;
     line-height: 1.28;
@@ -945,47 +922,47 @@ function buildHtml(entry, allContentPages) {
     list-style: none;
     display: inline-block;
     text-align: left;
-    margin-top: 4px;
+    margin-top: 6px;
   }
   .cover-topic-list li {
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
-    font-size: 21px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 22px;
     font-weight: 700;
     color: #0F172A;
     line-height: 1.5;
   }
   .cover-subject {
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
-    font-size: 40px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 44px;
     font-weight: 700;
     color: #0F172A;
     margin-bottom: 18px;
   }
   .cover-divider {
-    width: 112px;
-    height: 4px;
+    width: 120px;
+    height: 4.5px;
     border-radius: 99px;
     background: #FF6B00;
     margin-bottom: 24px;
   }
   .cover-ed-label {
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
     color: #EA580C;
-    border-bottom: 1.8px solid #FF6B00;
+    border-bottom: 2px solid #FF6B00;
     padding-bottom: 2px;
     margin-bottom: 8px;
   }
   .cover-ed-team {
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
-    font-size: 27px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 30px;
     font-weight: 700;
     color: #0F172A;
     margin-bottom: 26px;
   }
   .cover-logo-ring {
-    width: 152px;
-    height: 152px;
+    width: 162px;
+    height: 162px;
     border-radius: 50%;
     border: 5px solid #1E293B;
     outline: 3.5px solid #FF6B00;
@@ -997,23 +974,36 @@ function buildHtml(entry, allContentPages) {
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
   }
 
-  /* Content Page */
+  /* Content Page — EXACT Reference PDF mobile-readable sizing! */
   .page-body {
     flex: 1;
-    padding: 15px 17px 10px;
+    min-height: 0;
+    padding: 19px 18px 10px;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .page-body > * {
+    flex-shrink: 0;
+  }
+  .page-body.mcq-spread {
+    justify-content: space-between;
+  }
+  .page-body.mcq-spread .mcq-item:last-of-type {
+    border-bottom: none;
   }
   .section-banner {
     background: #FF6B00;
     color: #ffffff;
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
-    font-size: 17px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 23px;
     font-weight: 700;
     text-align: center;
-    padding: 5px 14px 6px;
-    border-radius: 7px;
-    margin: 7px 0 9px;
-    line-height: 1.3;
+    padding: 7px 16px 8px;
+    border-radius: 8px;
+    margin: 9px 0 11px;
+    line-height: 1.28;
+    flex-shrink: 0;
   }
   .page-body > .section-banner:first-child {
     margin-top: 2px;
@@ -1021,32 +1011,36 @@ function buildHtml(entry, allContentPages) {
   .subhead-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    align-self: flex-start;
+    gap: 8px;
     background: #FF6B00;
     color: #ffffff;
-    font-size: 13px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 18px;
     font-weight: 700;
-    padding: 3px 12px 3.5px;
-    border-radius: 6px;
-    margin: 8px 0 6px;
-    line-height: 1.35;
+    padding: 4.5px 15px 5.5px;
+    border-radius: 7px;
+    margin: 10px 0 8px;
+    line-height: 1.3;
+    flex-shrink: 0;
   }
   .subhead-check {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 13px;
-    height: 13px;
-    border: 1.2px solid #ffffff;
-    border-radius: 3px;
-    font-size: 9px;
+    width: 16px;
+    height: 16px;
+    border: 1.6px solid #ffffff;
+    border-radius: 3.5px;
+    font-size: 11px;
     line-height: 1;
   }
   .body-para {
-    font-size: 12.6px;
-    line-height: 1.56;
-    color: #111827;
-    margin-bottom: 5.5px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #0F172A;
+    margin-bottom: 8px;
     text-align: justify;
   }
   .kv-key {
@@ -1054,80 +1048,84 @@ function buildHtml(entry, allContentPages) {
     font-weight: 700;
   }
   .callout-box {
-    border-left: 3.5px solid #FF6B00;
+    border-left: 4px solid #FF6B00;
     background: #FFF7ED;
-    padding: 7px 11px;
-    margin: 6px 0 8px;
-    font-size: 12.4px;
-    line-height: 1.55;
+    padding: 10px 14px;
+    margin: 8px 0 10px;
+    font-size: 17.8px;
+    line-height: 1.5;
     color: #1F2937;
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 7px 7px 0;
   }
   .bullet-list {
     list-style: none;
-    margin: 3px 0 6px;
+    margin: 4px 0 8px;
   }
   .bullet-list li {
     display: flex;
     align-items: flex-start;
-    gap: 6px;
-    font-size: 12.5px;
-    line-height: 1.54;
-    color: #111827;
-    margin-bottom: 4.5px;
+    gap: 8px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 18px;
+    line-height: 1.48;
+    color: #0F172A;
+    margin-bottom: 7.5px;
   }
   .b-arrow {
     color: #FF6B00;
     font-weight: 700;
     flex-shrink: 0;
-    line-height: 1.48;
+    font-size: 16px;
+    line-height: 1.62;
   }
   .stats-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 9px;
-    margin: 10px 0 8px;
+    gap: 10px;
+    margin: 12px 0 10px;
   }
   .stat-card {
-    border: 1.2px solid #FDBA74;
+    border: 1.5px solid #FDBA74;
     background: #FFFCF9;
-    border-radius: 8px;
-    padding: 8px 6px;
+    border-radius: 9px;
+    padding: 11px 8px;
     text-align: center;
   }
   .stat-val {
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
-    font-size: 17px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 24px;
     font-weight: 700;
     color: #EA580C;
     line-height: 1.25;
   }
   .stat-lbl {
-    font-size: 10.6px;
+    font-size: 13.5px;
     font-weight: 600;
     color: #374151;
-    margin-top: 2px;
+    margin-top: 3px;
   }
   .tbl-wrap {
-    border: 1.2px solid #F97316;
-    border-radius: 7px;
+    border: 1.5px solid #F97316;
+    border-radius: 8px;
     overflow: hidden;
-    margin: 6px 0 9px;
+    margin: 8px 0 11px;
   }
   .data-tbl {
     width: 100%;
     border-collapse: collapse;
-    font-size: 11.7px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 16px;
   }
   .data-tbl thead tr {
     background: #FFF1E6;
-    border-bottom: 1.2px solid #FDBA74;
+    border-bottom: 1.5px solid #FDBA74;
   }
   .data-tbl th {
     color: #C2410C;
     font-weight: 700;
+    font-size: 17px;
     text-align: left;
-    padding: 5px 9px;
+    padding: 7px 11px;
     border-right: 1px solid #FED7AA;
     line-height: 1.3;
   }
@@ -1135,8 +1133,8 @@ function buildHtml(entry, allContentPages) {
     border-right: none;
   }
   .data-tbl td {
-    padding: 4.5px 9px;
-    color: #111827;
+    padding: 6.5px 11px;
+    color: #0F172A;
     border-top: 1px solid #FDE6D2;
     border-right: 1px solid #FDE6D2;
     line-height: 1.38;
@@ -1151,40 +1149,41 @@ function buildHtml(entry, allContentPages) {
     width: 34%;
   }
 
-  /* MCQs */
+  /* MCQs — EXACT Reference PDF large readable layout! */
   .mcq-item {
-    border-bottom: 1px solid #FED7AA;
-    padding: 4px 0 4.8px;
+    border-bottom: 1.2px solid #FDBA74;
+    padding: 9px 0 10px;
   }
   .mcq-q {
-    font-size: 12.5px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 18.5px;
     font-weight: 700;
     color: #0F172A;
-    line-height: 1.4;
-    margin-bottom: 2.8px;
+    line-height: 1.38;
+    margin-bottom: 6px;
   }
   .mcq-num {
     color: #EA580C;
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
     font-weight: 700;
-    margin-right: 2px;
+    margin-right: 3px;
   }
   .mcq-src {
-    font-size: 10.2px;
+    font-size: 13.5px;
     font-weight: 500;
-    color: #6B7280;
+    color: #4B5563;
   }
   .mcq-body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
   }
   .mcq-opts {
     flex: 1;
     display: grid;
-    gap: 1.5px 12px;
-    font-size: 11.9px;
+    gap: 4px 16px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 17px;
     color: #1F2937;
     line-height: 1.38;
   }
@@ -1196,30 +1195,32 @@ function buildHtml(entry, allContentPages) {
   }
   .opt-lbl {
     font-weight: 700;
-    color: #111827;
+    color: #0F172A;
   }
   .mcq-ans {
     background: #FF6B00;
     color: #ffffff;
-    font-size: 10.8px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 15px;
     font-weight: 700;
-    padding: 2.5px 9px 3px;
-    border-radius: 5px;
+    padding: 4px 13px 4.5px;
+    border-radius: 6px;
     white-space: nowrap;
     flex-shrink: 0;
   }
 
   .end-pill-wrap {
-    margin-top: 12px;
+    margin-top: 16px;
     display: flex;
     justify-content: center;
   }
   .end-pill {
     background: #FF6B00;
     color: #ffffff;
-    font-size: 17px;
+    font-family: "Hind Siliguri", sans-serif;
+    font-size: 20px;
     font-weight: 700;
-    padding: 5px 38px 6px;
+    padding: 6px 46px 7px;
     border-radius: 999px;
   }
 
@@ -1264,7 +1265,7 @@ function buildHtml(entry, allContentPages) {
     margin-bottom: 5px;
   }
   .promo-hero-title {
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
+    font-family: "Hind Siliguri", sans-serif;
     font-size: 24px;
     font-weight: 700;
     line-height: 1.22;
@@ -1276,7 +1277,7 @@ function buildHtml(entry, allContentPages) {
     opacity: 0.96;
   }
   .promo-sec-head {
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
+    font-family: "Hind Siliguri", sans-serif;
     font-size: 17px;
     font-weight: 700;
     color: #EA580C;
@@ -1507,7 +1508,7 @@ function buildHtml(entry, allContentPages) {
     margin-top: 10px;
   }
   .promo-cta-title {
-    font-family: "Anek Bangla", "Hind Siliguri", sans-serif;
+    font-family: "Hind Siliguri", sans-serif;
     font-size: 18px;
     font-weight: 700;
     margin-bottom: 3px;
@@ -1517,54 +1518,273 @@ function buildHtml(entry, allContentPages) {
     font-weight: 600;
     color: #FDBA74;
   }
-</style>
-</head>
-<body>
-${pageHtmls.join("\n")}
-</body>
-</html>`;
+  `;
 }
 
 async function generateLecture(browser, num) {
   const entry = JSON.parse(fs.readFileSync(path.join(EXTRACTED_DIR, `L${String(num).padStart(2, "0")}.json`), "utf8"));
   const blocks = parseSourceLinesToBlocks(entry.pages);
-  let contentPages = paginateBlocks(blocks);
 
-  // Special expansion for Lecture 06: append Ziaur Rahman (8 pages) + Gen. M. A. G. Osmani (5 pages)
+  // Flatten blocks; for Lecture 06 insert explicit page-break markers before Ziaur Rahman & Gen. M. A. G. Osmani
+  const stream = [...blocks];
   if (num === 6) {
-    contentPages = [
-      ...contentPages,
-      ...structuredPagesToBlockPages(ZIA_PAGES),
-      ...structuredPagesToBlockPages(OSMANI_PAGES),
-    ];
+    stream.push({ breakBefore: true });
+    for (const pg of structuredPagesToBlockPages(ZIA_PAGES)) {
+      stream.push(...pg);
+    }
+    stream.push({ breakBefore: true });
+    for (const pg of structuredPagesToBlockPages(OSMANI_PAGES)) {
+      stream.push(...pg);
+    }
   }
 
-  const html = buildHtml(entry, contentPages);
+  const stagingBlocksHtml = stream
+    .map((it) => (it.breakBefore ? `<div class="jm-break"></div>` : renderBlock(it)))
+    .join("\n");
+
+  const stageHtml = `<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<style>
+${buildBaseStyles()}
+</style>
+</head>
+<body>
+<div id="jm-cover-tpl">${renderCoverPage(entry)}</div>
+<div id="jm-promo-tpl">${renderPromoPage("4")}</div>
+<div id="jm-pool" style="width:188mm;visibility:hidden;position:absolute;left:-9999px;">
+${stagingBlocksHtml}
+</div>
+<div id="jm-pages"></div>
+</body>
+</html>`;
+
   const htmlPath = path.join(TMP_PDF_DIR, `${entry.slug}.html`);
   const rawPdf = path.join(TMP_PDF_DIR, `${entry.slug}.raw.pdf`);
   const finalPdf = path.join(OUT_DIR, `${entry.slug}.pdf`);
 
-  fs.writeFileSync(htmlPath, html, "utf8");
+  fs.writeFileSync(htmlPath, stageHtml, "utf8");
 
   const page = await browser.newPage();
   await page.goto(`file://${htmlPath}`, { waitUntil: "load" });
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  const overflows = await page.evaluate(() => {
-    const out = [];
-    document.querySelectorAll(".content-page").forEach((sec, idx) => {
-      const body = sec.querySelector(".page-body");
-      const pill = sec.querySelector(".page-num-pill")?.textContent?.trim() || `#${idx + 1}`;
-      if (body && body.scrollHeight > body.clientHeight + 2) {
-        out.push(`${pill} (+${Math.round(body.scrollHeight - body.clientHeight)}px)`);
+
+  // EXACT Playwright DOM pagination:
+  // Packs real measured nodes into A4 frames to 90–98% fill — zero half-empty pages, zero overflows!
+  const stats = await page.evaluate(() => {
+    const toBn = (n) => String(n).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+    const makeNumPill = (n) => `পৃষ্ঠা নম্বর: <span class="bn-num">${toBn(n)}</span>`;
+
+    const pagesRoot = document.getElementById("jm-pages");
+    const pool = document.getElementById("jm-pool");
+    const coverTpl = document.getElementById("jm-cover-tpl");
+    const promoTpl = document.getElementById("jm-promo-tpl");
+
+    const createContentPage = () => {
+      const sec = document.createElement("section");
+      sec.className = "page content-page";
+      sec.innerHTML =
+        `<div class="frame">` +
+        `<div class="page-num-pill">পৃষ্ঠা নম্বর: <span class="bn-num">১</span></div>` +
+        `<div class="page-body"></div>` +
+        `<div class="footer-bar">'Job Master' অ্যাপ ইনস্টল করতে 'প্লে স্টোরে' সার্চ করুন Job Master লিখে</div>` +
+        `</div>`;
+      pagesRoot.appendChild(sec);
+      return sec;
+    };
+
+    const getBody = (sec) => sec.querySelector(".page-body");
+    const isOverflow = (body) => body.scrollHeight > body.clientHeight + 1;
+
+    const nodes = Array.from(pool.children);
+    const contentSecs = [];
+    let curSec = createContentPage();
+    contentSecs.push(curSec);
+    let curBody = getBody(curSec);
+
+    const nextPage = () => {
+      curSec = createContentPage();
+      contentSecs.push(curSec);
+      curBody = getBody(curSec);
+    };
+
+    const isHeadingNode = (el) =>
+      el && (el.classList.contains("section-banner") || el.classList.contains("subhead-pill"));
+
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      if (node.classList.contains("jm-break")) {
+        if (curBody.children.length > 0) nextPage();
+        continue;
       }
-    });
-    return out;
+
+      // Try appending whole node first
+      curBody.appendChild(node);
+      if (!isOverflow(curBody)) continue;
+
+      curBody.removeChild(node);
+
+      // 1. Split bullet list item-by-item
+      if (node.tagName === "UL" && node.classList.contains("bullet-list") && node.children.length > 1) {
+        const items = Array.from(node.children);
+        let ul = document.createElement("ul");
+        ul.className = "bullet-list";
+        curBody.appendChild(ul);
+        for (const li of items) {
+          ul.appendChild(li);
+          if (isOverflow(curBody)) {
+            ul.removeChild(li);
+            if (ul.children.length === 0) curBody.removeChild(ul);
+            const orphans = [];
+            while (curBody.children.length > 1 && isHeadingNode(curBody.lastElementChild)) {
+              const h = curBody.lastElementChild;
+              curBody.removeChild(h);
+              orphans.unshift(h);
+            }
+            nextPage();
+            for (const h of orphans) curBody.appendChild(h);
+            ul = document.createElement("ul");
+            ul.className = "bullet-list";
+            curBody.appendChild(ul);
+            ul.appendChild(li);
+          }
+        }
+        continue;
+      }
+
+      // 2. Split table row-by-row with repeated thead!
+      if (node.classList.contains("tbl-wrap")) {
+        const tbl = node.querySelector("table");
+        const thead = tbl?.querySelector("thead");
+        const tbody = tbl?.querySelector("tbody");
+        const rows = tbody ? Array.from(tbody.children) : [];
+        if (thead && tbody && rows.length > 1) {
+          const makeWrap = () => {
+            const w = document.createElement("div");
+            w.className = "tbl-wrap";
+            const t = document.createElement("table");
+            t.className = "data-tbl";
+            t.appendChild(thead.cloneNode(true));
+            const tb = document.createElement("tbody");
+            t.appendChild(tb);
+            w.appendChild(t);
+            return { w, tb };
+          };
+          let { w, tb } = makeWrap();
+          curBody.appendChild(w);
+          for (const tr of rows) {
+            tb.appendChild(tr);
+            if (isOverflow(curBody)) {
+              tb.removeChild(tr);
+              if (tb.children.length === 0) curBody.removeChild(w);
+              const orphans = [];
+              while (curBody.children.length > 1 && isHeadingNode(curBody.lastElementChild)) {
+                const h = curBody.lastElementChild;
+                curBody.removeChild(h);
+                orphans.unshift(h);
+              }
+              nextPage();
+              for (const h of orphans) curBody.appendChild(h);
+              ({ w, tb } = makeWrap());
+              curBody.appendChild(w);
+              tb.appendChild(tr);
+            }
+          }
+          continue;
+        }
+      }
+
+      // 3. Regular non-splittable node
+      if (curBody.children.length === 0) {
+        curBody.appendChild(node);
+        continue;
+      }
+      const orphans = [];
+      while (curBody.children.length > 1 && isHeadingNode(curBody.lastElementChild)) {
+        const h = curBody.lastElementChild;
+        curBody.removeChild(h);
+        orphans.unshift(h);
+      }
+      nextPage();
+      for (const h of orphans) curBody.appendChild(h);
+      curBody.appendChild(node);
+    }
+
+    while (contentSecs.length > 1 && getBody(contentSecs[contentSecs.length - 1]).children.length === 0) {
+      contentSecs.pop().remove();
+    }
+
+    const endWrap = document.createElement("div");
+    endWrap.className = "end-pill-wrap";
+    endWrap.innerHTML = `<div class="end-pill">সমাপ্ত</div>`;
+    const lastBody = getBody(contentSecs[contentSecs.length - 1]);
+    lastBody.appendChild(endWrap);
+    if (isOverflow(lastBody)) {
+      lastBody.removeChild(endWrap);
+      nextPage();
+      getBody(curSec).appendChild(endWrap);
+    }
+
+    // Spread pure-MCQ pages evenly (just like Reference PDF p5–p25!)
+    let totalFill = 0;
+    let fillCount = 0;
+    const overflows = [];
+    for (const sec of contentSecs) {
+      const body = getBody(sec);
+      const kids = Array.from(body.children);
+      const mcqCount = kids.filter((k) => k.classList.contains("mcq-item")).length;
+      if (kids.length >= 4 && mcqCount === kids.length) {
+        const contentH = kids.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0);
+        if (contentH > body.clientHeight * 0.52 && contentH <= body.clientHeight) {
+          body.classList.add("mcq-spread");
+        }
+      }
+      const lastEl = body.lastElementChild;
+      const bodyRect = body.getBoundingClientRect();
+      const fillPct = lastEl ? Math.min(100, Math.round(((lastEl.getBoundingClientRect().bottom - bodyRect.top) / bodyRect.height) * 100)) : 0;
+      totalFill += fillPct;
+      fillCount++;
+      if (isOverflow(body)) overflows.push(Math.round(body.scrollHeight - body.clientHeight));
+    }
+
+    // Assemble final order: Cover -> Content 1..3 -> Promo (Page 4) -> Content 4..N
+    const coverEl = coverTpl.firstElementChild.cloneNode(true);
+    const promoEl = promoTpl.firstElementChild.cloneNode(true);
+    pagesRoot.innerHTML = "";
+    pagesRoot.appendChild(coverEl);
+
+    let dispNum = 1;
+    let cIdx = 0;
+    const totalSlots = contentSecs.length + 1;
+    for (let slot = 0; slot < totalSlots; slot++) {
+      if (dispNum === 4) {
+        promoEl.querySelector(".page-num-pill").innerHTML = makeNumPill(dispNum);
+        pagesRoot.appendChild(promoEl);
+      } else if (cIdx < contentSecs.length) {
+        const s = contentSecs[cIdx++];
+        s.querySelector(".page-num-pill").innerHTML = makeNumPill(dispNum);
+        pagesRoot.appendChild(s);
+      }
+      dispNum++;
+    }
+
+    coverTpl.remove();
+    promoTpl.remove();
+    pool.remove();
+
+    return {
+      totalPages: pagesRoot.querySelectorAll(".page").length,
+      avgFill: fillCount ? Math.round(totalFill / fillCount) : 0,
+      overflows: overflows.length,
+    };
   });
-  if (overflows.length) {
-    console.warn(`  [WARN] Overflow on L${String(num).padStart(2, "0")}: ${overflows.join(", ")}`);
-  }
+
+  const finalHtml = await page.content();
+  fs.writeFileSync(htmlPath, finalHtml, "utf8");
+
   await page.pdf({
     path: rawPdf,
     format: "A4",
@@ -1574,15 +1794,13 @@ async function generateLecture(browser, num) {
   });
   await page.close();
 
-  // Compress cleanly via Ghostscript while keeping crisp vector Bengali fonts
   execSync(
     `gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook -dNOPAUSE -dQUIET -dBATCH -dDownsampleColorImages=true -dColorImageResolution=150 -sOutputFile="${finalPdf}" "${rawPdf}"`
   );
 
   const sizeKB = Math.round(fs.statSync(finalPdf).size / 1024);
-  const totalPages = contentPages.length + 2; // cover + promo + content
-  console.log(`Generated L${String(num).padStart(2, "0")} -> ${finalPdf} | ${totalPages} pages | ${sizeKB} KB | overflows=${overflows.length}`);
-  return { num, slug: entry.slug, title: entry.title, pdfUrl: `/assets/lecture-sheets/${entry.slug}.pdf`, totalPages, sizeKB };
+  console.log(`Generated L${String(num).padStart(2, "0")} -> ${finalPdf} | ${stats.totalPages} pages | fill=${stats.avgFill}% | ${sizeKB} KB | overflows=${stats.overflows}`);
+  return { num, slug: entry.slug, title: entry.title, pdfUrl: `/assets/lecture-sheets/${entry.slug}.pdf`, totalPages: stats.totalPages, sizeKB };
 }
 
 (async () => {

@@ -267,9 +267,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ০১: প্রাচীন যুগ",
     description:
       "বাংলার প্রাচীন ইতিহাস, পরিব্রাজক, প্রাচীন জনপদ, মৌর্য-গুপ্ত-পাল-সেন বংশ ও বিভিন্ন শাসনামলে বাংলার রাজধানী এবং গুরুত্বপূর্ণ প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-01-prachin-yug.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-01-prachin-yug.pdf?v=2",
     fileName: "লেকচার_০১_প্রাচীন_যুগ_বাংলাদেশ_বিষয়াবলী_Job_Master.pdf",
-    pageCount: 21,
+    pageCount: 22,
     tag: "নতুন",
   },
   {
@@ -280,9 +280,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ০২: মধ্যযুগে বাংলা",
     description:
       "উপমহাদেশে মুসলিম আগমন, দিল্লী সালতানাত, মুঘল শাসনামল, স্বাধীন সুলতানী ও বারো ভূঁইয়া, নবাবী শাসন এবং পলাশী ও বক্সারের যুদ্ধ সংক্রান্ত প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-02-madhyayuge-bangla.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-02-madhyayuge-bangla.pdf?v=2",
     fileName: "লেকচার_০২_মধ্যযুগে_বাংলা_বাংলাদেশ_বিষয়াবলী_Job_Master.pdf",
-    pageCount: 23,
+    pageCount: 25,
     tag: "নতুন",
   },
   {
@@ -293,9 +293,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ০৩: ব্রিটিশ শাসনামল",
     description:
       "ইউরোপীয়দের আগমন, গভর্নর ও ভাইসরয়, বঙ্গভঙ্গ, ব্রিটিশবিরোধী আন্দোলন, নবজাগরণ ও সংস্কার এবং ভারত স্বাধীনতা আইন সংক্রান্ত প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-03-british-shasonamol.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-03-british-shasonamol.pdf?v=2",
     fileName: "লেকচার_০৩_ব্রিটিশ_শাসনামল_বাংলাদেশ_বিষয়াবলী_Job_Master.pdf",
-    pageCount: 29,
+    pageCount: 30,
     tag: "নতুন",
   },
   {
@@ -306,9 +306,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ০৪: পাকিস্তান আমল",
     description:
       "ভাষা আন্দোলন, যুক্তফ্রন্ট নির্বাচন, ছয় দফা, আগরতলা ষড়যন্ত্র মামলা, ১৯৬৯-এর গণঅভ্যুত্থান ও ১৯৭০-এর নির্বাচন এবং গুরুত্বপূর্ণ প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-04-pakistan-amol.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-04-pakistan-amol.pdf?v=2",
     fileName: "লেকচার_০৪_পাকিস্তান_আমল_বাংলাদেশ_বিষয়াবলী_Job_Master.pdf",
-    pageCount: 22,
+    pageCount: 23,
     tag: "নতুন",
   },
   {
@@ -319,9 +319,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ০৫: মুক্তিযুদ্ধ ও স্বাধীন বাংলাদেশের অভ্যুদয়",
     description:
       "অপারেশন সার্চলাইট, মুজিবনগর সরকার, ১১টি সেক্টর, বীরশ্রেষ্ঠ ও খেতাবপ্রাপ্ত মুক্তিযোদ্ধা, বিদেশি বন্ধু ও মুক্তিযুদ্ধের গুরুত্বপূর্ণ প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-05-muktijuddho.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-05-muktijuddho.pdf?v=2",
     fileName: "লেকচার_০৫_মুক্তিযুদ্ধ_ও_স্বাধীন_বাংলাদেশ_Job_Master.pdf",
-    pageCount: 31,
+    pageCount: 32,
     tag: "নতুন",
   },
   {
@@ -331,10 +331,10 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     shortTitle: "শেখ মুজিব, জিয়া ও ওসমানী",
     title: "লেকচার - ০৬: বঙ্গবন্ধু শেখ মুজিবুর রহমান, শহিদ প্রেসিডেন্ট জিয়াউর রহমান ও জেনারেল এম. এ. জি. ওসমানী",
     description:
-      "শেখ মুজিবুর রহমানের পাশাপাশি শহিদ প্রেসিডেন্ট জিয়াউর রহমান (৮ পৃষ্ঠা ও ৩৬টি MCQ) এবং জেনারেল এম. এ. জি. ওসমানী (৫ পৃষ্ঠা ও ২৫টি MCQ) সংক্রান্ত পূর্ণাঙ্গ আলোচনা ও প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-06-mujib-zia-osmani.pdf",
+      "শেখ মুজিবুর রহমানের পাশাপাশি শহিদ প্রেসিডেন্ট জিয়াউর রহমান (১১ পৃষ্ঠা ও ৩৬টি MCQ) এবং জেনারেল এম. এ. জি. ওসমানী (৬ পৃষ্ঠা ও ২৫টি MCQ) সংক্রান্ত পূর্ণাঙ্গ আলোচনা ও প্রশ্নোত্তর।",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-06-mujib-zia-osmani.pdf?v=2",
     fileName: "লেকচার_০৬_শেখ_মুজিব_জিয়া_ও_ওসমানী_Job_Master.pdf",
-    pageCount: 28,
+    pageCount: 33,
     tag: "আপডেটেড",
   },
   {
@@ -345,9 +345,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ০৭: বাংলাদেশের সরকার ব্যবস্থা",
     description:
       "আইন, শাসন ও বিচার বিভাগ, জাতীয় সংসদ, মন্ত্রণালয় ও অধিদপ্তর, স্থানীয় সরকার ও প্রশাসনিক কাঠামো এবং বিগত পরীক্ষার প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-07-sorkar-byabostha.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-07-sorkar-byabostha.pdf?v=2",
     fileName: "লেকচার_০৭_বাংলাদেশের_সরকার_ব্যবস্থা_Job_Master.pdf",
-    pageCount: 30,
+    pageCount: 32,
     tag: "নতুন",
   },
   {
@@ -358,9 +358,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ০৮: বাংলাদেশের সংবিধান",
     description:
       "সংবিধান প্রণয়নের ইতিহাস, ১১টি ভাগ, ১৫৩টি অনুচ্ছেদ, ৭টি তফসিল, ১৭টি সংশোধনী ও বিসিএস-নিয়োগ পরীক্ষার গুরুত্বপূর্ণ প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-08-songbidhan.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-08-songbidhan.pdf?v=2",
     fileName: "লেকচার_০৮_বাংলাদেশের_সংবিধান_Job_Master.pdf",
-    pageCount: 28,
+    pageCount: 29,
     tag: "নতুন",
   },
   {
@@ -371,9 +371,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ০৯: বাংলাদেশের সম্পদ (কৃষি সম্পদ)",
     description:
       "প্রধান খাদ্য ও অর্থকরী ফসল, ধান-পাট-চা-গম, কৃষি গবেষণা প্রতিষ্ঠান, কৃষি শুমারি এবং সরকারি চাকরির পরীক্ষার প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-09-krishij-sompod.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-09-krishij-sompod.pdf?v=2",
     fileName: "লেকচার_০৯_কৃষিজ_সম্পদ_বাংলাদেশ_বিষয়াবলী_Job_Master.pdf",
-    pageCount: 18,
+    pageCount: 19,
     tag: "নতুন",
   },
   {
@@ -384,9 +384,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ১০: বাংলাদেশের সম্পদ (খনিজ সম্পদ ও শিল্প সম্পদ)",
     description:
       "প্রাকৃতিক গ্যাস, কয়লা, চুনাপাথর, তৈরি পোশাক ও পাটশিল্প, ইপিজেড, বিসিক ও বিগত সালের গুরুত্বপূর্ণ প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-10-khonij-shilpo-sompod.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-10-khonij-shilpo-sompod.pdf?v=2",
     fileName: "লেকচার_১০_খনিজ_ও_শিল্প_সম্পদ_Job_Master.pdf",
-    pageCount: 20,
+    pageCount: 21,
     tag: "নতুন",
   },
   {
@@ -397,9 +397,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ১১: বাংলাদেশের সম্পদ (মৎস্য, প্রাণিজ, পানি, শক্তি ও বনজ সম্পদ)",
     description:
       "সুন্দরবন ও বনাঞ্চল, বিদ্যুৎ ও জ্বালানি, মৎস্য ও প্রাণিসম্পদ, পানি সম্পদ ও পরিবেশ সংক্রান্ত বিস্তারিত তথ্য ও প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-11-motsho-bonoj-sompod.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-11-motsho-bonoj-sompod.pdf?v=2",
     fileName: "লেকচার_১১_মৎস্য_প্রাণিজ_পানি_শক্তি_ও_বনজ_সম্পদ_Job_Master.pdf",
-    pageCount: 20,
+    pageCount: 21,
     tag: "নতুন",
   },
   {
@@ -410,7 +410,7 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ১২: বাংলাদেশের জনসংখ্যা ও ক্ষুদ্র নৃ-গোষ্ঠী",
     description:
       "আদমশুমারি ও জনশুমারি, জনসংখ্যার ঘনত্ব, সাক্ষরতার হার, ক্ষুদ্র নৃ-গোষ্ঠীর পরিচিতি, উৎসব ও গুরুত্বপূর্ণ প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-12-jonoshongkha.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-12-jonoshongkha.pdf?v=2",
     fileName: "লেকচার_১২_জনসংখ্যা_ও_ক্ষুদ্র_নৃ-গোষ্ঠী_Job_Master.pdf",
     pageCount: 16,
     tag: "নতুন",
@@ -423,7 +423,7 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ১৩: বাংলাদেশের অর্থনীতি",
     description:
       "জাতীয় আয়, জিডিপি, ব্যাংক ও বীমা ব্যবস্থা, বাংলাদেশ ব্যাংক, বাজেট, পঞ্চবার্ষিকী পরিকল্পনা ও বাণিজ্য সংক্রান্ত প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-13-orthoniti.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-13-orthoniti.pdf?v=2",
     fileName: "লেকচার_১৩_বাংলাদেশের_অর্থনীতি_Job_Master.pdf",
     pageCount: 22,
     tag: "নতুন",
@@ -436,7 +436,7 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ১৪: বাংলাদেশের রাজনৈতিক ব্যবস্থা",
     description:
       "রাজনৈতিক দল, নির্বাচন কমিশন, গণতন্ত্র, সুশাসন ও বাংলাদেশের রাজনৈতিক বিবর্তন এবং বিসিএস-নিয়োগ পরীক্ষার প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-14-rajnoitik-byabostha.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-14-rajnoitik-byabostha.pdf?v=2",
     fileName: "লেকচার_১৪_বাংলাদেশের_রাজনৈতিক_ব্যবস্থা_Job_Master.pdf",
     pageCount: 15,
     tag: "নতুন",
@@ -449,9 +449,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     title: "লেকচার - ১৫: বাংলাদেশের ভূ-প্রকৃতি ও নদ-নদী",
     description:
       "ভৌগোলিক অবস্থান, পাহাড় ও পর্বতশৃঙ্গ, সমভূমি, দ্বীপ, প্রধান নদ-নদী, শাখা-উপনদী ও সমুদ্রবন্দর সংক্রান্ত প্রশ্নোত্তর।",
-    pdfUrl: "/assets/lecture-sheets/bd-lecture-15-bhu-prokriti-nod-nodi.pdf",
+    pdfUrl: "/assets/lecture-sheets/bd-lecture-15-bhu-prokriti-nod-nodi.pdf?v=2",
     fileName: "লেকচার_১৫_ভূ-প্রকৃতি_ও_নদ-নদী_Job_Master.pdf",
-    pageCount: 18,
+    pageCount: 19,
     tag: "নতুন",
   },
 ];
