@@ -186,6 +186,13 @@ export default function LectureSheetsView({
               </h2>
             </div>
           )}
+          {!isPdfSection && selectedSubject?.id === "general-knowledge" && (
+            <div className="px-1 pt-0.5 text-center">
+              <h2 className="text-[16px] sm:text-[18px] font-bold text-slate-800 tracking-tight">
+                বাংলাদেশ বিষয়াবলীর লেকচার শিট
+              </h2>
+            </div>
+          )}
           {activeSheets.length > 0 ? (
             <div className="w-full px-0.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-5 sm:gap-x-7 sm:gap-y-6">
               {activeSheets.map((sheet) => (
