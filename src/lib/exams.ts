@@ -930,6 +930,147 @@ export async function saveExamPaperToDb(paper: ExamPaper): Promise<boolean> {
   return true;
 }
 
+export async function syncRenamedSubSubjectInExamPapers(params: {
+  oldNames: string[];
+  newName: string;
+  parentKeys: string[];
+  categoryTypes?: string[];
+}): Promise<number> {
+  const cleanNew = (params.newName || "").trim();
+  const oldSet = new Set(
+    (params.oldNames || [])
+      .map((n) => (n || "").trim().toLowerCase())
+      .filter((n) => n && n !== cleanNew.toLowerCase())
+  );
+  if (!cleanNew || oldSet.size === 0) return 0;
+
+  const parentSet = new Set(
+    (params.parentKeys || [])
+      .map((k) => (k || "").trim().toLowerCase())
+      .filter(Boolean)
+  );
+  const catSet = new Set(
+    (params.categoryTypes || [])
+      .map((c) => (c || "").trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  let updatedCount = 0;
+
+  try {
+    const supabase = getSupabase();
+    if (supabase) {
+      const { data: rows, error } = await supabase
+        .from("exam_papers")
+        .select("id, course, subject, sub_subject, category_type, questions");
+
+      if (!error && Array.isArray(rows)) {
+        for (const row of rows) {
+          const rowCourse = (row.course || "").trim().toLowerCase();
+          if (parentSet.size > 0 && !parentSet.has(rowCourse)) continue;
+
+          const rowCat = (row.category_type || "").trim().toLowerCase();
+          if (catSet.size > 0 && !catSet.has(rowCat)) continue;
+
+          let parsedJson: Record<string, any> | null = null;
+          let jsonSub = "";
+          if (typeof row.questions === "string") {
+            try {
+              const p = JSON.parse(row.questions);
+              if (p && typeof p === "object" && !Array.isArray(p)) {
+                parsedJson = p;
+                jsonSub = (p.subSubject || "").trim().toLowerCase();
+              }
+            } catch {}
+          } else if (row.questions && typeof row.questions === "object" && !Array.isArray(row.questions)) {
+            parsedJson = { ...row.questions };
+            jsonSub = (row.questions.subSubject || "").trim().toLowerCase();
+          }
+
+          const colSub = (row.sub_subject || "").trim().toLowerCase();
+          const colSubject = (row.subject || "").trim().toLowerCase();
+          const isMatch = oldSet.has(colSub) || oldSet.has(jsonSub) || (!colSub && oldSet.has(colSubject));
+          if (!isMatch) continue;
+
+          const updatePayload: Record<string, any> = {
+            sub_subject: cleanNew,
+          };
+          if (!colSubject || oldSet.has(colSubject) || colSubject === colSub) {
+            updatePayload.subject = cleanNew;
+          }
+          if (parsedJson) {
+            updatePayload.questions = JSON.stringify({
+              ...parsedJson,
+              subSubject: cleanNew,
+              updatedAt: new Date().toISOString(),
+            });
+          }
+
+          const { error: updErr } = await supabase
+            .from("exam_papers")
+            .update(updatePayload)
+            .eq("id", row.id);
+          if (!updErr) {
+            updatedCount++;
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("syncRenamedSubSubjectInExamPapers failed:", e);
+  }
+
+  // Update local cache & notify open tabs/components
+  if (typeof window !== "undefined") {
+    try {
+      const cachedRaw = localStorage.getItem("job_master_exam_papers");
+      const baseList: ExamPaper[] = cachedRaw
+        ? JSON.parse(cachedRaw)
+        : examPapersMemoryCache || [];
+      if (Array.isArray(baseList) && baseList.length > 0) {
+        let localChanged = false;
+        const nextList = baseList.map((p) => {
+          const pCourse = (p.course || "").trim().toLowerCase();
+          if (parentSet.size > 0 && !parentSet.has(pCourse)) return p;
+          const pCat = (p.categoryType || "").trim().toLowerCase();
+          if (catSet.size > 0 && !catSet.has(pCat)) return p;
+          const pSub = (p.subSubject || "").trim().toLowerCase();
+          const pSubject = (p.subject || "").trim().toLowerCase();
+          if (oldSet.has(pSub) || (!pSub && oldSet.has(pSubject))) {
+            localChanged = true;
+            return {
+              ...p,
+              subSubject: cleanNew,
+              subject: !pSubject || oldSet.has(pSubject) || pSubject === pSub ? cleanNew : p.subject,
+              updatedAt: new Date().toISOString(),
+            };
+          }
+          return p;
+        });
+
+        if (localChanged || updatedCount > 0) {
+          invalidateExamPapersCache();
+          localStorage.setItem("job_master_exam_papers", JSON.stringify(nextList));
+          examPapersMemoryCache = nextList;
+          hasRealExamPapersLoaded = true;
+          window.dispatchEvent(new CustomEvent("jobmaster_exam_papers_updated", { detail: nextList }));
+          try {
+            if (typeof BroadcastChannel !== "undefined") {
+              const bc = new BroadcastChannel(EXAM_PAPERS_CHANNEL);
+              bc.postMessage(nextList);
+              bc.close();
+            }
+          } catch {}
+        }
+      }
+    } catch {}
+  } else if (updatedCount > 0) {
+    invalidateExamPapersCache();
+  }
+
+  return updatedCount;
+}
+
 export async function deleteExamPaperFromDb(id: string): Promise<boolean> {
   invalidateExamPapersCache();
   let filtered: ExamPaper[] = [];

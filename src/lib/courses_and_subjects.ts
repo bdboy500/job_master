@@ -5,6 +5,7 @@ export interface SubCategory2Item {
   name: string;
   sub?: string;
   serial?: number;
+  aliases?: string[];
 }
 
 export interface SubCategoryItem {
@@ -12,6 +13,7 @@ export interface SubCategoryItem {
   name: string;
   sub: string;
   serial?: number;
+  aliases?: string[];
   subCategories2?: SubCategory2Item[];
   // Optional two-part banner card styling (used in Our Courses sub-subjects)
   bannerTitle?: string;
@@ -20,6 +22,47 @@ export interface SubCategoryItem {
   badgeText?: string;
   badgeColor?: SubSubjectBadgeColor;
   bgColor?: SubSubjectBgColor;
+}
+
+export function mergeSubSubjectAliases(
+  existingAliases: string[] | undefined,
+  oldName: string | undefined,
+  newName: string | undefined
+): string[] {
+  const newLow = (newName || "").trim().toLowerCase();
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const candidate of [...(existingAliases || []), oldName || ""]) {
+    const clean = String(candidate || "").trim();
+    const low = clean.toLowerCase();
+    if (!clean || low === newLow || seen.has(low)) continue;
+    seen.add(low);
+    result.push(clean);
+  }
+  return result;
+}
+
+export function collectSubSubjectMatchKeys(sub: {
+  id?: string;
+  name?: string;
+  aliases?: string[];
+  subCategories2?: Array<{ id?: string; name?: string; aliases?: string[] }>;
+} | null | undefined): Set<string> {
+  const keys = new Set<string>();
+  if (!sub) return keys;
+  const addKey = (val?: string) => {
+    const clean = (val || "").trim().toLowerCase();
+    if (clean) keys.add(clean);
+  };
+  addKey(sub.id);
+  addKey(sub.name);
+  for (const a of sub.aliases || []) addKey(a);
+  for (const s2 of sub.subCategories2 || []) {
+    addKey(s2?.id);
+    addKey(s2?.name);
+    for (const a2 of s2?.aliases || []) addKey(a2);
+  }
+  return keys;
 }
 
 export type SubSubjectBgColor = "blue" | "indigo" | "orange" | "emerald";

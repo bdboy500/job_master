@@ -113,7 +113,7 @@ import { QUIZ_QUESTIONS, Question, LIVE_QUIZ_ALLOWED_SUBJECTS } from "../data";
 import { getSupabase } from "../lib/supabase";
 import { fetchExamPapersFromDb, fetchExamPaperById, subscribeToExamPapers, ExamPaper, getExamStatus, sortExamPapersForDisplay, DEFAULT_EXAM_PAPERS, getCachedExamPapers, isExamPapersLoadedFromServer, isQuestionBankPaper, isPrepHubPaper, isQuestionBankSubject, sortQuestionBankPapers, formatQuestionBankDisplayDate, parseQuestionBankDateInfo, toBanglaDigits, getCachedExamParticipantCounts, fetchExamParticipantCountsFromDb, incrementExamParticipantCount, subscribeToExamParticipantCounts } from "../lib/exams";
 import { PackageItem, fetchPackagesFromDb, subscribeToPackages, DEFAULT_PACKAGES, getCachedPackages, isPackagesLoadedFromServer } from "../lib/packages";
-import { CourseItem, PrepSubjectItem, ProSectionItem, SubCategoryItem, DEFAULT_PRO_SECTION, getCachedCourses, getCachedPrepSubjects, getCachedProSection, getCachedQbSubjects, fetchCoursesFromDb, fetchPrepSubjectsFromDb, fetchProSectionFromDb, fetchQbSubjectsFromDb, subscribeToCoursesAndPrep, subscribeToQbSubjects, isCoursesLoadedFromServer, isPrepSubjectsLoadedFromServer, isProSectionLoadedFromServer, isQbSubjectsLoadedFromServer } from "../lib/courses_and_subjects";
+import { CourseItem, PrepSubjectItem, ProSectionItem, SubCategoryItem, DEFAULT_PRO_SECTION, collectSubSubjectMatchKeys, getCachedCourses, getCachedPrepSubjects, getCachedProSection, getCachedQbSubjects, fetchCoursesFromDb, fetchPrepSubjectsFromDb, fetchProSectionFromDb, fetchQbSubjectsFromDb, subscribeToCoursesAndPrep, subscribeToQbSubjects, isCoursesLoadedFromServer, isPrepSubjectsLoadedFromServer, isProSectionLoadedFromServer, isQbSubjectsLoadedFromServer } from "../lib/courses_and_subjects";
 import { JobCircularCategory, JobCircularPost, DEFAULT_JOB_CIRCULAR_CATEGORIES, getCachedJobCircularCategories, getCachedJobCircularPosts, fetchJobCircularCategoriesOnlyFromDb, fetchJobCircularsFromDb, subscribeToJobCirculars, detectCircularFileType, getCircularPreviewUrl, getCircularDownloadUrl, incrementJobCircularViewCount, postMatchesCircularCategory, getCircularPostCategoryIds, formatCircularDeadlineDisplay, getCircularDeadlineStatus, isCircularAutoExpired, getCircularPublicViewDisplay } from "../lib/job_circulars";
 import { AppSettings, getCachedAppSettings, fetchAppSettingsFromDb, subscribeToAppSettings, isAppSettingsLoadedFromServer } from "../lib/app_settings";
 import { questionMatchesSearch } from "../lib/search_normalizer";
@@ -545,7 +545,7 @@ export default function Home() {
   const [lectureSheetHeaderTitle, setLectureSheetHeaderTitle] = useState<string | null>(null);
   const lectureSheetBackRef = useRef<(() => boolean) | null>(null);
   const [showLectureSheetProModal, setShowLectureSheetProModal] = useState<boolean>(false);
-  const [selectedPrepSubSubject, setSelectedPrepSubSubject] = useState<{ id?: string; name: string; sub: string; questions: Question[]; subCategories2?: any[] } | null>(null);
+  const [selectedPrepSubSubject, setSelectedPrepSubSubject] = useState<{ id?: string; name: string; sub: string; aliases?: string[]; questions: Question[]; subCategories2?: any[] } | null>(null);
   const [selectedLevel3Topic, setSelectedLevel3Topic] = useState<string | null>(null);
   const [selectedPrepExamTypeFilter, setSelectedPrepExamTypeFilter] = useState<"daily" | "weekly" | "subject" | null>(null);
   const [prepSubjectSearchQuery, setPrepSubjectSearchQuery] = useState<string>("");
@@ -2085,7 +2085,8 @@ export default function Home() {
 
     const subMatches = (s: any) =>
       (s?.id && selectedPrepSubSubject.id && s.id.trim().toLowerCase() === selectedPrepSubSubject.id.trim().toLowerCase()) ||
-      (s?.name && selectedPrepSubSubject.name && s.name.trim().toLowerCase() === selectedPrepSubSubject.name.trim().toLowerCase());
+      (s?.name && selectedPrepSubSubject.name && s.name.trim().toLowerCase() === selectedPrepSubSubject.name.trim().toLowerCase()) ||
+      (Array.isArray(s?.aliases) && selectedPrepSubSubject.name && s.aliases.some((a: string) => (a || "").trim().toLowerCase() === selectedPrepSubSubject.name.trim().toLowerCase()));
 
     let foundInSub: any = null;
 
@@ -4053,9 +4054,7 @@ export default function Home() {
     if (!isGenericSub) {
       if (isQuestionBankPaper(paper) || pCat === "question_bank") {
         const matchedQbSub = qbSubjectsList.find(
-          (sub) =>
-            (sub.id && sub.id.toLowerCase() === rawSubLow) ||
-            (sub.name && sub.name.toLowerCase() === rawSubLow)
+          (sub) => collectSubSubjectMatchKeys(sub).has(rawSubLow)
         );
         if (matchedQbSub) return matchedQbSub.name;
       }
@@ -4063,16 +4062,20 @@ export default function Home() {
       for (const parent of candidateParents as any[]) {
         const subs = parent?.subSubjects || [];
         for (const sub of subs) {
+          const subAliases = Array.isArray(sub.aliases) ? sub.aliases : [];
           if (
             (sub.id && sub.id.toLowerCase() === rawSubLow) ||
-            (sub.name && sub.name.toLowerCase() === rawSubLow)
+            (sub.name && sub.name.toLowerCase() === rawSubLow) ||
+            subAliases.some((a: string) => (a || "").trim().toLowerCase() === rawSubLow)
           ) {
             return sub.name;
           }
           for (const sub2 of sub.subCategories2 || []) {
+            const sub2Aliases = Array.isArray(sub2.aliases) ? sub2.aliases : [];
             if (
               (sub2.id && sub2.id.toLowerCase() === rawSubLow) ||
-              (sub2.name && sub2.name.toLowerCase() === rawSubLow)
+              (sub2.name && sub2.name.toLowerCase() === rawSubLow) ||
+              sub2Aliases.some((a: string) => (a || "").trim().toLowerCase() === rawSubLow)
             ) {
               return sub2.name;
             }
@@ -7700,7 +7703,7 @@ export default function Home() {
               <div className="space-y-2.5 pt-0.5">
                 <div className="grid grid-cols-1 gap-2.5 sm:gap-3">
                     {(() => {
-                    let subSubjectsList: { id?: string; name: string; sub: string; questions: Question[]; subCategories2?: any[] }[] = [];
+                    let subSubjectsList: { id?: string; name: string; sub: string; aliases?: string[]; questions: Question[]; subCategories2?: any[] }[] = [];
 
                     const selNorm = selectedPrepSubject.trim().toLowerCase();
                     const isQbView =
@@ -7724,6 +7727,7 @@ export default function Home() {
                           id: sub.id,
                           name: sub.name,
                           sub: sub.sub || "বিগত সালের প্রশ্নপত্র ও অনুশীলন",
+                          aliases: sub.aliases || [],
                           questions: QUIZ_QUESTIONS,
                           subCategories2: sub.subCategories2 || []
                         }));
@@ -7746,6 +7750,7 @@ export default function Home() {
                           id: sub.id,
                           name: sub.name,
                           sub: sub.sub || "অধ্যায় ভিত্তিক প্রস্তুতি",
+                          aliases: sub.aliases || [],
                           questions: QUIZ_QUESTIONS,
                           subCategories2: sub.subCategories2 || []
                         }));
@@ -8124,16 +8129,7 @@ export default function Home() {
                           (matchedPrepObj as any)?.enName?.trim().toLowerCase()
                         ].filter(Boolean) as string[]
                       );
-                      const validSubKeys = new Set<string>(
-                        [
-                          (sub.id || "").trim().toLowerCase(),
-                          (sub.name || "").trim().toLowerCase(),
-                          ...((sub.subCategories2 || []).flatMap((s2: any) => [
-                            (s2.id || "").trim().toLowerCase(),
-                            (s2.name || "").trim().toLowerCase()
-                          ]))
-                        ].filter(Boolean)
-                      );
+                      const validSubKeys = collectSubSubjectMatchKeys(sub);
 
                       const isQbParent = isQbView || isQuestionBankTarget(selectedNorm);
 
@@ -8361,18 +8357,7 @@ export default function Home() {
                   ).filter(Boolean) as string[]
                 );
 
-                const targetSub = (selectedPrepSubSubject.name || "").trim().toLowerCase();
-                const targetSubId = (selectedPrepSubSubject.id || "").trim().toLowerCase();
-                const validSubKeys = new Set<string>(
-                  [
-                    targetSub,
-                    targetSubId,
-                    ...((selectedPrepSubSubject.subCategories2 || []).flatMap((s2: any) => [
-                      (s2.id || "").trim().toLowerCase(),
-                      (s2.name || "").trim().toLowerCase()
-                    ]))
-                  ].filter(Boolean)
-                );
+                const validSubKeys = collectSubSubjectMatchKeys(selectedPrepSubSubject);
 
                 const subPapers = examPapers.filter(paper => {
                   const pCat = (paper.categoryType || "").trim().toLowerCase();
@@ -8408,12 +8393,18 @@ export default function Home() {
 
                   if (selectedLevel3Topic) {
                     const normTopic = selectedLevel3Topic.trim().toLowerCase();
+                    const matchedLevel3 = (selectedPrepSubSubject.subCategories2 || []).find(
+                      (s2: any) => (s2?.name || "").trim().toLowerCase() === normTopic
+                    );
+                    const level3Keys = [
+                      normTopic,
+                      (matchedLevel3?.id || "").trim().toLowerCase(),
+                      ...((matchedLevel3?.aliases || []).map((a: string) => (a || "").trim().toLowerCase()))
+                    ].filter(Boolean);
                     const pTopic = (paper.topic || "").toLowerCase();
                     const pTitle = (paper.title || "").toLowerCase();
-                    return (
-                      effectiveSub === normTopic ||
-                      pTopic.includes(normTopic) ||
-                      pTitle.includes(normTopic)
+                    return level3Keys.some(
+                      (k) => effectiveSub === k || pTopic.includes(k) || pTitle.includes(k)
                     );
                   }
 

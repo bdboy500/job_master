@@ -95,7 +95,7 @@ import {
   deleteUserProfileFromDb, 
   UserProfile 
 } from "../../lib/user_profiles";
-import { ExamPaper, fetchExamPapersFromDb, fetchExamPaperById, saveExamPaperToDb, deleteExamPaperFromDb, getExamStatus, sortExamPapersForDisplay, subscribeToExamPapers, isQuestionBankPaper, isPrepHubPaper, isQuestionBankSubject, QUESTION_BANK_SUBJECT, QUESTION_BANK_SUBJECT_VARIANTS, QB_MONTH_NAMES, QB_MONTH_NAMES_BN, formatQuestionBankDisplayDate, parseQuestionBankDateInfo, sortQuestionBankPapers, toBanglaDigits, getCachedExamParticipantCounts, fetchExamParticipantCountsFromDb, subscribeToExamParticipantCounts } from "../../lib/exams";
+import { ExamPaper, fetchExamPapersFromDb, fetchExamPaperById, saveExamPaperToDb, syncRenamedSubSubjectInExamPapers, deleteExamPaperFromDb, getExamStatus, sortExamPapersForDisplay, subscribeToExamPapers, isQuestionBankPaper, isPrepHubPaper, isQuestionBankSubject, QUESTION_BANK_SUBJECT, QUESTION_BANK_SUBJECT_VARIANTS, QB_MONTH_NAMES, QB_MONTH_NAMES_BN, formatQuestionBankDisplayDate, parseQuestionBankDateInfo, sortQuestionBankPapers, toBanglaDigits, getCachedExamParticipantCounts, fetchExamParticipantCountsFromDb, subscribeToExamParticipantCounts } from "../../lib/exams";
 import { PackageItem, fetchPackagesFromDb, savePackageToDb, deletePackageFromDb, subscribeToPackages, syncAllPackagesToSupabase } from "../../lib/packages";
 import { PaymentTransaction, UserSubscription, SUBSCRIPTIONS_SUPABASE_SQL, formatSubscriptionDateBn, getManualPaymentMethodInfo, isSubscriptionActive, getPackageDurationDays } from "../../lib/subscriptions";
 import ProVerifiedBadge from "../../components/ProVerifiedBadge";
@@ -117,6 +117,7 @@ import {
   subscribeToCoursesAndPrep,
   subscribeToQbSubjects,
   sanitizeSubSubjects,
+  mergeSubSubjectAliases,
   SUB_SUBJECT_BG_PRESETS,
   SUB_SUBJECT_BADGE_PRESETS,
   SUB_SUBJECT_BADGE_QUICK_TEXTS,
@@ -2719,20 +2720,68 @@ export default function AdminPage() {
       return;
     }
     const cId = courseFormId.trim() || courseFormName.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
+    const previousCourse = editingCourseId
+      ? coursesList.find(c => c.id === editingCourseId)
+      : coursesList.find(c => c.id === cId);
+    const prevSubById = new Map<string, SubCategoryItem>();
+    for (const ps of previousCourse?.subSubjects || []) {
+      if (ps?.id) prevSubById.set(ps.id, ps);
+    }
+
+    const renamedPairs: Array<{ oldNames: string[]; newName: string }> = [];
     const normalizedSubs = (courseFormSubSubjects || [])
       .filter(s => s && s.name && s.name.trim() !== "")
-      .map((s, idx) => ({
-        ...s,
-        name: s.name.trim(),
-        sub: (s.sub || "").trim(),
-        serial: idx + 1,
-        bannerTitle: (s.bannerTitle || "").trim(),
-        bannerSubtitle: (s.bannerSubtitle || "").trim(),
-        icon: s.icon || "GraduationCap",
-        badgeText: (s.badgeText || "").trim(),
-        badgeColor: s.badgeColor || "red",
-        bgColor: s.bgColor || SUB_SUBJECT_BG_PRESETS[idx % SUB_SUBJECT_BG_PRESETS.length].key,
-      }));
+      .map((s, idx) => {
+        const cleanName = s.name.trim();
+        const prevSub = s.id ? prevSubById.get(s.id) : undefined;
+        const mergedAliases = mergeSubSubjectAliases(
+          [...(prevSub?.aliases || []), ...(s.aliases || [])],
+          prevSub?.name,
+          cleanName
+        );
+        if (prevSub?.name && prevSub.name.trim().toLowerCase() !== cleanName.toLowerCase()) {
+          renamedPairs.push({ oldNames: [prevSub.name, ...mergedAliases], newName: cleanName });
+        }
+        const prevSub2ById = new Map<string, SubCategory2Item>();
+        for (const ps2 of prevSub?.subCategories2 || []) {
+          if (ps2?.id) prevSub2ById.set(ps2.id, ps2);
+        }
+        const normalizedSub2 = Array.isArray(s.subCategories2)
+          ? s.subCategories2.map((s2, s2Idx) => {
+              const cleanS2Name = (s2.name || "").trim();
+              const prevS2 = s2.id ? prevSub2ById.get(s2.id) : undefined;
+              const s2Aliases = mergeSubSubjectAliases(
+                [...(prevS2?.aliases || []), ...(s2.aliases || [])],
+                prevS2?.name,
+                cleanS2Name
+              );
+              if (prevS2?.name && prevS2.name.trim().toLowerCase() !== cleanS2Name.toLowerCase()) {
+                renamedPairs.push({ oldNames: [prevS2.name, ...s2Aliases], newName: cleanS2Name });
+              }
+              return {
+                ...s2,
+                name: cleanS2Name,
+                serial: s2Idx + 1,
+                ...(s2Aliases.length > 0 ? { aliases: s2Aliases } : {}),
+              };
+            })
+          : s.subCategories2;
+
+        return {
+          ...s,
+          name: cleanName,
+          sub: (s.sub || "").trim(),
+          serial: idx + 1,
+          ...(mergedAliases.length > 0 ? { aliases: mergedAliases } : {}),
+          ...(normalizedSub2 ? { subCategories2: normalizedSub2 } : {}),
+          bannerTitle: (s.bannerTitle || "").trim(),
+          bannerSubtitle: (s.bannerSubtitle || "").trim(),
+          icon: s.icon || "GraduationCap",
+          badgeText: (s.badgeText || "").trim(),
+          badgeColor: s.badgeColor || "red",
+          bgColor: s.bgColor || SUB_SUBJECT_BG_PRESETS[idx % SUB_SUBJECT_BG_PRESETS.length].key,
+        };
+      });
 
     const newCourse: CourseItem = {
       id: cId,
@@ -2759,6 +2808,32 @@ export default function AdminPage() {
     updatedList.sort((a, b) => (a.serial || 99) - (b.serial || 99));
     setCoursesList(updatedList);
     await saveCoursesToDb(updatedList);
+
+    if (renamedPairs.length > 0) {
+      const parentKeys = [
+        cId,
+        previousCourse?.id || "",
+        newCourse.name,
+        previousCourse?.name || "",
+        newCourse.title,
+        previousCourse?.title || "",
+      ].filter(Boolean);
+      let totalSynced = 0;
+      for (const pair of renamedPairs) {
+        totalSynced += await syncRenamedSubSubjectInExamPapers({
+          oldNames: pair.oldNames,
+          newName: pair.newName,
+          parentKeys,
+          categoryTypes: ["our_course"],
+        });
+      }
+      if (totalSynced > 0) {
+        triggerNotification("success", `কোর্স আপডেট হয়েছে এবং ${totalSynced}টি প্রশ্নপত্র নতুন নামে যুক্ত রাখা হয়েছে!`);
+        handleCancelCourseEdit();
+        return;
+      }
+    }
+
     triggerNotification("success", "কোর্স সফলভাবে সার্ভারে আপডেট করা হয়েছে!");
     handleCancelCourseEdit();
   };
@@ -2831,14 +2906,62 @@ export default function AdminPage() {
       return;
     }
     const pId = prepFormId.trim() || `prep_${nameVal.toLowerCase().replace(/\s+/g, "_")}`;
+    const previousPrep = editingPrepId
+      ? prepSubjectsList.find(p => p.id === editingPrepId)
+      : prepSubjectsList.find(p => p.id === pId);
+    const prevPrepSubById = new Map<string, SubCategoryItem>();
+    for (const ps of previousPrep?.subSubjects || []) {
+      if (ps?.id) prevPrepSubById.set(ps.id, ps);
+    }
+
+    const prepRenamedPairs: Array<{ oldNames: string[]; newName: string }> = [];
     const normalizedPrepSubs = (prepFormSubSubjects || [])
       .filter(s => s && s.name && s.name.trim() !== "")
-      .map((s, idx) => ({
-        ...s,
-        name: s.name.trim(),
-        sub: (s.sub || "").trim(),
-        serial: idx + 1
-      }));
+      .map((s, idx) => {
+        const cleanName = s.name.trim();
+        const prevSub = s.id ? prevPrepSubById.get(s.id) : undefined;
+        const mergedAliases = mergeSubSubjectAliases(
+          [...(prevSub?.aliases || []), ...(s.aliases || [])],
+          prevSub?.name,
+          cleanName
+        );
+        if (prevSub?.name && prevSub.name.trim().toLowerCase() !== cleanName.toLowerCase()) {
+          prepRenamedPairs.push({ oldNames: [prevSub.name, ...mergedAliases], newName: cleanName });
+        }
+        const prevSub2ById = new Map<string, SubCategory2Item>();
+        for (const ps2 of prevSub?.subCategories2 || []) {
+          if (ps2?.id) prevSub2ById.set(ps2.id, ps2);
+        }
+        const normalizedSub2 = Array.isArray(s.subCategories2)
+          ? s.subCategories2.map((s2, s2Idx) => {
+              const cleanS2Name = (s2.name || "").trim();
+              const prevS2 = s2.id ? prevSub2ById.get(s2.id) : undefined;
+              const s2Aliases = mergeSubSubjectAliases(
+                [...(prevS2?.aliases || []), ...(s2.aliases || [])],
+                prevS2?.name,
+                cleanS2Name
+              );
+              if (prevS2?.name && prevS2.name.trim().toLowerCase() !== cleanS2Name.toLowerCase()) {
+                prepRenamedPairs.push({ oldNames: [prevS2.name, ...s2Aliases], newName: cleanS2Name });
+              }
+              return {
+                ...s2,
+                name: cleanS2Name,
+                serial: s2Idx + 1,
+                ...(s2Aliases.length > 0 ? { aliases: s2Aliases } : {}),
+              };
+            })
+          : s.subCategories2;
+
+        return {
+          ...s,
+          name: cleanName,
+          sub: (s.sub || "").trim(),
+          serial: idx + 1,
+          ...(mergedAliases.length > 0 ? { aliases: mergedAliases } : {}),
+          ...(normalizedSub2 ? { subCategories2: normalizedSub2 } : {}),
+        };
+      });
 
     const newPrep: PrepSubjectItem = {
       id: pId,
@@ -2865,6 +2988,33 @@ export default function AdminPage() {
     updatedList.sort((a, b) => (a.serial || 99) - (b.serial || 99));
     setPrepSubjectsList(updatedList);
     await savePrepSubjectsToDb(updatedList);
+
+    if (prepRenamedPairs.length > 0) {
+      const parentKeys = [
+        pId,
+        previousPrep?.id || "",
+        newPrep.name,
+        previousPrep?.name || "",
+        newPrep.bnName || "",
+        previousPrep?.bnName || "",
+      ].filter(Boolean);
+      let totalSynced = 0;
+      for (const pair of prepRenamedPairs) {
+        totalSynced += await syncRenamedSubSubjectInExamPapers({
+          oldNames: pair.oldNames,
+          newName: pair.newName,
+          parentKeys,
+          categoryTypes: ["prep_hub"],
+        });
+      }
+      if (totalSynced > 0) {
+        setHasUnsavedPrepChanges(false);
+        triggerNotification("success", `সাবজেক্ট আপডেট হয়েছে এবং ${totalSynced}টি প্রশ্নপত্র নতুন নামে যুক্ত রাখা হয়েছে!`);
+        handleCancelPrepEdit();
+        return;
+      }
+    }
+
     setHasUnsavedPrepChanges(false);
     triggerNotification("success", "প্রিপারেশন সাবজেক্ট সফলভাবে সার্ভারে আপডেট হয়েছে!");
     handleCancelPrepEdit();
@@ -3814,12 +3964,18 @@ export default function AdminPage() {
       }
 
       const oldName = currentSubs[targetIdx].name;
+      const mergedQbAliases = mergeSubSubjectAliases(
+        currentSubs[targetIdx].aliases,
+        oldName,
+        cleanName
+      );
       const updatedList = currentSubs.map((s, idx) =>
         idx === targetIdx
           ? {
               ...s,
               name: cleanName,
               sub: cleanDesc,
+              ...(mergedQbAliases.length > 0 ? { aliases: mergedQbAliases } : {}),
             }
           : s
       );
