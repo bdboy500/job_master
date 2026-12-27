@@ -5,7 +5,6 @@ import {
   BookOpen,
   ChevronRight,
   Download,
-  FileText,
   Globe,
   Loader2,
   X,
@@ -19,6 +18,7 @@ import {
   LectureSubject,
   triggerLecturePdfDownload,
 } from "@/src/lib/lecture_sheets";
+import LectureBookCover from "./LectureBookCover";
 import LecturePdfReader from "./LecturePdfReader";
 
 interface LectureSheetsViewProps {
@@ -190,56 +190,14 @@ export default function LectureSheetsView({
                   }}
                   className="group relative flex flex-col w-full text-left cursor-pointer active:scale-[0.98] transition-transform focus:outline-none"
                 >
-                  {/* Spiral notebook cover card in Job Master orange theme */}
-                  <div className="relative w-full aspect-[3/4] rounded-r-2xl rounded-l-md bg-gradient-to-br from-[#FF7A18] via-[#FF6A00] to-[#C2410C] shadow-[0_5px_15px_rgba(234,88,12,0.26)] group-hover:shadow-[0_8px_20px_rgba(234,88,12,0.34)] overflow-hidden flex flex-col justify-between p-2.5 pl-5 transition-shadow border border-orange-400/40">
-                    {/* Left spiral spine */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute left-0 top-0 bottom-0 w-3.5 bg-gradient-to-r from-orange-950/35 to-transparent flex flex-col items-center justify-evenly py-2"
-                    >
-                      {Array.from({ length: 8 }, (_, idx) => (
-                        <span
-                          key={idx}
-                          className="w-2 h-1.5 rounded-full bg-white/90 shadow-[inset_0_1px_2px_rgba(15,23,42,0.45)] ring-1 ring-orange-900/25"
-                        />
-                      ))}
-                    </div>
-
-                    {/* Top decorative accent */}
-                    <div className="relative flex items-start justify-between gap-1">
-                      <span className="text-[9.5px] sm:text-[10px] font-bold tracking-wide text-white/95 bg-white/20 backdrop-blur-xs px-1.5 py-0.5 rounded-md whitespace-nowrap">
-                        {sheet.lectureNumber}
-                      </span>
-                      {sheet.tag && (
-                        <span className="text-[8.5px] font-bold text-[#EA580C] bg-white px-1.5 py-0.5 rounded shrink-0">
-                          {sheet.tag}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Center cover title */}
-                    <div className="relative my-auto py-1.5">
-                      <div className="w-7 h-7 rounded-lg bg-white/20 border border-white/30 flex items-center justify-center mb-2">
-                        <FileText className="w-4 h-4 text-white stroke-[2.2]" />
-                      </div>
-                      <h3 className="text-[12.5px] sm:text-[13.5px] font-extrabold text-white leading-snug line-clamp-3 drop-shadow-xs">
-                        {sheet.shortTitle}
-                      </h3>
-                      <p className="text-[10px] font-medium text-orange-100 mt-1 line-clamp-1">
-                        {isPdfSection ? "বাংলা সাহিত্য" : selectedSubject?.name}
-                      </p>
-                    </div>
-
-                    {/* Bottom cover meta */}
-                    <div className="relative pt-1.5 border-t border-white/25 flex items-center justify-between text-[9.5px] font-semibold text-white/95">
-                      <span>Job Master</span>
-                      {sheet.pageCount ? (
-                        <span>{toBanglaDigits(sheet.pageCount)} পৃষ্ঠা</span>
-                      ) : (
-                        <span>PDF</span>
-                      )}
-                    </div>
-                  </div>
+                  <LectureBookCover
+                    sheet={sheet}
+                    subjectLabel={
+                      isPdfSection
+                        ? "বাংলা সাহিত্য"
+                        : selectedSubject?.name || "বাংলা সাহিত্য"
+                    }
+                  />
                 </button>
               ))}
             </div>
@@ -290,8 +248,16 @@ export default function LectureSheetsView({
 
             {/* Modal Body */}
             <div className="p-5 text-center space-y-3">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FFF1E6] text-[#FF6A00] flex items-center justify-center">
-                <FileText className="w-6 h-6 stroke-[2.2]" />
+              <div className="w-[104px] mx-auto">
+                <LectureBookCover
+                  sheet={modalSheet}
+                  subjectLabel={
+                    isPdfSection
+                      ? "বাংলা সাহিত্য"
+                      : selectedSubject?.name || "বাংলা সাহিত্য"
+                  }
+                  compact
+                />
               </div>
 
               <div className="space-y-1.5">
