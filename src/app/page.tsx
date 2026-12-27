@@ -6151,20 +6151,12 @@ export default function Home() {
                             return;
                           }
                           if (subject.id === "feature-lecture-sheet") {
-                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
-                              setShowLectureSheetProModal(true);
-                              return;
-                            }
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("home");
                             setCurrentScreen("lecture-sheets");
                             return;
                           }
                           if (subject.id === "feature-pdf-section") {
-                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
-                              setShowLectureSheetProModal(true);
-                              return;
-                            }
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("home");
                             setCurrentScreen("pdf-section");
@@ -7579,20 +7571,12 @@ export default function Home() {
                             return;
                           }
                           if (subject.id === "feature-lecture-sheet") {
-                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
-                              setShowLectureSheetProModal(true);
-                              return;
-                            }
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("prep-all-subjects");
                             setCurrentScreen("lecture-sheets");
                             return;
                           }
                           if (subject.id === "feature-pdf-section") {
-                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
-                              setShowLectureSheetProModal(true);
-                              return;
-                            }
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("prep-all-subjects");
                             setCurrentScreen("pdf-section");
@@ -7638,39 +7622,16 @@ export default function Home() {
           {/* DEDICATED LECTURE SHEETS & PDF SECTION SCREENS             */}
           {/* ========================================================= */}
           {(currentScreen === "lecture-sheets" || currentScreen === "pdf-section") && (
-            isLoggedIn && isSubscriptionActive(activeSubscription) ? (
-              <LectureSheetsView
-                mode={currentScreen === "pdf-section" ? "pdf-section" : "lecture-sheets"}
-                onClickSound={() => {
-                  if (soundEnabled) quizAudio.playClick();
-                }}
-                onTitleChange={setLectureSheetHeaderTitle}
-                backHandlerRef={lectureSheetBackRef}
-              />
-            ) : (
-              <div className="px-4 py-10 sm:py-14 flex items-center justify-center">
-                <div className="max-w-sm w-full bg-white border border-orange-200/80 rounded-2xl p-6 text-center shadow-sm space-y-4">
-                  <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FFF1E6] text-[#FF6A00] flex items-center justify-center">
-                    <Crown className="w-7 h-7 stroke-[2.2]" />
-                  </div>
-                  <p className="text-[15px] sm:text-base font-bold text-slate-800 leading-relaxed">
-                    লেকচার শিট ও PDF দেখতে যে কোনো একটি প্যাকেজ কিনুন।
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (soundEnabled) quizAudio.playClick();
-                      setPreviousScreen("home");
-                      setCurrentScreen("packages");
-                    }}
-                    className="w-full h-11 rounded-xl bg-[#FF6A00] hover:bg-[#EA580C] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
-                  >
-                    <Crown className="w-4 h-4 stroke-[2.3]" />
-                    <span>প্যাকেজ কিনুন</span>
-                  </button>
-                </div>
-              </div>
-            )
+            <LectureSheetsView
+              mode={currentScreen === "pdf-section" ? "pdf-section" : "lecture-sheets"}
+              isLocked={!(isLoggedIn && isSubscriptionActive(activeSubscription))}
+              onRequirePackage={() => setShowLectureSheetProModal(true)}
+              onClickSound={() => {
+                if (soundEnabled) quizAudio.playClick();
+              }}
+              onTitleChange={setLectureSheetHeaderTitle}
+              backHandlerRef={lectureSheetBackRef}
+            />
           )}
 
           {/* ========================================================= */}

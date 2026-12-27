@@ -23,6 +23,8 @@ import LecturePdfReader from "./LecturePdfReader";
 
 interface LectureSheetsViewProps {
   mode?: "lecture-sheets" | "pdf-section";
+  isLocked?: boolean;
+  onRequirePackage?: () => void;
   onClickSound?: () => void;
   onTitleChange?: (title: string | null) => void;
   backHandlerRef?: React.MutableRefObject<(() => boolean) | null>;
@@ -30,6 +32,8 @@ interface LectureSheetsViewProps {
 
 export default function LectureSheetsView({
   mode = "lecture-sheets",
+  isLocked = false,
+  onRequirePackage,
   onClickSound,
   onTitleChange,
   backHandlerRef,
@@ -75,6 +79,11 @@ export default function LectureSheetsView({
   }, [backHandlerRef, readingSheet, modalSheet, selectedSubject]);
 
   const handleDownloadSheet = async (sheet: LectureSheet) => {
+    if (isLocked) {
+      onClickSound?.();
+      onRequirePackage?.();
+      return;
+    }
     if (downloadingId) return;
     onClickSound?.();
     setDownloadingId(sheet.id);
@@ -178,13 +187,17 @@ export default function LectureSheetsView({
             </div>
           )}
           {activeSheets.length > 0 ? (
-            <div className="mx-auto w-full max-w-[336px] sm:max-w-[520px] md:max-w-[700px] px-2.5 sm:px-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-3 gap-y-4 sm:gap-x-3.5 sm:gap-y-5">
+            <div className="w-full px-0.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-3 gap-y-3.5 sm:gap-x-3.5 sm:gap-y-4.5">
               {activeSheets.map((sheet) => (
                 <button
                   key={sheet.id}
                   type="button"
                   onClick={() => {
                     onClickSound?.();
+                    if (isLocked) {
+                      onRequirePackage?.();
+                      return;
+                    }
                     setDownloadError(null);
                     setModalSheet(sheet);
                   }}
