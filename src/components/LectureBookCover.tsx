@@ -28,7 +28,10 @@ interface CoverConfig {
   footerBg: string;
   footerText: string;
   heading: string;
+  headingLines?: string[];
   subHeading?: string;
+  subHeadingLines?: string[];
+  footerLabel?: string;
   eraTag?: string;
   bullets?: string[];
   photo?: string;
@@ -49,7 +52,20 @@ interface CoverConfig {
     | "portrait-medallion"
     | "botanical"
     | "modern-grid"
-    | "memorial";
+    | "memorial"
+    | "bd-mughal"
+    | "bd-colonial"
+    | "bd-timeline"
+    | "bd-three-leaders"
+    | "bd-parliament"
+    | "bd-constitution"
+    | "bd-agri"
+    | "bd-industry"
+    | "bd-resources"
+    | "bd-people"
+    | "bd-economy"
+    | "bd-politics"
+    | "bd-rivers";
   textureOpacity?: number;
 }
 
@@ -433,6 +449,373 @@ const COVER_MAP: Record<string, CoverConfig> = {
     motif: "memorial",
     textureOpacity: 0.08,
   },
+  // ===== বাংলাদেশ বিষয়াবলী (সাধারণ জ্ঞান) — ১৫টি রিয়েলিস্টিক বুক/শিট কাভার =====
+  "bd-lecture-01-prachin-yug": {
+    id: "bd01",
+    binding: "spiral",
+    bgTop: "#8B4E2A",
+    bgBottom: "#4E2712",
+    accent: "#F5C26B",
+    accentDark: "#33190B",
+    waveColor: "#3D1E0E",
+    spineColor: "#3E2010",
+    spineEdge: "#D19A66",
+    badgeBg: "#281308",
+    badgeText: "#FBD38D",
+    titleColor: "#FFF7EB",
+    subtitleColor: "#F5D9AD",
+    footerBg: "#281308",
+    footerText: "#F7DCAB",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "প্রাচীন যুগ",
+    subHeading: "পরিব্রাজক, জনপদ ও রাজবংশ",
+    photo: "/assets/lecture-covers/bd-l01-prachin.jpg",
+    photoShape: "rect",
+    photoAlign: "xMidYMid slice",
+    motif: "ruins",
+    textureOpacity: 0.11,
+  },
+  "bd-lecture-02-madhyayuge-bangla": {
+    id: "bd02",
+    binding: "hardcover",
+    bgTop: "#7B1E30",
+    bgBottom: "#410C17",
+    accent: "#E8C068",
+    accentDark: "#2B070E",
+    waveColor: "#310811",
+    waveSecondary: "#9E2A40",
+    spineColor: "#2E0810",
+    spineEdge: "#C2596B",
+    badgeBg: "#E8C068",
+    badgeText: "#3C0A12",
+    titleColor: "#FFF6E6",
+    subtitleColor: "#F5D99E",
+    footerBg: "#26060C",
+    footerText: "#F3D38E",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "মধ্যযুগে বাংলা",
+    subHeading: "সালতানাত, মুঘল ও নবাবী আমল",
+    bullets: ["দিল্লী সালতানাত ও মুঘল শাসন", "স্বাধীন সুলতানী ও বারো ভূঁইয়া", "পলাশী ও বক্সারের যুদ্ধ"],
+    motif: "bd-mughal",
+    textureOpacity: 0.1,
+  },
+  "bd-lecture-03-british-shasonamol": {
+    id: "bd03",
+    binding: "spiral",
+    bgTop: "#B56A1B",
+    bgBottom: "#6B360A",
+    accent: "#FDE68A",
+    accentDark: "#452006",
+    waveColor: "#572A08",
+    waveSecondary: "#D97706",
+    spineColor: "#4F2607",
+    spineEdge: "#FBBF24",
+    badgeBg: "#451F06",
+    badgeText: "#FEF08A",
+    titleColor: "#FFFBEB",
+    subtitleColor: "#FDE68A",
+    footerBg: "#3D1B05",
+    footerText: "#FDE68A",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "ব্রিটিশ শাসনামল",
+    headingLines: ["ব্রিটিশ", "শাসনামল"],
+    subHeading: "সংস্কার ও প্রতিরোধ আন্দোলন",
+    bullets: ["ইউরোপীয় আগমন ও দেওয়ানি", "বঙ্গভঙ্গ ও নবজাগরণ", "লাহোর প্রস্তাব ও ১৯৪৭"],
+    motif: "bd-colonial",
+    textureOpacity: 0.1,
+  },
+  "bd-lecture-04-pakistan-amol": {
+    id: "bd04",
+    binding: "hardcover",
+    bgTop: "#1F3654",
+    bgBottom: "#0E1D31",
+    accent: "#EF4444",
+    accentDark: "#0A1524",
+    waveColor: "#7F1D1D",
+    waveSecondary: "#2B4A73",
+    spineColor: "#0A1524",
+    spineEdge: "#93C5FD",
+    badgeBg: "#B91C1C",
+    badgeText: "#FEF2F2",
+    titleColor: "#F8FAFC",
+    subtitleColor: "#FDE68A",
+    footerBg: "#091321",
+    footerText: "#E2E8F0",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "পাকিস্তান আমল",
+    subHeading: "ভাষা আন্দোলন থেকে ১৯৭০",
+    bullets: ["১৯৫২ • ভাষা আন্দোলন", "১৯৫৪ • যুক্তফ্রন্ট নির্বাচন", "১৯৬৬ • ঐতিহাসিক ৬ দফা", "১৯৬৯ • গণঅভ্যুত্থান ও ১৯৭০"],
+    motif: "bd-timeline",
+    textureOpacity: 0.1,
+  },
+  "bd-lecture-05-muktijuddho": {
+    id: "bd05",
+    binding: "hardcover",
+    bgTop: "#1B3F3D",
+    bgBottom: "#0C2122",
+    accent: "#F5C26B",
+    accentDark: "#071616",
+    waveColor: "#8B1E24",
+    waveSecondary: "#DC2626",
+    spineColor: "#071717",
+    spineEdge: "#5EEAD4",
+    badgeBg: "#B91C1C",
+    badgeText: "#FEF2F2",
+    titleColor: "#FFF8EC",
+    subtitleColor: "#FDE68A",
+    heading: "মুক্তিযুদ্ধ ও স্বাধীন বাংলাদেশ",
+    headingLines: ["মুক্তিযুদ্ধ ও স্বাধীন", "বাংলাদেশের অভ্যুদয়"],
+    photo: "/assets/lecture-covers/bd-l05-muktijuddho.jpg",
+    photoShape: "rect",
+    photoAlign: "xMidYMid slice",
+    footerBg: "#6F161B",
+    footerText: "#FEE2E2",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    motif: "memorial",
+    textureOpacity: 0.08,
+  },
+  "bd-lecture-06-mujib-zia-osmani": {
+    id: "bd06",
+    binding: "hardcover",
+    bgTop: "#0F462C",
+    bgBottom: "#072416",
+    accent: "#EBC369",
+    accentDark: "#041A0F",
+    waveColor: "#7F1D1D",
+    waveSecondary: "#145D3A",
+    spineColor: "#051B10",
+    spineEdge: "#D9B25A",
+    badgeBg: "#EBC369",
+    badgeText: "#0B2E1A",
+    titleColor: "#FFFBF0",
+    subtitleColor: "#F5DE9B",
+    footerBg: "#04190E",
+    footerText: "#F5DE9B",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "জিয়া, শেখ মুজিব ও ওসমানী",
+    headingLines: ["জিয়া, শেখ মুজিব", "ও ওসমানী"],
+    subHeading: "মহান নেতৃত্ব ও মুক্তিযুদ্ধ",
+    motif: "bd-three-leaders",
+    textureOpacity: 0.09,
+  },
+  "bd-lecture-07-sorkar-byabostha": {
+    id: "bd07",
+    binding: "hardcover",
+    bgTop: "#163961",
+    bgBottom: "#0A1E36",
+    accent: "#F5C26B",
+    accentDark: "#061426",
+    waveColor: "#0C2747",
+    waveSecondary: "#2563EB",
+    spineColor: "#071729",
+    spineEdge: "#93C5FD",
+    badgeBg: "#F5C26B",
+    badgeText: "#0C2038",
+    titleColor: "#F8FAFC",
+    subtitleColor: "#FDE68A",
+    footerBg: "#071628",
+    footerText: "#DBEAFE",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "বাংলাদেশের সরকার ব্যবস্থা",
+    headingLines: ["বাংলাদেশের", "সরকার ব্যবস্থা"],
+    photo: "/assets/lecture-covers/bd-l07-parliament.jpg",
+    photoShape: "rect",
+    photoAlign: "xMidYMid slice",
+    motif: "bd-parliament",
+    textureOpacity: 0.08,
+  },
+  "bd-lecture-08-songbidhan": {
+    id: "bd08",
+    binding: "hardcover",
+    bgTop: "#145338",
+    bgBottom: "#072A1C",
+    accent: "#F4CE6A",
+    accentDark: "#041B12",
+    waveColor: "#0A3A27",
+    waveSecondary: "#1B6B49",
+    spineColor: "#041B12",
+    spineEdge: "#D4AF37",
+    badgeBg: "#F4CE6A",
+    badgeText: "#07291B",
+    titleColor: "#FFFDF5",
+    subtitleColor: "#FDE68A",
+    footerBg: "#041A11",
+    footerText: "#FDE68A",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "বাংলাদেশের সংবিধান",
+    headingLines: ["বাংলাদেশের", "সংবিধান"],
+    bullets: ["১১টি ভাগ ও ১৫৩টি অনুচ্ছেদ", "৭টি তফসিল ও সংশোধনীসমূহ", "মৌলিক অধিকার ও বিচারবিভাগ"],
+    motif: "bd-constitution",
+    textureOpacity: 0.1,
+  },
+  "bd-lecture-09-krishij-sompod": {
+    id: "bd09",
+    binding: "spiral",
+    bgTop: "#3B7024",
+    bgBottom: "#1E3F11",
+    accent: "#FACC15",
+    accentDark: "#142B0B",
+    waveColor: "#A16207",
+    waveSecondary: "#4D8B2F",
+    spineColor: "#17300D",
+    spineEdge: "#BEF264",
+    badgeBg: "#FACC15",
+    badgeText: "#1A330E",
+    titleColor: "#FEFCE8",
+    subtitleColor: "#ECFCCB",
+    footerBg: "#13290A",
+    footerText: "#FEF08A",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "কৃষিজ সম্পদ",
+    subHeading: "বাংলাদেশের সম্পদ (পর্ব-১)",
+    bullets: ["প্রধান খাদ্য ও অর্থকরী ফসল", "ধান, পাট, চা ও গম উৎপাদন", "কৃষি গবেষণা ও শুমারি"],
+    motif: "bd-agri",
+    textureOpacity: 0.09,
+  },
+  "bd-lecture-10-khonij-shilpo-sompod": {
+    id: "bd10",
+    binding: "spiral",
+    bgTop: "#314459",
+    bgBottom: "#182430",
+    accent: "#F59E0B",
+    accentDark: "#0F1821",
+    waveColor: "#B45309",
+    waveSecondary: "#475569",
+    spineColor: "#121C26",
+    spineEdge: "#FBBF24",
+    badgeBg: "#F59E0B",
+    badgeText: "#1E293B",
+    titleColor: "#F8FAFC",
+    subtitleColor: "#FDE68A",
+    footerBg: "#0F1720",
+    footerText: "#FDE68A",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "খনিজ ও শিল্প সম্পদ",
+    headingLines: ["খনিজ ও", "শিল্প সম্পদ"],
+    bullets: ["প্রাকৃতিক গ্যাস ও কয়লা খনি", "তৈরি পোশাক, পাট ও সার শিল্প", "ইপিজেড, বিসিক ও বিসিআইসি"],
+    motif: "bd-industry",
+    textureOpacity: 0.1,
+  },
+  "bd-lecture-11-motsho-bonoj-sompod": {
+    id: "bd11",
+    binding: "hardcover",
+    bgTop: "#0F625B",
+    bgBottom: "#063532",
+    accent: "#99F6E4",
+    accentDark: "#042422",
+    waveColor: "#0B4642",
+    waveSecondary: "#14877C",
+    spineColor: "#042422",
+    spineEdge: "#5EEAD4",
+    badgeBg: "#CCFBF1",
+    badgeText: "#063532",
+    titleColor: "#F0FDFA",
+    subtitleColor: "#99F6E4",
+    footerBg: "#031E1C",
+    footerText: "#CCFBF1",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "মৎস্য, প্রাণিজ, পানি, শক্তি ও বনজ সম্পদ",
+    headingLines: ["মৎস্য, প্রাণিজ, পানি,", "শক্তি ও বনজ সম্পদ"],
+    bullets: ["সুন্দরবন ও বনাঞ্চল", "মৎস্য ও প্রাণিসম্পদ", "পানি, বিদ্যুৎ ও জ্বালানি"],
+    motif: "bd-resources",
+    textureOpacity: 0.09,
+  },
+  "bd-lecture-12-jonoshongkha": {
+    id: "bd12",
+    binding: "hardcover",
+    bgTop: "#A33F20",
+    bgBottom: "#5E210F",
+    accent: "#FCD34D",
+    accentDark: "#3E1408",
+    waveColor: "#782911",
+    waveSecondary: "#D97706",
+    spineColor: "#401508",
+    spineEdge: "#FBBF24",
+    badgeBg: "#FCD34D",
+    badgeText: "#451A03",
+    titleColor: "#FFFBEB",
+    subtitleColor: "#FDE68A",
+    footerBg: "#3A1307",
+    footerText: "#FDE68A",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "জনসংখ্যা ও ক্ষুদ্র নৃ-গোষ্ঠী",
+    headingLines: ["জনসংখ্যা ও", "ক্ষুদ্র নৃ-গোষ্ঠী"],
+    bullets: ["আদমশুমারি ও জনশুমারি", "ঘনত্ব, লিঙ্গ ও সাক্ষরতা হার", "নৃ-গোষ্ঠীর সংস্কৃতি ও উৎসব"],
+    motif: "bd-people",
+    textureOpacity: 0.1,
+  },
+  "bd-lecture-13-orthoniti": {
+    id: "bd13",
+    binding: "hardcover",
+    bgTop: "#143461",
+    bgBottom: "#091A33",
+    accent: "#34D399",
+    accentDark: "#061124",
+    waveColor: "#065F46",
+    waveSecondary: "#1D4ED8",
+    spineColor: "#061124",
+    spineEdge: "#6EE7B7",
+    badgeBg: "#34D399",
+    badgeText: "#052E16",
+    titleColor: "#F8FAFC",
+    subtitleColor: "#A7F3D0",
+    footerBg: "#051021",
+    footerText: "#A7F3D0",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "বাংলাদেশের অর্থনীতি",
+    headingLines: ["বাংলাদেশের", "অর্থনীতি"],
+    bullets: ["জিডিপি, জাতীয় আয় ও বাজেট", "বাংলাদেশ ব্যাংক ও বীমা", "পঞ্চবার্ষিকী পরিকল্পনা ও বাণিজ্য"],
+    motif: "bd-economy",
+    textureOpacity: 0.09,
+  },
+  "bd-lecture-14-rajnoitik-byabostha": {
+    id: "bd14",
+    binding: "spiral",
+    bgTop: "#61214F",
+    bgBottom: "#320E28",
+    accent: "#F5C26B",
+    accentDark: "#21081A",
+    waveColor: "#421436",
+    waveSecondary: "#93336A",
+    spineColor: "#24091D",
+    spineEdge: "#F9A8D4",
+    badgeBg: "#F5C26B",
+    badgeText: "#310E27",
+    titleColor: "#FDF4FF",
+    subtitleColor: "#FDE68A",
+    footerBg: "#1F0819",
+    footerText: "#FDE68A",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "বাংলাদেশের রাজনৈতিক ব্যবস্থা",
+    headingLines: ["বাংলাদেশের", "রাজনৈতিক ব্যবস্থা"],
+    bullets: ["রাজনৈতিক দল ও বিবর্তন", "নির্বাচন কমিশন ও গণতন্ত্র", "সুশাসন ও নাগরিক অধিকার"],
+    motif: "bd-politics",
+    textureOpacity: 0.1,
+  },
+  "bd-lecture-15-bhu-prokriti-nod-nodi": {
+    id: "bd15",
+    binding: "hardcover",
+    bgTop: "#0C6E76",
+    bgBottom: "#063B42",
+    accent: "#A7F3D0",
+    accentDark: "#04282D",
+    waveColor: "#044C52",
+    waveSecondary: "#14B8A6",
+    spineColor: "#04262B",
+    spineEdge: "#5EEAD4",
+    badgeBg: "#FEF08A",
+    badgeText: "#063B42",
+    titleColor: "#F0FDFA",
+    subtitleColor: "#CCFBF1",
+    footerBg: "#032429",
+    footerText: "#CCFBF1",
+    footerLabel: "বাংলাদেশ বিষয়াবলী",
+    heading: "ভূ-প্রকৃতি ও নদ-নদী",
+    headingLines: ["ভূ-প্রকৃতি ও", "নদ-নদী"],
+    bullets: ["ভৌগোলিক অবস্থান ও পাহাড়", "পদ্মা, মেঘনা, যমুনা ও ব্রহ্মপুত্র", "দ্বীপ, বিল, হাওর ও সমুদ্রবন্দর"],
+    motif: "bd-rivers",
+    textureOpacity: 0.09,
+  },
 };
 
 function getCoverConfig(sheet: LectureSheet): CoverConfig {
@@ -561,10 +944,23 @@ export default function LectureBookCover({
               <circle cx="156" cy="248" r="71" />
             </clipPath>
           )}
-          {cfg.photo && cfg.motif === "memorial" && (
+          {cfg.photo && (cfg.motif === "memorial" || cfg.motif === "bd-parliament") && (
             <clipPath id={`${p}-clip`}>
               <rect x="40" y="158" width="232" height="162" rx="10" />
             </clipPath>
+          )}
+          {cfg.motif === "bd-three-leaders" && (
+            <>
+              <clipPath id={`${p}-zia-clip`}>
+                <rect x="26" y="159" width="110" height="148" rx="9" />
+              </clipPath>
+              <clipPath id={`${p}-osmani-clip`}>
+                <rect x="176" y="159" width="110" height="148" rx="9" />
+              </clipPath>
+              <clipPath id={`${p}-mujib-clip`}>
+                <circle cx="156" cy="264" r="32" />
+              </clipPath>
+            </>
           )}
 
           {/* Soft Spiral Metallic Ring Gradient */}
@@ -1242,6 +1638,382 @@ export default function LectureBookCover({
           </g>
         )}
 
+        {/* ===== BANGLADESH AFFAIRS (GK) BESPOKE REALISTIC MOTIFS ===== */}
+        {cfg.motif === "bd-mughal" && (
+          <g>
+            <rect x="26" y="18" width="256" height="332" rx="10" fill="none" stroke={cfg.accent} strokeWidth="1.3" opacity="0.42" />
+            <rect x="32" y="24" width="244" height="320" rx="7" fill="none" stroke={cfg.accent} strokeWidth="0.6" strokeDasharray="4 3" opacity="0.28" />
+            <path d="M0,256 Q155,212 300,256 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.92" />
+            {/* Sixty Dome / Lalbagh Mughal Mosque Silhouette */}
+            <g transform="translate(56, 152)">
+              <rect x="14" y="64" width="172" height="22" rx="2" fill={cfg.accent} fillOpacity="0.9" />
+              {/* Side minarets */}
+              <rect x="6" y="34" width="12" height="52" rx="2" fill={cfg.accent} opacity="0.88" />
+              <path d="M6,34 L12,20 L18,34 Z" fill={cfg.accent} />
+              <rect x="182" y="34" width="12" height="52" rx="2" fill={cfg.accent} opacity="0.88" />
+              <path d="M182,34 L188,20 L194,34 Z" fill={cfg.accent} />
+              {/* 3 Mughal Domes */}
+              <path d="M36,64 C36,42 74,42 74,64 Z" fill={cfg.accent} opacity="0.92" />
+              <path d="M74,64 C74,24 126,24 126,64 Z" fill={cfg.accent} />
+              <path d="M126,64 C126,42 164,42 164,64 Z" fill={cfg.accent} opacity="0.92" />
+              <line x1="100" y1="18" x2="100" y2="28" stroke={cfg.accent} strokeWidth="2.2" />
+              <circle cx="100" cy="15" r="3" fill={cfg.accent} />
+              {/* Arched doorways */}
+              <path d="M46,86 L46,74 A9,9 0 0,1 64,74 L64,86 Z" fill="#410C17" />
+              <path d="M88,86 L88,71 A12,12 0 0,1 112,71 L112,86 Z" fill="#410C17" />
+              <path d="M136,86 L136,74 A9,9 0 0,1 154,74 L154,86 Z" fill="#410C17" />
+            </g>
+            {/* Syllabus list */}
+            <rect x="42" y="248" width="228" height="84" rx="10" fill={cfg.accentDark} fillOpacity="0.68" stroke={cfg.accent} strokeOpacity="0.38" strokeWidth="1" />
+            {(cfg.bullets || []).map((b, i) => (
+              <text key={b} x={cx} y={272 + i * 22.5} textAnchor="middle" fill="#FFF6E6" fontSize="12.6" fontWeight="600" fontFamily={font}>
+                • {b}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {cfg.motif === "bd-colonial" && (
+          <g>
+            <path d="M0,256 Q160,218 300,262 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.9" />
+            {/* Colonial Heritage Building & Archway */}
+            <g transform="translate(66, 152)">
+              <rect x="0" y="72" width="188" height="10" rx="2" fill="#FEF3C7" opacity="0.95" />
+              <rect x="16" y="42" width="156" height="30" fill="#FFFBEB" opacity="0.92" />
+              <path d="M68,42 L94,14 L120,42 Z" fill="#FEF3C7" />
+              {/* Center tower */}
+              <rect x="82" y="6" width="24" height="18" rx="2" fill="#FDE68A" />
+              <circle cx="94" cy="15" r="5" fill="#6B360A" />
+              <line x1="94" y1="15" x2="94" y2="12" stroke="#FEF08A" strokeWidth="1.2" />
+              <line x1="94" y1="15" x2="97" y2="15" stroke="#FEF08A" strokeWidth="1.2" />
+              {/* Arches */}
+              {[28, 56, 84, 112, 140].map((ax) => (
+                <path key={ax} d={`M${ax},72 L${ax},54 A9,9 0 0,1 ${ax + 18},54 L${ax + 18},72 Z`} fill="#6B360A" />
+              ))}
+            </g>
+            <rect x="48" y="246" width="222" height="84" rx="10" fill={cfg.accentDark} fillOpacity="0.62" stroke={cfg.accent} strokeOpacity="0.35" strokeWidth="1" />
+            {(cfg.bullets || []).map((b, i) => (
+              <text key={b} x={cx} y={271 + i * 22.5} textAnchor="middle" fill="#FFFBEB" fontSize="12.6" fontWeight="600" fontFamily={font}>
+                • {b}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {cfg.motif === "bd-timeline" && (
+          <g>
+            <path d="M0,290 Q155,252 300,286 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.88" />
+            {/* Minimalist Shaheed Minar silhouette */}
+            <g transform="translate(106, 146)" opacity="0.92">
+              <circle cx="50" cy="40" r="24" fill="#DC2626" opacity="0.88" />
+              <rect x="20" y="64" width="60" height="5" rx="2" fill="#F8FAFC" />
+              <rect x="24" y="34" width="5" height="30" fill="#F8FAFC" />
+              <rect x="33" y="24" width="5" height="40" fill="#F8FAFC" />
+              <path d="M44,64 L44,12 L56,12 L56,64 L52,64 L52,18 L48,18 L48,64 Z" fill="#F8FAFC" />
+              <rect x="62" y="24" width="5" height="40" fill="#F8FAFC" />
+              <rect x="71" y="34" width="5" height="30" fill="#F8FAFC" />
+            </g>
+            {/* Milestone card */}
+            <rect x="38" y="226" width="236" height="106" rx="10" fill={cfg.accentDark} fillOpacity="0.72" stroke="#FDE68A" strokeOpacity="0.32" strokeWidth="1" />
+            <line x1="60" y1="244" x2="60" y2="314" stroke="#EF4444" strokeWidth="2" opacity="0.85" />
+            {(cfg.bullets || []).map((b, i) => (
+              <g key={b} transform={`translate(60, ${248 + i * 22})`}>
+                <circle cx="0" cy="-4" r="3.6" fill="#FDE68A" />
+                <text x="12" y="0.5" fill="#F8FAFC" fontSize="12.2" fontWeight="700" fontFamily={font}>
+                  {b}
+                </text>
+              </g>
+            ))}
+          </g>
+        )}
+
+        {cfg.motif === "bd-three-leaders" && (
+          <g>
+            {/* Ornamental double border */}
+            <rect x="21" y="15" width="268" height="330" rx="10" fill="none" stroke={cfg.accent} strokeWidth="1.2" opacity="0.36" />
+            {/* Deep crimson heritage bottom band */}
+            <path d="M0,298 Q156,272 300,300 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.92" />
+            <path d="M0,298 Q156,272 300,300" fill="none" stroke={cfg.accent} strokeWidth="1.8" opacity="0.85" />
+
+            {/* Soft golden halo behind center medallion */}
+            <circle cx="156" cy="264" r="46" fill={cfg.accent} opacity="0.14" />
+
+            {/* LEFT — LARGE Portrait: Shaheed President Ziaur Rahman */}
+            <rect x="23" y="156" width="116" height="154" rx="11" fill="#041A0F" opacity="0.58" />
+            <image
+              href="/assets/lecture-covers/bd-l06-zia.jpg"
+              x="26"
+              y="159"
+              width="110"
+              height="148"
+              preserveAspectRatio="xMidYMin slice"
+              clipPath={`url(#${p}-zia-clip)`}
+            />
+            <rect x="26" y="159" width="110" height="148" rx="9" fill="none" stroke={cfg.accent} strokeWidth="2.3" />
+            <rect x="28.5" y="161.5" width="105" height="143" rx="7" fill="none" stroke="#FFF7DC" strokeWidth="0.6" opacity="0.45" />
+            {/* Zia caption ribbon */}
+            <rect x="29" y="313" width="104" height="19" rx="9.5" fill="#04190E" fillOpacity="0.92" stroke={cfg.accent} strokeWidth="0.9" />
+            <text x="81" y="326" textAnchor="middle" fill="#FFF7DC" fontSize="10.2" fontWeight="700" fontFamily={font}>
+              জিয়াউর রহমান
+            </text>
+
+            {/* RIGHT — LARGE Portrait: General M. A. G. Osmani */}
+            <rect x="173" y="156" width="116" height="154" rx="11" fill="#041A0F" opacity="0.58" />
+            <image
+              href="/assets/lecture-covers/bd-l06-osmani.jpg"
+              x="176"
+              y="159"
+              width="110"
+              height="148"
+              preserveAspectRatio="xMidYMin slice"
+              clipPath={`url(#${p}-osmani-clip)`}
+            />
+            <rect x="176" y="159" width="110" height="148" rx="9" fill="none" stroke={cfg.accent} strokeWidth="2.3" />
+            <rect x="178.5" y="161.5" width="105" height="143" rx="7" fill="none" stroke="#FFF7DC" strokeWidth="0.6" opacity="0.45" />
+            {/* Osmani caption ribbon */}
+            <rect x="179" y="313" width="104" height="19" rx="9.5" fill="#04190E" fillOpacity="0.92" stroke={cfg.accent} strokeWidth="0.9" />
+            <text x="231" y="326" textAnchor="middle" fill="#FFF7DC" fontSize="10" fontWeight="700" fontFamily={font}>
+              এম. এ. জি. ওসমানী
+            </text>
+
+            {/* CENTER — SMALL Lower Medallion Portrait: Sheikh Mujibur Rahman */}
+            <circle cx="156" cy="264" r="37" fill="#041A0F" opacity="0.72" />
+            <circle cx="156" cy="264" r="34.5" fill="#1C140C" />
+            <image
+              href="/assets/lecture-covers/bd-l06-mujib.jpg"
+              x="124"
+              y="232"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMin slice"
+              clipPath={`url(#${p}-mujib-clip)`}
+            />
+            <circle cx="156" cy="264" r="32" fill="none" stroke={cfg.accent} strokeWidth="2.5" />
+            <circle cx="156" cy="264" r="35" fill="none" stroke="#04190E" strokeWidth="1" opacity="0.55" />
+            {/* Mujib small caption pill */}
+            <rect x="122" y="297" width="68" height="16.5" rx="8.25" fill="#7F1D1D" stroke={cfg.accent} strokeWidth="0.9" />
+            <text x="156" y="308.8" textAnchor="middle" fill="#FFF7DC" fontSize="9.1" fontWeight="700" fontFamily={font}>
+              শেখ মুজিব
+            </text>
+          </g>
+        )}
+
+        {cfg.motif === "bd-parliament" && (
+          <g>
+            <path d="M0,308 Q156,282 300,310 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.95" />
+            <rect x="36" y="154" width="240" height="170" rx="12" fill="#061426" opacity="0.65" />
+            <image
+              href={cfg.photo}
+              x="40"
+              y="158"
+              width="232"
+              height="162"
+              preserveAspectRatio={cfg.photoAlign}
+              clipPath={`url(#${p}-clip)`}
+            />
+            <rect x="40" y="158" width="232" height="162" rx="10" fill="none" stroke={cfg.accent} strokeWidth="2.3" opacity="0.92" />
+            <rect x="96" y="14" width="120" height="3" rx="1.5" fill={cfg.accent} opacity="0.88" />
+          </g>
+        )}
+
+        {cfg.motif === "bd-constitution" && (
+          <g>
+            <rect x="26" y="18" width="256" height="332" rx="10" fill="none" stroke={cfg.accent} strokeWidth="1.4" opacity="0.45" />
+            <rect x="32" y="24" width="244" height="320" rx="7" fill="none" stroke={cfg.accent} strokeWidth="0.7" opacity="0.3" />
+            {/* Scales of justice & Constitution emblem */}
+            <g transform="translate(156, 184)">
+              <circle cx="0" cy="4" r="40" fill={cfg.accent} opacity="0.1" />
+              <line x1="0" y1="-30" x2="0" y2="28" stroke={cfg.accent} strokeWidth="2.6" />
+              <rect x="-18" y="26" width="36" height="6" rx="2" fill={cfg.accent} />
+              <line x1="-30" y1="-16" x2="30" y2="-16" stroke={cfg.accent} strokeWidth="2.4" />
+              <circle cx="0" cy="-30" r="4" fill={cfg.accent} />
+              <path d="M-30,-16 L-40,6 L-20,6 Z" fill="none" stroke={cfg.accent} strokeWidth="1.8" />
+              <path d="M-41,6 Q-30,14 -19,6 Z" fill={cfg.accent} />
+              <path d="M30,-16 L20,6 L40,6 Z" fill="none" stroke={cfg.accent} strokeWidth="1.8" />
+              <path d="M19,6 Q30,14 41,6 Z" fill={cfg.accent} />
+            </g>
+            <rect x="40" y="236" width="232" height="94" rx="10" fill={cfg.accentDark} fillOpacity="0.72" stroke={cfg.accent} strokeOpacity="0.38" strokeWidth="1" />
+            {(cfg.bullets || []).map((b, i) => (
+              <text key={b} x={cx} y={262 + i * 24} textAnchor="middle" fill="#FFFDF5" fontSize="12.6" fontWeight="700" fontFamily={font}>
+                • {b}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {cfg.motif === "bd-agri" && (
+          <g>
+            {/* Rolling golden & green crop hills */}
+            <path d="M0,256 Q90,224 180,252 T300,242 L300,400 L0,400 Z" fill={cfg.waveSecondary} opacity="0.55" />
+            <path d="M0,278 Q140,242 300,280 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.88" />
+            {/* Stylized golden rice sheaf emblem */}
+            <g transform="translate(160, 192)">
+              <circle cx="0" cy="-6" r="38" fill="#FACC15" opacity="0.14" />
+              <path d="M0,34 Q-16,4 -30,-28" fill="none" stroke="#FACC15" strokeWidth="2.8" strokeLinecap="round" />
+              <path d="M0,34 Q0,-4 0,-34" fill="none" stroke="#FDE047" strokeWidth="3" strokeLinecap="round" />
+              <path d="M0,34 Q16,4 30,-28" fill="none" stroke="#FACC15" strokeWidth="2.8" strokeLinecap="round" />
+              {[-18, -10, -2, 6].map((y) => (
+                <g key={y} fill="#FDE047">
+                  <ellipse cx="-6" cy={y} rx="3.8" ry="6" transform={`rotate(-32 -6 ${y})`} />
+                  <ellipse cx="6" cy={y} rx="3.8" ry="6" transform={`rotate(32 6 ${y})`} />
+                </g>
+              ))}
+              <rect x="-10" y="14" width="20" height="5" rx="2" fill="#B45309" />
+            </g>
+            <rect x="46" y="244" width="226" height="86" rx="10" fill={cfg.accentDark} fillOpacity="0.68" stroke={cfg.accent} strokeOpacity="0.36" strokeWidth="1" />
+            {(cfg.bullets || []).map((b, i) => (
+              <text key={b} x={cx} y={270 + i * 23} textAnchor="middle" fill="#FEFCE8" fontSize="12.5" fontWeight="600" fontFamily={font}>
+                • {b}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {cfg.motif === "bd-industry" && (
+          <g>
+            <path d="M0,256 Q160,224 300,262 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.28" />
+            {/* Gas flame + industrial gear silhouette */}
+            <g transform="translate(160, 194)">
+              <circle cx="-26" cy="2" r="24" fill="none" stroke="#CBD5E1" strokeWidth="4" strokeDasharray="7 5" opacity="0.88" />
+              <circle cx="-26" cy="2" r="10" fill="none" stroke="#CBD5E1" strokeWidth="2.5" opacity="0.88" />
+              {/* Blue/amber natural gas flame */}
+              <path d="M26,-32 C42,-10 46,16 26,28 C6,16 10,-10 26,-32 Z" fill="#F59E0B" />
+              <path d="M26,-12 C34,0 35,14 26,21 C17,14 18,0 26,-12 Z" fill="#FEF08A" />
+              <rect x="8" y="28" width="36" height="6" rx="2" fill="#94A3B8" />
+            </g>
+            <rect x="46" y="246" width="226" height="84" rx="10" fill={cfg.accentDark} fillOpacity="0.72" stroke={cfg.accent} strokeOpacity="0.38" strokeWidth="1" />
+            {(cfg.bullets || []).map((b, i) => (
+              <text key={b} x={cx} y={271 + i * 22.5} textAnchor="middle" fill="#F8FAFC" fontSize="12.5" fontWeight="600" fontFamily={font}>
+                • {b}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {cfg.motif === "bd-resources" && (
+          <g>
+            <path d="M0,238 Q80,218 160,238 T300,232 L300,400 L0,400 Z" fill={cfg.waveSecondary} opacity="0.4" />
+            <path d="M0,256 Q90,236 180,258 T300,250 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.9" />
+            {/* 3 resource icons: mangrove leaf, fish, lightning bolt */}
+            <g transform="translate(88, 198)">
+              <circle cx="0" cy="0" r="21" fill="#042422" stroke="#5EEAD4" strokeWidth="1.5" />
+              <path d="M-8,8 Q-8,-10 10,-10 Q10,8 -8,8 Z" fill="#5EEAD4" />
+            </g>
+            <g transform="translate(156, 198)">
+              <circle cx="0" cy="0" r="24" fill="#042422" stroke="#99F6E4" strokeWidth="1.8" />
+              <path d="M-12,0 Q0,-10 10,0 Q0,10 -12,0 Z M10,0 L16,-6 L16,6 Z" fill="#99F6E4" />
+            </g>
+            <g transform="translate(224, 198)">
+              <circle cx="0" cy="0" r="21" fill="#042422" stroke="#FDE047" strokeWidth="1.5" />
+              <path d="M2,-12 L-8,2 L0,2 L-2,12 L8,-2 L0,-2 Z" fill="#FDE047" />
+            </g>
+            <rect x="42" y="246" width="228" height="84" rx="10" fill={cfg.accentDark} fillOpacity="0.68" stroke={cfg.accent} strokeOpacity="0.34" strokeWidth="1" />
+            {(cfg.bullets || []).map((b, i) => (
+              <text key={b} x={cx} y={271 + i * 22.5} textAnchor="middle" fill="#F0FDFA" fontSize="12.6" fontWeight="600" fontFamily={font}>
+                • {b}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {cfg.motif === "bd-people" && (
+          <g>
+            {/* Geometric woven tribal textile band */}
+            <g transform="translate(0, 162)">
+              <rect x="0" y="0" width="300" height="44" fill="#451A03" opacity="0.65" />
+              <line x1="0" y1="4" x2="300" y2="4" stroke="#FCD34D" strokeWidth="2" />
+              <line x1="0" y1="40" x2="300" y2="40" stroke="#FCD34D" strokeWidth="2" />
+              {Array.from({ length: 10 }, (_, k) => (
+                <path
+                  key={k}
+                  d={`M${k * 32 + 12},22 L${k * 32 + 24},10 L${k * 32 + 36},22 L${k * 32 + 24},34 Z`}
+                  fill="none"
+                  stroke={k % 2 === 0 ? "#FCD34D" : "#FDE68A"}
+                  strokeWidth="1.8"
+                  opacity="0.9"
+                />
+              ))}
+            </g>
+            <path d="M0,294 Q156,262 300,294 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.88" />
+            <rect x="40" y="232" width="232" height="94" rx="10" fill={cfg.accentDark} fillOpacity="0.72" stroke={cfg.accent} strokeOpacity="0.38" strokeWidth="1" />
+            {(cfg.bullets || []).map((b, i) => (
+              <text key={b} x={cx} y={259 + i * 24} textAnchor="middle" fill="#FFFBEB" fontSize="12.6" fontWeight="700" fontFamily={font}>
+                • {b}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {cfg.motif === "bd-economy" && (
+          <g>
+            <path d="M0,256 Q155,222 300,262 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.45" />
+            {/* Rising Growth Chart & Taka Coin */}
+            <g transform="translate(86, 152)">
+              <rect x="10" y="50" width="18" height="28" rx="3" fill="#34D399" opacity="0.72" />
+              <rect x="36" y="38" width="18" height="40" rx="3" fill="#34D399" opacity="0.84" />
+              <rect x="62" y="24" width="18" height="54" rx="3" fill="#34D399" />
+              <path d="M12,42 L44,24 L74,8 L96,12" fill="none" stroke="#FDE047" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              {/* Gold Taka medallion */}
+              <circle cx="118" cy="48" r="24" fill="#F5C26B" stroke="#FEF08A" strokeWidth="2.2" />
+              <text x="118" y="57" textAnchor="middle" fill="#091A33" fontSize="26" fontWeight="700" fontFamily={font}>
+                ৳
+              </text>
+            </g>
+            <rect x="40" y="246" width="232" height="86" rx="10" fill={cfg.accentDark} fillOpacity="0.75" stroke={cfg.accent} strokeOpacity="0.35" strokeWidth="1" />
+            {(cfg.bullets || []).map((b, i) => (
+              <text key={b} x={cx} y={272 + i * 23} textAnchor="middle" fill="#ECFDF5" fontSize="12.5" fontWeight="600" fontFamily={font}>
+                • {b}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {cfg.motif === "bd-politics" && (
+          <g>
+            <path d="M0,256 Q160,224 300,260 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.86" />
+            {/* Ballot box + check emblem */}
+            <g transform="translate(124, 152)">
+              <rect x="0" y="34" width="72" height="44" rx="6" fill="#F5C26B" stroke="#FFFBEB" strokeWidth="1.8" />
+              <rect x="16" y="39" width="40" height="6" rx="3" fill="#320E28" />
+              <rect x="20" y="8" width="32" height="32" rx="4" fill="#FFFDF5" transform="rotate(-10 36 24)" />
+              <path d="M27,23 L33,29 L45,16" fill="none" stroke="#9D174D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+            <rect x="46" y="246" width="226" height="84" rx="10" fill={cfg.accentDark} fillOpacity="0.72" stroke={cfg.accent} strokeOpacity="0.35" strokeWidth="1" />
+            {(cfg.bullets || []).map((b, i) => (
+              <text key={b} x={cx} y={271 + i * 22.5} textAnchor="middle" fill="#FDF4FF" fontSize="12.6" fontWeight="600" fontFamily={font}>
+                • {b}
+              </text>
+            ))}
+          </g>
+        )}
+
+        {cfg.motif === "bd-rivers" && (
+          <g>
+            {/* Hills silhouette */}
+            <path d="M0,224 Q55,168 118,216 Q178,162 240,210 Q272,188 300,206 L300,256 L0,256 Z" fill="#0F766E" opacity="0.65" />
+            {/* Winding river delta curves */}
+            <path d="M0,236 Q95,216 175,242 T300,234 L300,400 L0,400 Z" fill={cfg.waveSecondary} opacity="0.48" />
+            <path d="M0,252 Q115,232 205,256 T300,248 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.92" />
+            {/* Compass rose + boat */}
+            <g transform="translate(230, 178)" opacity="0.9">
+              <circle cx="0" cy="0" r="18" fill="none" stroke="#FEF08A" strokeWidth="1.2" opacity="0.75" />
+              <path d="M0,-15 L3,0 L0,15 L-3,0 Z" fill="#FEF08A" />
+              <path d="M-15,0 L0,-3 L15,0 L0,3 Z" fill="#CCFBF1" />
+            </g>
+            <g transform="translate(82, 184)">
+              <path d="M8,36 Q52,46 98,36 L86,47 Q52,53 18,47 Z" fill="#042429" stroke="#CCFBF1" strokeWidth="1" />
+              <path d="M32,36 Q52,10 74,36 Z" fill="#FEF08A" opacity="0.95" />
+              <line x1="52" y1="8" x2="52" y2="37" stroke="#042429" strokeWidth="1.8" />
+            </g>
+            <rect x="40" y="246" width="232" height="86" rx="10" fill={cfg.accentDark} fillOpacity="0.68" stroke={cfg.accent} strokeOpacity="0.34" strokeWidth="1" />
+            {(cfg.bullets || []).map((b, i) => (
+              <text key={b} x={cx} y={272 + i * 23} textAnchor="middle" fill="#F0FDFA" fontSize="12.4" fontWeight="600" fontFamily={font}>
+                • {b}
+              </text>
+            ))}
+          </g>
+        )}
+
         {/* ===== TOP LECTURE NUMBER BADGE ===== */}
         <g transform={`translate(${cx}, 46)`}>
           <rect
@@ -1277,27 +2049,46 @@ export default function LectureBookCover({
           </text>
         </g>
 
-        {/* ===== MAIN HEADING & SUBHEADING ===== */}
-        <text
-          x={cx}
-          y={cfg.eraTag ? 100 : 102}
-          textAnchor="middle"
-          fill={cfg.titleColor}
-          fontSize={cfg.heading.length > 13 ? 25 : 31}
-          fontWeight="700"
-          fontFamily={font}
-          style={{ filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.18))" }}
-        >
-          {cfg.heading}
-        </text>
+        {/* ===== MAIN HEADING & SUBHEADING (supports crisp 2-line wrapping!) ===== */}
+        {cfg.headingLines && cfg.headingLines.length >= 2 ? (
+          <g style={{ filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.2))" }}>
+            {cfg.headingLines.slice(0, 2).map((line, idx) => (
+              <text
+                key={line}
+                x={cx}
+                y={(cfg.subHeading ? 88 : 96) + idx * 28}
+                textAnchor="middle"
+                fill={cfg.titleColor}
+                fontSize={line.length > 18 ? 20.5 : line.length > 14 ? 23 : 26}
+                fontWeight="700"
+                fontFamily={font}
+              >
+                {line}
+              </text>
+            ))}
+          </g>
+        ) : (
+          <text
+            x={cx}
+            y={cfg.eraTag ? 100 : 102}
+            textAnchor="middle"
+            fill={cfg.titleColor}
+            fontSize={cfg.heading.length > 13 ? 23.5 : cfg.heading.length >= 12 ? 25.5 : 30}
+            fontWeight="700"
+            fontFamily={font}
+            style={{ filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.18))" }}
+          >
+            {cfg.heading}
+          </text>
+        )}
 
         {cfg.subHeading && (
           <text
             x={cx}
-            y={cfg.eraTag ? 127 : 129}
+            y={cfg.headingLines ? 139 : cfg.eraTag ? 127 : 129}
             textAnchor="middle"
             fill={cfg.subtitleColor}
-            fontSize={cfg.subHeading.length > 21 ? 14.5 : 16.5}
+            fontSize={cfg.subHeading.length > 24 ? 13 : cfg.subHeading.length > 21 ? 14 : 15.8}
             fontWeight="700"
             fontFamily={font}
           >
@@ -1324,9 +2115,9 @@ export default function LectureBookCover({
         {!cfg.eraTag && (
           <line
             x1={contentLeft + 52}
-            y1="142"
+            y1={cfg.headingLines ? 147 : 142}
             x2={contentRight - 52}
-            y2="142"
+            y2={cfg.headingLines ? 147 : 142}
             stroke={cfg.accent}
             strokeWidth="1.2"
             opacity="0.45"
@@ -1340,11 +2131,11 @@ export default function LectureBookCover({
           x={contentLeft}
           y="372"
           fill={cfg.footerText}
-          fontSize="13.5"
+          fontSize={(cfg.footerLabel || subjectLabel).length > 14 ? 12 : 13.5}
           fontWeight="700"
           fontFamily={font}
         >
-          {subjectLabel}
+          {cfg.footerLabel || subjectLabel}
         </text>
         <text
           x={contentLeft}
