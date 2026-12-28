@@ -4,9 +4,13 @@ import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   BookOpen,
+  BookText,
   ChevronRight,
   Download,
+  Flag,
   Globe,
+  Languages,
+  Laptop,
   Loader2,
   Lock,
   X,
@@ -139,7 +143,7 @@ export default function LectureSheetsView({
 
   return (
     <div className="px-2 sm:px-3 pt-2.5 sm:pt-3 pb-12 text-left">
-      {/* Step 1: Subject List ("বাংলা সাহিত্য" & "বাংলাদেশ বিষয়াবলী") */}
+      {/* Step 1: Subject List */}
       {!isPdfSection && !selectedSubject && (
         <div className="space-y-3">
           <div className="px-1">
@@ -157,7 +161,17 @@ export default function LectureSheetsView({
                 (s) => s.subjectId === subject.id
               ).length;
               const SubjectIcon =
-                subject.id === "bangla-literature" ? BookOpen : Globe;
+                subject.id === "bangla-literature"
+                  ? BookOpen
+                  : subject.id === "general-knowledge"
+                  ? Flag
+                  : subject.id === "english-literature"
+                  ? BookText
+                  : subject.id === "english-language"
+                  ? Languages
+                  : subject.id === "computer-ict"
+                  ? Laptop
+                  : Globe;
 
               return (
                 <button
@@ -184,10 +198,10 @@ export default function LectureSheetsView({
                     <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
                       {subject.subtitle}
                     </p>
-                    <span className="inline-block text-[11px] font-semibold text-[#FF6A00] mt-1.5">
+                    <span className="inline-block text-[11px] font-semibold text-[#FF6A00] mt-1.5 leading-snug">
                       {count > 0
                         ? `${toBanglaDigits(count)}টি লেকচার শিট`
-                        : "শীঘ্রই আসছে"}
+                        : "নতুন আপডেটেড সব লেকচার শিঘ্রই আসছে"}
                     </span>
                   </div>
 
@@ -212,17 +226,14 @@ export default function LectureSheetsView({
               </p>
             </div>
           )}
-          {!isPdfSection && selectedSubject?.id === "bangla-literature" && (
+          {!isPdfSection && selectedSubject && (
             <div className="px-1 pt-0.5 text-center">
               <h2 className="text-[16px] sm:text-[18px] font-bold text-slate-800 tracking-tight">
-                বাংলা সাহিত্যের লেকচার শিট
-              </h2>
-            </div>
-          )}
-          {!isPdfSection && selectedSubject?.id === "general-knowledge" && (
-            <div className="px-1 pt-0.5 text-center">
-              <h2 className="text-[16px] sm:text-[18px] font-bold text-slate-800 tracking-tight">
-                বাংলাদেশ বিষয়াবলীর লেকচার শিট
+                {selectedSubject.id === "bangla-literature"
+                  ? "বাংলা সাহিত্যের লেকচার শিট"
+                  : selectedSubject.id === "general-knowledge"
+                  ? "বাংলাদেশ বিষয়াবলীর লেকচার শিট"
+                  : `${selectedSubject.name}-এর লেকচার শিট`}
               </h2>
             </div>
           )}
@@ -271,10 +282,10 @@ export default function LectureSheetsView({
                 <BookOpen className="w-6 h-6" />
               </div>
               <h3 className="text-sm sm:text-base font-bold text-slate-800">
-                শীঘ্রই যুক্ত হচ্ছে
+                নতুন আপডেটেড সব লেকচার শিঘ্রই আসছে
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 max-w-xs mx-auto leading-relaxed">
-                {selectedSubject?.name || "PDF"} বিষয়ের লেকচার শিটগুলো প্রস্তুত করা হচ্ছে। খুব শীঘ্রই এখানে পেয়ে যাবেন।
+                {selectedSubject?.name || "PDF"} বিষয়ের লেকচার শিটগুলো যুক্ত হলেই এখানে পড়তে ও ডাউনলোড করতে পারবেন।
               </p>
             </div>
           )}

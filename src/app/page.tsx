@@ -3911,12 +3911,12 @@ export default function Home() {
       active: true,
     },
     {
-      id: "feature-cv-maker",
-      name: "সিভি মেকার",
-      sub: "প্রফেশনাল সিভি তৈরি",
-      icon: FileText,
-      bg: "bg-[#F3E8FF]",
-      text: "text-purple-600",
+      id: "feature-custom-exam",
+      name: "কাস্টম পরীক্ষা",
+      sub: "বিষয় ও প্রশ্ন বেছে পরীক্ষা",
+      icon: Sparkles,
+      bg: "bg-[#FEF3C7]",
+      text: "text-amber-600",
       active: true,
     },
     {
@@ -3929,12 +3929,12 @@ export default function Home() {
       active: true,
     },
     {
-      id: "feature-custom-exam",
-      name: "কাস্টম পরীক্ষা",
-      sub: "বিষয় ও প্রশ্ন বেছে পরীক্ষা",
-      icon: Sparkles,
-      bg: "bg-[#FEF3C7]",
-      text: "text-amber-600",
+      id: "feature-cv-maker",
+      name: "সিভি মেকার",
+      sub: "প্রফেশনাল সিভি তৈরি",
+      icon: FileText,
+      bg: "bg-[#F3E8FF]",
+      text: "text-purple-600",
       active: true,
     },
     {
@@ -6117,6 +6117,10 @@ export default function Home() {
                             return;
                           }
                           if (subject.id === "feature-pdf-section") {
+                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
+                              setShowLectureSheetProModal(true);
+                              return;
+                            }
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("home");
                             setCurrentScreen("pdf-section");
@@ -7564,6 +7568,10 @@ export default function Home() {
                             return;
                           }
                           if (subject.id === "feature-pdf-section") {
+                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
+                              setShowLectureSheetProModal(true);
+                              return;
+                            }
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("prep-all-subjects");
                             setCurrentScreen("pdf-section");
@@ -7609,19 +7617,43 @@ export default function Home() {
           {/* DEDICATED LECTURE SHEETS & PDF SECTION SCREENS             */}
           {/* ========================================================= */}
           {(currentScreen === "lecture-sheets" || currentScreen === "pdf-section") && (
-            <LectureSheetsView
-              key={`${currentScreen}-${initialLectureSubjectId || "all"}-${initialLectureSheetId || "none"}`}
-              mode={currentScreen === "pdf-section" ? "pdf-section" : "lecture-sheets"}
-              isLocked={!(isLoggedIn && isSubscriptionActive(activeSubscription))}
-              initialSubjectId={currentScreen === "pdf-section" ? null : initialLectureSubjectId}
-              initialSheetId={currentScreen === "pdf-section" ? null : initialLectureSheetId}
-              onRequirePackage={() => setShowLectureSheetProModal(true)}
-              onClickSound={() => {
-                if (soundEnabled) quizAudio.playClick();
-              }}
-              onTitleChange={setLectureSheetHeaderTitle}
-              backHandlerRef={lectureSheetBackRef}
-            />
+            currentScreen === "pdf-section" && !(isLoggedIn && isSubscriptionActive(activeSubscription)) ? (
+              <div className="px-4 py-12 flex flex-col items-center justify-center text-center gap-3">
+                <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200/80 text-[#FF6A00] flex items-center justify-center shadow-2xs">
+                  <Lock className="w-7 h-7 stroke-[2.2]" />
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-slate-900">
+                  PDF সেকশনটি শুধুমাত্র প্রো ইউজারদের জন্য
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 max-w-xs leading-relaxed">
+                  PDF সেকশন দেখতে অনুগ্রহ করে যেকোনো একটি প্যাকেজ কিনুন।
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (soundEnabled) quizAudio.playClick();
+                    setShowLectureSheetProModal(true);
+                  }}
+                  className="mt-1 px-5 py-2.5 rounded-xl bg-[#FF6A00] hover:bg-[#e55f00] text-white text-sm font-bold shadow-sm active:scale-95 transition-all cursor-pointer"
+                >
+                  প্যাকেজ কিনুন
+                </button>
+              </div>
+            ) : (
+              <LectureSheetsView
+                key={`${currentScreen}-${initialLectureSubjectId || "all"}-${initialLectureSheetId || "none"}`}
+                mode={currentScreen === "pdf-section" ? "pdf-section" : "lecture-sheets"}
+                isLocked={!(isLoggedIn && isSubscriptionActive(activeSubscription))}
+                initialSubjectId={currentScreen === "pdf-section" ? null : initialLectureSubjectId}
+                initialSheetId={currentScreen === "pdf-section" ? null : initialLectureSheetId}
+                onRequirePackage={() => setShowLectureSheetProModal(true)}
+                onClickSound={() => {
+                  if (soundEnabled) quizAudio.playClick();
+                }}
+                onTitleChange={setLectureSheetHeaderTitle}
+                backHandlerRef={lectureSheetBackRef}
+              />
+            )
           )}
 
           {/* ========================================================= */}

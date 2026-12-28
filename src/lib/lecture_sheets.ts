@@ -1,4 +1,10 @@
-export type LectureSubjectId = "bangla-literature" | "general-knowledge";
+export type LectureSubjectId =
+  | "bangla-literature"
+  | "general-knowledge"
+  | "english-literature"
+  | "english-language"
+  | "computer-ict"
+  | "international-affairs";
 
 export interface LectureSubject {
   id: LectureSubjectId;
@@ -44,6 +50,42 @@ export const LECTURE_SUBJECTS: LectureSubject[] = [
     accentBg: "bg-amber-50",
     accentText: "text-amber-700",
     borderColor: "border-amber-200/80",
+  },
+  {
+    id: "english-literature",
+    name: "ইংরেজি সাহিত্য",
+    subtitle: "যুগবিভাগ, লেখক ও গুরুত্বপূর্ণ নোট",
+    badgeText: "ইংরেজি",
+    accentBg: "bg-purple-50",
+    accentText: "text-purple-600",
+    borderColor: "border-purple-200/80",
+  },
+  {
+    id: "english-language",
+    name: "ইংরেজি ভাষা",
+    subtitle: "গ্রামার, ভোকাবুলারি ও ব্যবহারিক নোট",
+    badgeText: "গ্রামার",
+    accentBg: "bg-indigo-50",
+    accentText: "text-indigo-600",
+    borderColor: "border-indigo-200/80",
+  },
+  {
+    id: "computer-ict",
+    name: "কম্পিউটার ও তথ্যপ্রযুক্তি",
+    subtitle: "হার্ডওয়্যার, সফটওয়্যার, নেটওয়ার্কিং ও আইসিটি",
+    badgeText: "আইসিটি",
+    accentBg: "bg-sky-50",
+    accentText: "text-sky-600",
+    borderColor: "border-sky-200/80",
+  },
+  {
+    id: "international-affairs",
+    name: "আন্তর্জাতিক বিষয়াবলী",
+    subtitle: "বিশ্ব ইতিহাস, সংস্থা, চুক্তি ও সাম্প্রতিক তথ্য",
+    badgeText: "আন্তর্জাতিক",
+    accentBg: "bg-emerald-50",
+    accentText: "text-emerald-700",
+    borderColor: "border-emerald-200/80",
   },
 ];
 
