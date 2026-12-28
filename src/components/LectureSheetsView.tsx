@@ -128,7 +128,7 @@ export default function LectureSheetsView({
 
   return (
     <div className="px-2 sm:px-3 pt-2.5 sm:pt-3 pb-12 text-left">
-      {/* Step 1: Subject List ("বাংলা সাহিত্য" & "সাধারণ জ্ঞান") */}
+      {/* Step 1: Subject List ("বাংলা সাহিত্য" & "বাংলাদেশ বিষয়াবলী") */}
       {!isPdfSection && !selectedSubject && (
         <div className="space-y-3">
           <div className="px-1">
