@@ -3154,10 +3154,10 @@ export default function Home() {
     }, 300);
   };
 
-  const handleOpenSmartCustomExam = () => {
+  const handleOpenSmartCustomExam = (origin: "home" | "prep-all-subjects" = "home") => {
     if (soundEnabled) quizAudio.playClick();
     resetCustomExamSelection();
-    setPreviousScreen("home");
+    setPreviousScreen(origin);
     setCurrentScreen("smart-custom-exam");
     loadCustomExamSubjects(false);
   };
@@ -3198,7 +3198,7 @@ export default function Home() {
 
       const customPaper: ExamPaper = {
         id: `custom_exam_${Date.now()}`,
-        title: `কাস্টম লাইভ এক্সাম - ${selectedCustomSubject.bnName}`,
+        title: `কাস্টম পরীক্ষা - ${selectedCustomSubject.bnName}`,
         course: selectedCustomSubject.name,
         categoryType: "custom_exam",
         examType: "subject",
@@ -3883,15 +3883,6 @@ export default function Home() {
 
   const allProSectionData = useMemo(() => [
     {
-      id: "feature-age-checker",
-      name: "বয়স যাচাই",
-      sub: "চাকরির বয়স ক্যালকুলেটর",
-      icon: Calendar,
-      bg: "bg-[#E6F0FA]",
-      text: "text-blue-600",
-      active: true,
-    },
-    {
       id: "feature-lecture-sheet",
       name: "লেকচার শিট",
       sub: "বিষয়ভিত্তিক PDF নোট",
@@ -3901,21 +3892,48 @@ export default function Home() {
       active: true,
     },
     {
+      id: "feature-question-bank",
+      name: "প্রশ্নব্যাংক",
+      sub: "বিগত সালের প্রশ্নপত্র",
+      icon: Database,
+      bg: "bg-[#E6F0FA]",
+      text: "text-blue-600",
+      active: true,
+    },
+    {
+      id: "feature-cv-maker",
+      name: "সিভি মেকার",
+      sub: "প্রফেশনাল সিভি তৈরি",
+      icon: FileText,
+      bg: "bg-[#F3E8FF]",
+      text: "text-purple-600",
+      active: true,
+    },
+    {
+      id: "feature-age-checker",
+      name: "বয়স যাচাই",
+      sub: "চাকরির বয়স ক্যালকুলেটর",
+      icon: Calendar,
+      bg: "bg-[#E0F2FE]",
+      text: "text-sky-600",
+      active: true,
+    },
+    {
+      id: "feature-custom-exam",
+      name: "কাস্টম পরীক্ষা",
+      sub: "বিষয় ও প্রশ্ন বেছে পরীক্ষা",
+      icon: Sparkles,
+      bg: "bg-[#FEF3C7]",
+      text: "text-amber-600",
+      active: true,
+    },
+    {
       id: "feature-pdf-section",
       name: "PDF সেকশন",
       sub: "পিডিএফ ও লেকচার শিট",
       icon: FileText,
       bg: "bg-[#FFF1E6]",
       text: "text-orange-600",
-      active: true,
-    },
-    {
-      id: "feature-video-class",
-      name: "ভিডিয়ো ক্লাস",
-      sub: "রেকর্ডেড ক্লাস সমূহ",
-      icon: PlayCircle,
-      bg: "bg-[#EBF7EE]",
-      text: "text-green-600",
       active: true,
     },
   ], []);
@@ -5205,7 +5223,7 @@ export default function Home() {
                     </>
                   ) : currentScreen === "smart-custom-exam" ? (
                     <>
-                      কাস্টম লাইভ <span className="text-[#FF6A00]">এক্সাম</span>
+                      কাস্টম <span className="text-[#FF6A00]">পরীক্ষা</span>
                     </>
                   ) : (
                     <span className="text-[20px] sm:text-[23px] md:text-[26px] leading-none tracking-tight">
@@ -5780,74 +5798,120 @@ export default function Home() {
                 })()}
               </div>
 
-              {/* Live Quiz Game + CV Maker Two-Column Action Cards Row */}
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch my-1.5 sm:my-2">
-                {/* LEFT CARD: Live Quiz Game */}
-                <div
-                  onMouseEnter={() => prefetchLiveQuizBatch()}
-                  onTouchStart={() => prefetchLiveQuizBatch()}
-                  onClick={() => startQuizFlow("Live Quiz Game", "লাইভ কুইজ")}
-                  className="bg-[#FF6A00] rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-white relative overflow-hidden shadow-md shadow-orange-500/15 border border-orange-500/20 flex items-center justify-between gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.98] transition-all"
-                >
-                  <div className="flex-1 min-w-0 flex flex-col items-center justify-center text-center gap-1.5">
-                    <h3 className="text-[12.5px] min-[360px]:text-[13px] sm:text-base font-black tracking-tight leading-tight text-white truncate w-full text-center">
-                      Live Quiz Game
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        startQuizFlow("Live Quiz Game", "লাইভ কুইজ");
-                      }}
-                      className="animate-quiz-cta w-fit max-w-full self-center mx-auto bg-white hover:bg-orange-50 text-[#FF4E00] font-black text-[11px] min-[360px]:text-xs sm:text-sm px-2.5 py-1 min-h-[28px] sm:min-h-[32px] leading-[1.2] rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1 border border-white/80"
+              {/* Live Quiz Game + Weekly Model Test Two-Column Action Cards Row */}
+              {(() => {
+                const weeklyLiveCount = examPapers.filter(p => {
+                  const status = getExamStatus(p);
+                  if (status !== "Live") return false;
+                  const pCat = (p.categoryType || "").trim().toLowerCase();
+                  return pCat === "weekly_model_test";
+                }).length;
+
+                return (
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch my-1.5 sm:my-2">
+                    {/* LEFT CARD: Live Quiz Game */}
+                    <div
+                      onMouseEnter={() => prefetchLiveQuizBatch()}
+                      onTouchStart={() => prefetchLiveQuizBatch()}
+                      onClick={() => startQuizFlow("Live Quiz Game", "লাইভ কুইজ")}
+                      className="bg-[#FF6A00] rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-white relative overflow-hidden shadow-md shadow-orange-500/15 border border-orange-500/20 flex items-center justify-between gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.98] transition-all"
                     >
-                      <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FF4E00] fill-[#FF4E00] animate-zap-icon shrink-0" />
-                      <span className="font-black leading-[1.2] truncate">Start Quiz</span>
-                    </button>
-                  </div>
+                      <div className="flex-1 min-w-0 flex flex-col items-center justify-center text-center gap-1.5">
+                        <h3 className="text-[12.5px] min-[360px]:text-[13px] sm:text-base font-black tracking-tight leading-tight text-white truncate w-full text-center">
+                          Live Quiz Game
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            startQuizFlow("Live Quiz Game", "লাইভ কুইজ");
+                          }}
+                          className="animate-quiz-cta w-fit max-w-full self-center mx-auto bg-white hover:bg-orange-50 text-[#FF4E00] font-black text-[11px] min-[360px]:text-xs sm:text-sm px-2.5 py-1 min-h-[28px] sm:min-h-[32px] leading-[1.2] rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1 border border-white/80"
+                        >
+                          <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FF4E00] fill-[#FF4E00] animate-zap-icon shrink-0" />
+                          <span className="font-black leading-[1.2] truncate">Start Quiz</span>
+                        </button>
+                      </div>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleShareLink({
-                        view: "live-quiz",
-                        title: "JobMaster Live Quiz Game",
-                        text: "JobMaster Live Quiz খেলুন!"
-                      });
-                    }}
-                    title="কুইজ লিংক শেয়ার করুন"
-                    className="bg-white/20 hover:bg-white/30 text-white p-1.5 rounded-xl active:scale-95 transition-all cursor-pointer border border-white/30 shrink-0 flex items-center justify-center self-center"
-                  >
-                    <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  </button>
-                </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleShareLink({
+                            view: "live-quiz",
+                            title: "JobMaster Live Quiz Game",
+                            text: "JobMaster Live Quiz খেলুন!"
+                          });
+                        }}
+                        title="কুইজ লিংক শেয়ার করুন"
+                        className="bg-white/20 hover:bg-white/30 text-white p-1.5 rounded-xl active:scale-95 transition-all cursor-pointer border border-white/30 shrink-0 flex items-center justify-center self-center"
+                      >
+                        <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      </button>
+                    </div>
 
-                {/* RIGHT CARD: CV Maker (Theme Color Background) */}
-                <div
-                  onClick={() => {
-                    triggerAndroidRewardedAd("open_cv_maker_reward");
-                    setPreviousScreen("home");
-                    setCurrentScreen("cv-maker");
-                    if (soundEnabled) quizAudio.playClick();
-                  }}
-                  className="bg-[#FF6A00] rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-white relative overflow-hidden shadow-md shadow-orange-500/15 border border-orange-500/20 flex items-center justify-between gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.98] transition-all"
-                >
-                  <div className="flex-1 min-w-0 flex flex-col items-center justify-center text-center gap-1.5">
-                    <h3 className="text-[12.5px] min-[360px]:text-[13px] sm:text-base font-black tracking-tight leading-tight text-white truncate w-full text-center">
-                      CV Maker
-                    </h3>
-                    <div className="w-fit max-w-full self-center mx-auto bg-white hover:bg-orange-50 text-[#FF4E00] font-black text-[11px] min-[360px]:text-xs sm:text-sm px-2 py-1 min-h-[28px] sm:min-h-[32px] leading-[1.2] rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-0.5 border border-white/80">
-                      <span className="font-black leading-[1.2] translate-y-[1px] truncate">সিভি তৈরি করুন</span>
-                      <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2.5px] shrink-0" />
+                    {/* RIGHT CARD: সাপ্তাহিক মডেল টেস্ট */}
+                    <div className="relative p-[2.5px] rounded-2xl overflow-hidden group shadow-2xs hover:shadow-md transition-shadow h-full">
+                      {/* Clockwise rotating animated glowing border */}
+                      <div className="absolute -inset-[150%] bg-[conic-gradient(from_0deg_at_50%_50%,#f59e0b_0deg,#ea580c_90deg,#e11d48_180deg,#facc15_270deg,#f59e0b_360deg)] animate-border-clockwise opacity-90 group-hover:opacity-100 pointer-events-none" />
+
+                      <div
+                        onClick={() => {
+                          if (soundEnabled) quizAudio.playClick();
+                          setPreviousScreen("home");
+                          setCurrentScreen("daily-quick-test");
+                        }}
+                        className="relative w-full h-full bg-white rounded-[calc(1rem-1px)] px-2 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-1 sm:gap-2 active:scale-[0.99] cursor-pointer text-center"
+                      >
+                        {/* Center Content: Title + Bottom Centered CTA */}
+                        <div className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1.5 h-full">
+                          <div className="min-w-0 w-full flex flex-col items-center">
+                            <div className="flex items-center justify-center gap-1 min-w-0 max-w-full">
+                              <h4 className="font-black text-[12px] min-[360px]:text-[12.5px] sm:text-base text-slate-900 group-hover:text-[#FF6A00] transition-colors truncate">
+                                সাপ্তাহিক মডেল টেস্ট
+                              </h4>
+                              {weeklyLiveCount > 0 && (
+                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0" title="Live Now" />
+                              )}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (soundEnabled) quizAudio.playClick();
+                              setPreviousScreen("home");
+                              setCurrentScreen("daily-quick-test");
+                            }}
+                            className="px-2.5 sm:px-3.5 py-1 min-h-[28px] sm:min-h-[32px] bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1 text-[11px] sm:text-xs font-normal shadow-sm shadow-orange-500/20 self-center mx-auto"
+                          >
+                            <span>পরীক্ষা দিন</span>
+                            <ChevronRight className="w-3.5 h-3.5 stroke-[2.6px]" />
+                          </button>
+                        </div>
+
+                        {/* Right Share Button (Vertically Centered) */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleShareLink({
+                              view: "weekly-model-test",
+                              title: "JobMaster সাপ্তাহিক মডেল টেস্ট",
+                              text: "JobMaster সাপ্তাহিক মডেল টেস্ট এ অংশগ্রহণ করে আপনার প্রস্তুতি যাচাই করুন! এখনই যুক্ত হোন।"
+                            });
+                          }}
+                          title="সাপ্তাহিক মডেল টেস্ট লিংক কপি / শেয়ার করুন"
+                          className="p-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 hover:text-amber-900 border border-amber-200/80 rounded-xl transition-all cursor-pointer active:scale-90 flex items-center justify-center shrink-0 self-center shadow-2xs"
+                        >
+                          <Share2 className="w-3.5 h-3.5 stroke-[2.2px]" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-
-                  <div className="bg-white/20 text-white p-1.5 rounded-xl border border-white/30 flex items-center justify-center shrink-0 self-center">
-                    <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2px]" />
-                  </div>
-                </div>
-              </div>
+                );
+              })()}
 
               {/* Quiz Gift Contest SVG Banner */}
               <div className="pt-1 sm:pt-1.5">
@@ -5866,143 +5930,6 @@ export default function Home() {
                 >
                   <QuizGiftBanner />
                 </div>
-              </div>
-
-              {/* Weekly Model Test + Question Bank Two-Column Row */}
-              <div className="pt-1 sm:pt-1.5">
-                {(() => {
-                  const weeklyLiveCount = examPapers.filter(p => {
-                    const status = getExamStatus(p);
-                    if (status !== "Live") return false;
-                    const pCat = (p.categoryType || "").trim().toLowerCase();
-                    return pCat === "weekly_model_test";
-                  }).length;
-
-                  const openHomeQuestionBank = () => {
-                    if (!requireWelcomeLogin()) return;
-                    if (soundEnabled) quizAudio.playClick();
-                    setSelectedCourseDetail(null);
-                    setIsProSectionActive(false);
-                    setIsQuestionBankActive(true);
-                    setSelectedPrepSubject("প্রশ্ন ব্যাংক");
-                    setPrepSubjectOrigin("home");
-                    setPreviousScreen("home");
-                    setCurrentScreen("prep-sub");
-                  };
-
-                  return (
-                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch">
-                      {/* LEFT SECTION: সাপ্তাহিক মডেল টেস্ট */}
-                      <div className="relative p-[2.5px] rounded-2xl sm:rounded-3xl overflow-hidden group shadow-2xs hover:shadow-md transition-shadow h-full">
-                        {/* Clockwise rotating animated glowing border */}
-                        <div className="absolute -inset-[150%] bg-[conic-gradient(from_0deg_at_50%_50%,#f59e0b_0deg,#ea580c_90deg,#e11d48_180deg,#facc15_270deg,#f59e0b_360deg)] animate-border-clockwise opacity-90 group-hover:opacity-100 pointer-events-none" />
-
-                        <div
-                          onClick={() => {
-                            if (soundEnabled) quizAudio.playClick();
-                            setPreviousScreen("home");
-                            setCurrentScreen("daily-quick-test");
-                          }}
-                          className="relative w-full h-full bg-white rounded-[calc(1rem-1px)] sm:rounded-[calc(1.5rem-1px)] px-2 py-2.5 sm:px-3.5 sm:py-3.5 flex items-center justify-between gap-1 sm:gap-2 active:scale-[0.99] cursor-pointer text-center"
-                        >
-                          {/* Center Content: Title + Bottom Centered CTA */}
-                          <div className="flex-1 min-w-0 flex flex-col items-center justify-center gap-2 h-full">
-                            <div className="min-w-0 w-full flex flex-col items-center">
-                              <div className="flex items-center justify-center gap-1 min-w-0 max-w-full">
-                                <h4 className="font-black text-[12px] min-[380px]:text-[13px] sm:text-base text-slate-900 group-hover:text-[#FF6A00] transition-colors truncate">
-                                  সাপ্তাহিক মডেল টেস্ট
-                                </h4>
-                                {weeklyLiveCount > 0 && (
-                                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0" title="Live Now" />
-                                )}
-                              </div>
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (soundEnabled) quizAudio.playClick();
-                                setPreviousScreen("home");
-                                setCurrentScreen("daily-quick-test");
-                              }}
-                              className="px-2.5 sm:px-4 py-1.5 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl sm:rounded-2xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1 text-[11px] sm:text-xs font-normal shadow-sm shadow-orange-500/20 self-center mx-auto"
-                            >
-                              <span>পরীক্ষা দিন</span>
-                              <ChevronRight className="w-3.5 h-3.5 stroke-[2.6px]" />
-                            </button>
-                          </div>
-
-                          {/* Right Share Button (Vertically Centered) */}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleShareLink({
-                                view: "weekly-model-test",
-                                title: "JobMaster সাপ্তাহিক মডেল টেস্ট",
-                                text: "JobMaster সাপ্তাহিক মডেল টেস্ট এ অংশগ্রহণ করে আপনার প্রস্তুতি যাচাই করুন! এখনই যুক্ত হোন।"
-                              });
-                            }}
-                            title="সাপ্তাহিক মডেল টেস্ট লিংক কপি / শেয়ার করুন"
-                            className="p-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 hover:text-amber-900 border border-amber-200/80 rounded-xl transition-all cursor-pointer active:scale-90 flex items-center justify-center shrink-0 self-center shadow-2xs"
-                          >
-                            <Share2 className="w-3.5 h-3.5 stroke-[2.2px]" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* RIGHT SECTION: প্রশ্ন ব্যাংক (Standalone Question Bank Section) */}
-                      <div className="relative p-[2.5px] rounded-2xl sm:rounded-3xl overflow-hidden group shadow-2xs hover:shadow-md transition-shadow h-full">
-                        {/* Same clockwise rotating animated glowing border */}
-                        <div className="absolute -inset-[150%] bg-[conic-gradient(from_0deg_at_50%_50%,#f59e0b_0deg,#ea580c_90deg,#e11d48_180deg,#facc15_270deg,#f59e0b_360deg)] animate-border-clockwise opacity-90 group-hover:opacity-100 pointer-events-none" />
-
-                        <div
-                          onClick={openHomeQuestionBank}
-                          className="relative w-full h-full bg-white rounded-[calc(1rem-1px)] sm:rounded-[calc(1.5rem-1px)] px-2 py-2.5 sm:px-3.5 sm:py-3.5 flex items-center justify-between gap-1 sm:gap-2 active:scale-[0.99] cursor-pointer text-center"
-                        >
-                          {/* Center Content: Larger theme-colored button for প্রশ্ন ব্যাংক */}
-                          <div className="flex-1 min-w-0 flex flex-col items-center justify-center h-full">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openHomeQuestionBank();
-                              }}
-                              className="w-full px-3 sm:px-5 py-3.5 sm:py-4 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl sm:rounded-2xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1.5 sm:gap-2 text-[13px] min-[380px]:text-[14px] sm:text-[15px] font-bold shadow-sm shadow-orange-500/25"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-white text-[#FF6A00] inline-flex items-center justify-center shrink-0 shadow-xs ring-2 ring-white/30 font-black text-[12px] sm:text-[13px] leading-none"
-                              >
-                                ?
-                              </span>
-                              <span className="truncate">প্রশ্ন ব্যাংক</span>
-                              <ChevronRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.8px] shrink-0" />
-                            </button>
-                          </div>
-
-                          {/* Right Share Button (Vertically Centered) */}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleShareLink({
-                                view: "question-bank",
-                                title: "JobMaster - প্রশ্ন ব্যাংক",
-                                text: "প্রশ্ন ব্যাংক এর সকল বিগত সালের প্রশ্নপত্র ও অনুশীলন দেখুন!"
-                              });
-                            }}
-                            title="প্রশ্ন ব্যাংক লিংক কপি / শেয়ার করুন"
-                            className="p-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 hover:text-amber-900 border border-amber-200/80 rounded-xl transition-all cursor-pointer active:scale-90 flex items-center justify-center shrink-0 self-center shadow-2xs"
-                          >
-                            <Share2 className="w-3.5 h-3.5 stroke-[2.2px]" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
               </div>
 
               {/* চাকরির বিজ্ঞপ্তি (Job Circulars Horizontal Scroll Section - Above Preparation Hub) */}
@@ -6164,15 +6091,36 @@ export default function Home() {
                         key={subject.id || idx}
                         onClick={() => {
                           if (soundEnabled) quizAudio.playClick();
+                          if (subject.id === "feature-lecture-sheet") {
+                            setLectureSheetHeaderTitle(null);
+                            setPreviousScreen("home");
+                            setCurrentScreen("lecture-sheets");
+                            return;
+                          }
+                          if (subject.id === "feature-question-bank") {
+                            if (!requireWelcomeLogin()) return;
+                            setSelectedCourseDetail(null);
+                            setIsProSectionActive(false);
+                            setIsQuestionBankActive(true);
+                            setSelectedPrepSubject("প্রশ্ন ব্যাংক");
+                            setPrepSubjectOrigin("home");
+                            setPreviousScreen("home");
+                            setCurrentScreen("prep-sub");
+                            return;
+                          }
+                          if (subject.id === "feature-cv-maker") {
+                            triggerAndroidRewardedAd("open_cv_maker_reward");
+                            setPreviousScreen("home");
+                            setCurrentScreen("cv-maker");
+                            return;
+                          }
                           if (subject.id === "feature-age-checker") {
                             setPreviousScreen("home");
                             setCurrentScreen("age-checker");
                             return;
                           }
-                          if (subject.id === "feature-lecture-sheet") {
-                            setLectureSheetHeaderTitle(null);
-                            setPreviousScreen("home");
-                            setCurrentScreen("lecture-sheets");
+                          if (subject.id === "feature-custom-exam") {
+                            handleOpenSmartCustomExam("home");
                             return;
                           }
                           if (subject.id === "feature-pdf-section") {
@@ -6201,40 +6149,6 @@ export default function Home() {
                       </div>
                     );
                   })}
-                </div>
-              </div>
-
-              {/* Smart Custom Exam Full-Width Card (Above Pro Feature, styled like Live Quiz Game) */}
-              <div className="pt-1.5 sm:pt-2">
-                <div
-                  onClick={handleOpenSmartCustomExam}
-                  className="w-full bg-[#FF6A00] rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 text-white relative overflow-hidden shadow-md shadow-orange-500/15 border border-orange-500/20 flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer active:scale-[0.99] transition-all"
-                >
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 rounded-2xl border border-white/30 flex items-center justify-center shrink-0">
-                      <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-white stroke-[2.2]" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-[19px] sm:text-[22px] font-bold tracking-tight leading-[1.3] text-white truncate">
-                        কাস্টম লাইভ এক্সাম
-                      </h3>
-                      <p className="text-[13px] sm:text-[14px] font-medium text-orange-50/95 leading-snug truncate mt-0.5">
-                        বিষয় ও প্রশ্ন বেছে পরীক্ষা দিন
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenSmartCustomExam();
-                    }}
-                    className="shrink-0 bg-white hover:bg-orange-50 text-[#FF4E00] font-normal text-[11px] sm:text-xs px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center gap-1 border border-white/80"
-                  >
-                    <span>শুরু করুন</span>
-                    <ChevronRight className="w-3.5 h-3.5 stroke-[2.8]" />
-                  </button>
                 </div>
               </div>
 
@@ -7601,15 +7515,36 @@ export default function Home() {
                       onClick={() => {
                         if (soundEnabled) quizAudio.playClick();
                         if (isProSectionActive) {
+                          if (subject.id === "feature-lecture-sheet") {
+                            setLectureSheetHeaderTitle(null);
+                            setPreviousScreen("prep-all-subjects");
+                            setCurrentScreen("lecture-sheets");
+                            return;
+                          }
+                          if (subject.id === "feature-question-bank") {
+                            if (!requireWelcomeLogin()) return;
+                            setSelectedCourseDetail(null);
+                            setIsProSectionActive(false);
+                            setIsQuestionBankActive(true);
+                            setSelectedPrepSubject("প্রশ্ন ব্যাংক");
+                            setPrepSubjectOrigin("prep-all-subjects");
+                            setPreviousScreen("prep-all-subjects");
+                            setCurrentScreen("prep-sub");
+                            return;
+                          }
+                          if (subject.id === "feature-cv-maker") {
+                            triggerAndroidRewardedAd("open_cv_maker_reward");
+                            setPreviousScreen("prep-all-subjects");
+                            setCurrentScreen("cv-maker");
+                            return;
+                          }
                           if (subject.id === "feature-age-checker") {
                             setPreviousScreen("prep-all-subjects");
                             setCurrentScreen("age-checker");
                             return;
                           }
-                          if (subject.id === "feature-lecture-sheet") {
-                            setLectureSheetHeaderTitle(null);
-                            setPreviousScreen("prep-all-subjects");
-                            setCurrentScreen("lecture-sheets");
+                          if (subject.id === "feature-custom-exam") {
+                            handleOpenSmartCustomExam("prep-all-subjects");
                             return;
                           }
                           if (subject.id === "feature-pdf-section") {
