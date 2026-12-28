@@ -5913,25 +5913,6 @@ export default function Home() {
                 );
               })()}
 
-              {/* Quiz Gift Contest SVG Banner */}
-              <div className="pt-1 sm:pt-1.5">
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={handleOpenQuizGiftRules}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      handleOpenQuizGiftRules();
-                    }
-                  }}
-                  className="rounded-[22px] overflow-hidden shadow-md shadow-orange-500/15 border border-orange-200/60 cursor-pointer active:scale-[0.99] transition-transform"
-                  aria-label="কুইজ খেলে জিতুন মোবাইল, ওয়াচ এবং এয়ারপড উপহার — নিয়মাবলী দেখুন"
-                >
-                  <QuizGiftBanner />
-                </div>
-              </div>
-
               {/* চাকরির বিজ্ঞপ্তি (Job Circulars Horizontal Scroll Section - Above Preparation Hub) */}
               {(() => {
                 const activeCircularCats = [...jobCircularCategories]
