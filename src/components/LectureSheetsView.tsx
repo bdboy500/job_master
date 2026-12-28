@@ -13,6 +13,7 @@ import {
   Laptop,
   Loader2,
   Lock,
+  PenTool,
   X,
 } from "lucide-react";
 import { toBanglaDigits } from "@/src/lib/exams";
@@ -163,6 +164,8 @@ export default function LectureSheetsView({
               const SubjectIcon =
                 subject.id === "bangla-literature"
                   ? BookOpen
+                  : subject.id === "bangla-language"
+                  ? PenTool
                   : subject.id === "general-knowledge"
                   ? Flag
                   : subject.id === "english-literature"
@@ -231,6 +234,8 @@ export default function LectureSheetsView({
               <h2 className="text-[16px] sm:text-[18px] font-bold text-slate-800 tracking-tight">
                 {selectedSubject.id === "bangla-literature"
                   ? "বাংলা সাহিত্যের লেকচার শিট"
+                  : selectedSubject.id === "bangla-language"
+                  ? "বাংলা ভাষার লেকচার শিট"
                   : selectedSubject.id === "general-knowledge"
                   ? "বাংলাদেশ বিষয়াবলীর লেকচার শিট"
                   : `${selectedSubject.name}-এর লেকচার শিট`}

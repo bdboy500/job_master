@@ -1,5 +1,6 @@
 export type LectureSubjectId =
   | "bangla-literature"
+  | "bangla-language"
   | "general-knowledge"
   | "english-literature"
   | "english-language"
@@ -41,6 +42,15 @@ export const LECTURE_SUBJECTS: LectureSubject[] = [
     accentBg: "bg-[#FFF1E6]",
     accentText: "text-[#FF6A00]",
     borderColor: "border-orange-200/80",
+  },
+  {
+    id: "bangla-language",
+    name: "বাংলা ভাষা",
+    subtitle: "ব্যাকরণ, ধ্বনি, বর্ণ, সন্ধি ও ভাষারীতি",
+    badgeText: "ব্যাকরণ",
+    accentBg: "bg-rose-50",
+    accentText: "text-rose-600",
+    borderColor: "border-rose-200/80",
   },
   {
     id: "general-knowledge",
@@ -509,6 +519,79 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     driveUrl: "https://drive.google.com/file/d/1OO1epT2lODI3dm9jmXZ3d1U4AHBSIhIB/view?usp=drive_link",
     fileName: "লেকচার_১৫_ভূ-প্রকৃতি_ও_নদ-নদী_Job_Master.pdf",
     pageCount: 28,
+    tag: "নতুন",
+  },
+  // === বাংলা ভাষা — ২টি গুগল ড্রাইভ Job Master PDF ===
+  {
+    id: "bn-lecture-01-byakoron-dhoni-borno",
+    subjectId: "bangla-language",
+    lectureNumber: "লেকচার - ০১",
+    shortTitle: "ব্যাকরণের আলোচ্য বিষয়, ধ্বনি ও বর্ণ",
+    title: "লেকচার - ০১: ব্যাকরণের আলোচ্য বিষয়, ধ্বনি, বর্ণ ও ধ্বনি পরিবর্তন",
+    description:
+      "বাংলা ব্যাকরণের আলোচ্য বিষয়, ধ্বনি ও বর্ণের শ্রেণিবিভাগ, মাত্রা, ফলা, যুক্তবর্ণ, ধ্বনি পরিবর্তন এবং বিসিএস ও সরকারি চাকরির পরীক্ষার গুরুত্বপূর্ণ প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1XuYGGAvY7sHF3demoiu7_SnRWY5pKUj6/view?usp=sharing",
+    driveUrl: "https://drive.google.com/file/d/1XuYGGAvY7sHF3demoiu7_SnRWY5pKUj6/view?usp=sharing",
+    fileName: "bangla-language-lecture-01-byakoron-dhoni-borno.pdf",
+    pageCount: 51,
+    tag: "নতুন",
+  },
+  {
+    id: "bn-lecture-02-sondhi",
+    subjectId: "bangla-language",
+    lectureNumber: "লেকচার - ০২",
+    shortTitle: "সন্ধি",
+    title: "লেকচার - ০২: সন্ধি",
+    description:
+      "স্বরসন্ধি, ব্যঞ্জনসন্ধি, বিসর্গ সন্ধি, নিপাতনে সিদ্ধ সন্ধি ও শর্টকাট টেকনিকসহ বিসিএস, নন-ক্যাডার, প্রাইমারি ও নিবন্ধন পরীক্ষার গুরুত্বপূর্ণ প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1ZtnULWuhMH0qAv9LBtQvcLq4pXDigqlU/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1ZtnULWuhMH0qAv9LBtQvcLq4pXDigqlU/view?usp=drive_link",
+    fileName: "bangla-language-lecture-02-sondhi.pdf",
+    pageCount: 51,
+    tag: "নতুন",
+  },
+  // === কম্পিউটার ও তথ্যপ্রযুক্তি — ১টি গুগল ড্রাইভ Job Master PDF ===
+  {
+    id: "ict-lecture-01-history-types-generation",
+    subjectId: "computer-ict",
+    lectureNumber: "লেকচার - ০১",
+    shortTitle: "কম্পিউটারের ইতিহাস, প্রকারভেদ ও প্রজন্ম",
+    title: "লেকচার - ০১: কম্পিউটারের ইতিহাস, কম্পিউটারের প্রকারভেদ ও কম্পিউটারের প্রজন্ম",
+    description:
+      "কম্পিউটারের ইতিহাস ও জনক, গতি, প্রকারভেদ (অ্যানালগ, ডিজিটাল, হাইব্রিড), প্রজন্মসমূহ এবং বিগত ও অনুশীলনমূলক প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1i41Gl7TSBVdmZhScfArCFQ5Zx2g3QjuO/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1i41Gl7TSBVdmZhScfArCFQ5Zx2g3QjuO/view?usp=drive_link",
+    fileName: "computer-ict-lecture-01-history-types-generation.pdf",
+    pageCount: 45,
+    tag: "নতুন",
+  },
+  // === আন্তর্জাতিক বিষয়াবলী — ২টি গুগল ড্রাইভ Job Master PDF ===
+  {
+    id: "ia-lecture-01-sagor-mohasagor",
+    subjectId: "international-affairs",
+    lectureNumber: "লেকচার - ০১",
+    shortTitle: "সাগর, মহাসাগর ও উপসাগর",
+    title: "লেকচার - ০১: সাগর, মহাসাগর ও উপসাগর",
+    description:
+      "বিশ্বের মহাসাগর, সাগর, উপসাগর, স্থলবেষ্টিত রাষ্ট্র, দ্বীপ, উপদ্বীপ, হ্রদ, প্রণালিসমূহ এবং বিসিএস ও নিয়োগ পরীক্ষার প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1oVpJriyM00yseHghzgnjd8FurtV1LR2h/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1oVpJriyM00yseHghzgnjd8FurtV1LR2h/view?usp=drive_link",
+    fileName: "international-affairs-lecture-01-sagor-mohasagor.pdf",
+    pageCount: 21,
+    tag: "নতুন",
+  },
+  {
+    id: "ia-lecture-02-mohadesh-asia",
+    subjectId: "international-affairs",
+    lectureNumber: "লেকচার - ০২",
+    shortTitle: "মহাদেশ পরিচিতি (এশিয়া মহাদেশ)",
+    title: "লেকচার - ০২: মহাদেশ পরিচিতি (এশিয়া মহাদেশ)",
+    description:
+      "বিশ্বের মহাদেশসমূহ, এশিয়া মহাদেশের আঞ্চলিক দেশ ও রাজধানী, গুরুত্বপূর্ণ দেশ ও রাজনৈতিক ঘটনাপ্রবাহ এবং বিগত পরীক্ষার প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1tSSv3L5q-i72Erfnd0_2-7l85liqlozI/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1tSSv3L5q-i72Erfnd0_2-7l85liqlozI/view?usp=drive_link",
+    fileName: "international-affairs-lecture-02-mohadesh-asia.pdf",
+    pageCount: 53,
     tag: "নতুন",
   },
 ];
