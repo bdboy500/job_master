@@ -162,6 +162,8 @@ const IntroOffer = dynamic(() => import("../components/intro-offer"), { ssr: fal
 const PushPermissionModal = dynamic(() => import("../components/PushPermissionModal"), { ssr: false });
 import CourseSubSubjectCard from "../components/CourseSubSubjectCard";
 import CourseLectureSheetCard from "../components/CourseLectureSheetCard";
+import HomeLectureNoteSection from "../components/HomeLectureNoteSection";
+import type { LectureSubjectId } from "@/src/lib/lecture_sheets";
 const LectureSheetsView = dynamic(() => import("../components/LectureSheetsView"), {
   loading: () => (
     <div className="px-4 py-12 flex flex-col items-center justify-center gap-2.5">
@@ -552,6 +554,14 @@ export default function Home() {
   const [selectedPrepSubject, setSelectedPrepSubject] = useState<string>("");
   const [prepSubjectOrigin, setPrepSubjectOrigin] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "pdf-section" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [lectureSheetHeaderTitle, setLectureSheetHeaderTitle] = useState<string | null>(null);
+  const [initialLectureSubjectId, setInitialLectureSubjectId] = useState<LectureSubjectId | null>(null);
+  const [initialLectureSheetId, setInitialLectureSheetId] = useState<string | null>(null);
+  useEffect(() => {
+    if (currentScreen !== "lecture-sheets") {
+      setInitialLectureSubjectId(null);
+      setInitialLectureSheetId(null);
+    }
+  }, [currentScreen]);
   const lectureSheetBackRef = useRef<(() => boolean) | null>(null);
   const [showLectureSheetProModal, setShowLectureSheetProModal] = useState<boolean>(false);
   const [selectedPrepSubSubject, setSelectedPrepSubSubject] = useState<{ id?: string; name: string; sub: string; aliases?: string[]; questions: Question[]; subCategories2?: any[] } | null>(null);
@@ -6073,6 +6083,8 @@ export default function Home() {
                         onClick={() => {
                           if (soundEnabled) quizAudio.playClick();
                           if (subject.id === "feature-lecture-sheet") {
+                            setInitialLectureSubjectId(null);
+                            setInitialLectureSheetId(null);
                             setLectureSheetHeaderTitle(null);
                             setPreviousScreen("home");
                             setCurrentScreen("lecture-sheets");
@@ -6132,6 +6144,29 @@ export default function Home() {
                   })}
                 </div>
               </div>
+
+              {/* Lecture Note Cover Shelf Section (লেকচার নোট) */}
+              <HomeLectureNoteSection
+                isLocked={!(isLoggedIn && isSubscriptionActive(activeSubscription))}
+                onClickSound={() => {
+                  if (soundEnabled) quizAudio.playClick();
+                }}
+                onRequirePackage={() => setShowLectureSheetProModal(true)}
+                onOpenAll={() => {
+                  setInitialLectureSubjectId(null);
+                  setInitialLectureSheetId(null);
+                  setLectureSheetHeaderTitle(null);
+                  setPreviousScreen("home");
+                  setCurrentScreen("lecture-sheets");
+                }}
+                onOpenSheet={(sheet) => {
+                  setInitialLectureSubjectId(sheet.subjectId);
+                  setInitialLectureSheetId(sheet.id);
+                  setLectureSheetHeaderTitle(null);
+                  setPreviousScreen("home");
+                  setCurrentScreen("lecture-sheets");
+                }}
+              />
 
               {/* Preparation Hub Section */}
               <div className="space-y-2 pt-2 sm:pt-3">
@@ -7575,8 +7610,11 @@ export default function Home() {
           {/* ========================================================= */}
           {(currentScreen === "lecture-sheets" || currentScreen === "pdf-section") && (
             <LectureSheetsView
+              key={`${currentScreen}-${initialLectureSubjectId || "all"}-${initialLectureSheetId || "none"}`}
               mode={currentScreen === "pdf-section" ? "pdf-section" : "lecture-sheets"}
               isLocked={!(isLoggedIn && isSubscriptionActive(activeSubscription))}
+              initialSubjectId={currentScreen === "pdf-section" ? null : initialLectureSubjectId}
+              initialSheetId={currentScreen === "pdf-section" ? null : initialLectureSheetId}
               onRequirePackage={() => setShowLectureSheetProModal(true)}
               onClickSound={() => {
                 if (soundEnabled) quizAudio.playClick();

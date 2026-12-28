@@ -18,6 +18,7 @@ import {
   REFERENCE_PDF_SHEETS,
   LectureSheet,
   LectureSubject,
+  LectureSubjectId,
   triggerLecturePdfDownload,
 } from "@/src/lib/lecture_sheets";
 import LectureBookCover from "./LectureBookCover";
@@ -46,6 +47,8 @@ function isFirstLectureSheet(sheet: LectureSheet): boolean {
 interface LectureSheetsViewProps {
   mode?: "lecture-sheets" | "pdf-section";
   isLocked?: boolean;
+  initialSubjectId?: LectureSubjectId | null;
+  initialSheetId?: string | null;
   onRequirePackage?: () => void;
   onClickSound?: () => void;
   onTitleChange?: (title: string | null) => void;
@@ -55,14 +58,22 @@ interface LectureSheetsViewProps {
 export default function LectureSheetsView({
   mode = "lecture-sheets",
   isLocked = false,
+  initialSubjectId = null,
+  initialSheetId = null,
   onRequirePackage,
   onClickSound,
   onTitleChange,
   backHandlerRef,
 }: LectureSheetsViewProps) {
   const isPdfSection = mode === "pdf-section";
-  const [selectedSubject, setSelectedSubject] = useState<LectureSubject | null>(null);
-  const [modalSheet, setModalSheet] = useState<LectureSheet | null>(null);
+  const [selectedSubject, setSelectedSubject] = useState<LectureSubject | null>(() => {
+    if (isPdfSection || !initialSubjectId) return null;
+    return LECTURE_SUBJECTS.find((s) => s.id === initialSubjectId) || null;
+  });
+  const [modalSheet, setModalSheet] = useState<LectureSheet | null>(() => {
+    if (isPdfSection || !initialSheetId) return null;
+    return INITIAL_LECTURE_SHEETS.find((s) => s.id === initialSheetId) || null;
+  });
   const [readingSheet, setReadingSheet] = useState<LectureSheet | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
