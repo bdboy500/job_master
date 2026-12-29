@@ -1027,9 +1027,6 @@ const COVER_MAP: Record<string, CoverConfig> = {
 
 export function getCoverConfig(sheet: LectureSheet): CoverConfig {
   if (COVER_MAP[sheet.id]) return COVER_MAP[sheet.id];
-  if (sheet.id === "ref-pdf-lecture-01-charyapad") {
-    return { ...COVER_MAP["bl-lecture-01-charyapad"], id: "ref01" };
-  }
   return {
     id: sheet.id.replace(/[^a-z0-9]/gi, "").slice(0, 12) || "def",
     binding: "hardcover",

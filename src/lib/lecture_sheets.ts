@@ -705,24 +705,9 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
 ];
 
 /**
- * Local reference PDF kept exclusively inside the Pro-only PDF Section
- * so future Job Master PDFs can follow the exact same design and typography.
+ * Reference PDFs shown inside the Pro-only PDF Section.
  */
-export const REFERENCE_PDF_SHEETS: LectureSheet[] = [
-  {
-    id: "ref-pdf-lecture-01-charyapad",
-    subjectId: "bangla-literature",
-    lectureNumber: "লেকচার - ০১",
-    shortTitle: "প্রাচীন যুগ (চর্যাপদ)",
-    title: "লেকচার - ০১: প্রাচীন যুগ (চর্যাপদ)",
-    description:
-      "বাংলা সাহিত্যের প্রাচীন যুগ ও চর্যাপদের বিস্তারিত আলোচনা, কবি পরিচিতি, পদসংখ্যা এবং বিসিএস ও সরকারি চাকরির পরীক্ষার জন্য গুরুত্বপূর্ণ তথ্যসংগ্রহ।",
-    pdfUrl: "/assets/lecture-sheets/bangla-lecture-01-charyapad.pdf?v=5",
-    fileName: "লেকচার_০১_প্রাচীন_যুগ_(চর্যাপদ)_Job_Master.pdf",
-    pageCount: 30,
-    tag: "রেফারেন্স",
-  },
-];
+export const REFERENCE_PDF_SHEETS: LectureSheet[] = [];
 
 /**
  * Extracts a Google Drive file ID from common sharing/view/download URL formats.
