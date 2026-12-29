@@ -58,6 +58,11 @@ interface LectureSheetsViewProps {
   onClickSound?: () => void;
   onTitleChange?: (title: string | null) => void;
   backHandlerRef?: React.MutableRefObject<(() => boolean) | null>;
+  onNavStateChange?: (state: {
+    subjectId: LectureSubjectId | null;
+    modalSheetId: string | null;
+    readingSheetId: string | null;
+  }) => void;
 }
 
 export default function LectureSheetsView({
@@ -69,6 +74,7 @@ export default function LectureSheetsView({
   onClickSound,
   onTitleChange,
   backHandlerRef,
+  onNavStateChange,
 }: LectureSheetsViewProps) {
   const isPdfSection = mode === "pdf-section";
   const [selectedSubject, setSelectedSubject] = useState<LectureSubject | null>(() => {
@@ -93,6 +99,14 @@ export default function LectureSheetsView({
       onTitleChange?.(null);
     };
   }, [selectedSubject, onTitleChange, isPdfSection]);
+
+  useEffect(() => {
+    onNavStateChange?.({
+      subjectId: isPdfSection ? null : selectedSubject?.id || null,
+      modalSheetId: modalSheet?.id || null,
+      readingSheetId: readingSheet?.id || null,
+    });
+  }, [isPdfSection, selectedSubject?.id, modalSheet?.id, readingSheet?.id, onNavStateChange]);
 
   useEffect(() => {
     if (!backHandlerRef) return;

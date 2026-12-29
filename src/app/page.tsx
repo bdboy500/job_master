@@ -230,13 +230,44 @@ export default function Home() {
   const [lectureSheetHeaderTitle, setLectureSheetHeaderTitle] = useState<string | null>(null);
   const [initialLectureSubjectId, setInitialLectureSubjectId] = useState<LectureSubjectId | null>(null);
   const [initialLectureSheetId, setInitialLectureSheetId] = useState<string | null>(null);
+  const [lectureSheetNavState, setLectureSheetNavState] = useState<{
+    subjectId: LectureSubjectId | null;
+    modalSheetId: string | null;
+    readingSheetId: string | null;
+  }>({ subjectId: null, modalSheetId: null, readingSheetId: null });
+  const lectureSheetBackRef = useRef<(() => boolean) | null>(null);
+  const handleLectureSheetBack = useCallback(() => {
+    return lectureSheetBackRef.current?.() ?? false;
+  }, []);
+  const handleLectureNavStateChange = useCallback(
+    (next: {
+      subjectId: LectureSubjectId | null;
+      modalSheetId: string | null;
+      readingSheetId: string | null;
+    }) => {
+      setLectureSheetNavState((prev) =>
+        prev.subjectId === next.subjectId &&
+        prev.modalSheetId === next.modalSheetId &&
+        prev.readingSheetId === next.readingSheetId
+          ? prev
+          : next
+      );
+    },
+    []
+  );
   useEffect(() => {
     if (currentScreen !== "lecture-sheets") {
       setInitialLectureSubjectId(null);
       setInitialLectureSheetId(null);
     }
+    if (currentScreen !== "lecture-sheets" && currentScreen !== "pdf-section") {
+      setLectureSheetNavState((prev) =>
+        prev.subjectId === null && prev.modalSheetId === null && prev.readingSheetId === null
+          ? prev
+          : { subjectId: null, modalSheetId: null, readingSheetId: null }
+      );
+    }
   }, [currentScreen]);
-  const lectureSheetBackRef = useRef<(() => boolean) | null>(null);
   const [showLectureSheetProModal, setShowLectureSheetProModal] = useState<boolean>(false);
   const [selectedPrepSubSubject, setSelectedPrepSubSubject] = useState<{ id?: string; name: string; sub: string; aliases?: string[]; questions: Question[]; subCategories2?: any[] } | null>(null);
   const [selectedLevel3Topic, setSelectedLevel3Topic] = useState<string | null>(null);
@@ -994,6 +1025,9 @@ export default function Home() {
       courseOriginScreen,
       prepSubjectOrigin,
       selectedCircularPost,
+      lectureSubjectId: lectureSheetNavState.subjectId,
+      lectureModalSheetId: lectureSheetNavState.modalSheetId,
+      lectureReadingSheetId: lectureSheetNavState.readingSheetId,
     },
     {
       setCurrentScreen,
@@ -1027,6 +1061,7 @@ export default function Home() {
       setQuizStarted,
       handleResetQuizToHome,
       setSelectedCircularPost,
+      handleLectureSheetBack,
       onBackNavigate: markBackNavigation,
     }
   );
@@ -7314,6 +7349,7 @@ export default function Home() {
                 }}
                 onTitleChange={setLectureSheetHeaderTitle}
                 backHandlerRef={lectureSheetBackRef}
+                onNavStateChange={handleLectureNavStateChange}
               />
             )
           )}

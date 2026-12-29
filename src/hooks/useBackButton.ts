@@ -145,6 +145,9 @@ export function buildUrlSearchString(navState: {
   takingExamModal?: any;
   activeQuizTitle?: string;
   searchQuery?: string;
+  lectureSubjectId?: string | null;
+  lectureModalSheetId?: string | null;
+  lectureReadingSheetId?: string | null;
 }): string {
   const params = new URLSearchParams();
 
@@ -231,9 +234,12 @@ export function buildUrlSearchString(navState: {
       break;
     case "lecture-sheets":
       params.set("view", "lecture-sheets");
+      if (navState.lectureSubjectId) params.set("id", navState.lectureSubjectId);
+      if (navState.lectureReadingSheetId) params.set("subId", navState.lectureReadingSheetId);
       break;
     case "pdf-section":
       params.set("view", "pdf-section");
+      if (navState.lectureReadingSheetId) params.set("subId", navState.lectureReadingSheetId);
       break;
     case "search":
       params.set("view", "search");
@@ -295,6 +301,9 @@ export function useAppNavigationHistory(
     activeQuizTitle?: string;
     searchQuery?: string;
     selectedCircularPost?: any;
+    lectureSubjectId?: string | null;
+    lectureModalSheetId?: string | null;
+    lectureReadingSheetId?: string | null;
   },
   handlers: {
     setCurrentScreen: (s: any) => void;
@@ -328,6 +337,7 @@ export function useAppNavigationHistory(
     setQuizStarted?: (started: boolean) => void;
     handleResetQuizToHome?: () => void;
     setSelectedCircularPost?: (post: any) => void;
+    handleLectureSheetBack?: () => boolean;
     onBackNavigate?: () => void;
   }
 ) {
@@ -367,6 +377,9 @@ export function useAppNavigationHistory(
     navState.quickToolModal ? "quicktool_open" : "",
     navState.selectedPurchasePkg ? `pkg_${navState.selectedPurchasePkg.id || "open"}` : "",
     navState.selectedCircularPost ? `circular_${navState.selectedCircularPost.id || "open"}` : "",
+    (navState.currentScreen === "lecture-sheets" || navState.currentScreen === "pdf-section") && navState.lectureSubjectId ? `ls_sub_${navState.lectureSubjectId}` : "",
+    (navState.currentScreen === "lecture-sheets" || navState.currentScreen === "pdf-section") && navState.lectureModalSheetId ? `ls_modal_${navState.lectureModalSheetId}` : "",
+    (navState.currentScreen === "lecture-sheets" || navState.currentScreen === "pdf-section") && navState.lectureReadingSheetId ? `ls_read_${navState.lectureReadingSheetId}` : "",
     (navState.quizStarted && !navState.isCompleted && !navState.isSubmitted && !navState.isTimedOut) ? "quiz_playing" : (navState.isCompleted ? "quiz_completed" : ""),
   ].join("|");
 
@@ -438,10 +451,32 @@ export function useAppNavigationHistory(
       lastStateKeyRef.current.includes("quiz_") &&
       stateKey.includes("quiz_");
 
+    // Lecture Sheets transitions:
+    // - Modal -> PDF reader replaces so Back from PDF goes straight to the subject lecture list
+    // - Closing reader/modal or returning from subject -> all subjects replaces so history stays clean
+    const isLectureScreen =
+      navState.currentScreen === "lecture-sheets" || navState.currentScreen === "pdf-section";
+    const lastWasLectureScreen =
+      lastStateKeyRef.current.startsWith("lecture-sheets|") ||
+      lastStateKeyRef.current.startsWith("pdf-section|");
+    const isLectureModalToReader =
+      isLectureScreen &&
+      lastWasLectureScreen &&
+      lastStateKeyRef.current.includes("ls_modal_") &&
+      stateKey.includes("ls_read_");
+    const isLectureStepDown =
+      isLectureScreen &&
+      lastWasLectureScreen &&
+      ((lastStateKeyRef.current.includes("ls_read_") && !stateKey.includes("ls_read_")) ||
+        (lastStateKeyRef.current.includes("ls_modal_") &&
+          !stateKey.includes("ls_modal_") &&
+          !stateKey.includes("ls_read_")) ||
+        (lastStateKeyRef.current.includes("ls_sub_") && !stateKey.includes("ls_sub_")));
+
     // Only push if the state key actually changed and not an internal quiz status update
     if (stateKey !== lastStateKeyRef.current) {
       lastStateKeyRef.current = stateKey;
-      if (isQuizInternalTransition) {
+      if (isQuizInternalTransition || isLectureModalToReader || isLectureStepDown) {
         try {
           window.history.replaceState({ appNav: true, key: stateKey }, "", targetUrl);
         } catch (e) {}
@@ -635,6 +670,14 @@ export function useAppNavigationHistory(
       }
 
       // 10. SCREEN HIERARCHY & SUB-VIEW BACK NAVIGATION (1-by-1)
+      if (
+        (navState.currentScreen === "lecture-sheets" || navState.currentScreen === "pdf-section") &&
+        handlers.handleLectureSheetBack?.()
+      ) {
+        handlers.onBackNavigate?.();
+        return;
+      }
+
       if (navState.currentScreen === "job-circulars" && navState.selectedCircularPost) {
         handlers.onBackNavigate?.();
         if (handlers.setSelectedCircularPost) handlers.setSelectedCircularPost(null);
