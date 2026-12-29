@@ -5247,7 +5247,7 @@ export default function Home() {
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
                     </span>
-                    <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight">
+                    <h3 className="font-black text-[15px] sm:text-lg text-[#FF6A00] tracking-tight">
                       Live Exam (
                       <button
                         type="button"
@@ -5442,7 +5442,7 @@ export default function Home() {
               {/* Our Courses Section */}
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                  <h3 className="font-black text-[15px] sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
                     <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
                     <span>আমাদের কোর্স সমূহ</span>
                   </h3>
@@ -5644,7 +5644,7 @@ export default function Home() {
               {/* Other Features Section (অন্যান্য ফিচার) */}
               <div className="space-y-2 pt-2 sm:pt-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                  <h3 className="font-black text-[15px] sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
                     <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
                     <span>অন্যান্য ফিচার</span>
                   </h3>
@@ -5823,7 +5823,7 @@ export default function Home() {
                 return (
                   <div className="space-y-1.5 pt-2 sm:pt-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                      <h3 className="font-black text-[15px] sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
                         <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
                         <span>চাকরির বিজ্ঞপ্তি</span>
                       </h3>
@@ -5870,7 +5870,7 @@ export default function Home() {
               {/* Preparation Hub Section */}
               <div className="space-y-2 pt-2 sm:pt-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                  <h3 className="font-black text-[15px] sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
                     <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
                     <span>প্রিপারেশন হাব</span>
                   </h3>
@@ -5916,7 +5916,7 @@ export default function Home() {
               {/* Community Section (কমিউনিটি) */}
               <div className="space-y-2 pt-2 sm:pt-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                  <h3 className="font-black text-[15px] sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
                     <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
                     <span>কমিউনিটি</span>
                   </h3>

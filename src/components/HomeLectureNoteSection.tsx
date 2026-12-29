@@ -76,7 +76,7 @@ export default function HomeLectureNoteSection({
   return (
     <div className="space-y-2 pt-2 sm:pt-3">
       <div className="flex items-center justify-between">
-        <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+        <h3 className="font-black text-[15px] sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
           <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
           <span>লেকচার নোট</span>
         </h3>
