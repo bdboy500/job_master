@@ -2,10 +2,15 @@ export type LectureSubjectId =
   | "bangla-literature"
   | "bangla-language"
   | "general-knowledge"
+  | "international-affairs"
   | "english-literature"
   | "english-language"
+  | "general-science"
+  | "geography"
   | "computer-ict"
-  | "international-affairs";
+  | "mathematical-reasoning"
+  | "mental-ability"
+  | "ethics-values";
 
 export interface LectureSubject {
   id: LectureSubjectId;
@@ -62,6 +67,15 @@ export const LECTURE_SUBJECTS: LectureSubject[] = [
     borderColor: "border-amber-200/80",
   },
   {
+    id: "international-affairs",
+    name: "আন্তর্জাতিক বিষয়াবলী",
+    subtitle: "বিশ্ব ইতিহাস, সংস্থা, চুক্তি ও সাম্প্রতিক তথ্য",
+    badgeText: "আন্তর্জাতিক",
+    accentBg: "bg-emerald-50",
+    accentText: "text-emerald-700",
+    borderColor: "border-emerald-200/80",
+  },
+  {
     id: "english-literature",
     name: "ইংরেজি সাহিত্য",
     subtitle: "যুগবিভাগ, লেখক ও গুরুত্বপূর্ণ নোট",
@@ -80,8 +94,26 @@ export const LECTURE_SUBJECTS: LectureSubject[] = [
     borderColor: "border-indigo-200/80",
   },
   {
+    id: "general-science",
+    name: "সাধারণ বিজ্ঞান",
+    subtitle: "পদার্থ, রসায়ন, জীববিজ্ঞান ও দৈনন্দিন বিজ্ঞান",
+    badgeText: "বিজ্ঞান",
+    accentBg: "bg-lime-50",
+    accentText: "text-lime-700",
+    borderColor: "border-lime-200/80",
+  },
+  {
+    id: "geography",
+    name: "ভূগোল",
+    subtitle: "বাংলাদেশ ও বিশ্বের ভূগোল, পরিবেশ ও দুর্যোগ",
+    badgeText: "ভূগোল",
+    accentBg: "bg-stone-100",
+    accentText: "text-stone-700",
+    borderColor: "border-stone-200/90",
+  },
+  {
     id: "computer-ict",
-    name: "কম্পিউটার ও তথ্যপ্রযুক্তি",
+    name: "কম্পিউটার ও তথ্য প্রযুক্তি",
     subtitle: "হার্ডওয়্যার, সফটওয়্যার, নেটওয়ার্কিং ও আইসিটি",
     badgeText: "আইসিটি",
     accentBg: "bg-sky-50",
@@ -89,13 +121,31 @@ export const LECTURE_SUBJECTS: LectureSubject[] = [
     borderColor: "border-sky-200/80",
   },
   {
-    id: "international-affairs",
-    name: "আন্তর্জাতিক বিষয়াবলী",
-    subtitle: "বিশ্ব ইতিহাস, সংস্থা, চুক্তি ও সাম্প্রতিক তথ্য",
-    badgeText: "আন্তর্জাতিক",
-    accentBg: "bg-emerald-50",
-    accentText: "text-emerald-700",
-    borderColor: "border-emerald-200/80",
+    id: "mathematical-reasoning",
+    name: "গাণিতিক যুক্তি",
+    subtitle: "পাটিগণিত, বীজগণিত, জ্যামিতি ও শর্টকাট নোট",
+    badgeText: "গণিত",
+    accentBg: "bg-teal-50",
+    accentText: "text-teal-700",
+    borderColor: "border-teal-200/80",
+  },
+  {
+    id: "mental-ability",
+    name: "মানসিক দক্ষতা",
+    subtitle: "যুক্তি, ভাষাগত ও গাণিতিক ধাঁধা ও সমাধান",
+    badgeText: "দক্ষতা",
+    accentBg: "bg-cyan-50",
+    accentText: "text-cyan-700",
+    borderColor: "border-cyan-200/80",
+  },
+  {
+    id: "ethics-values",
+    name: "নৈতিকতা ও মূল্যবোধ",
+    subtitle: "নৈতিকতা, মূল্যবোধ ও সুশাসন সম্পর্কিত নোট",
+    badgeText: "নৈতিকতা",
+    accentBg: "bg-fuchsia-50",
+    accentText: "text-fuchsia-700",
+    borderColor: "border-fuchsia-200/80",
   },
 ];
 

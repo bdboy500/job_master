@@ -5,15 +5,20 @@ import dynamic from "next/dynamic";
 import {
   BookOpen,
   BookText,
+  Brain,
+  Calculator,
   ChevronRight,
+  Compass,
   Download,
   Flag,
+  FlaskConical,
   Globe,
   Languages,
   Laptop,
   Loader2,
   Lock,
   PenTool,
+  Scale,
   X,
 } from "lucide-react";
 import { toBanglaDigits } from "@/src/lib/exams";
@@ -170,7 +175,7 @@ export default function LectureSheetsView({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
             {LECTURE_SUBJECTS.map((subject) => {
               const count = INITIAL_LECTURE_SHEETS.filter(
                 (s) => s.subjectId === subject.id
@@ -182,13 +187,23 @@ export default function LectureSheetsView({
                   ? PenTool
                   : subject.id === "general-knowledge"
                   ? Flag
+                  : subject.id === "international-affairs"
+                  ? Globe
                   : subject.id === "english-literature"
                   ? BookText
                   : subject.id === "english-language"
                   ? Languages
+                  : subject.id === "general-science"
+                  ? FlaskConical
+                  : subject.id === "geography"
+                  ? Compass
                   : subject.id === "computer-ict"
                   ? Laptop
-                  : Globe;
+                  : subject.id === "mathematical-reasoning"
+                  ? Calculator
+                  : subject.id === "mental-ability"
+                  ? Brain
+                  : Scale;
 
               return (
                 <button
@@ -198,31 +213,30 @@ export default function LectureSheetsView({
                     onClickSound?.();
                     setSelectedSubject(subject);
                   }}
-                  className={`w-full bg-white border ${subject.borderColor} hover:border-[#FF6A00] rounded-2xl p-4 flex items-center gap-3.5 shadow-xs hover:shadow-md active:scale-[0.99] transition-all text-left cursor-pointer group`}
+                  className={`w-full h-full bg-white border ${subject.borderColor} hover:border-[#FF6A00] rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-xs hover:shadow-md active:scale-[0.99] transition-all text-left cursor-pointer group`}
                 >
-                  <div
-                    className={`w-12 h-12 rounded-2xl ${subject.accentBg} ${subject.accentText} flex items-center justify-center shrink-0 shadow-2xs`}
-                  >
-                    <SubjectIcon className="w-6 h-6 stroke-[2.2]" />
+                  <div className="flex items-start justify-between gap-2 w-full">
+                    <div
+                      className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl ${subject.accentBg} ${subject.accentText} flex items-center justify-center shrink-0 shadow-2xs`}
+                    >
+                      <SubjectIcon className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#FF6A00] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
                   </div>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[15px] sm:text-base font-bold text-slate-800 group-hover:text-[#FF6A00] transition-colors truncate">
-                        {subject.name}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
+                  <div className="min-w-0 flex-1 flex flex-col">
+                    <span className="text-[13.5px] sm:text-[15px] font-bold text-slate-800 group-hover:text-[#FF6A00] transition-colors leading-snug">
+                      {subject.name}
+                    </span>
+                    <p className="text-[11px] sm:text-xs text-slate-500 mt-1 line-clamp-2 leading-snug">
                       {subject.subtitle}
                     </p>
-                    <span className="inline-block text-[11px] font-semibold text-[#FF6A00] mt-1.5 leading-snug">
+                    <span className="mt-auto pt-2 inline-block text-[10.5px] sm:text-[11px] font-semibold text-[#FF6A00] leading-snug">
                       {count > 0
                         ? `${toBanglaDigits(count)}টি লেকচার শিট`
-                        : "নতুন আপডেটেড সব লেকচার শিঘ্রই আসছে"}
+                        : "শীঘ্রই আসছে"}
                     </span>
                   </div>
-
-                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-[#FF6A00] group-hover:translate-x-0.5 transition-all shrink-0" />
                 </button>
               );
             })}
