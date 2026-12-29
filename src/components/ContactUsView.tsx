@@ -1,21 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import {
   ArrowLeft,
   MessageCircle,
   Mail,
-  Globe,
   Clock,
-  Send,
-  CheckCircle2,
   Headphones,
-  GraduationCap,
-  HelpCircle,
-  ExternalLink,
-  MessageSquare,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 
 interface ContactUsViewProps {
@@ -23,28 +13,6 @@ interface ContactUsViewProps {
 }
 
 export default function ContactUsView({ onBack }: ContactUsViewProps) {
-  const [quickMsg, setQuickMsg] = useState("");
-  const [selectedTopic, setSelectedTopic] = useState("সাধারণ জিজ্ঞাসা");
-
-  const supportTopics = [
-    "সাধারণ জিজ্ঞাসা",
-    "প্যাকেজ ও সাবস্ক্রিপশন",
-    "লাইভ পরীক্ষা ও টাইমার",
-    "মেধা তালিকা ও র‍্যাঙ্ক",
-    "লগইন বা পাসওয়ার্ড সমস্যা",
-    "পরামর্শ বা ফিডব্যাক",
-  ];
-
-  const handleSendWhatsApp = (e: React.FormEvent) => {
-    e.preventDefault();
-    const topicPrefix = `[বিষয়: ${selectedTopic}] `;
-    const textToSend = quickMsg.trim()
-      ? encodeURIComponent(`${topicPrefix}${quickMsg.trim()}`)
-      : encodeURIComponent(`${topicPrefix}হ্যালো Job Master সাপোর্ট টিম, আমার একটু সাহায্য দরকার।`);
-    if (typeof window !== "undefined") {
-      window.open(`https://wa.me/8801830235681?text=${textToSend}`, "_blank");
-    }
-  };
 
   return (
     <div className="flex-1 w-full bg-slate-50 overflow-y-auto pb-16 selection:bg-orange-500 selection:text-white animate-fade-in text-left">
@@ -192,97 +160,13 @@ export default function ContactUsView({ onBack }: ContactUsViewProps) {
           </a>
         </section>
 
-        {/* Quick WhatsApp Message Box */}
-        <section className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
-          <div className="flex items-center gap-2.5 text-slate-900 border-b border-slate-100 pb-3">
-            <div className="w-8 h-8 rounded-xl bg-[#25D366] text-white flex items-center justify-center">
-              <MessageSquare className="w-4 h-4 fill-white stroke-none" />
-            </div>
-            <div>
-              <h3 className="font-black text-base text-slate-900">
-                দ্রুত বার্তা পাঠান (Quick WhatsApp Chat)
-              </h3>
-              <p className="text-[11px] text-slate-500 font-medium">
-                বার্তাটি লিখে পাঠালে সরাসরি আপনার WhatsApp অ্যাপে ওপেন হয়ে যাবে।
-              </p>
-            </div>
-          </div>
-
-          {/* Topic Selector */}
-          <div>
-            <label className="text-[11px] font-bold text-slate-600 mb-1.5 block">
-              বার্তার বিষয় নির্বাচন করুন:
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {supportTopics.map((topic) => (
-                <button
-                  key={topic}
-                  type="button"
-                  onClick={() => setSelectedTopic(topic)}
-                  className={`text-[11px] font-extrabold px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
-                    selectedTopic === topic
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
-                >
-                  {topic}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <form onSubmit={handleSendWhatsApp} className="space-y-3">
-            <div>
-              <label className="text-[11px] font-bold text-slate-600 mb-1.5 block">
-                আপনার বার্তা বা প্রশ্ন লিখুন:
-              </label>
-              <textarea
-                rows={3}
-                value={quickMsg}
-                onChange={(e) => setQuickMsg(e.target.value)}
-                placeholder="এখানে বিস্তারিত লিখুন... যেমন: আমার সাবস্ক্রিপশন সক্রিয়করণ বা পরীক্ষার ফলাফল সম্পর্কে জানতে চাই।"
-                className="w-full p-3 text-xs sm:text-sm font-semibold rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 placeholder:text-slate-400"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white font-black text-sm py-3.5 rounded-2xl shadow-md shadow-emerald-500/25 active:scale-95 transition-all cursor-pointer"
-              id="contact-page-send-whatsapp-submit"
-            >
-              <MessageCircle className="w-5 h-5 fill-white stroke-none" />
-              <span>WhatsApp-এ মেসেজ পাঠান (01830235681)</span>
-            </button>
-          </form>
-        </section>
-
-        {/* Website & Operating Details */}
-        <section className="bg-slate-100/80 rounded-2xl p-5 border border-slate-200 space-y-3">
-          <h4 className="font-black text-xs sm:text-sm text-slate-800 flex items-center gap-2">
-            <Globe className="w-4 h-4 text-[#FF6A00]" />
-            <span>অফিসিয়াল পোর্টাল ও প্লাটফর্ম বিবরণ</span>
-          </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600 font-medium">
-            <div className="bg-white p-3 rounded-xl border border-slate-200/80">
-              <span className="text-[10px] text-slate-400 font-bold block uppercase">অফিসিয়াল ওয়েবসাইট</span>
-              <a
-                href="https://jobmaster.com.bd"
-                target="_blank"
-                rel="noreferrer"
-                className="font-black text-slate-900 hover:text-[#FF6A00] flex items-center gap-1 mt-0.5"
-              >
-                <span>https://jobmaster.com.bd</span>
-                <ExternalLink className="w-3 h-3 text-slate-400" />
-              </a>
-            </div>
-            <div className="bg-white p-3 rounded-xl border border-slate-200/80">
-              <span className="text-[10px] text-slate-400 font-bold block uppercase">সাপোর্ট সক্রিয়তা</span>
-              <span className="font-black text-emerald-600 block mt-0.5">
-                সপ্তাহের ৭ দিন • সকাল ৮টা - রাত ১১টা
-              </span>
-            </div>
-          </div>
-        </section>
+        {/* Support Timing */}
+        <div className="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/80 shadow-2xs flex items-center justify-center gap-2.5 text-center">
+          <Clock className="w-4 h-4 text-[#FF6A00] shrink-0" />
+          <span className="text-xs sm:text-sm font-black text-emerald-700">
+            সাপোর্ট সময়: সকাল ১০ টা থেকে রাত ১১ টা পর্যন্ত
+          </span>
+        </div>
 
         {/* Bottom CTA to return home */}
         <div className="pt-2 text-center">
