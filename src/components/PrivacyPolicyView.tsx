@@ -41,14 +41,14 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
 
   return (
     <div 
-      className="w-full min-h-full bg-slate-50 pb-36 sm:pb-24 selection:bg-orange-500 selection:text-white animate-fade-in text-left touch-pan-y overscroll-y-contain"
+      className="w-full min-h-full bg-slate-50 pb-36 sm:pb-24 selection:bg-blue-600 selection:text-white animate-fade-in text-left touch-pan-y overscroll-y-contain"
       style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
     >
       {/* Top Floating App Bar */}
       <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3 shadow-xs flex items-center justify-between">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#FF6A00] font-black text-xs sm:text-sm transition-all active:scale-95 cursor-pointer border border-orange-200/60"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#2563EB] font-black text-xs sm:text-sm transition-all active:scale-95 cursor-pointer border border-blue-200/60"
           id="privacy-back-top-btn"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
@@ -56,11 +56,11 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
         </button>
 
         <div className="flex items-center gap-2">
-          <div className="bg-[#FF6A00] p-1.5 rounded-xl text-white shadow-xs">
+          <div className="bg-[#2563EB] p-1.5 rounded-xl text-white shadow-xs">
             <GraduationCap className="w-4 h-4" />
           </div>
           <span className="font-black text-slate-800 text-sm hidden sm:inline">
-            Job Master <span className="text-[#FF6A00]">Privacy</span>
+            Job Master <span className="text-[#2563EB]">Privacy</span>
           </span>
         </div>
 
@@ -77,17 +77,17 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
       <div className="max-w-3xl mx-auto px-1.5 sm:px-2.5 py-4 sm:py-6 space-y-5">
         {/* Hero Card */}
         <section className="bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#1E293B] text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border border-slate-700/60">
-          <div className="absolute -top-10 -right-10 w-40 h-40 bg-orange-500/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 space-y-3">
-            <div className="inline-flex items-center gap-2 bg-orange-500/20 border border-orange-400/30 px-3 py-1 rounded-full text-orange-400 text-[11px] font-black tracking-wide uppercase">
-              <ShieldCheck className="w-4 h-4 text-orange-400" />
+            <div className="inline-flex items-center gap-2 bg-blue-600/20 border border-blue-400/30 px-3 py-1 rounded-full text-blue-400 text-[11px] font-black tracking-wide uppercase">
+              <ShieldCheck className="w-4 h-4 text-blue-400" />
               <span>Google Standard Compliant Policy</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
-              Job Master <span className="text-[#FF6A00]">গোপনীয়তা নীতি (Privacy Policy)</span>
+              Job Master <span className="text-[#2563EB]">গোপনীয়তা নীতি (Privacy Policy)</span>
             </h1>
 
             <p className="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed">
@@ -96,7 +96,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
                 href="https://jobmaster.com.bd"
                 target="_blank"
                 rel="noreferrer"
-                className="text-orange-400 underline hover:text-orange-300 font-bold"
+                className="text-blue-400 underline hover:text-blue-300 font-bold"
               >
                 https://jobmaster.com.bd
               </a>
@@ -105,11 +105,11 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
 
             <div className="pt-2 flex flex-wrap items-center gap-3 text-[11px] text-slate-400 font-semibold border-t border-slate-700/80">
               <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-orange-400" />
+                <Calendar className="w-3.5 h-3.5 text-blue-400" />
                 সর্বশেষ আপডেট: {lastUpdatedDate}
               </span>
               <span className="flex items-center gap-1">
-                <Globe className="w-3.5 h-3.5 text-orange-400" />
+                <Globe className="w-3.5 h-3.5 text-blue-400" />
                 jobmaster.com.bd
               </span>
               <span className="flex items-center gap-1 text-emerald-400">
@@ -159,7 +159,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
                   href="https://bpsc.gov.bd" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[#FF6A00] hover:underline font-bold inline-flex items-center gap-1"
+                  className="text-[#2563EB] hover:underline font-bold inline-flex items-center gap-1"
                 >
                   https://bpsc.gov.bd
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -172,7 +172,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
                   href="https://bangladesh.gov.bd/" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[#FF6A00] hover:underline font-bold inline-flex items-center gap-1"
+                  className="text-[#2563EB] hover:underline font-bold inline-flex items-center gap-1"
                 >
                   https://bangladesh.gov.bd/
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -201,7 +201,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
                   href="https://bpsc.gov.bd" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[#FF6A00] hover:underline font-bold inline-flex items-center gap-1"
+                  className="text-[#2563EB] hover:underline font-bold inline-flex items-center gap-1"
                 >
                   https://bpsc.gov.bd
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -214,7 +214,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
                   href="https://bangladesh.gov.bd/" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[#FF6A00] hover:underline font-bold inline-flex items-center gap-1"
+                  className="text-[#2563EB] hover:underline font-bold inline-flex items-center gap-1"
                 >
                   https://bangladesh.gov.bd/
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -227,7 +227,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
         {/* Quick Highlights Summary Cards */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs">
-            <div className="w-8 h-8 bg-orange-100 text-[#FF6A00] rounded-xl flex items-center justify-center mb-2">
+            <div className="w-8 h-8 bg-blue-100 text-[#2563EB] rounded-xl flex items-center justify-center mb-2">
               <Database className="w-4 h-4" />
             </div>
             <h4 className="font-black text-xs text-slate-800">তথ্য সংগ্রহ</h4>
@@ -262,7 +262,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
         {/* Section 1: Overview */}
         <section className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 shadow-2xs space-y-3">
           <div className="flex items-center gap-2 text-slate-900 border-b border-slate-100 pb-2.5">
-            <span className="w-6 h-6 rounded-lg bg-[#FF6A00] text-white font-black text-xs flex items-center justify-center">
+            <span className="w-6 h-6 rounded-lg bg-[#2563EB] text-white font-black text-xs flex items-center justify-center">
               ১
             </span>
             <h3 className="font-black text-base sm:text-lg">
@@ -270,7 +270,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
             </h3>
           </div>
           <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-medium">
-            <strong>Job Master</strong> একটি পূর্ণাঙ্গ শিক্ষামূলক ও পরীক্ষা প্রস্তুতি প্ল্যাটফর্ম (অ্যান্ড্রয়েড অ্যাপ ও ওয়েব: <a href="https://jobmaster.com.bd" className="text-[#FF6A00] font-bold underline">jobmaster.com.bd</a>)। আমাদের উদ্দেশ্য হলো বিসিএস (BCS), সরকারি ও বেসরকারি ব্যাংক, প্রাথমিক শিক্ষক নিয়োগ, শিক্ষক নিবন্ধন (NTRCA), রেলওয়ে এবং অন্যান্য প্রতিযোগিতামূলক পরীক্ষার প্রার্থীদের জন্য নির্ভরযোগ্য ও সময়োপযোগী প্রস্তুতি নিশ্চিত করা।
+            <strong>Job Master</strong> একটি পূর্ণাঙ্গ শিক্ষামূলক ও পরীক্ষা প্রস্তুতি প্ল্যাটফর্ম (অ্যান্ড্রয়েড অ্যাপ ও ওয়েব: <a href="https://jobmaster.com.bd" className="text-[#2563EB] font-bold underline">jobmaster.com.bd</a>)। আমাদের উদ্দেশ্য হলো বিসিএস (BCS), সরকারি ও বেসরকারি ব্যাংক, প্রাথমিক শিক্ষক নিয়োগ, শিক্ষক নিবন্ধন (NTRCA), রেলওয়ে এবং অন্যান্য প্রতিযোগিতামূলক পরীক্ষার প্রার্থীদের জন্য নির্ভরযোগ্য ও সময়োপযোগী প্রস্তুতি নিশ্চিত করা।
           </p>
           <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-medium">
             এই নীতিমালার মাধ্যমে আমরা স্পষ্ট করছি যে আপনি যখন আমাদের প্ল্যাটফর্ম ব্যবহার করেন, তখন আমরা আপনার কী কী তথ্য কীভাবে সংগ্রহ করি, সংরক্ষণ করি এবং সুরক্ষিত রাখি।
@@ -280,7 +280,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
         {/* Section 2: Collected Data */}
         <section className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 shadow-2xs space-y-4">
           <div className="flex items-center gap-2 text-slate-900 border-b border-slate-100 pb-2.5">
-            <span className="w-6 h-6 rounded-lg bg-[#FF6A00] text-white font-black text-xs flex items-center justify-center">
+            <span className="w-6 h-6 rounded-lg bg-[#2563EB] text-white font-black text-xs flex items-center justify-center">
               ২
             </span>
             <h3 className="font-black text-base sm:text-lg">
@@ -290,7 +290,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
 
           <div className="space-y-3">
             <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/60 flex items-start gap-3">
-              <Eye className="w-4 h-4 text-[#FF6A00] mt-0.5 shrink-0" />
+              <Eye className="w-4 h-4 text-[#2563EB] mt-0.5 shrink-0" />
               <div className="space-y-1">
                 <h4 className="font-black text-xs sm:text-sm text-slate-800">
                   ক. ব্যবহারকারীর একাউন্ট তথ্য (Account Information)
@@ -330,7 +330,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
         {/* Section 3: Google & Third Party Services */}
         <section className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 shadow-2xs space-y-4">
           <div className="flex items-center gap-2 text-slate-900 border-b border-slate-100 pb-2.5">
-            <span className="w-6 h-6 rounded-lg bg-[#FF6A00] text-white font-black text-xs flex items-center justify-center">
+            <span className="w-6 h-6 rounded-lg bg-[#2563EB] text-white font-black text-xs flex items-center justify-center">
               ৩
             </span>
             <h3 className="font-black text-base sm:text-lg">
@@ -362,7 +362,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
                 <h4 className="font-black text-xs sm:text-sm text-slate-800">
                   ২. Google AdSense & Cookies Policy
                 </h4>
-                <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200">
+                <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
                   Certified Google Network
                 </span>
               </div>
@@ -372,7 +372,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
                   href="https://www.google.com/settings/ads"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-orange-600 underline font-bold"
+                  className="text-blue-700 underline font-bold"
                 >
                   Google Ads Settings
                 </a>{" "}
@@ -385,7 +385,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
         {/* Section 4: Data Security */}
         <section className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 shadow-2xs space-y-3">
           <div className="flex items-center gap-2 text-slate-900 border-b border-slate-100 pb-2.5">
-            <span className="w-6 h-6 rounded-lg bg-[#FF6A00] text-white font-black text-xs flex items-center justify-center">
+            <span className="w-6 h-6 rounded-lg bg-[#2563EB] text-white font-black text-xs flex items-center justify-center">
               ৪
             </span>
             <h3 className="font-black text-base sm:text-lg">
@@ -411,7 +411,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
         {/* Section 5: Children's Privacy */}
         <section className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 shadow-2xs space-y-3">
           <div className="flex items-center gap-2 text-slate-900 border-b border-slate-100 pb-2.5">
-            <span className="w-6 h-6 rounded-lg bg-[#FF6A00] text-white font-black text-xs flex items-center justify-center">
+            <span className="w-6 h-6 rounded-lg bg-[#2563EB] text-white font-black text-xs flex items-center justify-center">
               ৫
             </span>
             <h3 className="font-black text-base sm:text-lg">
@@ -429,7 +429,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
         {/* Section 6: User Rights & Data Deletion */}
         <section className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 shadow-2xs space-y-3">
           <div className="flex items-center gap-2 text-slate-900 border-b border-slate-100 pb-2.5">
-            <span className="w-6 h-6 rounded-lg bg-[#FF6A00] text-white font-black text-xs flex items-center justify-center">
+            <span className="w-6 h-6 rounded-lg bg-[#2563EB] text-white font-black text-xs flex items-center justify-center">
               ৬
             </span>
             <h3 className="font-black text-base sm:text-lg">
@@ -438,7 +438,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
           </div>
           <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-medium">
             গুগল প্লে স্টোর ও আন্তর্জাতিক নীতিমালা অনুযায়ী ব্যবহারকারীর সংরক্ষিত তথ্য সম্পূর্ণ মুছে ফেলার (Account Deletion) পূর্ণ অধিকার রয়েছে। আপনার অ্যাকাউন্ট ও সকল পরীক্ষার ডাটা মুছে ফেলতে চাইলে আপনার নিবন্ধিত ইমেইল থেকে আমাদের অফিসিয়াল সাপোর্টে মেইল করুন:{" "}
-            <a href="mailto:mobileseba247@gmail.com" className="text-orange-600 font-bold underline">
+            <a href="mailto:mobileseba247@gmail.com" className="text-blue-700 font-bold underline">
               mobileseba247@gmail.com
             </a>
             । সর্বোচ্চ ৭২ ঘণ্টার মধ্যে যাচাইপূর্বক আপনার সমস্ত রেকর্ড স্থায়ীভাবে রিমুভ করে দেওয়া হবে।
@@ -446,13 +446,13 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
         </section>
 
         {/* Section 7: Contact Card */}
-        <section className="bg-gradient-to-br from-orange-50 to-orange-100/70 rounded-2xl p-5 sm:p-7 border border-orange-200 shadow-2xs space-y-4">
+        <section className="bg-gradient-to-br from-blue-50 to-blue-100/70 rounded-2xl p-5 sm:p-7 border border-blue-200 shadow-2xs space-y-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-[#FF6A00] text-white rounded-xl shadow-xs">
+            <div className="p-2.5 bg-[#2563EB] text-white rounded-xl shadow-xs">
               <Mail className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase text-orange-600 tracking-wider">
+              <span className="text-[10px] font-black uppercase text-blue-700 tracking-wider">
                 Support & Contact
               </span>
               <h3 className="text-base sm:text-xl font-black text-slate-900">
@@ -464,9 +464,9 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <a
               href="mailto:mobileseba247@gmail.com"
-              className="bg-white p-3.5 rounded-xl border border-orange-200/80 shadow-2xs flex items-center gap-2.5 hover:border-orange-400 transition-colors"
+              className="bg-white p-3.5 rounded-xl border border-blue-200/80 shadow-2xs flex items-center gap-2.5 hover:border-blue-400 transition-colors"
             >
-              <Mail className="w-4 h-4 text-[#FF6A00] shrink-0" />
+              <Mail className="w-4 h-4 text-[#2563EB] shrink-0" />
               <div className="min-w-0">
                 <span className="text-[10px] text-slate-400 font-bold block">সাপোর্ট ইমেইল</span>
                 <span className="text-xs sm:text-sm font-black text-slate-800 truncate block">
@@ -479,9 +479,9 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
               href="https://jobmaster.com.bd"
               target="_blank"
               rel="noreferrer"
-              className="bg-white p-3.5 rounded-xl border border-orange-200/80 shadow-2xs flex items-center gap-2.5 hover:border-orange-400 transition-colors"
+              className="bg-white p-3.5 rounded-xl border border-blue-200/80 shadow-2xs flex items-center gap-2.5 hover:border-blue-400 transition-colors"
             >
-              <Globe className="w-4 h-4 text-[#FF6A00] shrink-0" />
+              <Globe className="w-4 h-4 text-[#2563EB] shrink-0" />
               <div className="min-w-0">
                 <span className="text-[10px] text-slate-400 font-bold block">অফিসিয়াল ওয়েবসাইট</span>
                 <span className="text-xs sm:text-sm font-black text-slate-800 truncate block">
@@ -495,7 +495,7 @@ export default function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
           <div className="pt-2 text-center">
             <button
               onClick={onBack}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FF6A00] hover:bg-[#e05e00] text-white font-black text-sm px-8 py-3.5 rounded-xl shadow-md shadow-orange-500/25 active:scale-95 transition-all cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-sm px-8 py-3.5 rounded-xl shadow-md shadow-blue-600/25 active:scale-95 transition-all cursor-pointer"
               id="privacy-back-bottom-btn"
             >
               <ArrowLeft className="w-4 h-4 stroke-[2.5]" />

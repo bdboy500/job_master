@@ -192,7 +192,7 @@ function SplitDateSelector({
   const focusClass =
     accent === "blue"
       ? "focus:border-blue-500 focus:ring-blue-50"
-      : "focus:border-[#FF6A00] focus:ring-orange-100";
+      : "focus:border-[#2563EB] focus:ring-blue-100";
 
   const handleYearChange = (newYear: string) => {
     let nextDay = value.day;
@@ -407,7 +407,7 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
   return (
     <div className="space-y-3.5 sm:space-y-4">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#FF6A00] via-[#FF5500] to-[#E54800] p-4 sm:p-5 text-white shadow-lg shadow-orange-500/20">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] p-4 sm:p-5 text-white shadow-lg shadow-blue-600/20">
         <div className="absolute -top-10 -right-8 w-36 h-36 rounded-full bg-white/10 pointer-events-none" />
         <div className="absolute -bottom-8 -left-6 w-28 h-28 rounded-full bg-amber-300/15 pointer-events-none" />
         <div className="relative flex items-start gap-3">
@@ -431,7 +431,7 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700 min-w-0">
-              <Gift className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
+              <Gift className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
               <span className="truncate">আপনার জন্ম তারিখ নির্বাচন করুন</span>
             </div>
             {(hasAnyBirthSelection || targetDate !== todayStr) && (
@@ -480,7 +480,7 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
                   onClickSound?.();
                   setTargetParts(todayParts);
                 }}
-                className="text-[11px] font-extrabold text-[#FF6A00] hover:text-[#E05E00] bg-orange-50 hover:bg-orange-100 border border-orange-200/80 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer"
+                className="text-[11px] font-extrabold text-[#2563EB] hover:text-[#1D4ED8] bg-blue-50 hover:bg-blue-100 border border-blue-200/80 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer"
               >
                 আজকের তারিখ
               </button>
@@ -506,8 +506,8 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
 
       {/* Empty Prompt State */}
       {calculation.state === "empty" && (
-        <div className="bg-orange-50/60 border border-dashed border-orange-200 rounded-3xl p-5 sm:p-6 text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-white border border-orange-100 text-[#FF6A00] flex items-center justify-center mx-auto shadow-xs">
+        <div className="bg-blue-50/60 border border-dashed border-blue-200 rounded-3xl p-5 sm:p-6 text-center space-y-2">
+          <div className="w-12 h-12 rounded-2xl bg-white border border-blue-100 text-[#2563EB] flex items-center justify-center mx-auto shadow-xs">
             <Sparkles className="w-5.5 h-5.5" />
           </div>
           <p className="text-sm font-black text-slate-800">
@@ -540,7 +540,7 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
       {calculation.state === "ready" && (
         <div className="space-y-3.5 animate-fade-in">
           {/* Exact Age Card (Year / Month / Day) */}
-          <div className="bg-white border border-orange-100 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="bg-white border border-blue-100 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <h3 className="text-xs sm:text-sm font-black text-slate-800">
                 আপনার বর্তমান বয়স
@@ -551,11 +551,11 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
             </div>
 
             <div className="grid grid-cols-3 gap-2.5">
-              <div className="rounded-2xl bg-gradient-to-b from-orange-50 to-orange-100/70 border border-orange-200/80 py-3.5 px-2 text-center">
-                <div className="text-2xl sm:text-3xl font-black text-[#FF6A00] leading-none">
+              <div className="rounded-2xl bg-gradient-to-b from-blue-50 to-blue-100/70 border border-blue-200/80 py-3.5 px-2 text-center">
+                <div className="text-2xl sm:text-3xl font-black text-[#2563EB] leading-none">
                   {toBanglaDigits(calculation.age.years)}
                 </div>
-                <div className="text-[11px] sm:text-xs font-extrabold text-orange-800 mt-1.5">
+                <div className="text-[11px] sm:text-xs font-extrabold text-blue-900 mt-1.5">
                   বছর
                 </div>
               </div>
@@ -610,7 +610,7 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
           )}
 
           {calculation.eligibilityStatus === "under_18" && (
-            <div className="rounded-3xl bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 p-4 sm:p-5 flex items-start gap-3 shadow-xs">
+            <div className="rounded-3xl bg-gradient-to-r from-amber-50 to-blue-50 border-2 border-amber-200 p-4 sm:p-5 flex items-start gap-3 shadow-xs">
               <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/25">
                 <AlertTriangle className="w-6 h-6 stroke-[2.3px]" />
               </div>
@@ -685,9 +685,9 @@ export default function AgeCheckerView({ onClickSound }: AgeCheckerViewProps) {
                 {toBanglaDigits(calculation.age.totalDays)}
               </div>
             </div>
-            <div className="bg-orange-50/70 rounded-2xl p-3 border border-orange-100">
-              <div className="text-[11px] font-bold text-orange-700">পরবর্তী জন্মদিন</div>
-              <div className="text-sm sm:text-base font-black text-[#FF6A00] mt-0.5">
+            <div className="bg-blue-50/70 rounded-2xl p-3 border border-blue-100">
+              <div className="text-[11px] font-bold text-blue-800">পরবর্তী জন্মদিন</div>
+              <div className="text-sm sm:text-base font-black text-[#2563EB] mt-0.5">
                 {calculation.isBirthdayToday
                   ? "আজকে! 🎉"
                   : `${toBanglaDigits(calculation.daysToNextBirthday)} দিন পর`}

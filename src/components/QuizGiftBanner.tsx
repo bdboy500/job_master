@@ -29,33 +29,33 @@ export function QuizGiftBanner({
       className={`w-full h-auto block select-none ${className}`}
     >
       <defs>
-        <linearGradient id="qb0" x2="1" y2="1"><stop offset="0" stopColor="#FDF6EA"/><stop offset=".46" stopColor="#F4E2C5"/><stop offset=".78" stopColor="#F5D3B0"/><stop offset="1" stopColor="#F7C49D"/></linearGradient>
+        <linearGradient id="qb0" x2="1" y2="1"><stop offset="0" stopColor="#EFF6FF"/><stop offset=".46" stopColor="#DBEAFE"/><stop offset=".78" stopColor="#BFDBFE"/><stop offset="1" stopColor="#93C5FD"/></linearGradient>
         <linearGradient id="qb1" y2="0"><stop offset="0" stopColor="#FFF" stopOpacity="0"/><stop offset=".5" stopColor="#FFF" stopOpacity=".48"/><stop offset="1" stopColor="#FFF" stopOpacity="0"/></linearGradient>
-        <linearGradient id="qb2" x2="0" y2="1"><stop offset="0" stopColor="#EA580C" stopOpacity=".28"/><stop offset="1" stopColor="#EA580C" stopOpacity=".06"/></linearGradient>
-        <linearGradient id="qb3" x2="1" y2="1"><stop offset="0" stopColor="#F25114"/><stop offset=".55" stopColor="#E64109"/><stop offset="1" stopColor="#C93300"/></linearGradient>
+        <linearGradient id="qb2" x2="0" y2="1"><stop offset="0" stopColor="#1D4ED8" stopOpacity=".28"/><stop offset="1" stopColor="#1D4ED8" stopOpacity=".06"/></linearGradient>
+        <linearGradient id="qb3" x2="1" y2="1"><stop offset="0" stopColor="#3B82F6"/><stop offset=".55" stopColor="#2563EB"/><stop offset="1" stopColor="#1E40AF"/></linearGradient>
         <linearGradient id="qb4" x2="1" y2="1"><stop offset="0" stopColor="#475569"/><stop offset=".5" stopColor="#1E293B"/><stop offset="1" stopColor="#334155"/></linearGradient>
-        <linearGradient id="qb5" x2="1" y2="1"><stop offset="0" stopColor="#0F172A"/><stop offset=".38" stopColor="#1D4ED8"/><stop offset=".75" stopColor="#38BDF8"/><stop offset="1" stopColor="#FB923C"/></linearGradient>
+        <linearGradient id="qb5" x2="1" y2="1"><stop offset="0" stopColor="#0F172A"/><stop offset=".38" stopColor="#1D4ED8"/><stop offset=".75" stopColor="#38BDF8"/><stop offset="1" stopColor="#60A5FA"/></linearGradient>
         <linearGradient id="qb6" x2="1" y2="1"><stop offset="0" stopColor="#FFF" stopOpacity=".34"/><stop offset=".45" stopColor="#FFF" stopOpacity=".04"/><stop offset="1" stopColor="#FFF" stopOpacity="0"/></linearGradient>
         <linearGradient id="qb7" x2="1" y2="1"><stop offset="0" stopColor="#FFF"/><stop offset=".65" stopColor="#F1F5F9"/><stop offset="1" stopColor="#CBD5E1"/></linearGradient>
         <linearGradient id="qb8" x2="0" y2="1"><stop offset="0" stopColor="#CBD5E1"/><stop offset="1" stopColor="#F1F5F9"/></linearGradient>
         <linearGradient id="qb9" y2="0"><stop offset="0" stopColor="#CBD5E1"/><stop offset=".45" stopColor="#F1F5F9"/><stop offset="1" stopColor="#94A3B8"/></linearGradient>
         <linearGradient id="qba" x2="1" y2="1"><stop offset="0" stopColor="#94A3B8"/><stop offset=".5" stopColor="#475569"/><stop offset="1" stopColor="#1E293B"/></linearGradient>
-        <linearGradient id="qbb" x2="0" y2="1"><stop offset="0" stopColor="#FDEED6"/><stop offset="1" stopColor="#F5D7AC"/></linearGradient>
-        <filter id="qs0" x="-15%" y="-15%" width="130%" height="135%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#7C2D12" floodOpacity=".18"/></filter>
-        <filter id="qs1" x="-15%" y="-15%" width="130%" height="135%"><feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#9A3412" floodOpacity=".28"/></filter>
+        <linearGradient id="qbb" x2="0" y2="1"><stop offset="0" stopColor="#EFF6FF"/><stop offset="1" stopColor="#DBEAFE"/></linearGradient>
+        <filter id="qs0" x="-15%" y="-15%" width="130%" height="135%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#172554" floodOpacity=".18"/></filter>
+        <filter id="qs1" x="-15%" y="-15%" width="130%" height="135%"><feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#1E3A8A" floodOpacity=".28"/></filter>
         <clipPath id="qc0"><rect width="600" height="190" rx="22"/></clipPath>
         <clipPath id="qc1"><rect x="54" y="23" width="70" height="138" rx="10"/></clipPath>
       </defs>
       <g clipPath="url(#qc0)">
         <rect width="600" height="190" fill="url(#qb0)"/>
-        <circle cx="18" cy="16" r="66" fill="none" stroke="#ECAD88" strokeWidth="12" strokeOpacity=".34"/>
+        <circle cx="18" cy="16" r="66" fill="none" stroke="#93C5FD" strokeWidth="12" strokeOpacity=".34"/>
         <path d="M150-10h85L110 200H25Z" fill="url(#qb1)" opacity=".7"/>
         <path d="M270-10h115L260 200H145Z" fill="url(#qb1)" opacity=".55"/>
         <path d="M190 190Q335 90 520-10h40Q380 105 260 190Z" fill="#FFF" opacity=".26"/>
         <rect x="444" width="90" height="190" fill="url(#qb2)"/>
-        <path d="M0 130Q48 158 112 190H0Z" fill="#F4B788" opacity=".34"/>
+        <path d="M0 130Q48 158 112 190H0Z" fill="#60A5FA" opacity=".34"/>
         <g filter="url(#qs0)" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" textAnchor="middle">
-          <ellipse cx="102" cy="171" rx="84" ry="6.5" fill="#7C2D12" opacity=".16"/>
+          <ellipse cx="102" cy="171" rx="84" ry="6.5" fill="#172554" opacity=".16"/>
           <rect x="49" y="18" width="80" height="148" rx="14" fill="url(#qb4)" stroke="#64748B" strokeWidth=".9"/>
           <rect x="129" y="54" width="2" height="16" rx="1" fill="#475569"/>
           <rect x="129" y="76" width="2" height="11" rx="1" fill="#475569"/>
@@ -106,16 +106,16 @@ export function QuizGiftBanner({
           </g>
         </g>
         <g fontFamily={BANNER_FONT} textAnchor="middle">
-          <text x="332" y="64" fill="#E5460B" fontSize="24" fontWeight="800">কুইজ খেলে জিতুন</text>
-          <text x="332" y="99" fill="#2B1E16" fontSize="20" fontWeight="800">মোবাইল, ওয়াচ এবং এয়ারপড</text>
+          <text x="332" y="64" fill="#1D4ED8" fontSize="24" fontWeight="800">কুইজ খেলে জিতুন</text>
+          <text x="332" y="99" fill="#0F172A" fontSize="20" fontWeight="800">মোবাইল, ওয়াচ এবং এয়ারপড</text>
           <g filter="url(#qs0)">
-            <rect x="220" y="121" width="224" height="34" rx="17" fill="url(#qbb)" stroke="#E55415" strokeWidth="1.2" strokeOpacity=".45"/>
-            <text x="320" y="143" fill="#312319" fontSize="13.5" fontWeight="700">ফলাফল - ৩১ জানুয়ারী ২০২৭</text>
-            <circle cx="426" cy="138" r="11" fill="#E6480E"/>
+            <rect x="220" y="121" width="224" height="34" rx="17" fill="url(#qbb)" stroke="#1D4ED8" strokeWidth="1.2" strokeOpacity=".45"/>
+            <text x="320" y="143" fill="#1E293B" fontSize="13.5" fontWeight="700">ফলাফল - ৩১ জানুয়ারী ২০২৭</text>
+            <circle cx="426" cy="138" r="11" fill="#1E40AF"/>
             <path d="M424 133.5l5 4.5-5 4.5" fill="none" stroke="#FFF" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"/>
           </g>
           <g filter="url(#qs1)">
-            <path d="M480 44q14-10 28-2 18-14 36 0 14-8 28 2 10 10 6 28v50q4 18-6 28-14 10-28 2-18 12-36 0-14 8-28-2-10-10-6-28V72q-4-18 6-28Z" fill="url(#qb3)" stroke="#FFF4E5" strokeWidth="1.6" strokeOpacity=".65"/>
+            <path d="M480 44q14-10 28-2 18-14 36 0 14-8 28 2 10 10 6 28v50q4 18-6 28-14 10-28 2-18 12-36 0-14 8-28-2-10-10-6-28V72q-4-18 6-28Z" fill="url(#qb3)" stroke="#EFF6FF" strokeWidth="1.6" strokeOpacity=".65"/>
             <path d="M526 57c-6-7-14-5-11 1 2 3 9 2 11-1Zm0 0c6-7 14-5 11 1-2 3-9 2-11-1Z" fill="#FDE68A"/>
             <circle cx="526" cy="57.5" r="2.1" fill="#FFFBEB"/>
             <text x="526" y="108" fill="#FFF" fontSize="30" fontWeight="800">উপহার</text>
@@ -226,11 +226,11 @@ export function QuizGiftRulesModal({
       aria-labelledby="quiz-gift-rules-title"
     >
       <div
-        className="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-orange-100 overflow-hidden max-h-[90vh] flex flex-col text-left"
+        className="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-blue-100 overflow-hidden max-h-[90vh] flex flex-col text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Close Row */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-orange-50/40 shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-blue-50/40 shrink-0">
           <h3
             id="quiz-gift-rules-title"
             className="text-sm sm:text-base font-black text-slate-800"
@@ -251,7 +251,7 @@ export function QuizGiftRulesModal({
         <div className="overflow-y-auto p-4 sm:p-5 space-y-4">
           {/* Same SVG Banner at top + Download PNG for Facebook */}
           <div className="space-y-1.5">
-            <div className="rounded-2xl overflow-hidden shadow-md shadow-orange-500/10 border border-orange-200/50">
+            <div className="rounded-2xl overflow-hidden shadow-md shadow-blue-600/10 border border-blue-200/50">
               <QuizGiftBanner svgRef={bannerSvgRef} />
             </div>
             <div className="flex justify-end">
@@ -264,7 +264,7 @@ export function QuizGiftRulesModal({
                 className={`inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all active:scale-95 cursor-pointer ${
                   downloaded
                     ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-                    : "bg-orange-50 hover:bg-orange-100 border-orange-200 text-[#E5460B]"
+                    : "bg-blue-50 hover:bg-blue-100 border-blue-200 text-[#1D4ED8]"
                 }`}
               >
                 {isDownloading ? (
@@ -281,21 +281,21 @@ export function QuizGiftRulesModal({
 
           {/* Rules List */}
           <div className="space-y-2.5">
-            <h4 className="text-sm sm:text-base font-black text-[#E5460B]">
+            <h4 className="text-sm sm:text-base font-black text-[#1D4ED8]">
               প্রতিযোগীতার নিয়মঃ
             </h4>
 
             <div className="space-y-2 text-[13px] sm:text-sm font-semibold text-slate-700 leading-relaxed">
-              <div className="flex items-start gap-2.5 bg-orange-50/60 border border-orange-100 rounded-xl px-3 py-2.5">
-                <span className="font-black text-[#FF6A00] shrink-0">১।</span>
+              <div className="flex items-start gap-2.5 bg-blue-50/60 border border-blue-100 rounded-xl px-3 py-2.5">
+                <span className="font-black text-[#2563EB] shrink-0">১।</span>
                 <span>প্লে স্টোরে Job Master অ্যাপকে ৫ স্টার রেটিং দিয়ে একটি সুন্দর পজিটিভ রিভিউ দিতে হবে।</span>
               </div>
-              <div className="flex items-start gap-2.5 bg-orange-50/60 border border-orange-100 rounded-xl px-3 py-2.5">
-                <span className="font-black text-[#FF6A00] shrink-0">২।</span>
+              <div className="flex items-start gap-2.5 bg-blue-50/60 border border-blue-100 rounded-xl px-3 py-2.5">
+                <span className="font-black text-[#2563EB] shrink-0">২।</span>
                 <span>প্রতিযোগীকে অবশ্যই Job Master ফেসবুক পেজে লাইক দিতে হবে।</span>
               </div>
-              <div className="flex items-start gap-2.5 bg-orange-50/60 border border-orange-100 rounded-xl px-3 py-2.5">
-                <span className="font-black text-[#FF6A00] shrink-0">৩।</span>
+              <div className="flex items-start gap-2.5 bg-blue-50/60 border border-blue-100 rounded-xl px-3 py-2.5">
+                <span className="font-black text-[#2563EB] shrink-0">৩।</span>
                 <span>
                   প্রতিযোগীকে Job Master ফেসবুক পেজের যে কোনো একটি &quot;ভিডিও পোস্ট&quot; নিজের ওয়ালে পাবলিক/ফ্রেন্ড করে শেয়ার করতে হবে।
                 </span>
@@ -354,7 +354,7 @@ export function QuizGiftRulesModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-[#FF6A00] hover:bg-[#E05E00] text-white font-extrabold text-xs sm:text-sm transition-all active:scale-[0.98] cursor-pointer shadow-sm shadow-orange-500/20"
+            className="w-full py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-xs sm:text-sm transition-all active:scale-[0.98] cursor-pointer shadow-sm shadow-blue-600/20"
           >
             বন্ধ করুন
           </button>

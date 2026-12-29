@@ -70,7 +70,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#FF6A00",
+  themeColor: "#2563EB",
 };
 
 // Google Sitelinks & SEO Structured Data (JSON-LD)

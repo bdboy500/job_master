@@ -106,8 +106,8 @@ export async function GET() {
             name: String(item.name || ""),
             sub: String(item.sub || ""),
             icon: String(item.icon || "Briefcase"),
-            bg: String(item.bg || "bg-[#FFF1E6]"),
-            text: String(item.text || "text-orange-600"),
+            bg: String(item.bg || "bg-[#EFF6FF]"),
+            text: String(item.text || "text-blue-700"),
             serial: Number(item.serial) || 1,
             active: item.active !== false,
             subSubjects: normalizeSubSubjects(item.subSubjects || item.sub_subjects)
@@ -132,8 +132,8 @@ export async function GET() {
             name: String(item.name || ""),
             sub: String(item.sub || ""),
             icon: String(item.icon || "Briefcase"),
-            bg: String(item.bg || "bg-[#FFF1E6]"),
-            text: String(item.text || "text-orange-600"),
+            bg: String(item.bg || "bg-[#EFF6FF]"),
+            text: String(item.text || "text-blue-700"),
             serial: Number(item.serial) || 1,
             active: item.active !== false,
             subSubjects: normalizeSubSubjects(item.subSubjects || item.sub_subjects)
@@ -209,8 +209,8 @@ export async function POST(req: NextRequest) {
             name: item.name,
             sub: item.sub || "",
             icon: item.icon || "Briefcase",
-            bg: item.bg || "bg-[#FFF1E6]",
-            text: item.text || "text-orange-600",
+            bg: item.bg || "bg-[#EFF6FF]",
+            text: item.text || "text-blue-700",
             serial: Number(item.serial) || 1,
             active: item.active !== false,
             sub_subjects: item.subSubjects || [],
@@ -231,8 +231,8 @@ export async function POST(req: NextRequest) {
             name: item.name,
             sub: item.sub || "",
             icon: item.icon || "Briefcase",
-            bg: item.bg || "bg-[#FFF1E6]",
-            text: item.text || "text-orange-600",
+            bg: item.bg || "bg-[#EFF6FF]",
+            text: item.text || "text-blue-700",
             serial: Number(item.serial) || 1,
             active: item.active !== false
           }));

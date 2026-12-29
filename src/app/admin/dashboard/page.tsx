@@ -151,7 +151,7 @@ export default function AdminDashboardPage() {
             </Link>
             <span className="text-slate-300">|</span>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-orange-100 text-[#FF6A00] flex items-center justify-center font-black">
+              <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-black">
                 <BarChart3 className="w-4 h-4" />
               </div>
               <div>
@@ -176,14 +176,14 @@ export default function AdminDashboardPage() {
               disabled={isLoading}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition-all active:scale-95 cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#FF6A00]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#2563EB]" : ""}`} />
               <span>Refresh</span>
             </button>
             <Link
               href="/"
               target="_blank"
               prefetch={false}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[#FF6A00] hover:bg-[#e05d00] text-white rounded-xl text-xs font-extrabold transition-all shadow-2xs cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl text-xs font-extrabold transition-all shadow-2xs cursor-pointer"
             >
               <span>View Site</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -296,7 +296,7 @@ export default function AdminDashboardPage() {
               <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
                 Packages & Courses
               </span>
-              <div className="w-8 h-8 rounded-xl bg-orange-50 text-[#FF6A00] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center">
                 <Package className="w-4 h-4" />
               </div>
             </div>
@@ -305,7 +305,7 @@ export default function AdminDashboardPage() {
               <span className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
                 {data ? data.totalPackagesCount : "..."}
               </span>
-              <span className="text-xs font-black text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">
+              <span className="text-xs font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">
                 Active Offerings
               </span>
             </div>
@@ -322,7 +322,7 @@ export default function AdminDashboardPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-[#FF6A00]" />
+                <TrendingUp className="w-5 h-5 text-[#2563EB]" />
                 <span>7-Day Visitor & Engagement Trends</span>
               </h2>
               <p className="text-xs text-slate-500 font-medium">
@@ -332,7 +332,7 @@ export default function AdminDashboardPage() {
             
             <div className="flex items-center gap-4 text-xs font-extrabold">
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-full bg-[#FF6A00]"></span>
+                <span className="w-3 h-3 rounded-full bg-[#2563EB]"></span>
                 <span className="text-slate-600">Daily Visitors</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -349,8 +349,8 @@ export default function AdminDashboardPage() {
                 <AreaChart data={data.dailyTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorVisitors" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#FF6A00" stopOpacity={0.8}/>
-                      <stop offset="95%" stopColor="#FF6A00" stopOpacity={0.0}/>
+                      <stop offset="5%" stopColor="#2563EB" stopOpacity={0.8}/>
+                      <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0}/>
                     </linearGradient>
                     <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#A855F7" stopOpacity={0.8}/>
@@ -384,7 +384,7 @@ export default function AdminDashboardPage() {
                     type="monotone" 
                     dataKey="activeUsers" 
                     name="Daily Visitors"
-                    stroke="#FF6A00" 
+                    stroke="#2563EB" 
                     strokeWidth={3}
                     fillOpacity={1} 
                     fill="url(#colorVisitors)" 
@@ -414,7 +414,7 @@ export default function AdminDashboardPage() {
           {/* Active Sections Breakdown */}
           <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-4">
             <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-orange-500" />
+              <Layers className="w-4 h-4 text-blue-600" />
               <span>Key App Modules Overview</span>
             </h3>
 
@@ -445,7 +445,7 @@ export default function AdminDashboardPage() {
                             <div className="flex items-center justify-end gap-2">
                               <div className="w-20 bg-slate-100 h-2 rounded-full overflow-hidden">
                                 <div 
-                                  className="bg-[#FF6A00] h-full rounded-full" 
+                                  className="bg-[#2563EB] h-full rounded-full" 
                                   style={{ width: `${pct}%` }}
                                 ></div>
                               </div>

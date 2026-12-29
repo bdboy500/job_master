@@ -96,7 +96,7 @@ export default function AppError({
       <button
         onClick={handleRetry}
         disabled={isRecovering}
-        className="mt-5 px-6 py-3 rounded-xl bg-[#FF6A00] text-white font-bold text-sm shadow-sm active:scale-95 transition disabled:opacity-70"
+        className="mt-5 px-6 py-3 rounded-xl bg-[#2563EB] text-white font-bold text-sm shadow-sm active:scale-95 transition disabled:opacity-70"
       >
         {isRecovering ? 'লোড হচ্ছে...' : 'পুনরায় চেষ্টা করুন'}
       </button>

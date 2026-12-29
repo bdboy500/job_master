@@ -108,7 +108,7 @@ export async function POST(req: NextRequest) {
         data: deepLinkData || {},
         priority: 10,
         android_visibility: 1, // Visible on Lock Screen
-        android_accent_color: "FFFF6A00", // Job Master Brand Orange
+        android_accent_color: "FF2563EB", // Job Master Brand Royal Blue
         small_icon: "ic_stat_onesignal_default",
         ios_badgeType: "Increase",
         ios_badgeCount: 1,

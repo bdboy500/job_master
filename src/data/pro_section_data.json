@@ -26,8 +26,8 @@
     "name": "জব সল্যুশন",
     "sub": "বিগত সালের  পরীক্ষার সমাধান",
     "icon": "HelpCircle",
-    "bg": "bg-[#FFF1E6]",
-    "text": "text-orange-600",
+    "bg": "bg-[#EFF6FF]",
+    "text": "text-blue-700",
     "serial": 3,
     "active": true,
     "subSubjects": []

@@ -10,7 +10,7 @@ export default function LeaderboardSkeleton({ onBack }: LeaderboardSkeletonProps
   return (
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 pb-20 flex flex-col font-sans select-none animate-fade-in">
       {/* 1. TOP HERO GRADIENT SECTION SKELETON */}
-      <div className="bg-gradient-to-b from-[#FF5500] via-[#FF6A00] to-[#E55B00] text-white pt-4 pb-8 px-4 sm:px-6 rounded-b-[2.5rem] shadow-xl relative overflow-hidden shrink-0">
+      <div className="bg-gradient-to-b from-[#1D4ED8] via-[#2563EB] to-[#1D4ED8] text-white pt-4 pb-8 px-4 sm:px-6 rounded-b-[2.5rem] shadow-xl relative overflow-hidden shrink-0">
         
         {/* Top Action Row */}
         <div className="relative z-10 flex items-center justify-between mb-4">
@@ -105,16 +105,16 @@ export default function LeaderboardSkeleton({ onBack }: LeaderboardSkeletonProps
         
         {/* "Your Position" Card Skeleton */}
         <div className="relative pt-3 mb-1">
-          <div className="bg-gradient-to-r from-orange-50/90 via-amber-50/60 to-orange-50/90 bg-white border-2 border-[#FF6A00]/40 rounded-3xl p-3.5 sm:p-4 shadow-lg flex items-center justify-between">
+          <div className="bg-gradient-to-r from-blue-50/90 via-amber-50/60 to-blue-50/90 bg-white border-2 border-[#2563EB]/40 rounded-3xl p-3.5 sm:p-4 shadow-lg flex items-center justify-between">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-              <div className="w-7 h-5 bg-orange-200/70 rounded-md animate-shimmer" />
-              <div className="w-12 h-12 rounded-full bg-orange-200/80 border-2 border-[#FF6A00]/60 shrink-0 animate-shimmer" />
+              <div className="w-7 h-5 bg-blue-200/70 rounded-md animate-shimmer" />
+              <div className="w-12 h-12 rounded-full bg-blue-200/80 border-2 border-[#2563EB]/60 shrink-0 animate-shimmer" />
               <div className="space-y-1.5">
                 <div className="h-4 w-28 sm:w-36 bg-slate-200 rounded-md animate-shimmer" />
                 <div className="h-3 w-20 bg-slate-100 rounded-md animate-shimmer" />
               </div>
             </div>
-            <div className="h-8 w-16 bg-[#FF6A00]/40 rounded-2xl animate-shimmer" />
+            <div className="h-8 w-16 bg-[#2563EB]/40 rounded-2xl animate-shimmer" />
           </div>
         </div>
 
@@ -138,7 +138,7 @@ export default function LeaderboardSkeleton({ onBack }: LeaderboardSkeletonProps
                   <div className="h-2.5 w-1/2 bg-slate-100 rounded-md animate-shimmer" />
                 </div>
               </div>
-              <div className="w-14 h-7 rounded-xl bg-orange-100/80 shrink-0 animate-shimmer" />
+              <div className="w-14 h-7 rounded-xl bg-blue-100/80 shrink-0 animate-shimmer" />
             </div>
           ))}
         </div>

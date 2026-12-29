@@ -159,12 +159,12 @@ export default function SmartOpenClient({
     <main className="min-h-[100dvh] w-full bg-slate-50 flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200/90 shadow-xl p-6 sm:p-8 text-center space-y-6">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-16 h-16 rounded-2xl bg-[#FF6A00] text-white flex items-center justify-center shadow-lg shadow-orange-500/25">
+          <div className="w-16 h-16 rounded-2xl bg-[#2563EB] text-white flex items-center justify-center shadow-lg shadow-blue-600/25">
             <GraduationCap className="w-9 h-9" />
           </div>
           <div className="space-y-1">
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Job <span className="text-[#FF6A00]">Master</span>
+              Job <span className="text-[#2563EB]">Master</span>
             </h1>
             <p className="text-xs sm:text-sm font-semibold text-slate-500">
               চাকরি আপনার হাতে • স্মার্ট অ্যাপ লিংক
@@ -172,15 +172,15 @@ export default function SmartOpenClient({
           </div>
         </div>
 
-        <div className="bg-orange-50/70 border border-orange-200/70 rounded-2xl p-4 flex items-center justify-center gap-2.5 text-sm font-bold text-slate-800">
+        <div className="bg-blue-50/70 border border-blue-200/70 rounded-2xl p-4 flex items-center justify-center gap-2.5 text-sm font-bold text-slate-800">
           {phase !== "ready" ? (
             <>
-              <Loader2 className="w-4 h-4 text-[#FF6A00] animate-spin shrink-0" />
+              <Loader2 className="w-4 h-4 text-[#2563EB] animate-spin shrink-0" />
               <span>অ্যাপে চালু করা হচ্ছে... অ্যাপ না থাকলে Play Store-এ নিয়ে যাওয়া হবে।</span>
             </>
           ) : (
             <>
-              <Smartphone className="w-4 h-4 text-[#FF6A00] shrink-0" />
+              <Smartphone className="w-4 h-4 text-[#2563EB] shrink-0" />
               <span>নিচের বাটনে ট্যাপ করে অ্যাপে খুলুন অথবা Play Store থেকে ইনস্টল করুন।</span>
             </>
           )}
@@ -189,7 +189,7 @@ export default function SmartOpenClient({
         <div className="space-y-3">
           <a
             href={intentUrl}
-            className="w-full min-h-[48px] px-5 py-3 rounded-2xl bg-[#FF6A00] hover:bg-[#e55f00] text-white font-black text-sm shadow-md shadow-orange-500/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            className="w-full min-h-[48px] px-5 py-3 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-sm shadow-md shadow-blue-600/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
           >
             <Smartphone className="w-4 h-4 shrink-0" />
             <span>Job Master অ্যাপে খুলুন</span>

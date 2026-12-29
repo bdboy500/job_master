@@ -109,7 +109,7 @@ const STORAGE_KEY = "jobmaster_cv_builder_data_v1";
 
 const ACCENT_THEMES = [
   { id: "navy", label: "Classic Navy", color: "#1E293B" },
-  { id: "orange", label: "JobMaster Orange", color: "#FF6A00" },
+  { id: "orange", label: "JobMaster Orange", color: "#2563EB" },
   { id: "teal", label: "Deep Teal", color: "#0F766E" },
   { id: "blue", label: "Corporate Blue", color: "#1D4ED8" },
 ];
@@ -1950,7 +1950,7 @@ export default function CvMakerView({
               }}
               className={`py-2 px-2.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 activeMode === "edit"
-                  ? "bg-white text-[#FF6A00] shadow-xs"
+                  ? "bg-white text-[#2563EB] shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -1979,7 +1979,7 @@ export default function CvMakerView({
             type="button"
             disabled={isGeneratingPdf}
             onClick={handleDownloadPdf}
-            className="py-2.5 px-3 sm:px-4 bg-[#FF6A00] hover:bg-[#e55f00] disabled:opacity-60 text-white rounded-2xl text-[11px] sm:text-xs font-black shadow-md shadow-orange-500/20 active:scale-95 transition-all flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+            className="py-2.5 px-3 sm:px-4 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 text-white rounded-2xl text-[11px] sm:text-xs font-black shadow-md shadow-blue-600/20 active:scale-95 transition-all flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
           >
             {isGeneratingPdf ? (
               <>
@@ -2009,7 +2009,7 @@ export default function CvMakerView({
               className="w-full px-4 py-3.5 flex items-center justify-between bg-slate-50/70 hover:bg-slate-50 transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-orange-100 text-[#FF6A00] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center">
                   <Camera className="w-4 h-4" />
                 </div>
                 <div className="text-left">
@@ -2090,7 +2090,7 @@ export default function CvMakerView({
                           <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="px-3.5 py-2 bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+                            className="px-3.5 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all"
                           >
                             <Camera className="w-3.5 h-3.5" />
                             <span>
@@ -2129,7 +2129,7 @@ export default function CvMakerView({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-black text-slate-700 flex items-center gap-1">
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF6A00]" />
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#2563EB]" />
                       <span>হেডিং ভাষা ও টেমপ্লেট</span>
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -2162,7 +2162,7 @@ export default function CvMakerView({
                         onClick={() => setCv((prev) => ({ ...prev, template: "classic" }))}
                         className={`py-1.5 px-2.5 rounded-xl text-[11px] font-black border cursor-pointer ${
                           cv.template === "classic"
-                            ? "bg-orange-50 text-[#FF6A00] border-orange-300"
+                            ? "bg-blue-50 text-[#2563EB] border-blue-300"
                             : "bg-white text-slate-600 border-slate-200"
                         }`}
                       >
@@ -2173,7 +2173,7 @@ export default function CvMakerView({
                         onClick={() => setCv((prev) => ({ ...prev, template: "modern" }))}
                         className={`py-1.5 px-2.5 rounded-xl text-[11px] font-black border cursor-pointer ${
                           cv.template === "modern"
-                            ? "bg-orange-50 text-[#FF6A00] border-orange-300"
+                            ? "bg-blue-50 text-[#2563EB] border-blue-300"
                             : "bg-white text-slate-600 border-slate-200"
                         }`}
                       >
@@ -2246,7 +2246,7 @@ export default function CvMakerView({
                     value={cv.fullName}
                     onChange={(e) => setCv((p) => ({ ...p, fullName: e.target.value }))}
                     placeholder="যেমন: মোঃ তারিকুল ইসলাম"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
@@ -2259,7 +2259,7 @@ export default function CvMakerView({
                     value={cv.headline}
                     onChange={(e) => setCv((p) => ({ ...p, headline: e.target.value }))}
                     placeholder="যেমন: Officer / BCS Candidate"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
@@ -2273,7 +2273,7 @@ export default function CvMakerView({
                     value={cv.phone}
                     onChange={(e) => setCv((p) => ({ ...p, phone: e.target.value }))}
                     placeholder="যেমন: +880 17XX-XXXXXX"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
@@ -2287,7 +2287,7 @@ export default function CvMakerView({
                     value={cv.email}
                     onChange={(e) => setCv((p) => ({ ...p, email: e.target.value }))}
                     placeholder="example@gmail.com"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
@@ -2301,7 +2301,7 @@ export default function CvMakerView({
                     value={cv.presentAddress}
                     onChange={(e) => setCv((p) => ({ ...p, presentAddress: e.target.value }))}
                     placeholder="যেমন: মিরপুর-১০, ঢাকা-১২১৬"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
@@ -2314,7 +2314,7 @@ export default function CvMakerView({
                     value={cv.permanentAddress}
                     onChange={(e) => setCv((p) => ({ ...p, permanentAddress: e.target.value }))}
                     placeholder="গ্রাম, ডাকঘর, উপজেলা, জেলা"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
@@ -2328,7 +2328,7 @@ export default function CvMakerView({
                     value={cv.website}
                     onChange={(e) => setCv((p) => ({ ...p, website: e.target.value }))}
                     placeholder="linkedin.com/in/yourname"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
               </div>
@@ -2386,7 +2386,7 @@ export default function CvMakerView({
                   value={cv.careerObjective}
                   onChange={(e) => setCv((p) => ({ ...p, careerObjective: e.target.value }))}
                   placeholder="আপনার ক্যারিয়ার লক্ষ্য লিখুন (না চাইলে খালি রাখুন)..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-[#2563EB]"
                 />
               </div>
             )}
@@ -2456,7 +2456,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="ডিগ্রির নাম (যেমন: BBA / B.Sc / HSC / SSC)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -2470,7 +2470,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="বিষয় / বিভাগ (যেমন: Science / Bangla / CSE)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -2484,7 +2484,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="শিক্ষাপ্রতিষ্ঠান / বিশ্ববিদ্যালয়"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -2498,7 +2498,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="বোর্ড (যেমন: Dhaka / National University)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -2512,7 +2512,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="ফলাফল (যেমন: GPA 5.00 / CGPA 3.70)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -2526,7 +2526,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="পাশের সাল (যেমন: 2023)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                     </div>
                   </div>
@@ -2621,7 +2621,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="পদবি (Designation)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -2635,7 +2635,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="প্রতিষ্ঠানের নাম (Company/Organization)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -2649,7 +2649,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="অবস্থান (যেমন: Dhaka)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -2663,7 +2663,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="সময়কাল (যেমন: Jan 2023 – Present)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                     </div>
                     <textarea
@@ -2678,7 +2678,7 @@ export default function CvMakerView({
                         }))
                       }
                       placeholder="দায়িত্ব ও কাজের সংক্ষিপ্ত বিবরণ..."
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#FF6A00]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#2563EB]"
                     />
                   </div>
                 ))}
@@ -2745,7 +2745,7 @@ export default function CvMakerView({
                     value={cv.skills}
                     onChange={(e) => setCv((p) => ({ ...p, skills: e.target.value }))}
                     placeholder="যেমন: Communication, Leadership, Problem Solving, Report Writing"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
@@ -2758,7 +2758,7 @@ export default function CvMakerView({
                     value={cv.computerSkills}
                     onChange={(e) => setCv((p) => ({ ...p, computerSkills: e.target.value }))}
                     placeholder="যেমন: MS Word, MS Excel, PowerPoint, Bangla & English Typing"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
 
@@ -2772,7 +2772,7 @@ export default function CvMakerView({
                     value={cv.languages}
                     onChange={(e) => setCv((p) => ({ ...p, languages: e.target.value }))}
                     placeholder="যেমন: Bengali (Native), English (Fluent in Reading, Writing & Speaking)"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
               </div>
@@ -2839,7 +2839,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="কোর্স / প্রশিক্ষণের নাম"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -2853,7 +2853,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="প্রতিষ্ঠানের নাম"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -2867,7 +2867,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="সময়কাল / বছর (যেমন: 3 Months, 2024)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                     </div>
                   </div>
@@ -2924,63 +2924,63 @@ export default function CvMakerView({
                   value={cv.fatherName}
                   onChange={(e) => setCv((p) => ({ ...p, fatherName: e.target.value }))}
                   placeholder="পিতার নাম (Father's Name)"
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                 />
                 <input
                   type="text"
                   value={cv.motherName}
                   onChange={(e) => setCv((p) => ({ ...p, motherName: e.target.value }))}
                   placeholder="মাতার নাম (Mother's Name)"
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                 />
                 <input
                   type="text"
                   value={cv.dateOfBirth}
                   onChange={(e) => setCv((p) => ({ ...p, dateOfBirth: e.target.value }))}
                   placeholder="জন্ম তারিখ (যেমন: 15 March 1999)"
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                 />
                 <input
                   type="text"
                   value={cv.gender}
                   onChange={(e) => setCv((p) => ({ ...p, gender: e.target.value }))}
                   placeholder="লিঙ্গ (Male / Female)"
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                 />
                 <input
                   type="text"
                   value={cv.nationality}
                   onChange={(e) => setCv((p) => ({ ...p, nationality: e.target.value }))}
                   placeholder="জাতীয়তা (যেমন: Bangladeshi)"
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                 />
                 <input
                   type="text"
                   value={cv.religion}
                   onChange={(e) => setCv((p) => ({ ...p, religion: e.target.value }))}
                   placeholder="ধর্ম (Religion)"
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                 />
                 <input
                   type="text"
                   value={cv.maritalStatus}
                   onChange={(e) => setCv((p) => ({ ...p, maritalStatus: e.target.value }))}
                   placeholder="বৈবাহিক অবস্থা (Unmarried / Married)"
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                 />
                 <input
                   type="text"
                   value={cv.bloodGroup}
                   onChange={(e) => setCv((p) => ({ ...p, bloodGroup: e.target.value }))}
                   placeholder="রক্তের গ্রুপ (যেমন: O+)"
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                 />
                 <input
                   type="text"
                   value={cv.nidNumber}
                   onChange={(e) => setCv((p) => ({ ...p, nidNumber: e.target.value }))}
                   placeholder="জাতীয় পরিচয়পত্র (NID) নম্বর"
-                  className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                  className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                 />
               </div>
             )}
@@ -3022,7 +3022,7 @@ export default function CvMakerView({
                       setCv((p) => ({ ...p, projectsOrAchievements: e.target.value }))
                     }
                     placeholder="যেমন: • Champion in Debate Competition 2023"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
                 <div>
@@ -3034,7 +3034,7 @@ export default function CvMakerView({
                     value={cv.hobbies}
                     onChange={(e) => setCv((p) => ({ ...p, hobbies: e.target.value }))}
                     placeholder="যেমন: Reading Books, Volunteering, Traveling"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#FF6A00]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
               </div>
@@ -3101,7 +3101,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="নাম (Name)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -3115,7 +3115,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="পদবি (Designation)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -3129,7 +3129,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="প্রতিষ্ঠান (Organization)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
@@ -3143,7 +3143,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="মোবাইল নম্বর (Phone)"
-                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="email"
@@ -3157,7 +3157,7 @@ export default function CvMakerView({
                           }))
                         }
                         placeholder="ইমেইল (Email)"
-                        className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                     </div>
                   </div>
@@ -3259,7 +3259,7 @@ export default function CvMakerView({
                           ? "অঙ্গীকারনামা লিখুন (খালি রাখলে দেখাবে না)"
                           : "Write declaration statement (leave empty to hide)"
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#FF6A00]"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#2563EB]"
                     />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <input
@@ -3267,14 +3267,14 @@ export default function CvMakerView({
                         value={cv.signatureName}
                         onChange={(e) => setCv((p) => ({ ...p, signatureName: e.target.value }))}
                         placeholder="স্বাক্ষরের নিচে নাম (যেমন: মোঃ তারিকুল ইসলাম)"
-                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                       <input
                         type="text"
                         value={cv.signatureDate}
                         onChange={(e) => setCv((p) => ({ ...p, signatureDate: e.target.value }))}
                         placeholder="তারিখ (ঐচ্ছিক, যেমন: 14 Nov 2026)"
-                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#FF6A00]"
+                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-[#2563EB]"
                       />
                     </div>
                   </>
@@ -3301,7 +3301,7 @@ export default function CvMakerView({
               type="button"
               disabled={isGeneratingPdf}
               onClick={handleDownloadPdf}
-              className="py-3 px-4 rounded-2xl bg-[#FF6A00] hover:bg-[#e55f00] disabled:opacity-60 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-orange-500/20 active:scale-95 transition-all cursor-pointer"
+              className="py-3 px-4 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/20 active:scale-95 transition-all cursor-pointer"
             >
               {isGeneratingPdf ? (
                 <>

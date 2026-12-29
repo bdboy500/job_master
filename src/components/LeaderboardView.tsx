@@ -300,7 +300,7 @@ export default function LeaderboardView({
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 pb-20 flex flex-col font-sans select-none animate-fade-in">
       
       {/* 1. TOP HERO SECTION WITH BACK & REFRESH ACTION BAR (STATIC UI) */}
-      <div className="bg-gradient-to-b from-[#FF5500] via-[#FF6A00] to-[#E55B00] text-white pt-4 pb-8 px-2 sm:px-3 rounded-b-[2.5rem] shadow-xl relative overflow-hidden shrink-0">
+      <div className="bg-gradient-to-b from-[#1D4ED8] via-[#2563EB] to-[#1D4ED8] text-white pt-4 pb-8 px-2 sm:px-3 rounded-b-[2.5rem] shadow-xl relative overflow-hidden shrink-0">
         
         {/* Background Subtle Accent Pattern */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.2),transparent_60%)] pointer-events-none" />
@@ -322,7 +322,7 @@ export default function LeaderboardView({
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`flex-1 py-2 px-1 text-xs sm:text-sm font-extrabold tracking-wide rounded-xl transition-all duration-200 cursor-pointer text-center relative flex items-center justify-center ${
                     isActive
-                      ? "bg-white text-[#FF6A00] shadow-md shadow-black/10 scale-[1.02]"
+                      ? "bg-white text-[#2563EB] shadow-md shadow-black/10 scale-[1.02]"
                       : "text-white/90 hover:text-white hover:bg-white/15"
                   }`}
                 >
@@ -424,7 +424,7 @@ export default function LeaderboardView({
               {/* Podium Bar 2 */}
               <div className="w-full bg-gradient-to-b from-white/30 to-white/10 backdrop-blur-md border border-white/40 rounded-t-2xl pt-3 pb-4 flex flex-col items-center shadow-lg h-28 sm:h-32 justify-between">
                 <span className="text-5xl sm:text-6xl font-black text-white drop-shadow-lg tracking-tight">2</span>
-                <div className="bg-white/90 text-[#FF6A00] px-2.5 py-1 rounded-full text-[11px] font-black shadow-sm border border-white">
+                <div className="bg-white/90 text-[#2563EB] px-2.5 py-1 rounded-full text-[11px] font-black shadow-sm border border-white">
                   {top2 ? `${getScoreForTab(top2)} pt` : "-"}
                 </div>
               </div>
@@ -511,7 +511,7 @@ export default function LeaderboardView({
               {/* Podium Bar 3 */}
               <div className="w-full bg-gradient-to-b from-white/25 to-white/10 backdrop-blur-md border border-white/30 rounded-t-2xl pt-3 pb-4 flex flex-col items-center shadow-lg h-24 sm:h-28 justify-between">
                 <span className="text-5xl sm:text-6xl font-black text-white drop-shadow-lg tracking-tight">3</span>
-                <div className="bg-white/90 text-[#FF6A00] px-2.5 py-1 rounded-full text-[11px] font-black shadow-sm border border-white">
+                <div className="bg-white/90 text-[#2563EB] px-2.5 py-1 rounded-full text-[11px] font-black shadow-sm border border-white">
                   {top3 ? `${getScoreForTab(top3)} pt` : "-"}
                 </div>
               </div>
@@ -529,39 +529,39 @@ export default function LeaderboardView({
         {isLoading ? (
           /* Your Position Skeleton */
           <div className="relative pt-3 mb-1">
-            <div className="bg-white border-2 border-orange-200/60 rounded-3xl p-3.5 sm:p-4 shadow-sm flex items-center justify-between">
+            <div className="bg-white border-2 border-blue-200/60 rounded-3xl p-3.5 sm:p-4 shadow-sm flex items-center justify-between">
               <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                 <div className="w-8 h-6 bg-slate-200 rounded-md animate-shimmer" />
-                <div className="w-12 h-12 rounded-full bg-slate-200 border-2 border-orange-200 shrink-0 animate-shimmer" />
+                <div className="w-12 h-12 rounded-full bg-slate-200 border-2 border-blue-200 shrink-0 animate-shimmer" />
                 <div className="space-y-1.5">
                   <div className="h-4 w-32 bg-slate-200 rounded-md animate-shimmer" />
                   <div className="h-3 w-20 bg-slate-100 rounded-md animate-shimmer" />
                 </div>
               </div>
-              <div className="h-8 w-16 bg-orange-100/80 rounded-2xl animate-shimmer shrink-0" />
+              <div className="h-8 w-16 bg-blue-100/80 rounded-2xl animate-shimmer shrink-0" />
             </div>
           </div>
         ) : currentUserProfile ? (
           <div className="relative pt-3 mb-1 animate-fade-in">
             {/* Floating badge sitting directly on the top border line */}
-            <div className="absolute -top-0.5 left-6 sm:left-8 z-10 flex items-center gap-1.5 bg-gradient-to-r from-[#FF5500] to-[#FF6A00] text-white text-[10px] font-black px-3 py-0.5 rounded-full shadow-md border border-white uppercase tracking-wider">
+            <div className="absolute -top-0.5 left-6 sm:left-8 z-10 flex items-center gap-1.5 bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white text-[10px] font-black px-3 py-0.5 rounded-full shadow-md border border-white uppercase tracking-wider">
               <Sparkles className="w-3 h-3 text-amber-200 fill-amber-200" />
               <span>Your Position</span>
             </div>
 
-            <div className="bg-gradient-to-r from-orange-50/90 via-amber-50/60 to-orange-50/90 backdrop-blur-md bg-white border-2 border-[#FF6A00]/50 rounded-3xl p-3.5 sm:p-4 shadow-lg shadow-orange-500/10 flex items-center justify-between transition-all hover:border-[#FF6A00]">
+            <div className="bg-gradient-to-r from-blue-50/90 via-amber-50/60 to-blue-50/90 backdrop-blur-md bg-white border-2 border-[#2563EB]/50 rounded-3xl p-3.5 sm:p-4 shadow-lg shadow-blue-600/10 flex items-center justify-between transition-all hover:border-[#2563EB]">
               {/* Left: Rank & Profile Avatar & Name */}
               <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                 {/* 1. Rank Number */}
                 <div className="flex flex-col items-center justify-center shrink-0 w-8">
-                  <span className="text-base sm:text-lg font-black text-[#FF6A00] tracking-tight">
+                  <span className="text-base sm:text-lg font-black text-[#2563EB] tracking-tight">
                     {displayRank ? `#${displayRank}` : "#"}
                   </span>
                 </div>
 
                 {/* 2. User Avatar */}
                 <div className="relative shrink-0">
-                  <div className="w-12 h-12 rounded-full border-2 border-[#FF6A00] p-0.5 bg-gradient-to-br from-amber-200 to-orange-400 shadow-md overflow-hidden">
+                  <div className="w-12 h-12 rounded-full border-2 border-[#2563EB] p-0.5 bg-gradient-to-br from-amber-200 to-blue-400 shadow-md overflow-hidden">
                     {userAvatar ? (
                       <img 
                         src={userAvatar} 
@@ -573,7 +573,7 @@ export default function LeaderboardView({
                         }}
                       />
                     ) : (
-                      <div className="w-full h-full bg-amber-100 text-[#FF6A00] font-black text-base flex items-center justify-center rounded-full">
+                      <div className="w-full h-full bg-amber-100 text-[#2563EB] font-black text-base flex items-center justify-center rounded-full">
                         {currentUserProfile.full_name?.charAt(0) || "U"}
                       </div>
                     )}
@@ -599,7 +599,7 @@ export default function LeaderboardView({
 
               {/* 3. Total Points (Right Aligned) */}
               <div className="flex flex-col items-end shrink-0 pl-2">
-                <div className="bg-[#FF6A00] text-white px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-black shadow-md shadow-orange-500/20 border border-orange-400">
+                <div className="bg-[#2563EB] text-white px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-black shadow-md shadow-blue-600/20 border border-blue-400">
                   {displayScore} pt
                 </div>
               </div>
@@ -619,7 +619,7 @@ export default function LeaderboardView({
                 setShowGiftRulesModal(true);
               }
             }}
-            className="rounded-[22px] overflow-hidden shadow-md shadow-orange-500/15 border border-orange-200/60 cursor-pointer active:scale-[0.99] transition-transform bg-white"
+            className="rounded-[22px] overflow-hidden shadow-md shadow-blue-600/15 border border-blue-200/60 cursor-pointer active:scale-[0.99] transition-transform bg-white"
             aria-label="কুইজ খেলে জিতুন মোবাইল, ওয়াচ এবং এয়ারপড উপহার — নিয়মাবলী দেখুন"
           >
             <QuizGiftBanner />
@@ -628,7 +628,7 @@ export default function LeaderboardView({
             <button
               type="button"
               onClick={() => setShowGiftRulesModal(true)}
-              className="text-[11.5px] sm:text-xs font-bold text-[#C2410C] hover:text-[#FF6A00] underline underline-offset-4 decoration-orange-300 cursor-pointer transition-colors py-0.5 px-2 active:scale-95"
+              className="text-[11.5px] sm:text-xs font-bold text-[#1E40AF] hover:text-[#2563EB] underline underline-offset-4 decoration-blue-300 cursor-pointer transition-colors py-0.5 px-2 active:scale-95"
             >
               প্রতিযোগীতার নিয়ম জানতে ক্লিক করুন
             </button>
@@ -658,7 +658,7 @@ export default function LeaderboardView({
                       <div className="h-2.5 w-1/2 bg-slate-100 rounded-md animate-shimmer" />
                     </div>
                   </div>
-                  <div className="w-14 h-7 rounded-xl bg-orange-100/70 shrink-0 animate-shimmer" />
+                  <div className="w-14 h-7 rounded-xl bg-blue-100/70 shrink-0 animate-shimmer" />
                 </div>
               ))}
             </div>
@@ -675,12 +675,12 @@ export default function LeaderboardView({
               return (
                 <div
                   key={user.id || idx}
-                  className="flex items-center justify-between p-3 rounded-2xl hover:bg-orange-50/50 transition-colors border border-transparent hover:border-orange-100/80 group"
+                  className="flex items-center justify-between p-3 rounded-2xl hover:bg-blue-50/50 transition-colors border border-transparent hover:border-blue-100/80 group"
                 >
                   {/* Left: Rank & Avatar & Name */}
                   <div className="flex items-center gap-3.5 min-w-0">
                     {/* Serial Number */}
-                    <span className="text-sm font-black text-slate-400 w-6 text-center shrink-0 group-hover:text-[#FF6A00] transition-colors">
+                    <span className="text-sm font-black text-slate-400 w-6 text-center shrink-0 group-hover:text-[#2563EB] transition-colors">
                       {formattedRank}
                     </span>
 
@@ -702,7 +702,7 @@ export default function LeaderboardView({
                     {/* Name & ID */}
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-center gap-1 min-w-0">
-                        <span className="text-sm font-black text-slate-800 truncate group-hover:text-[#FF6A00] transition-colors">
+                        <span className="text-sm font-black text-slate-800 truncate group-hover:text-[#2563EB] transition-colors">
                           {user.name}
                         </span>
                         {isUserProRow(user) && <ProVerifiedBadge size="sm" />}
@@ -716,7 +716,7 @@ export default function LeaderboardView({
                   </div>
 
                   {/* Right: Points */}
-                  <div className="bg-orange-50 text-[#FF6A00] px-3 py-1.5 rounded-xl text-xs font-black shrink-0 border border-orange-200/60 shadow-2xs">
+                  <div className="bg-blue-50 text-[#2563EB] px-3 py-1.5 rounded-xl text-xs font-black shrink-0 border border-blue-200/60 shadow-2xs">
                     {score} pt
                   </div>
                 </div>
@@ -729,10 +729,10 @@ export default function LeaderboardView({
             <div className="pt-3 pb-1 text-center border-t border-slate-100 mt-2">
               <button
                 onClick={() => setVisibleCount((prev) => Math.min(50, prev + 10))}
-                className="w-full py-3 bg-gradient-to-r from-orange-50 to-amber-50 hover:from-orange-100 hover:to-amber-100 text-[#FF6A00] border border-orange-200/80 rounded-2xl text-xs sm:text-sm font-black transition-all active:scale-98 cursor-pointer shadow-xs flex items-center justify-center gap-2"
+                className="w-full py-3 bg-gradient-to-r from-blue-50 to-amber-50 hover:from-blue-100 hover:to-amber-100 text-[#2563EB] border border-blue-200/80 rounded-2xl text-xs sm:text-sm font-black transition-all active:scale-98 cursor-pointer shadow-xs flex items-center justify-center gap-2"
               >
                 <span>আরও দেখুন (Load More)</span>
-                <ChevronDown className="w-4 h-4 text-[#FF6A00]" />
+                <ChevronDown className="w-4 h-4 text-[#2563EB]" />
               </button>
               <p className="text-[10px] font-bold text-slate-400 mt-1.5">
                 সর্বোচ্চ ৫০ জন পর্যন্ত প্রদর্শন করা হবে ({Math.min(visibleCount, activeCompetitors.length)}/50)

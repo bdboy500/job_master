@@ -11,27 +11,27 @@
   <circle cx="24" cy="77" r="5" fill="#FF9E5E" opacity="0.55"/>
   <circle cx="122" cy="94" r="4" fill="#FF8438" opacity="0.65"/>
   <!-- Lab Flasks & Beaker -->
-  <rect x="38" y="29" width="28" height="27" rx="3" fill="#FFFDF9" stroke="#FDBA74" stroke-width="1.5"/>
-  <rect x="42" y="34" width="20" height="17" rx="1.5" fill="#FFEDD5"/>
+  <rect x="38" y="29" width="28" height="27" rx="3" fill="#FFFDF9" stroke="#93C5FD" stroke-width="1.5"/>
+  <rect x="42" y="34" width="20" height="17" rx="1.5" fill="#DBEAFE"/>
   <!-- Conical Flask 1 -->
   <path d="M75 30H83V38L91 56H67L75 38Z" fill="#FFFDF9" stroke="#1E293B" stroke-width="1.5"/>
-  <path d="M70 48H88L91 56H67Z" fill="#FF6A00"/>
+  <path d="M70 48H88L91 56H67Z" fill="#2563EB"/>
   <!-- Conical Flask 2 -->
   <path d="M98 33H105V40L111 56H92L98 40Z" fill="#FFFDF9" stroke="#1E293B" stroke-width="1.5"/>
   <path d="M94 49H109L111 56H92Z" fill="#F59E0B"/>
   <!-- Scientist + Medical Plus Badge -->
-  <circle cx="122" cy="52" r="5" fill="#FDBA74"/>
-  <rect x="116" y="58" width="12" height="16" rx="3" fill="#FFFFFF" stroke="#FF6A00" stroke-width="1.4"/>
-  <circle cx="131" cy="67" r="6" fill="#FF6A00"/>
+  <circle cx="122" cy="52" r="5" fill="#93C5FD"/>
+  <rect x="116" y="58" width="12" height="16" rx="3" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+  <circle cx="131" cy="67" r="6" fill="#2563EB"/>
   <rect x="129.8" y="63.5" width="2.4" height="7" rx="0.8" fill="#FFFFFF"/>
   <rect x="127.5" y="65.8" width="7" height="2.4" rx="0.8" fill="#FFFFFF"/>
   <!-- Capsules & Pills Bottom -->
   <g transform="translate(46,72) rotate(-25)">
-    <rect width="12" height="22" rx="6" fill="#FF6A00"/>
+    <rect width="12" height="22" rx="6" fill="#2563EB"/>
     <path d="M0 11H12V16C12 19.3 9.3 22 6 22C2.7 22 0 19.3 0 16V11Z" fill="#FFFFFF"/>
   </g>
   <g transform="translate(65,67) rotate(18)">
-    <rect width="12" height="22" rx="6" fill="#EA580C"/>
+    <rect width="12" height="22" rx="6" fill="#1D4ED8"/>
     <path d="M0 11H12V16C12 19.3 9.3 22 6 22C2.7 22 0 19.3 0 16V11Z" fill="#FEF3C7"/>
   </g>
   <g transform="translate(88,73) rotate(55)">

@@ -83,8 +83,8 @@ export async function GET(request: NextRequest) {
     .spinner {
       width: 42px;
       height: 42px;
-      border: 3.5px solid #ffedd5;
-      border-top-color: #f97316;
+      border: 3.5px solid #DBEAFE;
+      border-top-color: #2563EB;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
       margin: 0 auto 18px;

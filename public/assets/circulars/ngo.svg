@@ -11,22 +11,22 @@
   <circle cx="24" cy="77" r="5" fill="#FF9E5E" opacity="0.55"/>
   <circle cx="122" cy="94" r="4" fill="#FF8438" opacity="0.65"/>
   <!-- NGO Pillar Building -->
-  <polygon points="56,30 34,43 78,43" fill="#EA580C"/>
-  <rect x="38" y="45" width="36" height="11" rx="1.5" fill="#C2410C"/>
+  <polygon points="56,30 34,43 78,43" fill="#1D4ED8"/>
+  <rect x="38" y="45" width="36" height="11" rx="1.5" fill="#1E40AF"/>
   <text x="56" y="53.5" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#FFFFFF">NGO</text>
   <rect x="39" y="58" width="5" height="22" rx="1" fill="#1E293B"/>
   <rect x="53.5" y="58" width="5" height="22" rx="1" fill="#1E293B"/>
   <rect x="68" y="58" width="5" height="22" rx="1" fill="#1E293B"/>
-  <rect x="34" y="80" width="44" height="5" rx="1.5" fill="#EA580C"/>
+  <rect x="34" y="80" width="44" height="5" rx="1.5" fill="#1D4ED8"/>
   <!-- Heart + Sprout Emblem -->
-  <path d="M111 42C111 36 102 35 100 41C98 35 89 36 89 42C89 50 100 57 100 57C100 57 111 50 111 42Z" fill="#FF6A00"/>
+  <path d="M111 42C111 36 102 35 100 41C98 35 89 36 89 42C89 50 100 57 100 57C100 57 111 50 111 42Z" fill="#2563EB"/>
   <path d="M100 72V59" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round"/>
   <path d="M100 66C93 66 91 60 95 57C98 59 100 63 100 66Z" fill="#22C55E"/>
   <path d="M100 63C107 63 109 57 105 54C102 56 100 60 100 63Z" fill="#16A34A"/>
   <rect x="93" y="72" width="14" height="13" rx="2" fill="#1E293B"/>
   <!-- Volunteer figure -->
-  <circle cx="122" cy="48" r="5" fill="#FDBA74"/>
-  <path d="M115 68C115 58 118 55 122 55C126 55 129 58 129 68Z" fill="#FFFFFF" stroke="#FF6A00" stroke-width="1.5"/>
+  <circle cx="122" cy="48" r="5" fill="#93C5FD"/>
+  <path d="M115 68C115 58 118 55 122 55C126 55 129 58 129 68Z" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
   <rect x="118" y="68" width="3.5" height="16" rx="1" fill="#334155"/>
   <rect x="123" y="68" width="3.5" height="16" rx="1" fill="#334155"/>
 </svg>

@@ -659,8 +659,8 @@ export default function AuthView({
     >
       {isGoogleLoading ? (
         <>
-          <div className="w-5 h-5 border-2 border-[#FF6A00] border-t-transparent rounded-full animate-spin" />
-          <span className="text-[#FF6A00] font-bold">Connecting with Google...</span>
+          <div className="w-5 h-5 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin" />
+          <span className="text-[#2563EB] font-bold">Connecting with Google...</span>
         </>
       ) : (
         <>
@@ -692,7 +692,7 @@ export default function AuthView({
 
   return (
     <div
-      className={`w-full max-w-md mx-auto px-2 sm:px-3 selection:bg-orange-500 selection:text-white animate-fade-in text-left flex flex-col transition-all duration-300 ${
+      className={`w-full max-w-md mx-auto px-2 sm:px-3 selection:bg-blue-600 selection:text-white animate-fade-in text-left flex flex-col transition-all duration-300 ${
         isCenteredSignIn
           ? "min-h-[calc(100dvh-195px)] sm:min-h-[calc(100dvh-210px)] md:min-h-[calc(100dvh-135px)] justify-center py-6"
           : "justify-start pt-4 sm:pt-6 pb-10"
@@ -715,8 +715,8 @@ export default function AuthView({
           />
         </div>
         {noticeMessage && (
-          <div className="mb-3 px-3 py-1.5 rounded-2xl bg-orange-50 border border-orange-200/80 text-orange-800 text-[11px] sm:text-xs font-extrabold leading-snug max-w-full whitespace-nowrap shadow-2xs flex items-center justify-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
+          <div className="mb-3 px-3 py-1.5 rounded-2xl bg-blue-50 border border-blue-200/80 text-blue-900 text-[11px] sm:text-xs font-extrabold leading-snug max-w-full whitespace-nowrap shadow-2xs flex items-center justify-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
             <span>{noticeMessage}</span>
           </div>
         )}
@@ -761,7 +761,7 @@ export default function AuthView({
                 href={oauthPopupUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#FF6A00] hover:bg-[#e55f00] text-white text-xs font-black rounded-xl transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black rounded-xl transition-all"
                 onClick={() => setIsGoogleLoading(true)}
               >
                 Open Google Sign In Window
@@ -785,11 +785,11 @@ export default function AuthView({
             disabled={isGoogleLoading}
             className={`w-full py-3.5 sm:py-4 px-5 rounded-2xl border font-bold text-[16px] sm:text-[17px] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-3.5 shadow-xs disabled:opacity-60 ${
               showEmailSignInForm
-                ? "bg-[#FF6A00] border-[#FF6A00] text-white shadow-orange-500/20"
-                : "bg-white hover:bg-orange-50/60 border-orange-200 text-slate-800"
+                ? "bg-[#2563EB] border-[#2563EB] text-white shadow-blue-600/20"
+                : "bg-white hover:bg-blue-50/60 border-blue-200 text-slate-800"
             }`}
           >
-            <Mail className={`w-5.5 h-5.5 sm:w-6 sm:h-6 shrink-0 ${showEmailSignInForm ? "text-white" : "text-[#FF6A00]"}`} />
+            <Mail className={`w-5.5 h-5.5 sm:w-6 sm:h-6 shrink-0 ${showEmailSignInForm ? "text-white" : "text-[#2563EB]"}`} />
             <span>Sign in With Email</span>
           </button>
 
@@ -807,7 +807,7 @@ export default function AuthView({
                   setResetErrorMsg("");
                   setResetSuccessMsg("");
                 }}
-                className="text-xs font-bold text-[#FF6A00] hover:underline cursor-pointer"
+                className="text-xs font-bold text-[#2563EB] hover:underline cursor-pointer"
               >
                 পাসওয়ার্ড ভুলে গেছেন? ইমেইল থেকে রিসেট করুন
               </button>
@@ -821,7 +821,7 @@ export default function AuthView({
         <div className="space-y-4 animate-fade-in">
           <div className="flex items-center justify-between pb-1">
             <div className="flex items-center gap-2">
-              <div className="p-2 bg-orange-50 text-[#FF6A00] rounded-xl">
+              <div className="p-2 bg-blue-50 text-[#2563EB] rounded-xl">
                 <KeyRound className="w-5 h-5" />
               </div>
               <div>
@@ -889,7 +889,7 @@ export default function AuthView({
                     value={resetIdentifier}
                     onChange={(e) => setResetIdentifier(e.target.value)}
                     placeholder="example@gmail.com / 017XXXXXXXX"
-                    className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                    className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -897,7 +897,7 @@ export default function AuthView({
               <button
                 type="submit"
                 disabled={isResetting}
-                className="w-full py-3.5 bg-[#FF6A00] hover:bg-[#e05d00] disabled:bg-slate-300 text-white font-black text-sm rounded-2xl active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
+                className="w-full py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white font-black text-sm rounded-2xl active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
               >
                 {isResetting ? (
                   <>
@@ -924,7 +924,7 @@ export default function AuthView({
                     type="button"
                     disabled={isResetting || resetCooldown > 0}
                     onClick={() => handleSendResetOtp()}
-                    className="text-[#FF6A00] disabled:text-slate-400 hover:underline flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed font-bold"
+                    className="text-[#2563EB] disabled:text-slate-400 hover:underline flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed font-bold"
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>{resetCooldown > 0 ? `${resetCooldown}s` : "আবার পাঠান"}</span>
@@ -948,7 +948,7 @@ export default function AuthView({
                     value={resetOtpCode}
                     onChange={(e) => setResetOtpCode(e.target.value.replace(/\D/g, ""))}
                     placeholder="123456"
-                    className="w-full pl-11 pr-4 py-3 bg-white border-2 border-orange-200 focus:border-[#FF6A00] rounded-2xl text-base font-mono font-black text-slate-900 tracking-widest text-center outline-none transition-all"
+                    className="w-full pl-11 pr-4 py-3 bg-white border-2 border-blue-200 focus:border-[#2563EB] rounded-2xl text-base font-mono font-black text-slate-900 tracking-widest text-center outline-none transition-all"
                   />
                 </div>
               </div>
@@ -965,7 +965,7 @@ export default function AuthView({
                     value={resetNewPassword}
                     onChange={(e) => setResetNewPassword(e.target.value)}
                     placeholder="কমপক্ষে ৬ অক্ষর লিখুন"
-                    className="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                    className="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                   />
                   <button
                     type="button"
@@ -990,7 +990,7 @@ export default function AuthView({
                     value={resetConfirmPassword}
                     onChange={(e) => setResetConfirmPassword(e.target.value)}
                     placeholder="আবারও একই পাসওয়ার্ড লিখুন"
-                    className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                    className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -998,7 +998,7 @@ export default function AuthView({
               <button
                 type="submit"
                 disabled={isResetting}
-                className="w-full py-3.5 bg-[#FF6A00] hover:bg-[#e05d00] disabled:bg-slate-300 text-white font-black text-sm rounded-2xl active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
+                className="w-full py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white font-black text-sm rounded-2xl active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
               >
                 {isResetting ? (
                   <>
@@ -1033,7 +1033,7 @@ export default function AuthView({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="example@gmail.com / 017XXXXXXXX"
-                className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
               />
             </div>
           </div>
@@ -1052,7 +1052,7 @@ export default function AuthView({
                   setResetErrorMsg("");
                   setResetSuccessMsg("");
                 }}
-                className="text-[11px] font-black text-[#FF6A00] hover:underline cursor-pointer"
+                className="text-[11px] font-black text-[#2563EB] hover:underline cursor-pointer"
               >
                 Forgot Password? (পাসওয়ার্ড ভুলে গেছেন?)
               </button>
@@ -1065,7 +1065,7 @@ export default function AuthView({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                className="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
               />
               <button
                 type="button"
@@ -1082,7 +1082,7 @@ export default function AuthView({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3.5 bg-[#FF6A00] hover:bg-[#e05d00] text-white font-black text-sm rounded-2xl active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
+            className="w-full py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-sm rounded-2xl active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
           >
             {isSubmitting ? (
               <>
@@ -1102,7 +1102,7 @@ export default function AuthView({
               <button
                 type="button"
                 onClick={() => handleModeSwitch("signup")}
-                className="text-[#FF6A00] font-black hover:underline cursor-pointer ml-1"
+                className="text-[#2563EB] font-black hover:underline cursor-pointer ml-1"
               >
                 Sign Up
               </button>
@@ -1126,7 +1126,7 @@ export default function AuthView({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter your full name"
-                className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
               />
             </div>
           </div>
@@ -1143,7 +1143,7 @@ export default function AuthView({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="example@gmail.com"
-                className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
               />
             </div>
           </div>
@@ -1160,7 +1160,7 @@ export default function AuthView({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                className="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
               />
               <button
                 type="button"
@@ -1186,7 +1186,7 @@ export default function AuthView({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm your password"
-                className="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                className="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
               />
               <button
                 type="button"
@@ -1203,7 +1203,7 @@ export default function AuthView({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3.5 bg-[#FF6A00] hover:bg-[#e05d00] text-white font-black text-sm rounded-2xl active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
+            className="w-full py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-sm rounded-2xl active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
           >
             {isSubmitting ? (
               <>
@@ -1240,7 +1240,7 @@ export default function AuthView({
                 href={oauthPopupUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#FF6A00] hover:bg-[#e55f00] text-white text-xs font-black rounded-xl transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black rounded-xl transition-all"
                 onClick={() => setIsGoogleLoading(true)}
               >
                 Open Google Sign In Window
@@ -1254,7 +1254,7 @@ export default function AuthView({
               <button
                 type="button"
                 onClick={() => handleModeSwitch("signin")}
-                className="text-[#FF6A00] font-black hover:underline cursor-pointer ml-1"
+                className="text-[#2563EB] font-black hover:underline cursor-pointer ml-1"
               >
                 Sign In
               </button>

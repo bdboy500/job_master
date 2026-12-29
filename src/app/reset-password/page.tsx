@@ -145,7 +145,7 @@ function ResetPasswordForm() {
   return (
     <main className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white border border-slate-200/90 rounded-3xl shadow-sm overflow-hidden">
-        <div className="bg-gradient-to-r from-[#FF7A18] to-[#EA580C] px-6 py-5 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#3B82F6] to-[#1D4ED8] px-6 py-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
               <KeyRound className="w-5 h-5" />
@@ -154,7 +154,7 @@ function ResetPasswordForm() {
               <h1 className="text-base sm:text-lg font-extrabold leading-tight">
                 পাসওয়ার্ড রিসেট
               </h1>
-              <p className="text-xs text-orange-100 mt-0.5">
+              <p className="text-xs text-blue-100 mt-0.5">
                 ইমেইল কোডের মাধ্যমে সহজ ও নিরাপদ রিসেট
               </p>
             </div>
@@ -194,7 +194,7 @@ function ResetPasswordForm() {
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder="example@gmail.com / 017XXXXXXXX"
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#FF6A00] focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -202,7 +202,7 @@ function ResetPasswordForm() {
               <button
                 type="submit"
                 disabled={isLoading || cooldown > 0}
-                className="w-full py-3.5 bg-[#FF6A00] hover:bg-[#e05d00] disabled:bg-slate-300 text-white font-bold text-sm rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white font-bold text-sm rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 {isLoading ? (
                   <>
@@ -232,7 +232,7 @@ function ResetPasswordForm() {
                     type="button"
                     disabled={isLoading || cooldown > 0}
                     onClick={() => handleSendCode()}
-                    className="text-[#FF6A00] disabled:text-slate-400 font-bold flex items-center gap-1 shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                    className="text-[#2563EB] disabled:text-slate-400 font-bold flex items-center gap-1 shrink-0 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>{cooldown > 0 ? `${cooldown}s` : "আবার পাঠান"}</span>
@@ -255,7 +255,7 @@ function ResetPasswordForm() {
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
                   placeholder="123456"
-                  className="w-full px-4 py-3 bg-white border-2 border-orange-200 focus:border-[#FF6A00] rounded-2xl text-base font-mono font-black text-slate-900 tracking-[0.35em] text-center outline-none transition-all"
+                  className="w-full px-4 py-3 bg-white border-2 border-blue-200 focus:border-[#2563EB] rounded-2xl text-base font-mono font-black text-slate-900 tracking-[0.35em] text-center outline-none transition-all"
                 />
               </div>
 
@@ -271,7 +271,7 @@ function ResetPasswordForm() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="কমপক্ষে ৬ অক্ষর"
-                    className="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#FF6A00] outline-none transition-all"
+                    className="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] outline-none transition-all"
                   />
                   <button
                     type="button"
@@ -296,7 +296,7 @@ function ResetPasswordForm() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="পুনরায় পাসওয়ার্ড লিখুন"
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#FF6A00] outline-none transition-all"
+                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] outline-none transition-all"
                   />
                 </div>
               </div>
@@ -304,7 +304,7 @@ function ResetPasswordForm() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 bg-[#FF6A00] hover:bg-[#e05d00] disabled:bg-slate-300 text-white font-bold text-sm rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white font-bold text-sm rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 {isLoading ? (
                   <>
@@ -331,7 +331,7 @@ function ResetPasswordForm() {
               </p>
               <Link
                 href="/"
-                className="inline-flex w-full py-3.5 bg-[#FF6A00] hover:bg-[#e05d00] text-white font-bold text-sm rounded-2xl items-center justify-center gap-2 transition-all"
+                className="inline-flex w-full py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm rounded-2xl items-center justify-center gap-2 transition-all"
               >
                 <span>হোম ও লগইনে যান</span>
               </Link>
@@ -342,7 +342,7 @@ function ResetPasswordForm() {
             <div className="pt-2 border-t border-slate-100 text-center">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#FF6A00] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#2563EB] transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>হোম পেজে ফিরে যান</span>

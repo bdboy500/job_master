@@ -6,8 +6,8 @@
     "desc": "পূর্ণাঙ্গ বিসিএস সিলেবাসের ওপর ভিত্তি করে অধ্যায়ভিত্তিক লাইভ এমসিকিউ ও বিশ্লেষণমূলক লেকচার শীট।", 
     "category": "BCS", 
     "icon": "BookOpen", 
-    "bg": "bg-[#FFF1E6]", 
-    "iconColor": "text-orange-600",
+    "bg": "bg-[#EFF6FF]", 
+    "iconColor": "text-blue-700",
     "serial": 1,
     "subSubjects": []
   },

@@ -78,8 +78,8 @@ export default function ProfileDashboardStats({ stats }: ProfileDashboardStatsPr
   return (
     <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl shadow-2xs overflow-hidden">
       {/* Header Row */}
-      <div className="px-4 py-3.5 flex items-center gap-3 border-b border-slate-100 bg-orange-50/40">
-        <div className="w-9 h-9 rounded-xl bg-orange-100/80 text-[#FF6A00] flex items-center justify-center shrink-0">
+      <div className="px-4 py-3.5 flex items-center gap-3 border-b border-slate-100 bg-blue-50/40">
+        <div className="w-9 h-9 rounded-xl bg-blue-100/80 text-[#2563EB] flex items-center justify-center shrink-0">
           <LayoutGrid className="w-4.5 h-4.5 stroke-[2.2]" />
         </div>
         <div className="min-w-0">

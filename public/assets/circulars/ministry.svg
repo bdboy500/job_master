@@ -11,12 +11,12 @@
   <circle cx="24" cy="77" r="5" fill="#FF9E5E" opacity="0.55"/>
   <circle cx="122" cy="94" r="4" fill="#FF8438" opacity="0.65"/>
   <!-- Clean Ministry Building Line/Flat Emblem -->
-  <polygon points="80,26 42,46 118,46" fill="#FFF7ED" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="80" cy="37.5" r="3.5" fill="#FF6A00"/>
-  <rect x="46" y="46" width="68" height="6" rx="1" fill="#FF6A00" stroke="#1E293B" stroke-width="2.2"/>
+  <polygon points="80,26 42,46 118,46" fill="#EFF6FF" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="80" cy="37.5" r="3.5" fill="#2563EB"/>
+  <rect x="46" y="46" width="68" height="6" rx="1" fill="#2563EB" stroke="#1E293B" stroke-width="2.2"/>
   <rect x="52" y="52" width="8" height="27" fill="#FFFDF9" stroke="#1E293B" stroke-width="2.2"/>
   <rect x="76" y="52" width="8" height="27" fill="#FFFDF9" stroke="#1E293B" stroke-width="2.2"/>
   <rect x="100" y="52" width="8" height="27" fill="#FFFDF9" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="44" y="79" width="72" height="5" rx="1" fill="#FDBA74" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="39" y="84" width="82" height="5.5" rx="1.5" fill="#FF6A00" stroke="#1E293B" stroke-width="2.2"/>
+  <rect x="44" y="79" width="72" height="5" rx="1" fill="#93C5FD" stroke="#1E293B" stroke-width="2.2"/>
+  <rect x="39" y="84" width="82" height="5.5" rx="1.5" fill="#2563EB" stroke="#1E293B" stroke-width="2.2"/>
 </svg>

@@ -4,8 +4,8 @@
     "name": "Bangla",
     "bnName": "বাংলা",
     "icon": "BookOpen",
-    "bg": "bg-[#FFF1E6]",
-    "text": "text-orange-600",
+    "bg": "bg-[#EFF6FF]",
+    "text": "text-blue-700",
     "sub": "সাহিত্য ও ব্যাকরণ",
     "serial": 1,
     "subSubjects": []

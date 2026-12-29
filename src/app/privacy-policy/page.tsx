@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
   const lastUpdatedDate = "১ অক্টোবর, ২০২৬ (October 1, 2026)";
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col selection:bg-orange-500 selection:text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col selection:bg-blue-600 selection:text-white">
       {/* Sticky Top Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 shadow-xs">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
             <Link
               href="/"
               prefetch={false}
-              className="p-2 -ml-1 rounded-xl text-slate-600 hover:text-orange-600 hover:bg-orange-50 active:scale-95 transition-all flex items-center gap-1.5 font-bold text-xs sm:text-sm"
+              className="p-2 -ml-1 rounded-xl text-slate-600 hover:text-blue-700 hover:bg-blue-50 active:scale-95 transition-all flex items-center gap-1.5 font-bold text-xs sm:text-sm"
               title="Return to Home"
             >
               <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -60,12 +60,12 @@ export default function PrivacyPolicyPage() {
             href="/"
             className="flex items-center gap-2 group cursor-pointer"
           >
-            <div className="bg-[#FF6A00] p-1.5 sm:p-2 rounded-xl shadow-md shadow-orange-500/20 group-hover:scale-105 transition-transform">
+            <div className="bg-[#2563EB] p-1.5 sm:p-2 rounded-xl shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
               <GraduationCap className="w-5 h-5 text-white" />
             </div>
             <div className="flex flex-col text-left">
               <span className="font-black text-[#1E293B] text-base sm:text-lg tracking-tight leading-none">
-                Job <span className="text-[#FF6A00]">Master</span>
+                Job <span className="text-[#2563EB]">Master</span>
               </span>
               <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
                 jobmaster.com.bd
@@ -75,7 +75,7 @@ export default function PrivacyPolicyPage() {
 
           <a
             href="mailto:mobileseba247@gmail.com"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-600 font-bold text-xs transition-colors border border-orange-200/60"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs transition-colors border border-blue-200/60"
           >
             <Mail className="w-3.5 h-3.5" />
             <span>সাপোর্ট যোগাযোগ</span>
@@ -87,17 +87,17 @@ export default function PrivacyPolicyPage() {
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
         {/* Hero Card */}
         <section className="bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#1E293B] text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden border border-slate-700/60">
-          <div className="absolute -top-12 -right-12 w-48 h-48 bg-orange-500/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-12 -right-12 w-48 h-48 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 space-y-4">
-            <div className="inline-flex items-center gap-2 bg-orange-500/20 border border-orange-400/30 px-3 py-1.5 rounded-full text-orange-400 text-xs font-black tracking-wide uppercase">
-              <ShieldCheck className="w-4 h-4 text-orange-400" />
+            <div className="inline-flex items-center gap-2 bg-blue-600/20 border border-blue-400/30 px-3 py-1.5 rounded-full text-blue-400 text-xs font-black tracking-wide uppercase">
+              <ShieldCheck className="w-4 h-4 text-blue-400" />
               <span>Official Privacy Policy • অফিসিয়াল গোপনীয়তা নীতি</span>
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-snug">
-              Job Master <span className="text-[#FF6A00]">Privacy Policy</span>
+              Job Master <span className="text-[#2563EB]">Privacy Policy</span>
             </h1>
 
             <p className="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed max-w-2xl">
@@ -106,7 +106,7 @@ export default function PrivacyPolicyPage() {
                 href="https://jobmaster.com.bd"
                 target="_blank"
                 rel="noreferrer"
-                className="text-orange-400 underline hover:text-orange-300"
+                className="text-blue-400 underline hover:text-blue-300"
               >
                 https://jobmaster.com.bd
               </a>
@@ -115,11 +115,11 @@ export default function PrivacyPolicyPage() {
 
             <div className="pt-2 flex flex-wrap items-center gap-4 text-[11px] sm:text-xs text-slate-400 font-semibold border-t border-slate-700/80">
               <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-orange-400" />
+                <Calendar className="w-3.5 h-3.5 text-blue-400" />
                 সর্বশেষ আপডেট: {lastUpdatedDate}
               </span>
               <span className="flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-orange-400" />
+                <Globe className="w-3.5 h-3.5 text-blue-400" />
                 ওয়েবসাইট: https://jobmaster.com.bd
               </span>
               <span className="flex items-center gap-1.5">
@@ -169,7 +169,7 @@ export default function PrivacyPolicyPage() {
                   href="https://bpsc.gov.bd" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[#FF6A00] hover:underline font-bold inline-flex items-center gap-1"
+                  className="text-[#2563EB] hover:underline font-bold inline-flex items-center gap-1"
                 >
                   https://bpsc.gov.bd
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -182,7 +182,7 @@ export default function PrivacyPolicyPage() {
                   href="https://bangladesh.gov.bd/" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[#FF6A00] hover:underline font-bold inline-flex items-center gap-1"
+                  className="text-[#2563EB] hover:underline font-bold inline-flex items-center gap-1"
                 >
                   https://bangladesh.gov.bd/
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -211,7 +211,7 @@ export default function PrivacyPolicyPage() {
                   href="https://bpsc.gov.bd" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[#FF6A00] hover:underline font-bold inline-flex items-center gap-1"
+                  className="text-[#2563EB] hover:underline font-bold inline-flex items-center gap-1"
                 >
                   https://bpsc.gov.bd
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -224,7 +224,7 @@ export default function PrivacyPolicyPage() {
                   href="https://bangladesh.gov.bd/" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[#FF6A00] hover:underline font-bold inline-flex items-center gap-1"
+                  className="text-[#2563EB] hover:underline font-bold inline-flex items-center gap-1"
                 >
                   https://bangladesh.gov.bd/
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -237,7 +237,7 @@ export default function PrivacyPolicyPage() {
         {/* Quick Summary Highlights Grid */}
         <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-start gap-3">
-            <div className="p-2.5 bg-orange-100/70 text-[#FF6A00] rounded-xl shrink-0">
+            <div className="p-2.5 bg-blue-100/70 text-[#2563EB] rounded-xl shrink-0">
               <Database className="w-5 h-5" />
             </div>
             <div>
@@ -282,7 +282,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 1: Overview */}
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 border-b border-slate-100 pb-3">
-              <span className="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">
+              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">
                 ১
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">
@@ -295,7 +295,7 @@ export default function PrivacyPolicyPage() {
                 href="https://jobmaster.com.bd"
                 target="_blank"
                 rel="noreferrer"
-                className="text-orange-600 font-bold hover:underline"
+                className="text-blue-700 font-bold hover:underline"
               >
                 https://jobmaster.com.bd
               </a>
@@ -309,7 +309,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 2: Collected Information */}
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center gap-2.5 text-slate-900 border-b border-slate-100 pb-3">
-              <span className="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">
+              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">
                 ২
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">
@@ -324,7 +324,7 @@ export default function PrivacyPolicyPage() {
             <div className="space-y-3 pt-1">
               {/* Account Data */}
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/60 flex items-start gap-3">
-                <div className="p-2 bg-white rounded-lg border border-slate-200 text-[#FF6A00] shrink-0">
+                <div className="p-2 bg-white rounded-lg border border-slate-200 text-[#2563EB] shrink-0">
                   <Eye className="w-4 h-4" />
                 </div>
                 <div className="space-y-1">
@@ -372,7 +372,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 3: Third Party Services */}
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center gap-2.5 text-slate-900 border-b border-slate-100 pb-3">
-              <span className="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">
+              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">
                 ৩
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">
@@ -401,7 +401,7 @@ export default function PrivacyPolicyPage() {
                   href="https://policies.google.com/privacy"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-orange-600 hover:underline pt-1"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 hover:underline pt-1"
                 >
                   <span>Google Privacy Policy দেখুন</span>
                   <ExternalLink className="w-3 h-3" />
@@ -424,7 +424,7 @@ export default function PrivacyPolicyPage() {
                   href="https://support.google.com/analytics/answer/6004245"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-orange-600 hover:underline pt-1"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 hover:underline pt-1"
                 >
                   <span>Google Analytics Data Privacy</span>
                   <ExternalLink className="w-3 h-3" />
@@ -436,12 +436,12 @@ export default function PrivacyPolicyPage() {
                   <h3 className="font-extrabold text-xs sm:text-sm text-slate-900">
                     Google AdSense & DoubleClick Cookies Policy
                   </h3>
-                  <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200">
+                  <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
                     Certified Google Network
                   </span>
                 </div>
                 <p className="text-[11px] sm:text-xs text-slate-600 leading-relaxed font-medium">
-                  Job Master তার সাইটে প্রাসঙ্গিক ও শিক্ষামূলক বিজ্ঞাপন পরিবেশনের উদ্দেশ্যে Google AdSense ব্যবহার করে। গুগল একজন তৃতীয় পক্ষ সরবরাহকারী হিসেবে কুকিজ (যেমন DoubleClick DART Cookie) ব্যবহার করে ব্যবহারকারীদের পূর্ববর্তী ওয়েব ভিজিটের ভিত্তিতে বিজ্ঞাপন দেখাতে পারে। ব্যবহারকারীরা চাইলে গুগল অ্যাডস সেটিংসে (<a href="https://www.google.com/settings/ads" target="_blank" rel="noreferrer" className="text-orange-600 font-bold underline">Google Ads Settings</a>) গিয়ে পারসোনালাইজড বিজ্ঞাপন বন্ধ (Opt-out) করতে পারেন।
+                  Job Master তার সাইটে প্রাসঙ্গিক ও শিক্ষামূলক বিজ্ঞাপন পরিবেশনের উদ্দেশ্যে Google AdSense ব্যবহার করে। গুগল একজন তৃতীয় পক্ষ সরবরাহকারী হিসেবে কুকিজ (যেমন DoubleClick DART Cookie) ব্যবহার করে ব্যবহারকারীদের পূর্ববর্তী ওয়েব ভিজিটের ভিত্তিতে বিজ্ঞাপন দেখাতে পারে। ব্যবহারকারীরা চাইলে গুগল অ্যাডস সেটিংসে (<a href="https://www.google.com/settings/ads" target="_blank" rel="noreferrer" className="text-blue-700 font-bold underline">Google Ads Settings</a>) গিয়ে পারসোনালাইজড বিজ্ঞাপন বন্ধ (Opt-out) করতে পারেন।
                 </p>
               </div>
             </div>
@@ -450,7 +450,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 4: Data Security */}
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center gap-2.5 text-slate-900 border-b border-slate-100 pb-3">
-              <span className="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">
+              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">
                 ৪
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">
@@ -487,7 +487,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 5: Children's Privacy */}
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center gap-2.5 text-slate-900 border-b border-slate-100 pb-3">
-              <span className="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">
+              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">
                 ৫
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">
@@ -511,7 +511,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 6: User Rights & Data Deletion */}
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center gap-2.5 text-slate-900 border-b border-slate-100 pb-3">
-              <span className="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">
+              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">
                 ৬
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">
@@ -525,16 +525,16 @@ export default function PrivacyPolicyPage() {
 
             <ul className="space-y-2 text-xs sm:text-sm text-slate-700 font-medium">
               <li className="flex items-start gap-2">
-                <span className="text-orange-500 font-black">•</span>
+                <span className="text-blue-600 font-black">•</span>
                 <span>আপনি যেকোনো সময় আপনার প্রোফাইল তথ্য সংশোধন বা আপডেট করতে পারেন।</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-orange-500 font-black">•</span>
+                <span className="text-blue-600 font-black">•</span>
                 <span>
                   আপনার একাউন্ট ও সংশ্লিষ্ট সকল পরীক্ষা রেকর্ড স্থায়ীভাবে মুছে ফেলার (Account Deletion) অনুরোধ জানাতে সরাসরি আমাদের অফিসিয়াল ইমেইল{" "}
                   <a
                     href="mailto:mobileseba247@gmail.com"
-                    className="text-orange-600 font-bold underline"
+                    className="text-blue-700 font-bold underline"
                   >
                     mobileseba247@gmail.com
                   </a>{" "}
@@ -547,7 +547,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 7: Changes to this Policy */}
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 border-b border-slate-100 pb-3">
-              <span className="w-7 h-7 rounded-lg bg-orange-500 text-white font-black text-xs flex items-center justify-center">
+              <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">
                 ৭
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">
@@ -561,13 +561,13 @@ export default function PrivacyPolicyPage() {
           </section>
 
           {/* Section 8: Contact Information Card */}
-          <section className="bg-gradient-to-br from-orange-50 to-orange-100/60 rounded-3xl p-6 sm:p-8 border border-orange-200 shadow-sm space-y-4">
+          <section className="bg-gradient-to-br from-blue-50 to-blue-100/60 rounded-3xl p-6 sm:p-8 border border-blue-200 shadow-sm space-y-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-[#FF6A00] text-white rounded-2xl shadow-md shadow-orange-500/20">
+              <div className="p-3 bg-[#2563EB] text-white rounded-2xl shadow-md shadow-blue-600/20">
                 <Mail className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-orange-600 tracking-wider">
+                <span className="text-[10px] font-black uppercase text-blue-700 tracking-wider">
                   Contact Us • যোগাযোগ
                 </span>
                 <h2 className="text-lg sm:text-2xl font-black text-slate-900">
@@ -581,20 +581,20 @@ export default function PrivacyPolicyPage() {
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <div className="bg-white p-4 rounded-2xl border border-orange-200/80 shadow-2xs space-y-1">
+              <div className="bg-white p-4 rounded-2xl border border-blue-200/80 shadow-2xs space-y-1">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
                   Official Email Address
                 </span>
                 <a
                   href="mailto:mobileseba247@gmail.com"
-                  className="font-black text-xs sm:text-sm text-[#FF6A00] hover:underline flex items-center gap-1.5 break-all"
+                  className="font-black text-xs sm:text-sm text-[#2563EB] hover:underline flex items-center gap-1.5 break-all"
                 >
                   <Mail className="w-4 h-4 shrink-0" />
                   <span>mobileseba247@gmail.com</span>
                 </a>
               </div>
 
-              <div className="bg-white p-4 rounded-2xl border border-orange-200/80 shadow-2xs space-y-1">
+              <div className="bg-white p-4 rounded-2xl border border-blue-200/80 shadow-2xs space-y-1">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
                   Website URL
                 </span>
@@ -602,9 +602,9 @@ export default function PrivacyPolicyPage() {
                   href="https://jobmaster.com.bd"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-black text-xs sm:text-sm text-slate-800 hover:text-[#FF6A00] transition-colors flex items-center gap-1.5"
+                  className="font-black text-xs sm:text-sm text-slate-800 hover:text-[#2563EB] transition-colors flex items-center gap-1.5"
                 >
-                  <Globe className="w-4 h-4 shrink-0 text-[#FF6A00]" />
+                  <Globe className="w-4 h-4 shrink-0 text-[#2563EB]" />
                   <span>https://jobmaster.com.bd</span>
                 </a>
               </div>
@@ -614,7 +614,7 @@ export default function PrivacyPolicyPage() {
               <Link
                 href="/"
                 prefetch={false}
-                className="inline-flex items-center justify-center gap-2 bg-[#FF6A00] hover:bg-[#e05e00] text-white font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md shadow-orange-500/25 active:scale-95 transition-all"
+                className="inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md shadow-blue-600/25 active:scale-95 transition-all"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Job Master অ্যাপে ফিরে যান</span>
@@ -628,7 +628,7 @@ export default function PrivacyPolicyPage() {
       <footer className="bg-white border-t border-slate-200/80 py-8 px-4 sm:px-8 text-center text-slate-500 space-y-3">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-[#FF6A00] rounded-lg flex items-center justify-center text-white font-black text-[10px]">
+            <div className="w-6 h-6 bg-[#2563EB] rounded-lg flex items-center justify-center text-white font-black text-[10px]">
               JM
             </div>
             <span className="font-extrabold text-slate-800">Job Master</span>
@@ -636,27 +636,27 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4 text-slate-600">
-            <Link href="/" className="hover:text-orange-600 transition-colors">
+            <Link href="/" className="hover:text-blue-700 transition-colors">
               হোম (Home)
             </Link>
             <span>•</span>
             <Link
               href="/privacy-policy"
-              className="text-orange-600 font-extrabold underline decoration-orange-300"
+              className="text-blue-700 font-extrabold underline decoration-blue-300"
             >
               প্রাইভেসি পলিসি (Privacy Policy)
             </Link>
             <span>•</span>
             <Link
               href="/terms"
-              className="hover:text-orange-600 transition-colors"
+              className="hover:text-blue-700 transition-colors"
             >
               শর্তাবলী (Terms &amp; Conditions)
             </Link>
             <span>•</span>
             <a
               href="mailto:mobileseba247@gmail.com"
-              className="hover:text-orange-600 transition-colors"
+              className="hover:text-blue-700 transition-colors"
             >
               যোগাযোগ (Support)
             </a>

@@ -53,7 +53,7 @@ export const QuestionMediaInput: React.FC<QuestionMediaInputProps> = ({
         <button
           type="button"
           onClick={() => setShowInput(true)}
-          className="inline-flex items-center gap-1 text-[10px] font-extrabold text-slate-500 hover:text-[#FF6A00] bg-slate-100 hover:bg-orange-50 border border-slate-200/80 px-2.5 py-1 rounded-xl transition-all cursor-pointer"
+          className="inline-flex items-center gap-1 text-[10px] font-extrabold text-slate-500 hover:text-[#2563EB] bg-slate-100 hover:bg-blue-50 border border-slate-200/80 px-2.5 py-1 rounded-xl transition-all cursor-pointer"
         >
           <Code2 className="w-3 h-3" />
           <span>{label} (SVG / চিত্র যোগ)</span>
@@ -63,7 +63,7 @@ export const QuestionMediaInput: React.FC<QuestionMediaInputProps> = ({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="inline-flex items-center gap-1 text-[10px] font-extrabold text-slate-500 hover:text-[#FF6A00] bg-slate-100 hover:bg-orange-50 border border-slate-200/80 px-2.5 py-1 rounded-xl transition-all cursor-pointer"
+          className="inline-flex items-center gap-1 text-[10px] font-extrabold text-slate-500 hover:text-[#2563EB] bg-slate-100 hover:bg-blue-50 border border-slate-200/80 px-2.5 py-1 rounded-xl transition-all cursor-pointer"
         >
           <ImagePlus className="w-3 h-3" />
           <span>{uploading ? "আপলোড হচ্ছে..." : "ফাইল আপলোড"}</span>
@@ -84,7 +84,7 @@ export const QuestionMediaInput: React.FC<QuestionMediaInputProps> = ({
     <div className={`bg-slate-50/90 border border-slate-200/80 rounded-2xl ${compact ? "p-2.5" : "p-3"} space-y-2`}>
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <span className="text-[10px] font-extrabold text-slate-600 uppercase flex items-center gap-1">
-          <Code2 className="w-3 h-3 text-[#FF6A00]" />
+          <Code2 className="w-3 h-3 text-[#2563EB]" />
           <span>{label}</span>
           {hasValue && (
             <span className="text-[9px] font-mono bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded">
@@ -98,7 +98,7 @@ export const QuestionMediaInput: React.FC<QuestionMediaInputProps> = ({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="text-[10px] font-bold bg-white hover:bg-orange-50 text-slate-600 hover:text-[#FF6A00] border border-slate-200 px-2 py-0.5 rounded-lg cursor-pointer inline-flex items-center gap-1"
+            className="text-[10px] font-bold bg-white hover:bg-blue-50 text-slate-600 hover:text-[#2563EB] border border-slate-200 px-2 py-0.5 rounded-lg cursor-pointer inline-flex items-center gap-1"
           >
             <ImagePlus className="w-3 h-3" />
             <span>{uploading ? "আপলোড..." : "SVG/ছবি"}</span>
@@ -124,7 +124,7 @@ export const QuestionMediaInput: React.FC<QuestionMediaInputProps> = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full bg-white border border-slate-200 focus:border-[#FF6A00] rounded-xl px-3 py-2 text-[11px] font-mono text-slate-700 focus:outline-none resize-y"
+        className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-3 py-2 text-[11px] font-mono text-slate-700 focus:outline-none resize-y"
       />
 
       <input
