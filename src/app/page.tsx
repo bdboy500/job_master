@@ -5993,28 +5993,30 @@ export default function Home() {
                       </span>
                     </button>
 
-                    {/* 5. টেলিগ্রাম (Coming Soon) */}
-                    <button
-                      type="button"
+                    {/* 5. হোয়াটসঅ্যাপ */}
+                    <a
+                      href="https://wa.me/8801830235681"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       onClick={() => {
                         if (soundEnabled) quizAudio.playClick();
-                        showShareToast("টেলিগ্রাম — Coming Soon!", "info");
                       }}
+                      aria-label="WhatsApp 01830235681"
                       className="flex flex-col items-center justify-start gap-1.5 py-1 rounded-xl hover:bg-slate-50 active:scale-95 transition-all cursor-pointer group"
                     >
                       <div className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
-                        <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
-                          <circle cx="24" cy="24" r="20" fill="#229ED9" />
+                        <svg viewBox="0 0 48 48" className="w-8 h-8 sm:w-9 sm:h-9" aria-hidden="true">
+                          <circle cx="24" cy="24" r="20" fill="#25D366" />
                           <path
-                            d="M33.6 15.6l-3.7 17.5c-.3 1.2-1 1.5-2 .9l-5.6-4.1-2.7 2.6c-.3.3-.5.5-1.1.5l.4-5.7 10.4-9.4c.5-.4-.1-.6-.7-.2l-12.9 8.1-5.5-1.7c-1.2-.4-1.2-1.2.3-1.8l21.5-8.3c1-.4 1.9.2 1.6 1.6z"
+                            d="M24 12.2c-6.4 0-11.6 5.2-11.6 11.6 0 2 .5 4 1.5 5.8L12.3 35.7l6.3-1.6c1.7.9 3.5 1.4 5.4 1.4 6.4 0 11.6-5.2 11.6-11.6S30.4 12.2 24 12.2zm0 21.3c-1.7 0-3.4-.5-4.9-1.3l-.4-.2-3.7 1 1-3.6-.2-.4c-1-1.5-1.5-3.3-1.5-5.1 0-5.3 4.3-9.6 9.6-9.6s9.6 4.3 9.6 9.6-4.2 9.6-9.5 9.6zm5.3-7.2c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.6.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.6-1.6-.9-2.1-.2-.6-.5-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"
                             fill="#FFFFFF"
                           />
                         </svg>
                       </div>
-                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#FF6A00] leading-tight text-center">
-                        টেলিগ্রাম
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#25D366] leading-tight text-center">
+                        হোয়াটসঅ্যাপ
                       </span>
-                    </button>
+                    </a>
                   </div>
                 </div>
               </div>
