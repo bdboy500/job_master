@@ -5279,7 +5279,7 @@ export default function Home() {
                 {/* Live Exam Card / Carousel / Skeleton Loader */}
                 {isExamsLoading ? (
                   /* Compact Skeleton Screen animation matching redesigned Home Live Exam card */
-                  <div className="bg-white border border-slate-100/90 rounded-2xl overflow-hidden shadow-2xs animate-pulse">
+                  <div className="bg-white border border-slate-100/90 rounded-[5px] overflow-hidden shadow-2xs animate-pulse">
                     <div className="h-8 bg-blue-200/70 w-full" />
                     <div className="px-3 py-2 sm:px-3.5 sm:py-2.5 space-y-2">
                       <div className="h-3.5 bg-slate-200/80 rounded-md w-2/3" />
@@ -5297,7 +5297,7 @@ export default function Home() {
                       <div>
                         {/* Smooth Sliding Carousel Container with Tap & Hold & Swipe Gesture */}
                         <div 
-                          className="overflow-hidden rounded-2xl w-full select-none touch-pan-y"
+                          className="overflow-hidden rounded-[5px] w-full select-none touch-pan-y"
                           onMouseDown={handleLiveMouseDown}
                           onMouseMove={handleLiveMouseMove}
                           onMouseUp={handleLiveMouseUp}
@@ -5341,7 +5341,7 @@ export default function Home() {
                                       setSelectedLiveExamModal(currentLive);
                                       if (soundEnabled) quizAudio.playClick();
                                     }}
-                                    className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
+                                    className="bg-white border border-slate-200/90 rounded-[5px] overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
                                   >
                                     {/* Top Banner Strip: Exam Title in White */}
                                     <div className="bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center text-white shadow-2xs">
@@ -5560,7 +5560,7 @@ export default function Home() {
                     </div>
 
                     {/* RIGHT CARD: সাপ্তাহিক মডেল টেস্ট */}
-                    <div className="relative p-[2.5px] rounded-2xl overflow-hidden group shadow-2xs hover:shadow-md transition-shadow h-full">
+                    <div className="relative p-[2.5px] rounded-[5px] overflow-hidden group shadow-2xs hover:shadow-md transition-shadow h-full">
                       {/* Clockwise rotating animated glowing border */}
                       <div className="absolute -inset-[150%] bg-[conic-gradient(from_0deg_at_50%_50%,#2563EB_0deg,#3B82F6_90deg,#60A5FA_180deg,#1D4ED8_270deg,#2563EB_360deg)] animate-border-clockwise opacity-90 group-hover:opacity-100 pointer-events-none" />
 
@@ -5570,7 +5570,7 @@ export default function Home() {
                           setPreviousScreen("home");
                           setCurrentScreen("daily-quick-test");
                         }}
-                        className="relative w-full h-full bg-white rounded-[calc(1rem-1px)] px-2 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-1 sm:gap-2 active:scale-[0.99] cursor-pointer text-center"
+                        className="relative w-full h-full bg-white rounded-[3px] px-2 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-1 sm:gap-2 active:scale-[0.99] cursor-pointer text-center"
                       >
                         {/* Center Content: Title */}
                         <div className="flex-1 min-w-0 flex flex-col items-center justify-center h-full">
@@ -6577,7 +6577,7 @@ export default function Home() {
                           setSelectedLiveExamModal(currentLive);
                           if (soundEnabled) quizAudio.playClick();
                         }}
-                        className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
+                        className="bg-white border border-slate-200/90 rounded-[5px] overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
                       >
                         {/* Top Banner Strip: Exam Title in White + Share Button */}
                         <div className="bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center justify-between gap-2 text-white shadow-2xs">
