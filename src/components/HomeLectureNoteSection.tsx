@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { BookOpen } from "lucide-react";
 import {
   INITIAL_LECTURE_SHEETS,
@@ -8,29 +8,6 @@ import {
   LectureSheet,
 } from "@/src/lib/lecture_sheets";
 import LectureBookCover from "./LectureBookCover";
-
-/**
- * Picks the first `perSubject` lectures (1, 2, 3 in serial order) from each subject
- * so both subjects show 3 sequential covers each (6 total).
- */
-function getFeaturedLectureNotes(perSubject = 3): {
-  sheet: LectureSheet;
-  subjectName: string;
-}[] {
-  const result: { sheet: LectureSheet; subjectName: string }[] = [];
-
-  for (const subject of LECTURE_SUBJECTS) {
-    const sheets = INITIAL_LECTURE_SHEETS.filter(
-      (s) => s.subjectId === subject.id
-    ).slice(0, perSubject);
-
-    for (const sheet of sheets) {
-      result.push({ sheet, subjectName: subject.name });
-    }
-  }
-
-  return result;
-}
 
 function isFirstLectureSheet(sheet: LectureSheet): boolean {
   const num = (sheet.lectureNumber || "").replace(/\s+/g, "");
@@ -43,6 +20,37 @@ function isFirstLectureSheet(sheet: LectureSheet): boolean {
   );
 }
 
+/**
+ * Picks 1 first/free lecture sheet from each subject.
+ */
+function getFeaturedLectureNotes(): {
+  sheet: LectureSheet;
+  subjectName: string;
+}[] {
+  const result: { sheet: LectureSheet; subjectName: string }[] = [];
+
+  for (const subject of LECTURE_SUBJECTS) {
+    const sheets = INITIAL_LECTURE_SHEETS.filter(
+      (s) => s.subjectId === subject.id
+    );
+    if (sheets.length === 0) continue;
+
+    const firstSheet = sheets.find(isFirstLectureSheet) || sheets[0];
+    result.push({ sheet: firstSheet, subjectName: subject.name });
+  }
+
+  return result;
+}
+
+function shuffleItems<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 interface HomeLectureNoteSectionProps {
   isLocked: boolean;
   onOpenAll: () => void;
@@ -52,13 +60,16 @@ interface HomeLectureNoteSectionProps {
 }
 
 export default function HomeLectureNoteSection({
-  isLocked,
   onOpenAll,
   onOpenSheet,
-  onRequirePackage,
   onClickSound,
 }: HomeLectureNoteSectionProps) {
-  const featured = useMemo(() => getFeaturedLectureNotes(3), []);
+  const baseFeatured = useMemo(() => getFeaturedLectureNotes(), []);
+  const [featured, setFeatured] = useState(baseFeatured);
+
+  useEffect(() => {
+    setFeatured(shuffleItems(baseFeatured));
+  }, [baseFeatured]);
 
   if (featured.length === 0) return null;
 
@@ -83,31 +94,24 @@ export default function HomeLectureNoteSection({
 
       {/* Pure cover-photo shelf (no captions or extra text underneath) */}
       <div className="flex items-stretch gap-3 sm:gap-3.5 overflow-x-auto pb-1.5 pt-0.5 [touch-action:pan-x_pan-y] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-        {featured.map(({ sheet, subjectName }) => {
-          const canOpen = !isLocked || isFirstLectureSheet(sheet);
-          return (
-            <button
-              key={sheet.id}
-              type="button"
-              onClick={() => {
-                onClickSound?.();
-                if (!canOpen) {
-                  onRequirePackage();
-                  return;
-                }
-                onOpenSheet(sheet);
-              }}
-              aria-label={sheet.title}
-              className="w-[116px] sm:w-[130px] shrink-0 cursor-pointer active:scale-[0.97] transition-transform focus:outline-none text-left"
-            >
-              <LectureBookCover
-                sheet={sheet}
-                subjectLabel={subjectName}
-                compact
-              />
-            </button>
-          );
-        })}
+        {featured.map(({ sheet, subjectName }) => (
+          <button
+            key={sheet.id}
+            type="button"
+            onClick={() => {
+              onClickSound?.();
+              onOpenSheet(sheet);
+            }}
+            aria-label={`${subjectName} - সব লেকচার নোট দেখুন`}
+            className="w-[116px] sm:w-[130px] shrink-0 cursor-pointer active:scale-[0.97] transition-transform focus:outline-none text-left"
+          >
+            <LectureBookCover
+              sheet={sheet}
+              subjectLabel={subjectName}
+              compact
+            />
+          </button>
+        ))}
       </div>
     </div>
   );

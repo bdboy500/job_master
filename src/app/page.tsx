@@ -5873,11 +5873,11 @@ export default function Home() {
                         }}
                         className="relative w-full h-full bg-white rounded-[calc(1rem-1px)] px-2 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-1 sm:gap-2 active:scale-[0.99] cursor-pointer text-center"
                       >
-                        {/* Center Content: Title + Bottom Centered CTA */}
-                        <div className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1.5 h-full">
+                        {/* Center Content: Title */}
+                        <div className="flex-1 min-w-0 flex flex-col items-center justify-center h-full">
                           <div className="min-w-0 w-full flex flex-col items-center">
                             <div className="flex items-center justify-center gap-1 min-w-0 max-w-full">
-                              <h4 className="font-black text-[12px] min-[360px]:text-[12.5px] sm:text-base text-slate-900 group-hover:text-[#FF6A00] transition-colors truncate">
+                              <h4 className="font-black text-[12.5px] min-[360px]:text-[13px] sm:text-base text-slate-900 group-hover:text-[#FF6A00] transition-colors leading-snug text-center">
                                 সাপ্তাহিক মডেল টেস্ট
                               </h4>
                               {weeklyLiveCount > 0 && (
@@ -5885,20 +5885,6 @@ export default function Home() {
                               )}
                             </div>
                           </div>
-
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (soundEnabled) quizAudio.playClick();
-                              setPreviousScreen("home");
-                              setCurrentScreen("daily-quick-test");
-                            }}
-                            className="px-2.5 sm:px-3.5 py-1 min-h-[28px] sm:min-h-[32px] bg-[#FF6A00] hover:bg-[#e55f00] text-white rounded-xl transition-all cursor-pointer active:scale-95 inline-flex items-center justify-center gap-1 text-[11px] sm:text-xs font-normal shadow-sm shadow-orange-500/20 self-center mx-auto"
-                          >
-                            <span>পরীক্ষা দিন</span>
-                            <ChevronRight className="w-3.5 h-3.5 stroke-[2.6px]" />
-                          </button>
                         </div>
 
                         {/* Right Share Button (Vertically Centered) */}
@@ -6165,7 +6151,7 @@ export default function Home() {
                 }}
                 onOpenSheet={(sheet) => {
                   setInitialLectureSubjectId(sheet.subjectId);
-                  setInitialLectureSheetId(sheet.id);
+                  setInitialLectureSheetId(null);
                   setLectureSheetHeaderTitle(null);
                   setPreviousScreen("home");
                   setCurrentScreen("lecture-sheets");
