@@ -5618,134 +5618,28 @@ export default function Home() {
                 );
               })()}
 
-              {/* চাকরির বিজ্ঞপ্তি (Job Circulars Horizontal Scroll Section - Above Preparation Hub) */}
-              {(() => {
-                const activeCircularCats = [...jobCircularCategories]
-                  .filter((c) => c.active !== false)
-                  .sort((a, b) => (a.serial || 99) - (b.serial || 99));
-
-                if (activeCircularCats.length === 0) return null;
-
-                const circularFallbackIcons: Record<string, any> = {
-                  Landmark,
-                  Building2,
-                  Briefcase,
-                  HeartHandshake,
-                  ShieldCheck,
-                  Shield,
-                  GraduationCap,
-                  FlaskConical,
-                  FileText,
-                  Newspaper,
-                };
-
-                const repeatCount = Math.max(1, Math.ceil(12 / activeCircularCats.length));
-                const circularUnitCats = Array.from({ length: repeatCount }, () => activeCircularCats).flat();
-
-                const renderCircularCardsBlock = (blockIndex: number, isMeasuredBlock: boolean) => (
-                  <div
-                    key={`circular-block-${blockIndex}`}
-                    ref={isMeasuredBlock ? circularBlockRef : undefined}
-                    className="flex items-stretch gap-2 shrink-0 pr-2"
-                  >
-                    {circularUnitCats.map((cat, idx) => {
-                      const FallbackIcon = (cat.icon && circularFallbackIcons[cat.icon]) || Briefcase;
-                      return (
-                        <button
-                          key={`${cat.id}-${blockIndex}-${idx}`}
-                          type="button"
-                          onClick={() => {
-                            if (circularHasDraggedRef.current) {
-                              circularHasDraggedRef.current = false;
-                              return;
-                            }
-                            if (!requireWelcomeLogin()) return;
-                            setSelectedCircularCategoryId(cat.id);
-                            setSelectedCircularPost(null);
-                            setCircularSearchQuery("");
-                            setPreviousScreen("home");
-                            setCurrentScreen("job-circulars");
-                            if (soundEnabled) quizAudio.playClick();
-                          }}
-                          className="w-[80px] h-[90px] sm:w-[92px] sm:h-[100px] shrink-0 rounded-xl bg-white border border-orange-200 shadow-xs cursor-pointer overflow-hidden flex flex-col text-center select-none [-webkit-tap-highlight-color:transparent]"
-                        >
-                          <div className="w-full h-[62px] sm:h-[68px] bg-orange-50 relative overflow-hidden flex items-center justify-center shrink-0">
-                            {cat.imageUrl ? (
-                              <img
-                                src={cat.imageUrl}
-                                alt={cat.name}
-                                width={80}
-                                height={62}
-                                loading="eager"
-                                decoding="async"
-                                draggable={false}
-                                referrerPolicy="no-referrer"
-                                className="w-full h-full object-cover block pointer-events-none select-none"
-                              />
-                            ) : (
-                              <div className="relative w-10 h-10 flex items-center justify-center">
-                                <div className="w-8 h-8 bg-orange-200 rounded-full opacity-60" />
-                                <FallbackIcon className="w-4 h-4 text-[#FF6A00] relative z-10 stroke-[2px]" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="w-full flex-1 bg-white px-1 flex items-center justify-center">
-                            <span className="text-[11px] sm:text-xs font-semibold text-slate-900 leading-tight line-clamp-1">
-                              {cat.name}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                );
-
-                return (
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
-                        <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
-                        <span>চাকরির বিজ্ঞপ্তি</span>
-                      </h3>
-                    </div>
-
-                    <div
-                      ref={circularStripRef}
-                      onScroll={handleCircularInfiniteScroll}
-                      onMouseDown={(e) => {
-                        const scroller = circularStripRef.current;
-                        if (!scroller) return;
-                        circularIsDraggingRef.current = true;
-                        circularHasDraggedRef.current = false;
-                        circularDragStartXRef.current = e.clientX;
-                        circularDragStartScrollRef.current = scroller.scrollLeft;
-                      }}
-                      onMouseMove={(e) => {
-                        if (!circularIsDraggingRef.current) return;
-                        const scroller = circularStripRef.current;
-                        if (!scroller) return;
-                        const dx = e.clientX - circularDragStartXRef.current;
-                        if (Math.abs(dx) > 5) {
-                          circularHasDraggedRef.current = true;
-                          scroller.scrollLeft = circularDragStartScrollRef.current - dx;
-                          handleCircularInfiniteScroll();
-                        }
-                      }}
-                      onMouseUp={() => {
-                        circularIsDraggingRef.current = false;
-                      }}
-                      onMouseLeave={() => {
-                        circularIsDraggingRef.current = false;
-                      }}
-                      className="flex items-stretch overflow-x-auto pb-1.5 pt-0.5 cursor-grab active:cursor-grabbing [touch-action:pan-x_pan-y] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-                    >
-                      {renderCircularCardsBlock(0, true)}
-                      {renderCircularCardsBlock(1, false)}
-                      {renderCircularCardsBlock(2, false)}
-                    </div>
-                  </div>
-                );
-              })()}
+              {/* Lecture Note Cover Shelf Section (লেকচার নোট) */}
+              <HomeLectureNoteSection
+                isLocked={!(isLoggedIn && isSubscriptionActive(activeSubscription))}
+                onClickSound={() => {
+                  if (soundEnabled) quizAudio.playClick();
+                }}
+                onRequirePackage={() => setShowLectureSheetProModal(true)}
+                onOpenAll={() => {
+                  setInitialLectureSubjectId(null);
+                  setInitialLectureSheetId(null);
+                  setLectureSheetHeaderTitle(null);
+                  setPreviousScreen("home");
+                  setCurrentScreen("lecture-sheets");
+                }}
+                onOpenSheet={(sheet) => {
+                  setInitialLectureSubjectId(sheet.subjectId);
+                  setInitialLectureSheetId(null);
+                  setLectureSheetHeaderTitle(null);
+                  setPreviousScreen("home");
+                  setCurrentScreen("lecture-sheets");
+                }}
+              />
 
               {/* Other Features Section (অন্যান্য ফিচার) */}
               <div className="space-y-2 pt-2 sm:pt-3">
@@ -5844,28 +5738,134 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Lecture Note Cover Shelf Section (লেকচার নোট) */}
-              <HomeLectureNoteSection
-                isLocked={!(isLoggedIn && isSubscriptionActive(activeSubscription))}
-                onClickSound={() => {
-                  if (soundEnabled) quizAudio.playClick();
-                }}
-                onRequirePackage={() => setShowLectureSheetProModal(true)}
-                onOpenAll={() => {
-                  setInitialLectureSubjectId(null);
-                  setInitialLectureSheetId(null);
-                  setLectureSheetHeaderTitle(null);
-                  setPreviousScreen("home");
-                  setCurrentScreen("lecture-sheets");
-                }}
-                onOpenSheet={(sheet) => {
-                  setInitialLectureSubjectId(sheet.subjectId);
-                  setInitialLectureSheetId(null);
-                  setLectureSheetHeaderTitle(null);
-                  setPreviousScreen("home");
-                  setCurrentScreen("lecture-sheets");
-                }}
-              />
+              {/* চাকরির বিজ্ঞপ্তি (Job Circulars Horizontal Scroll Section) */}
+              {(() => {
+                const activeCircularCats = [...jobCircularCategories]
+                  .filter((c) => c.active !== false)
+                  .sort((a, b) => (a.serial || 99) - (b.serial || 99));
+
+                if (activeCircularCats.length === 0) return null;
+
+                const circularFallbackIcons: Record<string, any> = {
+                  Landmark,
+                  Building2,
+                  Briefcase,
+                  HeartHandshake,
+                  ShieldCheck,
+                  Shield,
+                  GraduationCap,
+                  FlaskConical,
+                  FileText,
+                  Newspaper,
+                };
+
+                const repeatCount = Math.max(1, Math.ceil(12 / activeCircularCats.length));
+                const circularUnitCats = Array.from({ length: repeatCount }, () => activeCircularCats).flat();
+
+                const renderCircularCardsBlock = (blockIndex: number, isMeasuredBlock: boolean) => (
+                  <div
+                    key={`circular-block-${blockIndex}`}
+                    ref={isMeasuredBlock ? circularBlockRef : undefined}
+                    className="flex items-stretch gap-2 shrink-0 pr-2"
+                  >
+                    {circularUnitCats.map((cat, idx) => {
+                      const FallbackIcon = (cat.icon && circularFallbackIcons[cat.icon]) || Briefcase;
+                      return (
+                        <button
+                          key={`${cat.id}-${blockIndex}-${idx}`}
+                          type="button"
+                          onClick={() => {
+                            if (circularHasDraggedRef.current) {
+                              circularHasDraggedRef.current = false;
+                              return;
+                            }
+                            if (!requireWelcomeLogin()) return;
+                            setSelectedCircularCategoryId(cat.id);
+                            setSelectedCircularPost(null);
+                            setCircularSearchQuery("");
+                            setPreviousScreen("home");
+                            setCurrentScreen("job-circulars");
+                            if (soundEnabled) quizAudio.playClick();
+                          }}
+                          className="w-[80px] h-[90px] sm:w-[92px] sm:h-[100px] shrink-0 rounded-xl bg-white border border-orange-200 shadow-xs cursor-pointer overflow-hidden flex flex-col text-center select-none [-webkit-tap-highlight-color:transparent]"
+                        >
+                          <div className="w-full h-[62px] sm:h-[68px] bg-orange-50 relative overflow-hidden flex items-center justify-center shrink-0">
+                            {cat.imageUrl ? (
+                              <img
+                                src={cat.imageUrl}
+                                alt={cat.name}
+                                width={80}
+                                height={62}
+                                loading="eager"
+                                decoding="async"
+                                draggable={false}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover block pointer-events-none select-none"
+                              />
+                            ) : (
+                              <div className="relative w-10 h-10 flex items-center justify-center">
+                                <div className="w-8 h-8 bg-orange-200 rounded-full opacity-60" />
+                                <FallbackIcon className="w-4 h-4 text-[#FF6A00] relative z-10 stroke-[2px]" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="w-full flex-1 bg-white px-1 flex items-center justify-center">
+                            <span className="text-[11px] sm:text-xs font-semibold text-slate-900 leading-tight line-clamp-1">
+                              {cat.name}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+
+                return (
+                  <div className="space-y-1.5 pt-2 sm:pt-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-black text-base sm:text-lg text-[#FF6A00] tracking-tight flex items-center gap-2">
+                        <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00] stroke-[2.3] shrink-0" />
+                        <span>চাকরির বিজ্ঞপ্তি</span>
+                      </h3>
+                    </div>
+
+                    <div
+                      ref={circularStripRef}
+                      onScroll={handleCircularInfiniteScroll}
+                      onMouseDown={(e) => {
+                        const scroller = circularStripRef.current;
+                        if (!scroller) return;
+                        circularIsDraggingRef.current = true;
+                        circularHasDraggedRef.current = false;
+                        circularDragStartXRef.current = e.clientX;
+                        circularDragStartScrollRef.current = scroller.scrollLeft;
+                      }}
+                      onMouseMove={(e) => {
+                        if (!circularIsDraggingRef.current) return;
+                        const scroller = circularStripRef.current;
+                        if (!scroller) return;
+                        const dx = e.clientX - circularDragStartXRef.current;
+                        if (Math.abs(dx) > 5) {
+                          circularHasDraggedRef.current = true;
+                          scroller.scrollLeft = circularDragStartScrollRef.current - dx;
+                          handleCircularInfiniteScroll();
+                        }
+                      }}
+                      onMouseUp={() => {
+                        circularIsDraggingRef.current = false;
+                      }}
+                      onMouseLeave={() => {
+                        circularIsDraggingRef.current = false;
+                      }}
+                      className="flex items-stretch overflow-x-auto pb-1.5 pt-0.5 cursor-grab active:cursor-grabbing [touch-action:pan-x_pan-y] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      {renderCircularCardsBlock(0, true)}
+                      {renderCircularCardsBlock(1, false)}
+                      {renderCircularCardsBlock(2, false)}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Preparation Hub Section */}
               <div className="space-y-2 pt-2 sm:pt-3">
