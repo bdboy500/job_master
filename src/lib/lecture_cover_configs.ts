@@ -1025,7 +1025,7 @@ const COVER_MAP: Record<string, CoverConfig> = {
   },
 };
 
-function getCoverConfig(sheet: LectureSheet): CoverConfig {
+export function getCoverConfig(sheet: LectureSheet): CoverConfig {
   if (COVER_MAP[sheet.id]) return COVER_MAP[sheet.id];
   if (sheet.id === "ref-pdf-lecture-01-charyapad") {
     return { ...COVER_MAP["bl-lecture-01-charyapad"], id: "ref01" };
