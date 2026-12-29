@@ -5527,7 +5527,7 @@ export default function Home() {
                 }).length;
 
                 return (
-                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch my-1.5 sm:my-2">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch pt-2 sm:pt-2.5 my-1.5 sm:my-2">
                     {/* LEFT CARD: Live Quiz Game */}
                     <div
                       onMouseEnter={() => prefetchLiveQuizBatch()}
