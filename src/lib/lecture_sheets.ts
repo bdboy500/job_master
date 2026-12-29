@@ -594,6 +594,64 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     pageCount: 53,
     tag: "নতুন",
   },
+  // === ইংরেজি ভাষা — ২টি গুগল ড্রাইভ Job Master PDF ===
+  {
+    id: "en-lang-lecture-01-noun",
+    subjectId: "english-language",
+    lectureNumber: "লেকচার - ০১",
+    shortTitle: "Parts of Speech (Noun)",
+    title: "লেকচার - ০১: Parts of Speech (Noun)",
+    description:
+      "Parts of Speech, Noun এর শ্রেণিবিভাগ, Countable ও Uncountable Noun, Transformation ও Identification of Noun এবং বিসিএস, নন-ক্যাডার, প্রাইমারি ও নিবন্ধন পরীক্ষার গুরুত্বপূর্ণ প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1q13W3p0GSwv-JkeRb2vk7V3wJCtQxbP6/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1q13W3p0GSwv-JkeRb2vk7V3wJCtQxbP6/view?usp=drive_link",
+    fileName: "english-language-lecture-01-parts-of-speech-noun.pdf",
+    pageCount: 38,
+    tag: "নতুন",
+  },
+  {
+    id: "en-lang-lecture-02-pronoun",
+    subjectId: "english-language",
+    lectureNumber: "লেকচার - ০২",
+    shortTitle: "Parts of Speech (Pronoun)",
+    title: "লেকচার - ০২: Parts of Speech (Pronoun)",
+    description:
+      "Pronoun এর শ্রেণিবিভাগ, Personal Pronoun এর Person ও Case ছক, ব্যবহারিক নিয়মাবলি এবং বিসিএস, নন-ক্যাডার, প্রাইমারি ও নিবন্ধন পরীক্ষার প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1jAu5u4tvHF1FwP2oXcDSF1UPi7jkHKPD/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1jAu5u4tvHF1FwP2oXcDSF1UPi7jkHKPD/view?usp=drive_link",
+    fileName: "english-language-lecture-02-parts-of-speech-pronoun.pdf",
+    pageCount: 14,
+    tag: "নতুন",
+  },
+  // === ইংরেজি সাহিত্য — ২টি গুগল ড্রাইভ Job Master PDF ===
+  {
+    id: "en-lit-lecture-01-periods",
+    subjectId: "english-literature",
+    lectureNumber: "লেকচার - ০১",
+    shortTitle: "Period of English Literature",
+    title: "লেকচার - ০১: Period of English Literature",
+    description:
+      "ইংরেজি সাহিত্যের যুগবিভাগ, মনে রাখার শর্টকাট কৌশল, প্রতিটি যুগের প্রধান বৈশিষ্ট্য ও গুরুত্বপূর্ণ সাহিত্যিকদের তালিকা এবং বিগত পরীক্ষার প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1nrcjYNGnSf6hVeiRLP9FlZL23Qn9XYSe/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1nrcjYNGnSf6hVeiRLP9FlZL23Qn9XYSe/view?usp=drive_link",
+    fileName: "english-literature-lecture-01-period-of-english-literature.pdf",
+    pageCount: 14,
+    tag: "নতুন",
+  },
+  {
+    id: "en-lit-lecture-02-old-middle",
+    subjectId: "english-literature",
+    lectureNumber: "লেকচার - ০২",
+    shortTitle: "The Old English & Middle English Period",
+    title: "লেকচার - ০২: The Old English & Middle English Period",
+    description:
+      "Old English Period (450–1066) ও Middle English Period (1066–1500), Beowulf, Caedmon, Bede, King Alfred, Geoffrey Chaucer, Wycliffe, Malory, Dante এবং বিগত পরীক্ষার প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1Lg4Zh7x8NSGYkbUyAUiKSWxnP7FByHHR/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1Lg4Zh7x8NSGYkbUyAUiKSWxnP7FByHHR/view?usp=drive_link",
+    fileName: "english-literature-lecture-02-old-and-middle-english-period.pdf",
+    pageCount: 9,
+    tag: "নতুন",
+  },
 ];
 
 /**
