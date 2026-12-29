@@ -12162,8 +12162,8 @@ export default function Home() {
                         required
                         value={manualSenderNumber}
                         onChange={(e) => setManualSenderNumber(e.target.value)}
-                        placeholder={`যে ${methodInfo.bn} নাম্বার থেকে টাকা পাঠিয়েছেন (01XXXXXXXXX)`}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#007AFF] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none transition-all"
+                        placeholder="01XXXXXXXXX"
+                        className="w-full bg-white border border-slate-300 focus:border-[#007AFF] focus:ring-2 focus:ring-blue-500/15 rounded-xl px-4 py-3.5 text-sm sm:text-base font-bold tracking-wide text-slate-800 placeholder:text-slate-300 placeholder:font-medium outline-none transition-all"
                       />
                     </div>
 
