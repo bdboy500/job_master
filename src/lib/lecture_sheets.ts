@@ -702,6 +702,35 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     pageCount: 9,
     tag: "নতুন",
   },
+  // === গাণিতিক যুক্তি — ২টি গুগল ড্রাইভ Job Master PDF ===
+  {
+    id: "math-lecture-01-bastob-songkha",
+    subjectId: "mathematical-reasoning",
+    lectureNumber: "লেকচার - ০১",
+    shortTitle: "বাস্তব সংখ্যা",
+    title: "লেকচার - ০১: বাস্তব সংখ্যা",
+    description:
+      "অঙ্ক, সংখ্যা, স্বকীয় ও স্থানীয় মান, সংখ্যার শ্রেণিবিন্যাস, মূলদ ও অমূলদ সংখ্যা, মৌলিক ও সহমৌলিক সংখ্যা, বিভাজ্যতা, ভাজক সংখ্যা নির্ণয়, বর্গ, পূর্ণবর্গ, রোমান ও অবাস্তব সংখ্যাসহ বিসিএস ও পিএসসি বিগত সালের প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1De1zmtUgt5i_WyhuoP6q1u0Ada9PROKO/view?usp=sharing",
+    driveUrl: "https://drive.google.com/file/d/1De1zmtUgt5i_WyhuoP6q1u0Ada9PROKO/view?usp=sharing",
+    fileName: "math-lecture-01-bastob-songkha.pdf",
+    pageCount: 28,
+    tag: "নতুন",
+  },
+  {
+    id: "math-lecture-02-lav-o-khoti",
+    subjectId: "mathematical-reasoning",
+    lectureNumber: "লেকচার - ০২",
+    shortTitle: "লাভ ও ক্ষতি",
+    title: "লেকচার - ০২: লাভ ও ক্ষতি",
+    description:
+      "ক্রয়মূল্য, বিক্রয়মূল্য, লাভ-ক্ষতি ও শতকরা হার, যত-তত ও কয়েক গুণ শর্টকাট, ১০০% সুপার শর্টকাট টেকনিক, একাধিক ধাপে ও কমিশনের উপর লাভ-ক্ষতি এবং বিসিএস ও পিএসসি বিগত সালের প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1YzzJ8T4HdsiX8xFocgCRtBz7_NL5tyAs/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1YzzJ8T4HdsiX8xFocgCRtBz7_NL5tyAs/view?usp=drive_link",
+    fileName: "math-lecture-02-lav-o-khoti.pdf",
+    pageCount: 24,
+    tag: "নতুন",
+  },
 ];
 
 /**
