@@ -13,6 +13,7 @@ export interface ExamPaper {
   timePerQuestionSeconds: number; // default 36s
   totalDurationSeconds: number; // questionCount * 36
   totalMarks: number;
+  examNumber?: string;
   topic: string;
   examDate: string;
   startDateTime?: string; // YYYY-MM-DDTHH:mm
@@ -168,7 +169,7 @@ export function formatQuestionBankDisplayDate(year: number | string, month?: num
 
 export function parseQuestionBankDateInfo(paper: Partial<ExamPaper>): { year: number; month: number } {
   const rawDateClean = toEnglishDigits(
-    String(paper.examDate || "").replace(/\[.*\]/, "").trim()
+    String(paper.examDate || "").replace(/\[.*?\]/g, "").trim()
   );
 
   let year = 0;
@@ -332,7 +333,7 @@ export function getExamStatus(paper: ExamPaper): "Live" | "Upcoming" | "Archive"
   // 4. Check examDate string if present (e.g. "Mon, Aug 3, 2026")
   if (paper.examDate && paper.examDate !== "Today") {
     // If date string contains a range or date tag, clean it first
-    const cleanDateStr = paper.examDate.replace(/\[.*\]/, "").trim();
+    const cleanDateStr = paper.examDate.replace(/\[.*?\]/g, "").trim();
     const parsedDate = new Date(cleanDateStr);
     if (!isNaN(parsedDate.getTime())) {
       const startOfExamDate = new Date(parsedDate);
@@ -662,9 +663,26 @@ export function parseRawExamPaper(item: any): ExamPaper {
     ? item.filter_subjects
     : undefined;
   let rawExamDate = item.examDate || item.exam_date || "Today";
+  let examNumberVal: string =
+    typeof item.examNumber === "string"
+      ? item.examNumber.trim()
+      : typeof item.exam_number === "string"
+      ? item.exam_number.trim()
+      : "";
   
-  // Extract encoded start & end datetime from exam_date tag if present
-  if (typeof rawExamDate === "string" && rawExamDate.includes("[") && rawExamDate.includes("__") && rawExamDate.includes("]")) {
+  // Extract encoded examNumber & start/end datetime from exam_date tags if present
+  if (typeof rawExamDate === "string" && rawExamDate.includes("[") && rawExamDate.includes("]")) {
+    const noMatch = rawExamDate.match(/\[NO:([^\]]+)\]/);
+    if (noMatch) {
+      if (!examNumberVal) {
+        try {
+          examNumberVal = decodeURIComponent(noMatch[1]).trim();
+        } catch {
+          examNumberVal = noMatch[1].trim();
+        }
+      }
+      rawExamDate = rawExamDate.replace(/\s*\[NO:[^\]]+\]/g, "").trim();
+    }
     const match = rawExamDate.match(/\[([0-9T:-]+)__([0-9T:-]+)\]/);
     if (match) {
       if (!startDT) startDT = match[1];
@@ -686,6 +704,9 @@ export function parseRawExamPaper(item: any): ExamPaper {
         }
         if (parsed.categoryType) categoryTypeVal = parsed.categoryType;
         if (Array.isArray(parsed.filterSubjects)) filterSubjectsVal = parsed.filterSubjects;
+        if (typeof parsed.examNumber === "string" && parsed.examNumber.trim()) {
+          examNumberVal = parsed.examNumber.trim();
+        }
         startDT = parsed.startDateTime || startDT;
         endDT = parsed.endDateTime || endDT;
         createdAt = parsed.createdAt || createdAt;
@@ -704,6 +725,9 @@ export function parseRawExamPaper(item: any): ExamPaper {
     }
     if (item.questions.categoryType) categoryTypeVal = item.questions.categoryType;
     if (Array.isArray(item.questions.filterSubjects)) filterSubjectsVal = item.questions.filterSubjects;
+    if (typeof item.questions.examNumber === "string" && item.questions.examNumber.trim()) {
+      examNumberVal = item.questions.examNumber.trim();
+    }
     startDT = item.questions.startDateTime || startDT;
     endDT = item.questions.endDateTime || endDT;
     createdAt = item.questions.createdAt || createdAt;
@@ -727,6 +751,7 @@ export function parseRawExamPaper(item: any): ExamPaper {
     timePerQuestionSeconds: item.timePerQuestionSeconds || item.time_per_question || 36,
     totalDurationSeconds: item.totalDurationSeconds || item.total_duration || 360,
     totalMarks: item.totalMarks || item.total_marks || 10,
+    examNumber: examNumberVal,
     topic: typeof item.topic === "string" ? item.topic.trim() : "",
     examDate: rawExamDate || "Today",
     startDateTime: startDT,
@@ -880,10 +905,12 @@ export async function saveExamPaperToDb(paper: ExamPaper): Promise<boolean> {
   try {
     const supabase = getSupabase();
     if (supabase) {
+      const trimmedExamNumber = (normalizedPaper.examNumber || "").trim();
       const questionsData = JSON.stringify({
         questions: normalizedPaper.questions || [],
         subSubject: normalizedSub,
         categoryType: normalizedPaper.categoryType,
+        ...(trimmedExamNumber ? { examNumber: trimmedExamNumber } : {}),
         ...(Array.isArray(normalizedPaper.filterSubjects)
           ? { filterSubjects: normalizedPaper.filterSubjects }
           : {}),
@@ -893,11 +920,16 @@ export async function saveExamPaperToDb(paper: ExamPaper): Promise<boolean> {
         updatedAt: normalizedPaper.updatedAt
       });
 
-      // Encode start & end date-time tag in exam_date string for lightweight queries
-      const cleanExamDate = (normalizedPaper.examDate || "Today").replace(/\[.*\]/, "").trim();
-      const taggedExamDate = normalizedPaper.startDateTime && normalizedPaper.endDateTime
-        ? `${cleanExamDate} [${normalizedPaper.startDateTime}__${normalizedPaper.endDateTime}]`
-        : cleanExamDate;
+      // Encode start/end date-time and examNumber tags in exam_date string for lightweight queries
+      const cleanExamDate = (normalizedPaper.examDate || "Today").replace(/\[.*?\]/g, "").trim();
+      const dateTags: string[] = [];
+      if (normalizedPaper.startDateTime && normalizedPaper.endDateTime) {
+        dateTags.push(`[${normalizedPaper.startDateTime}__${normalizedPaper.endDateTime}]`);
+      }
+      if (trimmedExamNumber) {
+        dateTags.push(`[NO:${encodeURIComponent(trimmedExamNumber)}]`);
+      }
+      const taggedExamDate = dateTags.length > 0 ? `${cleanExamDate} ${dateTags.join(" ")}` : cleanExamDate;
 
       const payload: any = {
         id: normalizedPaper.id,

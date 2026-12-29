@@ -757,6 +757,7 @@ export default function AdminPage() {
     const activeCat = overrideCategoryType ?? paperCategoryType;
     setEditingPaperId(null);
     setPaperTitle("");
+    setPaperExamNumber("");
     setPaperTopic("");
     setPaperSubject("");
     const defaultCourseId = coursesList[0]?.id || "bcs";
@@ -797,6 +798,7 @@ export default function AdminPage() {
   });
   const [paperExamType, setPaperExamType] = useState<string>("model_test");
   const [paperSubject, setPaperSubject] = useState("");
+  const [paperExamNumber, setPaperExamNumber] = useState("");
   const [paperTopic, setPaperTopic] = useState("");
   const [paperStartDateTime, setPaperStartDateTime] = useState<string>(() => getNowLocalDateTimeStr());
   const [paperEndDateTime, setPaperEndDateTime] = useState<string>(() => getTodayEndDateTimeStr());
@@ -3034,6 +3036,7 @@ export default function AdminPage() {
       timePerQuestionSeconds: 36,
       totalDurationSeconds: totalSeconds,
       totalMarks: normalizedPaperQuestions.length,
+      examNumber: paperExamNumber.trim(),
       topic: paperTopic.trim(),
       examDate: paperDate.trim() || (finalStartDT ? formatDisplayDate(finalStartDT) : "Fri, Jul 31, 2026"),
       startDateTime: finalStartDT,
@@ -3090,6 +3093,7 @@ export default function AdminPage() {
 
     setPaperExamType(paper.examType);
     setPaperSubject(paper.subject && paper.subject !== "All Subjects" ? paper.subject : "");
+    setPaperExamNumber(paper.examNumber || "");
     setPaperTopic(paper.topic || "");
     
     // Parse preserved exam paper dates properly
@@ -6914,24 +6918,44 @@ export default function AdminPage() {
                       />
                     </div>
 
-                    {/* 2. Topic (Separate optional option for all categories including Weekly Model Test) */}
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
-                        {paperCategoryType === "weekly_model_test"
-                          ? "২. টপিক (Topic - ঐচ্ছিক)"
-                          : "২. টপিক / বিষয় বিবরণ (Topic)"}
-                      </label>
-                      <input 
-                        type="text"
-                        placeholder={
-                          paperCategoryType === "weekly_model_test"
-                            ? 'যেমন: বাংলা, ইংরেজি ও সাধারণ জ্ঞান (খালি রাখলে কার্ডে "টপিক:" দেখাবে না)'
-                            : 'যেমন: "Award Mania" এর জন্য প্রযোজ্য'
-                        }
-                        value={paperTopic}
-                        onChange={(e) => setPaperTopic(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
-                      />
+                    {/* 2. Exam Number & Topic */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
+                          ২. পরীক্ষা নং (ঐচ্ছিক)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="যেমন: ৮"
+                          value={paperExamNumber}
+                          onChange={(e) => setPaperExamNumber(e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                        />
+                        {paperExamNumber.trim() !== "" && (
+                          <p className="text-[11px] font-bold text-[#2563EB] pl-1">
+                            ইউজার সাইটে দেখাবে: পরীক্ষা নং- {paperExamNumber.trim()}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-1.5 md:col-span-2">
+                        <label className="text-[11px] font-extrabold text-slate-500 uppercase block pl-1">
+                          {paperCategoryType === "weekly_model_test"
+                            ? "টপিক (Topic - ঐচ্ছিক)"
+                            : "টপিক / বিষয় বিবরণ (Topic)"}
+                        </label>
+                        <input 
+                          type="text"
+                          placeholder={
+                            paperCategoryType === "weekly_model_test"
+                              ? 'যেমন: বাংলা, ইংরেজি ও সাধারণ জ্ঞান (খালি রাখলে কার্ডে "টপিক:" দেখাবে না)'
+                              : 'যেমন: "Award Mania" এর জন্য প্রযোজ্য'
+                          }
+                          value={paperTopic}
+                          onChange={(e) => setPaperTopic(e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                        />
+                      </div>
                     </div>
 
                     {/* 3. Target Section Selection (Hidden for Weekly Model Test) */}

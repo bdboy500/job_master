@@ -5278,21 +5278,15 @@ export default function Home() {
 
                 {/* Live Exam Card / Carousel / Skeleton Loader */}
                 {isExamsLoading ? (
-                  /* Skeleton Screen animation while checking server */
-                  <div className="bg-white border border-slate-100/90 rounded-3xl p-5 shadow-2xs space-y-3.5 animate-pulse">
-                    {/* Top badge skeleton */}
-                    <div className="h-3.5 bg-slate-200/80 rounded-full w-36" />
-                    
-                    {/* Title & subtitle skeleton */}
-                    <div className="space-y-2 pt-1">
-                      <div className="h-4.5 bg-slate-200/80 rounded-lg w-3/4" />
-                      <div className="h-3.5 bg-slate-200/80 rounded-md w-1/3" />
-                    </div>
-                    
-                    {/* Bottom info bar skeleton */}
-                    <div className="flex items-center gap-2 pt-1.5">
-                      <div className="w-4 h-4 bg-slate-200/80 rounded-sm" />
-                      <div className="h-3.5 bg-slate-200/80 rounded-md w-28" />
+                  /* Compact Skeleton Screen animation matching redesigned Home Live Exam card */
+                  <div className="bg-white border border-slate-100/90 rounded-2xl overflow-hidden shadow-2xs animate-pulse">
+                    <div className="h-8 bg-blue-200/70 w-full" />
+                    <div className="px-3 py-2 sm:px-3.5 sm:py-2.5 space-y-2">
+                      <div className="h-3.5 bg-slate-200/80 rounded-md w-2/3" />
+                      <div className="flex items-center justify-between pt-1.5 border-t border-slate-100">
+                        <div className="h-4 bg-slate-200/80 rounded-full w-24" />
+                        <div className="h-3.5 bg-slate-200/80 rounded-md w-20" />
+                      </div>
                     </div>
                   </div>
                 ) : liveExamsList.length === 0 ? null : (
@@ -5303,7 +5297,7 @@ export default function Home() {
                       <div>
                         {/* Smooth Sliding Carousel Container with Tap & Hold & Swipe Gesture */}
                         <div 
-                          className="overflow-hidden rounded-3xl w-full select-none touch-pan-y"
+                          className="overflow-hidden rounded-2xl w-full select-none touch-pan-y"
                           onMouseDown={handleLiveMouseDown}
                           onMouseMove={handleLiveMouseMove}
                           onMouseUp={handleLiveMouseUp}
@@ -5347,45 +5341,41 @@ export default function Home() {
                                       setSelectedLiveExamModal(currentLive);
                                       if (soundEnabled) quizAudio.playClick();
                                     }}
-                                    className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
+                                    className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
                                   >
-                                    {/* Top Banner Strip */}
-                                    <div className="bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-3.5 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between text-white shadow-2xs">
-                                      <span className="text-xs font-black tracking-wide flex items-center gap-1.5 truncate max-w-[65%]">
-                                        <Briefcase className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
-                                        <span className="truncate">{getPaperSubjectDisplayName(currentLive)}</span>
-                                      </span>
-                                      <div className="flex items-center gap-2">
-                                        <span className="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-2xs flex items-center gap-1 shrink-0">
-                                          <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 animate-live-text"></span>
-                                          <span className="animate-live-text font-black">Live Now</span>
-                                        </span>
-                                      </div>
+                                    {/* Top Banner Strip: Exam Title in White */}
+                                    <div className="bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center text-white shadow-2xs">
+                                      <h4 className="text-[13px] sm:text-[14.5px] font-black tracking-tight leading-snug text-white line-clamp-2 w-full text-left">
+                                        {currentLive.title}
+                                      </h4>
                                     </div>
 
-                                    {/* Card Content */}
-                                    <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-1.5 sm:space-y-2">
-                                      <div>
-                                        <h4 className="font-black text-base sm:text-lg text-slate-900 group-hover:text-[#2563EB] transition-colors leading-snug">
-                                          {currentLive.title}
-                                        </h4>
-                                        <p className="text-xs font-bold text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
-                                          <span>প্রশ্ন {qCount} টি</span>
-                                          <span className="text-slate-300">•</span>
-                                          <span>{mins} মিনিট</span>
-                                          {currentLive.topic && currentLive.topic.trim() !== "" && (
-                                            <>
+                                    {/* Compact Card Content */}
+                                    <div className="px-3 py-2 sm:px-3.5 sm:py-2.5 space-y-1.5">
+                                      {((currentLive.examNumber && currentLive.examNumber.trim() !== "") ||
+                                        (currentLive.topic && currentLive.topic.trim() !== "")) && (
+                                        <p className="text-xs font-bold text-slate-600 flex items-center gap-1.5 flex-wrap leading-snug">
+                                          {currentLive.examNumber && currentLive.examNumber.trim() !== "" && (
+                                            <span className="font-extrabold text-slate-800">
+                                              পরীক্ষা নং- {currentLive.examNumber.trim()}
+                                            </span>
+                                          )}
+                                          {currentLive.examNumber &&
+                                            currentLive.examNumber.trim() !== "" &&
+                                            currentLive.topic &&
+                                            currentLive.topic.trim() !== "" && (
                                               <span className="text-slate-300">•</span>
-                                              <span className="text-slate-600 font-semibold">
-                                                <span className="font-extrabold text-[#2563EB]">টপিক:</span> {currentLive.topic}
-                                              </span>
-                                            </>
+                                            )}
+                                          {currentLive.topic && currentLive.topic.trim() !== "" && (
+                                            <span className="text-slate-600 font-semibold">
+                                              <span className="font-extrabold text-[#2563EB]">টপিক:</span> {currentLive.topic}
+                                            </span>
                                           )}
                                         </p>
-                                      </div>
+                                      )}
 
                                       {/* Footer Row: Live Timer & Participant Count */}
-                                      <div className="pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold">
+                                      <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold">
                                         {/* Live Timer */}
                                         <div className="flex items-center gap-1.5 text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-100/80">
                                           <span className="relative flex h-2 w-2 shrink-0">
@@ -5533,7 +5523,7 @@ export default function Home() {
                       onMouseEnter={() => prefetchLiveQuizBatch()}
                       onTouchStart={() => prefetchLiveQuizBatch()}
                       onClick={() => startQuizFlow("Live Quiz Game", "লাইভ কুইজ")}
-                      className="bg-[#2563EB] rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-white relative overflow-hidden shadow-md shadow-blue-600/15 border border-blue-600/20 flex items-center justify-between gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.98] transition-all"
+                      className="bg-[#2563EB] rounded-[5px] px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-white relative overflow-hidden shadow-md shadow-blue-600/15 border border-blue-600/20 flex items-center justify-between gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.98] transition-all"
                     >
                       <div className="flex-1 min-w-0 flex flex-col items-center justify-center text-center gap-1.5">
                         <h3 className="text-[12.5px] min-[360px]:text-[13px] sm:text-base font-black tracking-tight leading-tight text-white truncate w-full text-center">
@@ -6587,62 +6577,58 @@ export default function Home() {
                           setSelectedLiveExamModal(currentLive);
                           if (soundEnabled) quizAudio.playClick();
                         }}
-                        className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
+                        className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
                       >
-                        {/* Top Banner Strip */}
-                        <div className="bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-3.5 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between text-white shadow-2xs">
-                          <span className="text-xs font-black tracking-wide flex items-center gap-1.5 truncate max-w-[65%]">
-                            <Briefcase className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
-                            <span className="truncate">{getPaperSubjectDisplayName(currentLive)}</span>
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleShareLink({
-                                  view: "exam",
-                                  id: currentLive.id,
-                                  title: currentLive.title,
-                                  text: `${currentLive.title} - JobMaster লাইভ পরীক্ষায় অংশ নিন!`
-                                });
-                              }}
-                              className="px-2 py-0.5 bg-white/20 hover:bg-white/30 border border-white/40 text-white rounded-lg transition-all active:scale-90 cursor-pointer flex items-center gap-1 text-[10px] font-black"
-                              title="পরীক্ষা লিংক শেয়ার করুন"
-                            >
-                              <Share2 className="w-3 h-3" />
-                              <span>Share</span>
-                            </button>
-                            <span className="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-2xs flex items-center gap-1 shrink-0">
-                              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 animate-live-text"></span>
-                              <span className="animate-live-text font-black">Live Now</span>
-                            </span>
-                          </div>
+                        {/* Top Banner Strip: Exam Title in White + Share Button */}
+                        <div className="bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center justify-between gap-2 text-white shadow-2xs">
+                          <h4 className="text-[13px] sm:text-[14.5px] font-black tracking-tight leading-snug text-white line-clamp-2 flex-1 min-w-0 text-left">
+                            {currentLive.title}
+                          </h4>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShareLink({
+                                view: "exam",
+                                id: currentLive.id,
+                                title: currentLive.title,
+                                text: `${currentLive.title} - JobMaster লাইভ পরীক্ষায় অংশ নিন!`
+                              });
+                            }}
+                            className="px-2 py-0.5 bg-white/20 hover:bg-white/30 border border-white/40 text-white rounded-lg transition-all active:scale-90 cursor-pointer flex items-center gap-1 text-[10px] font-black shrink-0"
+                            title="পরীক্ষা লিংক শেয়ার করুন"
+                          >
+                            <Share2 className="w-3 h-3" />
+                            <span>Share</span>
+                          </button>
                         </div>
 
-                        {/* Card Content */}
-                        <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-1.5 sm:space-y-2">
-                          <div>
-                            <h4 className="font-black text-base sm:text-lg text-slate-900 group-hover:text-[#2563EB] transition-colors leading-snug">
-                              {currentLive.title}
-                            </h4>
-                            <p className="text-xs font-bold text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
-                              <span>প্রশ্ন {qCount} টি</span>
-                              <span className="text-slate-300">•</span>
-                              <span>{mins} মিনিট</span>
-                              {currentLive.topic && currentLive.topic.trim() !== "" && (
-                                <>
-                                  <span className="text-slate-300">•</span>
-                                  <span className="text-slate-600 font-semibold">
-                                    <span className="font-extrabold text-[#2563EB]">টপিক:</span> {currentLive.topic}
-                                  </span>
-                                </>
-                              )}
-                            </p>
-                          </div>
+                        {/* Card Content: Question count, duration, Exam No & Topic kept on All Live Exams */}
+                        <div className="px-3 py-2 sm:px-3.5 sm:py-2.5 space-y-1.5">
+                          <p className="text-xs font-bold text-slate-500 flex items-center gap-1.5 flex-wrap leading-snug">
+                            <span>প্রশ্ন {qCount} টি</span>
+                            <span className="text-slate-300">•</span>
+                            <span>{mins} মিনিট</span>
+                            {currentLive.examNumber && currentLive.examNumber.trim() !== "" && (
+                              <>
+                                <span className="text-slate-300">•</span>
+                                <span className="font-extrabold text-slate-800">
+                                  পরীক্ষা নং- {currentLive.examNumber.trim()}
+                                </span>
+                              </>
+                            )}
+                            {currentLive.topic && currentLive.topic.trim() !== "" && (
+                              <>
+                                <span className="text-slate-300">•</span>
+                                <span className="text-slate-600 font-semibold">
+                                  <span className="font-extrabold text-[#2563EB]">টপিক:</span> {currentLive.topic}
+                                </span>
+                              </>
+                            )}
+                          </p>
 
                           {/* Footer Row: Live Timer & Participant Count */}
-                          <div className="pt-1.5 sm:pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold">
+                          <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold">
                             <div className="flex items-center gap-1.5 text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-100/80">
                               <span className="relative flex h-2 w-2 shrink-0">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
