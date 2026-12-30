@@ -55,7 +55,9 @@ export interface CoverConfig {
     | "bd-people"
     | "bd-economy"
     | "bd-politics"
-    | "bd-rivers";
+    | "bd-rivers"
+    | "sci-mechanics"
+    | "sci-measure";
   textureOpacity?: number;
 }
 
@@ -1081,6 +1083,90 @@ const COVER_MAP: Record<string, CoverConfig> = {
     ],
     motif: "bd-economy",
     textureOpacity: 0.09,
+  },
+  "ethics-lecture-01-noitikota": {
+    id: "eth01",
+    binding: "hardcover",
+    bgTop: "#2563EB",
+    bgBottom: "#1E3A8A",
+    accent: "#DBEAFE",
+    accentDark: "#172554",
+    waveColor: "#1D4ED8",
+    waveSecondary: "#3B82F6",
+    spineColor: "#172554",
+    spineEdge: "#93C5FD",
+    badgeBg: "#EFF6FF",
+    badgeText: "#1E3A8A",
+    titleColor: "#FFFFFF",
+    subtitleColor: "#DBEAFE",
+    footerBg: "#172554",
+    footerText: "#DBEAFE",
+    footerLabel: "নৈতিকতা ও মূল্যবোধ",
+    heading: "নৈতিকতা",
+    subHeading: "নৈতিকতা, মূল্যবোধ ও সুশাসন",
+    bullets: [
+      "প্রামাণ্য সংজ্ঞা ও প্রকারভেদ",
+      "নৈতিকতা সম্পর্কিত তথ্যাবলি",
+      "বিসিএস ও বিগত প্রশ্নোত্তর",
+    ],
+    motif: "bd-constitution",
+    textureOpacity: 0.08,
+  },
+  "science-lecture-01-bolbidya-mohakorsho-kaj": {
+    id: "sci01",
+    binding: "hardcover",
+    bgTop: "#2563EB",
+    bgBottom: "#1E40AF",
+    accent: "#DBEAFE",
+    accentDark: "#172554",
+    waveColor: "#1D4ED8",
+    waveSecondary: "#60A5FA",
+    spineColor: "#1E3A8A",
+    spineEdge: "#93C5FD",
+    badgeBg: "#EFF6FF",
+    badgeText: "#1E3A8A",
+    titleColor: "#FFFFFF",
+    subtitleColor: "#DBEAFE",
+    footerBg: "#172554",
+    footerText: "#DBEAFE",
+    footerLabel: "দৈনন্দিন বিজ্ঞান",
+    heading: "বলবিদ্যা, মহাকর্ষ ও শক্তি",
+    headingLines: ["বলবিদ্যা, মহাকর্ষ", "কাজ, ক্ষমতা ও শক্তি"],
+    bullets: [
+      "স্কেলার-ভেক্টর ও নিউটনের সূত্র",
+      "মহাকর্ষ, অভিকর্ষ ও পড়ন্ত বস্তু",
+      "কাজ, ক্ষমতা, শক্তি ও কর্মদক্ষতা",
+    ],
+    motif: "sci-mechanics",
+    textureOpacity: 0.08,
+  },
+  "science-lecture-02-bhouto-biggan-porimap": {
+    id: "sci02",
+    binding: "spiral",
+    bgTop: "#1D4ED8",
+    bgBottom: "#1E3A8A",
+    accent: "#DBEAFE",
+    accentDark: "#172554",
+    waveColor: "#2563EB",
+    waveSecondary: "#60A5FA",
+    spineColor: "#172554",
+    spineEdge: "#BFDBFE",
+    badgeBg: "#EFF6FF",
+    badgeText: "#1E3A8A",
+    titleColor: "#FFFFFF",
+    subtitleColor: "#DBEAFE",
+    footerBg: "#172554",
+    footerText: "#DBEAFE",
+    footerLabel: "দৈনন্দিন বিজ্ঞান",
+    heading: "ভৌত বিজ্ঞান ও পরিমাপ",
+    headingLines: ["ভৌত বিজ্ঞানের উন্নয়ন", "ভৌত রাশি ও পরিমাপ"],
+    bullets: [
+      "বিজ্ঞানী ও আবিষ্কারের তালিকা",
+      "মৌলিক, লব্ধ রাশি ও SI উপসর্গ",
+      "ভার্নিয়ার স্কেল ও স্ক্রু-গজ",
+    ],
+    motif: "sci-measure",
+    textureOpacity: 0.08,
   },
 };
 

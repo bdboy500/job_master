@@ -731,6 +731,50 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
     pageCount: 24,
     tag: "নতুন",
   },
+  // === নৈতিকতা ও মূল্যবোধ — ১টি গুগল ড্রাইভ Job Master PDF ===
+  {
+    id: "ethics-lecture-01-noitikota",
+    subjectId: "ethics-values",
+    lectureNumber: "লেকচার - ০১",
+    shortTitle: "নৈতিকতা",
+    title: "লেকচার - ০১: নৈতিকতা",
+    description:
+      "নৈতিকতার ধারণা, প্রামাণ্য সংজ্ঞা, সরকারি ও ব্যক্তিগত নৈতিকতা, গুরুত্বপূর্ণ তথ্যাবলি এবং বিসিএস ও অন্যান্য নিয়োগ পরীক্ষার ৪০টি গুরুত্বপূর্ণ প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1Mo0Fa6h3YufriANZegNEviZKAboVsChE/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1Mo0Fa6h3YufriANZegNEviZKAboVsChE/view?usp=drive_link",
+    fileName: "ethics-lecture-01-noitikota.pdf",
+    pageCount: 9,
+    tag: "নতুন",
+  },
+  // === সাধারণ বিজ্ঞান (দৈনন্দিন বিজ্ঞান) — ২টি গুগল ড্রাইভ Job Master PDF ===
+  {
+    id: "science-lecture-01-bolbidya-mohakorsho-kaj",
+    subjectId: "general-science",
+    lectureNumber: "লেকচার - ০১",
+    shortTitle: "বলবিদ্যা, মহাকর্ষ ও কাজ-ক্ষমতা-শক্তি",
+    title: "লেকচার - ০১: বলবিদ্যা, মহাকর্ষ ও অভিকর্ষ, কাজ, ক্ষমতা ও শক্তি",
+    description:
+      "স্কেলার ও ভেক্টর রাশি, গতি ও ত্বরণ, বল ও নিউটনের গতিসূত্র, মহাকর্ষ ও অভিকর্ষ, পড়ন্ত বস্তুর সূত্র, কাজ, ক্ষমতা, শক্তি, কর্মদক্ষতা এবং বিসিএস ও পিএসসি বিগত সালের প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1xRpQxtV87S8z-zlV3tbBLGdGDphUnn7o/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1xRpQxtV87S8z-zlV3tbBLGdGDphUnn7o/view?usp=drive_link",
+    fileName: "science-lecture-01-bolbidya-mohakorsho-kaj.pdf",
+    pageCount: 27,
+    tag: "নতুন",
+  },
+  {
+    id: "science-lecture-02-bhouto-biggan-porimap",
+    subjectId: "general-science",
+    lectureNumber: "লেকচার - ০২",
+    shortTitle: "ভৌত বিজ্ঞানের উন্নয়ন, ভৌত রাশি ও পরিমাপ",
+    title: "লেকচার - ০২: ভৌত বিজ্ঞানের উন্নয়ন, ভৌত রাশি ও পরিমাপ",
+    description:
+      "ভৌত বিজ্ঞানের ইতিহাস ও বিজ্ঞানীদের অবদান, আবিষ্কার ও আবিষ্কারক, পরিমাপক যন্ত্রপাতি, মৌলিক ও লব্ধ রাশি, SI উপসর্গ, ভেক্টর-স্কেলার পার্থক্য, ভার্নিয়ার ও স্ক্রু-গজ এবং বিসিএস ও পিএসসি প্রশ্নোত্তর।",
+    pdfUrl: "https://drive.google.com/file/d/1hT7w02BmJSWLO5yxVn1uFs1e-TAPbYSK/view?usp=drive_link",
+    driveUrl: "https://drive.google.com/file/d/1hT7w02BmJSWLO5yxVn1uFs1e-TAPbYSK/view?usp=drive_link",
+    fileName: "science-lecture-02-bhouto-biggan-porimap.pdf",
+    pageCount: 18,
+    tag: "নতুন",
+  },
 ];
 
 /**
