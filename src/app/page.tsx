@@ -4359,9 +4359,7 @@ export default function Home() {
   // Handle loading next question
   const handleNext = () => {
     const nextClickCount = currentQuestionIndex + 1;
-    if (nextClickCount === 3) {
-      triggerAndroidInterstitialAd("quiz_next_3");
-    } else if (nextClickCount === 6) {
+    if (nextClickCount === 6) {
       triggerAndroidInterstitialAd("quiz_next_6");
     }
 
@@ -4404,7 +4402,7 @@ export default function Home() {
     setCurrentQuestionIndex((prev) => prev + 1);
   };
 
-  // Handle skipping the current quiz question (trigger interstitial ad every 2 skips)
+  // Handle skipping the current quiz question (no mid-quiz ad; only Q6->Q7 shows an ad)
   const handleSkipQuestion = () => {
     if (!quizStarted || isCompleted || isTimedOut || isSubmitted || !currentQuestion) return;
     if (soundEnabled) quizAudio.playClick();
@@ -4421,10 +4419,6 @@ export default function Home() {
         wrong: 0,
         skipped: 1,
       });
-    }
-
-    if (nextSkipCount % 2 === 0) {
-      triggerAndroidInterstitialAd("quiz_skip_2");
     }
 
     setSelectedOptionIndex(null);
