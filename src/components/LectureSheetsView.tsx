@@ -31,6 +31,7 @@ import {
   LectureSubjectId,
   triggerLecturePdfDownload,
 } from "@/src/lib/lecture_sheets";
+import { triggerAndroidInterstitialAd } from "@/src/lib/android_bridge";
 import LectureBookCover from "./LectureBookCover";
 
 const LecturePdfReader = dynamic(() => import("./LecturePdfReader"), {
@@ -420,6 +421,9 @@ export default function LectureSheetsView({
                   type="button"
                   onClick={() => {
                     onClickSound?.();
+                    if (isLocked && !isPdfSection) {
+                      triggerAndroidInterstitialAd("read_free_lecture_sheet");
+                    }
                     const target = modalSheet;
                     setModalSheet(null);
                     setReadingSheet(target);
