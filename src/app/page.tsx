@@ -1028,6 +1028,7 @@ export default function Home() {
       lectureSubjectId: lectureSheetNavState.subjectId,
       lectureModalSheetId: lectureSheetNavState.modalSheetId,
       lectureReadingSheetId: lectureSheetNavState.readingSheetId,
+      activeCustomSheet,
     },
     {
       setCurrentScreen,
@@ -1062,6 +1063,14 @@ export default function Home() {
       handleResetQuizToHome,
       setSelectedCircularPost,
       handleLectureSheetBack,
+      closeCustomSheetImmediate: () => {
+        if (customSheetTimerRef.current) {
+          clearTimeout(customSheetTimerRef.current);
+          customSheetTimerRef.current = null;
+        }
+        setIsCustomSheetVisible(false);
+        setActiveCustomSheet(null);
+      },
       onBackNavigate: markBackNavigation,
     }
   );
@@ -4751,7 +4760,10 @@ export default function Home() {
                   } else {
                     setCurrentScreen("home");
                   }
-                } else if (currentScreen === "smart-custom-exam" || currentScreen === "search" || currentScreen === "routine" || currentScreen === "tests" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "privacy-policy" || currentScreen === "contact") {
+                } else if (currentScreen === "smart-custom-exam") {
+                  setDrawerOpen(false);
+                  setCurrentScreen(previousScreen === "prep-all-subjects" ? "prep-all-subjects" : "home");
+                } else if (currentScreen === "search" || currentScreen === "routine" || currentScreen === "tests" || currentScreen === "rankings" || currentScreen === "notice" || currentScreen === "job-circulars" || currentScreen === "cv-maker" || currentScreen === "privacy-policy" || currentScreen === "contact") {
                   setDrawerOpen(false);
                   setSelectedCircularPost(null);
                   setCurrentScreen("home");

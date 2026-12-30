@@ -214,6 +214,9 @@ export function buildUrlSearchString(navState: {
     case "daily-quick-test":
       params.set("view", "daily-quick-test");
       break;
+    case "smart-custom-exam":
+      params.set("view", "custom-exam");
+      break;
     case "rankings":
       params.set("view", "rankings");
       break;
@@ -304,6 +307,7 @@ export function useAppNavigationHistory(
     lectureSubjectId?: string | null;
     lectureModalSheetId?: string | null;
     lectureReadingSheetId?: string | null;
+    activeCustomSheet?: "subject" | "count" | null;
   },
   handlers: {
     setCurrentScreen: (s: any) => void;
@@ -338,6 +342,7 @@ export function useAppNavigationHistory(
     handleResetQuizToHome?: () => void;
     setSelectedCircularPost?: (post: any) => void;
     handleLectureSheetBack?: () => boolean;
+    closeCustomSheetImmediate?: () => void;
     onBackNavigate?: () => void;
   }
 ) {
@@ -380,6 +385,7 @@ export function useAppNavigationHistory(
     (navState.currentScreen === "lecture-sheets" || navState.currentScreen === "pdf-section") && navState.lectureSubjectId ? `ls_sub_${navState.lectureSubjectId}` : "",
     (navState.currentScreen === "lecture-sheets" || navState.currentScreen === "pdf-section") && navState.lectureModalSheetId ? `ls_modal_${navState.lectureModalSheetId}` : "",
     (navState.currentScreen === "lecture-sheets" || navState.currentScreen === "pdf-section") && navState.lectureReadingSheetId ? `ls_read_${navState.lectureReadingSheetId}` : "",
+    navState.currentScreen === "smart-custom-exam" && navState.activeCustomSheet ? `customsheet_${navState.activeCustomSheet}` : "",
     (navState.quizStarted && !navState.isCompleted && !navState.isSubmitted && !navState.isTimedOut) ? "quiz_playing" : (navState.isCompleted ? "quiz_completed" : ""),
   ].join("|");
 
@@ -473,10 +479,15 @@ export function useAppNavigationHistory(
           !stateKey.includes("ls_read_")) ||
         (lastStateKeyRef.current.includes("ls_sub_") && !stateKey.includes("ls_sub_")));
 
+    const isCustomSheetStepDown =
+      navState.currentScreen === "smart-custom-exam" &&
+      lastStateKeyRef.current.includes("customsheet_") &&
+      !stateKey.includes("customsheet_");
+
     // Only push if the state key actually changed and not an internal quiz status update
     if (stateKey !== lastStateKeyRef.current) {
       lastStateKeyRef.current = stateKey;
-      if (isQuizInternalTransition || isLectureModalToReader || isLectureStepDown) {
+      if (isQuizInternalTransition || isLectureModalToReader || isLectureStepDown || isCustomSheetStepDown) {
         try {
           window.history.replaceState({ appNav: true, key: stateKey }, "", targetUrl);
         } catch (e) {}
@@ -739,6 +750,17 @@ export function useAppNavigationHistory(
         const dest = (navState.previousScreen && navState.previousScreen !== "auth")
           ? navState.previousScreen
           : "home";
+        handlers.setCurrentScreen(dest);
+        return;
+      }
+
+      if (navState.currentScreen === "smart-custom-exam") {
+        if (navState.activeCustomSheet && handlers.closeCustomSheetImmediate) {
+          handlers.closeCustomSheetImmediate();
+          return;
+        }
+        handlers.onBackNavigate?.();
+        const dest = navState.previousScreen === "prep-all-subjects" ? "prep-all-subjects" : "home";
         handlers.setCurrentScreen(dest);
         return;
       }
