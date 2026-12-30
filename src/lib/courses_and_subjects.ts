@@ -78,7 +78,7 @@ export const SUB_SUBJECT_BG_PRESETS: Array<{
     key: "blue",
     label: "রয়্যাল ব্লু",
     gradient: "linear-gradient(135deg, #2B82F6 0%, #1D5CE0 100%)",
-    swatch: "#2563EB",
+    swatch: "#129AE8",
   },
   {
     key: "indigo",
@@ -109,7 +109,7 @@ export const SUB_SUBJECT_BADGE_PRESETS: Array<{
   { key: "red", label: "লাল", bg: "#E52421", text: "#FFFFFF" },
   { key: "yellow", label: "হলুদ", bg: "#FACC15", text: "#111827" },
   { key: "green", label: "সবুজ", bg: "#16803C", text: "#FFFFFF" },
-  { key: "blue", label: "নীল", bg: "#2563EB", text: "#FFFFFF" },
+  { key: "blue", label: "নীল", bg: "#129AE8", text: "#FFFFFF" },
   { key: "purple", label: "বেগুনি", bg: "#7C3AED", text: "#FFFFFF" },
   { key: "orange", label: "কমলা", bg: "#FF6A00", text: "#FFFFFF" },
 ];
@@ -170,7 +170,7 @@ export interface CourseItem {
   category: string; // e.g. "BCS", "Bank", "Teachers", "Government Job", "Other"
   icon: string; // e.g. "BookOpen", "Calculator", "Globe", "GraduationCap", "FileText", "Briefcase", "Shield", "Award"
   bg: string; // e.g. "bg-[#FFF1E6]"
-  iconColor: string; // e.g. "text-[#2563EB]"
+  iconColor: string; // e.g. "text-[#129AE8]"
   serial: number; // Order 1, 2, 3...
   subSubjects?: SubCategoryItem[];
   active?: boolean;
@@ -199,7 +199,7 @@ export const DEFAULT_COURSES: CourseItem[] = [
     category: "BCS", 
     icon: "BookOpen", 
     bg: "bg-[#FFF1E6]", 
-    iconColor: "text-[#2563EB]",
+    iconColor: "text-[#129AE8]",
     serial: 1,
     subSubjects: []
   },
@@ -284,7 +284,7 @@ export const DEFAULT_PREP_SUBJECTS: PrepSubjectItem[] = [
     bnName: "বাংলা",
     icon: "BookOpen",
     bg: "bg-[#FFF1E6]",
-    text: "text-[#2563EB]",
+    text: "text-[#129AE8]",
     sub: "সাহিত্য ও ব্যাকরণ",
     serial: 1,
     subSubjects: []
@@ -393,7 +393,7 @@ export const DEFAULT_PREP_SUBJECTS: PrepSubjectItem[] = [
     name: "Physics",
     bnName: "পদার্থবিজ্ঞান",
     icon: "Atom",
-    bg: "bg-[#EFF6FF]",
+    bg: "bg-[#EDF7FD]",
     text: "text-blue-600",
     sub: "বলবিদ্যা, আলো, তাপ ও আধুনিক পদার্থবিজ্ঞান",
     serial: 11,
@@ -452,7 +452,7 @@ export const DEFAULT_PRO_SECTION: ProSectionItem[] = [
     sub: "বিগত বছরের প্রশ্ন ও বিস্তারিত সমাধান",
     icon: "Briefcase",
     bg: "bg-[#FFF1E6]",
-    text: "text-[#2563EB]",
+    text: "text-[#129AE8]",
     serial: 1,
     active: true
   },
@@ -644,7 +644,7 @@ async function fetchCoursesDirectSupabaseFallback(): Promise<CourseItem[] | null
         category: String(item.category || "Other"),
         icon: String(item.icon || "BookOpen"),
         bg: String(item.bg || "bg-[#FFF1E6]"),
-        iconColor: String(item.iconColor || item.icon_color || "text-[#2563EB]"),
+        iconColor: String(item.iconColor || item.icon_color || "text-[#129AE8]"),
         serial: Number(item.serial) || 1,
         subSubjects: Array.isArray(item.subSubjects) ? item.subSubjects : (Array.isArray(item.sub_subjects) ? item.sub_subjects : []),
         active: item.active !== false
@@ -664,7 +664,7 @@ async function fetchCoursesDirectSupabaseFallback(): Promise<CourseItem[] | null
         category: String(item.category || "Other"),
         icon: String(item.icon || "BookOpen"),
         bg: String(item.bg || "bg-[#FFF1E6]"),
-        iconColor: String(item.iconColor || item.icon_color || "text-[#2563EB]"),
+        iconColor: String(item.iconColor || item.icon_color || "text-[#129AE8]"),
         serial: Number(item.serial) || 1,
         subSubjects: typeof item.subSubjects === "string" ? JSON.parse(item.subSubjects) : (item.sub_subjects ? (typeof item.sub_subjects === "string" ? JSON.parse(item.sub_subjects) : item.sub_subjects) : (item.subSubjects || [])),
         active: item.active !== false
@@ -803,8 +803,8 @@ export async function saveCoursesToDb(courses: CourseItem[]): Promise<CourseItem
         category: c.category || "Other",
         icon: c.icon || "BookOpen",
         bg: c.bg || "bg-[#FFF1E6]",
-        iconColor: c.iconColor || "text-[#2563EB]",
-        icon_color: c.iconColor || "text-[#2563EB]",
+        iconColor: c.iconColor || "text-[#129AE8]",
+        icon_color: c.iconColor || "text-[#129AE8]",
         serial: Number(c.serial) || 1,
         subSubjects: c.subSubjects || [],
         sub_subjects: c.subSubjects || [],
@@ -847,7 +847,7 @@ async function fetchPrepDirectSupabaseFallback(): Promise<PrepSubjectItem[] | nu
       bnName: String(item.bnName || item.bn_name || item.name || ""),
       icon: String(item.icon || "BookOpen"),
       bg: String(item.bg || "bg-[#FFF1E6]"),
-      text: String(item.text || "text-[#2563EB]"),
+      text: String(item.text || "text-[#129AE8]"),
       sub: String(item.sub || ""),
       serial: Number(item.serial) || 1,
       subSubjects: Array.isArray(item.subSubjects) ? item.subSubjects : (Array.isArray(item.sub_subjects) ? item.sub_subjects : []),
@@ -1009,7 +1009,7 @@ export async function savePrepSubjectsToDb(prepSubjects: PrepSubjectItem[]): Pro
         bn_name: s.bnName || s.name,
         icon: s.icon || "BookOpen",
         bg: s.bg || "bg-[#FFF1E6]",
-        text: s.text || "text-[#2563EB]",
+        text: s.text || "text-[#129AE8]",
         sub: s.sub || "",
         serial: Number(s.serial) || 1,
         subSubjects: s.subSubjects || [],
@@ -1025,7 +1025,7 @@ export async function savePrepSubjectsToDb(prepSubjects: PrepSubjectItem[]): Pro
           bn_name: s.bnName || s.name,
           icon: s.icon || "BookOpen",
           bg: s.bg || "bg-[#FFF1E6]",
-          text: s.text || "text-[#2563EB]",
+          text: s.text || "text-[#129AE8]",
           sub: s.sub || "",
           serial: Number(s.serial) || 1,
           sub_subjects: s.subSubjects || [],
@@ -1039,7 +1039,7 @@ export async function savePrepSubjectsToDb(prepSubjects: PrepSubjectItem[]): Pro
             bnName: s.bnName || s.name,
             icon: s.icon || "BookOpen",
             bg: s.bg || "bg-[#FFF1E6]",
-            text: s.text || "text-[#2563EB]",
+            text: s.text || "text-[#129AE8]",
             sub: s.sub || "",
             serial: Number(s.serial) || 1,
             subSubjects: s.subSubjects || [],
@@ -1084,7 +1084,7 @@ async function fetchProDirectSupabaseFallback(): Promise<ProSectionItem[] | null
       sub: String(item.sub || ""),
       icon: String(item.icon || "Briefcase"),
       bg: String(item.bg || "bg-[#FFF1E6]"),
-      text: String(item.text || "text-[#2563EB]"),
+      text: String(item.text || "text-[#129AE8]"),
       serial: Number(item.serial) || 1,
       active: item.active !== false,
       subSubjects: Array.isArray(item.subSubjects) ? item.subSubjects : (Array.isArray(item.sub_subjects) ? item.sub_subjects : [])
@@ -1210,7 +1210,7 @@ export async function saveProSectionToDb(items: ProSectionItem[]): Promise<ProSe
           sub: item.sub || "",
           icon: item.icon || "Briefcase",
           bg: item.bg || "bg-[#FFF1E6]",
-          text: item.text || "text-[#2563EB]",
+          text: item.text || "text-[#129AE8]",
           serial: Number(item.serial) || 1,
           active: item.active !== false,
           sub_subjects: item.subSubjects || [],
@@ -1233,7 +1233,7 @@ export async function saveProSectionToDb(items: ProSectionItem[]): Promise<ProSe
           sub: item.sub || "",
           icon: item.icon || "Briefcase",
           bg: item.bg || "bg-[#FFF1E6]",
-          text: item.text || "text-[#2563EB]",
+          text: item.text || "text-[#129AE8]",
           serial: Number(item.serial) || 1,
           active: item.active !== false
         }));

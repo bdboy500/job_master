@@ -640,7 +640,7 @@ export default function AuthModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#2563EB] to-[#1E40AF] p-5 text-white relative shrink-0">
+        <div className="bg-gradient-to-r from-[#129AE8] to-[#0B6AA3] p-5 text-white relative shrink-0">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 p-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white transition-all active:scale-90 cursor-pointer"
@@ -663,7 +663,7 @@ export default function AuthModal({
               }}
               className={`flex-1 py-2 text-xs font-black rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 mode === "signin"
-                  ? "bg-white text-[#1E40AF] shadow-sm"
+                  ? "bg-white text-[#0B6AA3] shadow-sm"
                   : "text-white/80 hover:text-white"
               }`}
             >
@@ -680,7 +680,7 @@ export default function AuthModal({
               }}
               className={`flex-1 py-2 text-xs font-black rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 mode === "signup"
-                  ? "bg-white text-[#1E40AF] shadow-sm"
+                  ? "bg-white text-[#0B6AA3] shadow-sm"
                   : "text-white/80 hover:text-white"
               }`}
             >
@@ -713,7 +713,7 @@ export default function AuthModal({
             <div className="space-y-3.5 animate-fade-in text-left">
               <div className="flex items-center justify-between pb-1">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 bg-blue-50 text-[#2563EB] rounded-lg">
+                  <div className="p-1.5 bg-blue-50 text-[#129AE8] rounded-lg">
                     <KeyRound className="w-4 h-4" />
                   </div>
                   <div>
@@ -780,7 +780,7 @@ export default function AuthModal({
                         value={resetIdentifier}
                         onChange={(e) => setResetIdentifier(e.target.value)}
                         placeholder="example@gmail.com / 017XXXXXXXX"
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] outline-none transition-all"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#129AE8] outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -788,7 +788,7 @@ export default function AuthModal({
                   <button
                     type="submit"
                     disabled={isResetting}
-                    className="w-full py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white font-black text-xs rounded-xl shadow-md active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-1.5 mt-2"
+                    className="w-full py-2.5 bg-[#129AE8] hover:bg-[#0E82C6] disabled:bg-slate-300 text-white font-black text-xs rounded-xl shadow-md active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-1.5 mt-2"
                   >
                     {isResetting ? (
                       <>
@@ -815,7 +815,7 @@ export default function AuthModal({
                         type="button"
                         disabled={isResetting || resetCooldown > 0}
                         onClick={() => handleSendResetOtp()}
-                        className="text-[#2563EB] disabled:text-slate-400 hover:underline flex items-center gap-0.5 cursor-pointer disabled:cursor-not-allowed font-bold text-[10px]"
+                        className="text-[#129AE8] disabled:text-slate-400 hover:underline flex items-center gap-0.5 cursor-pointer disabled:cursor-not-allowed font-bold text-[10px]"
                       >
                         <RefreshCw className="w-2.5 h-2.5" />
                         <span>{resetCooldown > 0 ? `${resetCooldown}s` : "আবার পাঠান"}</span>
@@ -839,7 +839,7 @@ export default function AuthModal({
                         value={resetOtpCode}
                         onChange={(e) => setResetOtpCode(e.target.value.replace(/\D/g, ""))}
                         placeholder="123456"
-                        className="w-full pl-10 pr-4 py-2.5 bg-white border-2 border-blue-200 focus:border-[#2563EB] rounded-xl text-sm font-mono font-black text-slate-900 tracking-widest text-center outline-none transition-all"
+                        className="w-full pl-10 pr-4 py-2.5 bg-white border-2 border-blue-200 focus:border-[#129AE8] rounded-xl text-sm font-mono font-black text-slate-900 tracking-widest text-center outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -856,7 +856,7 @@ export default function AuthModal({
                         value={resetNewPassword}
                         onChange={(e) => setResetNewPassword(e.target.value)}
                         placeholder="কমপক্ষে ৬ অক্ষর"
-                        className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] outline-none transition-all"
+                        className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#129AE8] outline-none transition-all"
                       />
                       <button
                         type="button"
@@ -881,7 +881,7 @@ export default function AuthModal({
                         value={resetConfirmPassword}
                         onChange={(e) => setResetConfirmPassword(e.target.value)}
                         placeholder="পুনরায় পাসওয়ার্ড লিখুন"
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] outline-none transition-all"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#129AE8] outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -889,7 +889,7 @@ export default function AuthModal({
                   <button
                     type="submit"
                     disabled={isResetting}
-                    className="w-full py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white font-black text-xs rounded-xl shadow-md active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-1 mt-2"
+                    className="w-full py-2.5 bg-[#129AE8] hover:bg-[#0E82C6] disabled:bg-slate-300 text-white font-black text-xs rounded-xl shadow-md active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-1 mt-2"
                   >
                     {isResetting ? (
                       <>
@@ -923,7 +923,7 @@ export default function AuthModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="example@gmail.com / 017XXXXXXXX"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#129AE8] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -943,7 +943,7 @@ export default function AuthModal({
                       setResetSuccessMsg("");
                       setResetCooldown(0);
                     }}
-                    className="text-[10px] font-black text-[#2563EB] hover:underline cursor-pointer"
+                    className="text-[10px] font-black text-[#129AE8] hover:underline cursor-pointer"
                   >
                     Forgot Password? (পাসওয়ার্ড ভুলে গেছেন?)
                   </button>
@@ -956,7 +956,7 @@ export default function AuthModal({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
+                    className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#129AE8] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                   />
                   <button
                     type="button"
@@ -973,7 +973,7 @@ export default function AuthModal({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs sm:text-sm rounded-xl shadow-md shadow-blue-600/20 active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
+                className="w-full py-3 bg-[#129AE8] hover:bg-[#0E82C6] text-white font-black text-xs sm:text-sm rounded-xl shadow-md shadow-blue-600/20 active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
@@ -1006,7 +1006,7 @@ export default function AuthModal({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Enter your full name"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#129AE8] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -1024,7 +1024,7 @@ export default function AuthModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="example@gmail.com"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#129AE8] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -1042,7 +1042,7 @@ export default function AuthModal({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 6 characters"
-                    className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
+                    className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#129AE8] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                   />
                   <button
                     type="button"
@@ -1069,7 +1069,7 @@ export default function AuthModal({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Confirm your password"
-                    className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
+                    className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:border-[#129AE8] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                   />
                   <button
                     type="button"
@@ -1086,7 +1086,7 @@ export default function AuthModal({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs sm:text-sm rounded-xl shadow-md shadow-blue-600/20 active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
+                className="w-full py-3 bg-[#129AE8] hover:bg-[#0E82C6] text-white font-black text-xs sm:text-sm rounded-xl shadow-md shadow-blue-600/20 active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
@@ -1122,8 +1122,8 @@ export default function AuthModal({
           >
             {isGoogleLoading ? (
               <>
-                <div className="w-4 h-4 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin" />
-                <span className="text-[#2563EB] font-bold">Connecting with Google...</span>
+                <div className="w-4 h-4 border-2 border-[#129AE8] border-t-transparent rounded-full animate-spin" />
+                <span className="text-[#129AE8] font-bold">Connecting with Google...</span>
               </>
             ) : (
               <>
@@ -1159,7 +1159,7 @@ export default function AuthModal({
                 href={oauthPopupUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-black rounded-lg transition-all shadow-xs"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 bg-[#129AE8] hover:bg-[#0E82C6] text-white text-[11px] font-black rounded-lg transition-all shadow-xs"
                 onClick={() => setIsGoogleLoading(true)}
               >
                 Open Google Sign In Window
@@ -1180,7 +1180,7 @@ export default function AuthModal({
                   setSuccessMsg("");
                   if (!studentId) setStudentId(generateStudentId());
                 }}
-                className="text-[#2563EB] font-black hover:underline cursor-pointer ml-1"
+                className="text-[#129AE8] font-black hover:underline cursor-pointer ml-1"
               >
                 Sign Up
               </button>
@@ -1194,7 +1194,7 @@ export default function AuthModal({
                   setErrorMsg("");
                   setSuccessMsg("");
                 }}
-                className="text-[#2563EB] font-black hover:underline cursor-pointer ml-1"
+                className="text-[#129AE8] font-black hover:underline cursor-pointer ml-1"
               >
                 Sign In
               </button>

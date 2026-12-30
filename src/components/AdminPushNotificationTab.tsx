@@ -187,12 +187,12 @@ export default function AdminPushNotificationTab({
       {/* Top Banner & Status Row */}
       <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative overflow-hidden">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 bg-blue-50 text-[#2563EB] rounded-2xl flex items-center justify-center shrink-0 shadow-inner">
+          <div className="w-12 h-12 bg-blue-50 text-[#129AE8] rounded-2xl flex items-center justify-center shrink-0 shadow-inner">
             <Bell className="w-6 h-6 stroke-[2.2px] animate-pulse" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[9px] font-black bg-blue-100 text-[#2563EB] px-2 py-0.5 rounded-full uppercase tracking-wider">
+              <span className="text-[9px] font-black bg-blue-100 text-[#129AE8] px-2 py-0.5 rounded-full uppercase tracking-wider">
                 ONESIGNAL PUSH DISPATCHER
               </span>
               <span className="text-[10px] text-emerald-600 font-extrabold flex items-center gap-1">
@@ -210,9 +210,9 @@ export default function AdminPushNotificationTab({
         </div>
 
         <div className="flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-3.5 py-2 rounded-2xl text-xs">
-          <Smartphone className="w-4 h-4 text-[#2563EB]" />
+          <Smartphone className="w-4 h-4 text-[#129AE8]" />
           <span className="font-extrabold text-slate-700">টার্গেট রিচ:</span>
-          <span className="font-black text-[#2563EB]">১,৪৫০+ অ্যাক্টিভ ডিভাইস</span>
+          <span className="font-black text-[#129AE8]">১,৪৫০+ অ্যাক্টিভ ডিভাইস</span>
         </div>
       </div>
 
@@ -225,7 +225,7 @@ export default function AdminPushNotificationTab({
             
             <div className="flex items-center justify-between pb-3 border-b border-slate-50">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 bg-blue-50 text-[#2563EB] rounded-lg flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 bg-blue-50 text-[#129AE8] rounded-lg flex items-center justify-center shrink-0">
                   <Send className="w-4 h-4 stroke-[2.2px]" />
                 </div>
                 <h3 className="font-extrabold text-sm text-slate-800">
@@ -237,7 +237,7 @@ export default function AdminPushNotificationTab({
             {/* Quick 1-Click Templates */}
             <div className="space-y-2">
               <label className="text-[11px] font-extrabold text-slate-500 uppercase flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+                <Sparkles className="w-3.5 h-3.5 text-[#129AE8]" />
                 <span>দ্রুত নোটিফিকেশন টেমপ্লেট (1-Click Presets)</span>
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -272,7 +272,7 @@ export default function AdminPushNotificationTab({
                   placeholder="যেমন: 🚨 ৪৬তম বিসিএস লাইভ মডেল টেস্ট শুরু হয়েছে!"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none transition-all"
+                  className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none transition-all"
                   required
                 />
               </div>
@@ -289,7 +289,7 @@ export default function AdminPushNotificationTab({
                   placeholder="যেমন: আজকের বিশেষ পূর্ণাঙ্গ মডেল টেস্ট এখন লাইভ। নির্ধারিত সময় শেষ হওয়ার আগেই পরীক্ষায় অংশ নিয়ে আপনার মেধা স্কোর যাচাই করুন।"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none transition-all resize-none leading-relaxed"
+                  className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none transition-all resize-none leading-relaxed"
                   required
                 />
               </div>
@@ -305,7 +305,7 @@ export default function AdminPushNotificationTab({
                   <select
                     value={targetType}
                     onChange={(e) => setTargetType(e.target.value as any)}
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
                   >
                     <option value="all">📢 সকল নিবন্ধিত শিক্ষার্থী (All Users)</option>
                     <option value="segment">⚡ সক্রিয় গ্রাহক (Active Segment)</option>
@@ -321,7 +321,7 @@ export default function AdminPushNotificationTab({
                   <select
                     value={deepLinkType}
                     onChange={(e) => setDeepLinkType(e.target.value as any)}
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
                   >
                     <option value="all-live-exams">📋 সকল লাইভ পরীক্ষার তালিকা</option>
                     <option value="live_exam">📝 নির্দিষ্ট লাইভ পরীক্ষা (Direct Exam)</option>
@@ -376,7 +376,7 @@ export default function AdminPushNotificationTab({
                 <button
                   type="submit"
                   disabled={isSending}
-                  className="w-full sm:w-auto bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-7 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/20 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto bg-[#129AE8] hover:bg-blue-700 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-7 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/20 cursor-pointer flex items-center justify-center gap-2"
                 >
                   {isSending ? (
                     <>
@@ -404,7 +404,7 @@ export default function AdminPushNotificationTab({
           <div className="bg-slate-900 text-white rounded-[2rem] p-5 sm:p-6 shadow-xl space-y-4 border border-slate-800 relative overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <SmartphoneNfc className="w-4 h-4 text-[#2563EB]" />
+                <SmartphoneNfc className="w-4 h-4 text-[#129AE8]" />
                 <span className="text-xs font-black text-slate-200">
                   মোবাইল স্ট্যাটাস বার প্রিভিউ (Lock Screen Mockup)
                 </span>
@@ -420,14 +420,14 @@ export default function AdminPushNotificationTab({
               {/* Header */}
               <div className="flex items-center justify-between text-[11px] text-slate-300">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-5 h-5 bg-[#2563EB] rounded-md flex items-center justify-center text-white text-[10px] font-black shadow-xs">
+                  <div className="w-5 h-5 bg-[#129AE8] rounded-md flex items-center justify-center text-white text-[10px] font-black shadow-xs">
                     JM
                   </div>
                   <span className="font-extrabold text-white tracking-wide">JOB MASTER</span>
                   <span className="text-slate-500">•</span>
                   <span className="text-[10px] text-slate-400">এখনই (Just now)</span>
                 </div>
-                <span className="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+                <span className="w-2 h-2 rounded-full bg-[#129AE8]"></span>
               </div>
 
               {/* Title */}
@@ -480,7 +480,7 @@ export default function AdminPushNotificationTab({
                 className="p-1.5 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl transition-all cursor-pointer"
                 title="রিফ্রেশ করুন"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingHistory ? "animate-spin text-[#2563EB]" : ""}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingHistory ? "animate-spin text-[#129AE8]" : ""}`} />
               </button>
             </div>
 
@@ -492,7 +492,7 @@ export default function AdminPushNotificationTab({
                 placeholder="হিস্ট্রি খুঁজুন..."
                 value={historySearch}
                 onChange={(e) => setHistorySearch(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#2563EB]"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#129AE8]"
               />
             </div>
 

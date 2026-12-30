@@ -37,7 +37,7 @@ const LecturePdfReader = dynamic(() => import("./LecturePdfReader"), {
   ssr: false,
   loading: () => (
     <div className="fixed inset-0 z-[120] bg-[#E2E4E8] flex flex-col items-center justify-center gap-2.5">
-      <Loader2 className="w-8 h-8 animate-spin text-[#2563EB]" />
+      <Loader2 className="w-8 h-8 animate-spin text-[#129AE8]" />
       <p className="text-xs font-bold text-slate-600">পিডিএফ রিডার লোড হচ্ছে...</p>
     </div>
   ),
@@ -213,7 +213,7 @@ export default function LectureSheetsView({
                     onClickSound?.();
                     setSelectedSubject(subject);
                   }}
-                  className={`w-full h-full bg-white border ${subject.borderColor} hover:border-[#2563EB] rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-xs hover:shadow-md active:scale-[0.99] transition-all text-left cursor-pointer group`}
+                  className={`w-full h-full bg-white border ${subject.borderColor} hover:border-[#129AE8] rounded-2xl p-3 sm:p-4 flex flex-col gap-2 shadow-xs hover:shadow-md active:scale-[0.99] transition-all text-left cursor-pointer group`}
                 >
                   <div className="flex items-start justify-between gap-2 w-full">
                     <div
@@ -221,17 +221,17 @@ export default function LectureSheetsView({
                     >
                       <SubjectIcon className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#129AE8] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
                   </div>
 
                   <div className="min-w-0 flex-1 flex flex-col">
-                    <span className="text-[13.5px] sm:text-[15px] font-bold text-slate-800 group-hover:text-[#2563EB] transition-colors leading-snug">
+                    <span className="text-[13.5px] sm:text-[15px] font-bold text-slate-800 group-hover:text-[#129AE8] transition-colors leading-snug">
                       {subject.name}
                     </span>
                     <p className="text-[11px] sm:text-xs text-slate-500 mt-1 line-clamp-2 leading-snug">
                       {subject.subtitle}
                     </p>
-                    <span className="mt-auto pt-2 inline-block text-[10.5px] sm:text-[11px] font-semibold text-[#2563EB] leading-snug">
+                    <span className="mt-auto pt-2 inline-block text-[10.5px] sm:text-[11px] font-semibold text-[#129AE8] leading-snug">
                       {count > 0
                         ? `${toBanglaDigits(count)}টি লেকচার শিট`
                         : "শীঘ্রই আসছে"}
@@ -311,7 +311,7 @@ export default function LectureSheetsView({
             </div>
           ) : (
             <div className="bg-white border border-slate-200/80 rounded-2xl p-8 text-center shadow-xs space-y-2.5">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EDF7FD] text-[#129AE8] flex items-center justify-center">
                 <BookOpen className="w-6 h-6" />
               </div>
               <h3 className="text-sm sm:text-base font-bold text-slate-800">
@@ -339,7 +339,7 @@ export default function LectureSheetsView({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-4 py-3 flex items-center justify-between text-white">
+            <div className="bg-gradient-to-r from-[#129AE8] to-[#0E82C6] px-4 py-3 flex items-center justify-between text-white">
               <span className="text-[15px] font-bold">লেকচার শিট</span>
               <button
                 type="button"
@@ -424,7 +424,7 @@ export default function LectureSheetsView({
                     setModalSheet(null);
                     setReadingSheet(target);
                   }}
-                  className="h-11 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                  className="h-11 rounded-xl bg-[#129AE8] hover:bg-[#0E82C6] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
                 >
                   <BookOpen className="w-4 h-4 stroke-[2.3]" />
                   <span>পড়ুন</span>

@@ -1187,19 +1187,19 @@ export default function LectureBookCover({
             <path d="M0,280 Q150,242 300,282 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.58" />
             {/* Atomic orbit & gravity/force vector emblem */}
             <g transform="translate(156, 186)">
-              <circle cx="0" cy="0" r="38" fill="#EFF6FF" opacity="0.1" />
+              <circle cx="0" cy="0" r="38" fill="#EDF7FD" opacity="0.1" />
               <ellipse cx="0" cy="0" rx="44" ry="17" fill="none" stroke="#DBEAFE" strokeWidth="2" transform="rotate(-24)" opacity="0.92" />
               <ellipse cx="0" cy="0" rx="44" ry="17" fill="none" stroke="#93C5FD" strokeWidth="2" transform="rotate(24)" opacity="0.9" />
               <ellipse cx="0" cy="0" rx="44" ry="17" fill="none" stroke="#FFFFFF" strokeWidth="1.4" transform="rotate(90)" opacity="0.55" />
               <circle cx="0" cy="0" r="7.5" fill="#FFFFFF" />
-              <circle cx="0" cy="0" r="3.5" fill="#2563EB" />
+              <circle cx="0" cy="0" r="3.5" fill="#129AE8" />
               <circle cx="34" cy="-19" r="4" fill="#93C5FD" />
               <circle cx="-33" cy="-16" r="3.8" fill="#DBEAFE" />
-              <circle cx="0" cy="44" r="3.5" fill="#EFF6FF" />
+              <circle cx="0" cy="44" r="3.5" fill="#EDF7FD" />
             </g>
             <rect x="38" y="242" width="236" height="90" rx="10" fill={cfg.accentDark} fillOpacity="0.72" stroke={cfg.accent} strokeOpacity="0.4" strokeWidth="1" />
             {(cfg.bullets || []).map((b, i) => (
-              <text key={b} x={cx} y={268 + i * 24} textAnchor="middle" fill="#EFF6FF" fontSize="12.2" fontWeight="600" fontFamily={font}>
+              <text key={b} x={cx} y={268 + i * 24} textAnchor="middle" fill="#EDF7FD" fontSize="12.2" fontWeight="600" fontFamily={font}>
                 • {b}
               </text>
             ))}
@@ -1221,7 +1221,7 @@ export default function LectureBookCover({
             <path d="M0,262 Q156,226 300,268 L300,400 L0,400 Z" fill={cfg.waveColor} opacity="0.52" />
             {/* Precision ruler / caliper emblem */}
             <g transform="translate(86, 166)">
-              <rect x="0" y="18" width="144" height="32" rx="5" fill="#EFF6FF" fillOpacity="0.95" stroke="#93C5FD" strokeWidth="1.6" />
+              <rect x="0" y="18" width="144" height="32" rx="5" fill="#EDF7FD" fillOpacity="0.95" stroke="#93C5FD" strokeWidth="1.6" />
               {[12, 24, 36, 48, 60, 72, 84, 96, 108, 120, 132].map((tx, idx) => (
                 <line
                   key={tx}
@@ -1229,18 +1229,18 @@ export default function LectureBookCover({
                   y1="18"
                   x2={tx}
                   y2={idx % 2 === 0 ? 34 : 28}
-                  stroke="#1E3A8A"
+                  stroke="#085483"
                   strokeWidth={idx % 2 === 0 ? 2 : 1.3}
                 />
               ))}
               {/* Sliding vernier jaw indicator */}
-              <rect x="46" y="4" width="26" height="52" rx="3" fill="#1D4ED8" fillOpacity="0.88" stroke="#FFFFFF" strokeWidth="1.4" />
+              <rect x="46" y="4" width="26" height="52" rx="3" fill="#0E82C6" fillOpacity="0.88" stroke="#FFFFFF" strokeWidth="1.4" />
               <rect x="52" y="21" width="14" height="14" rx="2" fill="#DBEAFE" />
               <circle cx="59" cy="12" r="2.6" fill="#FFFFFF" />
             </g>
             <rect x="42" y="242" width="232" height="90" rx="10" fill={cfg.accentDark} fillOpacity="0.72" stroke={cfg.accent} strokeOpacity="0.4" strokeWidth="1" />
             {(cfg.bullets || []).map((b, i) => (
-              <text key={b} x={cx} y={268 + i * 24} textAnchor="middle" fill="#EFF6FF" fontSize="12.2" fontWeight="600" fontFamily={font}>
+              <text key={b} x={cx} y={268 + i * 24} textAnchor="middle" fill="#EDF7FD" fontSize="12.2" fontWeight="600" fontFamily={font}>
                 • {b}
               </text>
             ))}

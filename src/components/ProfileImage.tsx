@@ -64,7 +64,7 @@ export default function ProfileImage({
   if (!finalSrc || hasError || cacheError) {
     return (
       <div
-        className={`${className} bg-gradient-to-br from-[#2563EB] to-[#1E40AF] text-white flex items-center justify-center font-black select-none shrink-0 border border-blue-200 shadow-2xs`}
+        className={`${className} bg-gradient-to-br from-[#129AE8] to-[#0B6AA3] text-white flex items-center justify-center font-black select-none shrink-0 border border-blue-200 shadow-2xs`}
         style={{ width: size, height: size }}
         title={fallbackName}
       >

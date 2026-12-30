@@ -179,7 +179,7 @@ export async function sendPasswordResetEmail(
     const buttonBlock = safeResetUrl
       ? `
         <div style="text-align: center; margin-bottom: 24px;">
-          <a href="${escapeHtml(safeResetUrl)}" style="display: inline-block; background: #2563EB; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 26px; border-radius: 10px;">
+          <a href="${escapeHtml(safeResetUrl)}" style="display: inline-block; background: #129AE8; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 26px; border-radius: 10px;">
             নতুন পাসওয়ার্ড সেট করুন
           </a>
         </div>
@@ -195,7 +195,7 @@ export async function sendPasswordResetEmail(
       </head>
       <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; margin: 0; padding: 20px; color: #1e293b;">
         <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0;">
-          <div style="background: linear-gradient(135deg, #3B82F6, #1D4ED8); color: #ffffff; padding: 22px 28px; text-align: center;">
+          <div style="background: linear-gradient(135deg, #38ADF0, #0E82C6); color: #ffffff; padding: 22px 28px; text-align: center;">
             <h1 style="margin: 0; font-size: 22px; font-weight: 800;">Job Master</h1>
             <p style="margin: 4px 0 0; font-size: 13px; color: #DBEAFE;">পাসওয়ার্ড রিসেট ভেরিফিকেশন কোড</p>
           </div>
@@ -205,10 +205,10 @@ export async function sendPasswordResetEmail(
               আপনার Job Master অ্যাকাউন্টের পাসওয়ার্ড রিসেট করার জন্য অনুরোধ পাওয়া গেছে। নিচের ৬ ডিজিটের ভেরিফিকেশন কোডটি দিয়ে নতুন পাসওয়ার্ড সেট করুন:
             </p>
 
-            <div style="background: #EFF6FF; border: 2px dashed #2563EB; border-radius: 12px; padding: 18px; text-align: center; margin-bottom: 22px;">
-              <div style="font-size: 11px; font-weight: 700; color: #1E40AF; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">ভেরিফিকেশন কোড</div>
-              <div style="font-size: 34px; font-weight: 900; letter-spacing: 7px; color: #1D4ED8; font-family: monospace;">${safeOtp}</div>
-              <div style="font-size: 12px; color: #1E3A8A; margin-top: 8px; font-weight: 600;">এই কোডের মেয়াদ ১০ মিনিট</div>
+            <div style="background: #EDF7FD; border: 2px dashed #129AE8; border-radius: 12px; padding: 18px; text-align: center; margin-bottom: 22px;">
+              <div style="font-size: 11px; font-weight: 700; color: #0B6AA3; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">ভেরিফিকেশন কোড</div>
+              <div style="font-size: 34px; font-weight: 900; letter-spacing: 7px; color: #0E82C6; font-family: monospace;">${safeOtp}</div>
+              <div style="font-size: 12px; color: #085483; margin-top: 8px; font-weight: 600;">এই কোডের মেয়াদ ১০ মিনিট</div>
             </div>
 
             ${buttonBlock}

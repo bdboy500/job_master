@@ -20,7 +20,7 @@ export default function ContactUsView({ onBack }: ContactUsViewProps) {
       <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3 shadow-xs flex items-center justify-between">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#2563EB] font-black text-xs sm:text-sm transition-all active:scale-95 cursor-pointer border border-blue-200/60"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#129AE8] font-black text-xs sm:text-sm transition-all active:scale-95 cursor-pointer border border-blue-200/60"
           id="contact-back-top-btn"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
@@ -28,11 +28,11 @@ export default function ContactUsView({ onBack }: ContactUsViewProps) {
         </button>
 
         <div className="flex items-center gap-2">
-          <div className="bg-[#2563EB] p-1.5 rounded-xl text-white shadow-xs">
+          <div className="bg-[#129AE8] p-1.5 rounded-xl text-white shadow-xs">
             <Headphones className="w-4 h-4" />
           </div>
           <span className="font-black text-slate-800 text-sm hidden sm:inline">
-            Job Master <span className="text-[#2563EB]">Support</span>
+            Job Master <span className="text-[#129AE8]">Support</span>
           </span>
         </div>
 
@@ -60,7 +60,7 @@ export default function ContactUsView({ onBack }: ContactUsViewProps) {
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
-              যোগাযোগ ও সহায়তা <span className="text-[#2563EB]">(Contact & Support)</span>
+              যোগাযোগ ও সহায়তা <span className="text-[#129AE8]">(Contact & Support)</span>
             </h1>
 
             <p className="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed">
@@ -130,7 +130,7 @@ export default function ContactUsView({ onBack }: ContactUsViewProps) {
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#2563EB] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#129AE8] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
                   <Mail className="w-6 h-6" />
                 </div>
                 <span className="text-[10px] font-black uppercase text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
@@ -142,7 +142,7 @@ export default function ContactUsView({ onBack }: ContactUsViewProps) {
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                   অফিসিয়াল সাপোর্ট ইমেইল
                 </span>
-                <span className="text-sm sm:text-base font-black text-slate-900 tracking-tight block truncate mt-0.5 group-hover:text-[#2563EB] transition-colors">
+                <span className="text-sm sm:text-base font-black text-slate-900 tracking-tight block truncate mt-0.5 group-hover:text-[#129AE8] transition-colors">
                   mobileseba247@gmail.com
                 </span>
                 <p className="text-[11px] text-slate-500 font-medium mt-1">
@@ -151,7 +151,7 @@ export default function ContactUsView({ onBack }: ContactUsViewProps) {
               </div>
             </div>
 
-            <div className="pt-4 mt-2 border-t border-slate-100 flex items-center justify-between text-xs font-black text-slate-700 group-hover:text-[#2563EB]">
+            <div className="pt-4 mt-2 border-t border-slate-100 flex items-center justify-between text-xs font-black text-slate-700 group-hover:text-[#129AE8]">
               <span>মেইল পাঠান</span>
               <span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center group-hover:translate-x-1 transition-transform">
                 →
@@ -162,7 +162,7 @@ export default function ContactUsView({ onBack }: ContactUsViewProps) {
 
         {/* Support Timing */}
         <div className="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/80 shadow-2xs flex items-center justify-center gap-2.5 text-center">
-          <Clock className="w-4 h-4 text-[#2563EB] shrink-0" />
+          <Clock className="w-4 h-4 text-[#129AE8] shrink-0" />
           <span className="text-xs sm:text-sm font-black text-emerald-700">
             সাপোর্ট সময়: সকাল ১০ টা থেকে রাত ১১ টা পর্যন্ত
           </span>
@@ -172,7 +172,7 @@ export default function ContactUsView({ onBack }: ContactUsViewProps) {
         <div className="pt-2 text-center">
           <button
             onClick={onBack}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-sm px-8 py-3.5 rounded-xl shadow-md shadow-blue-600/25 active:scale-95 transition-all cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#129AE8] hover:bg-[#0E82C6] text-white font-black text-sm px-8 py-3.5 rounded-xl shadow-md shadow-blue-600/25 active:scale-95 transition-all cursor-pointer"
             id="contact-back-bottom-btn"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />

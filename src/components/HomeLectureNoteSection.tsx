@@ -76,8 +76,8 @@ export default function HomeLectureNoteSection({
   return (
     <div className="space-y-2 pt-2 sm:pt-3">
       <div className="flex items-center justify-between">
-        <h3 className="font-black text-[15px] sm:text-lg text-[#2563EB] tracking-tight flex items-center gap-2">
-          <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#2563EB] stroke-[2.3] shrink-0" />
+        <h3 className="font-black text-[15px] sm:text-lg text-[#129AE8] tracking-tight flex items-center gap-2">
+          <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#129AE8] stroke-[2.3] shrink-0" />
           <span>লেকচার নোট</span>
         </h3>
         <button
@@ -86,7 +86,7 @@ export default function HomeLectureNoteSection({
             onClickSound?.();
             onOpenAll();
           }}
-          className="text-xs font-extrabold text-[#2563EB] bg-blue-100/90 border border-blue-200/60 px-3 py-1 rounded-full hover:bg-blue-200/80 active:scale-95 transition-all cursor-pointer"
+          className="text-xs font-extrabold text-[#129AE8] bg-blue-100/90 border border-blue-200/60 px-3 py-1 rounded-full hover:bg-blue-200/80 active:scale-95 transition-all cursor-pointer"
         >
           সব দেখুন
         </button>

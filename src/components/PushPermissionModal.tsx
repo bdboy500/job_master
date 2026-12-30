@@ -29,12 +29,12 @@ export default function PushPermissionModal({
         </button>
 
         {/* Bell Animation Icon */}
-        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center shadow-inner">
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 text-[#129AE8] flex items-center justify-center shadow-inner">
           <Bell className="w-5 h-5 sm:w-6 sm:h-6 animate-bounce" />
         </div>
 
         <div className="space-y-1 sm:space-y-1.5">
-          <div className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded-full">
+          <div className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-[#129AE8] bg-blue-50 px-2 py-0.5 rounded-full">
             <Sparkles className="w-3 h-3" />
             <span>পরীক্ষার আপডেট</span>
           </div>
@@ -49,7 +49,7 @@ export default function PushPermissionModal({
         <div className="space-y-1.5 pt-1">
           <button
             onClick={onAccept}
-            className="w-full py-2.5 sm:py-3 bg-[#2563EB] hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-md shadow-blue-600/20 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 sm:py-3 bg-[#129AE8] hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-md shadow-blue-600/20 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5"
           >
             <Bell className="w-4 h-4" />
             <span>নোটিফিকেশন চালু করুন</span>

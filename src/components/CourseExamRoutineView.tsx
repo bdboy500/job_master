@@ -225,7 +225,7 @@ export default function CourseExamRoutineView({
               <>
                 <span>•</span>
                 <span className="text-slate-600 font-semibold">
-                  <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                  <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                 </span>
               </>
             )}
@@ -308,8 +308,8 @@ export default function CourseExamRoutineView({
             }}
             className={`px-3 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
               activeTab === "routine"
-                ? "bg-[#2563EB] text-white shadow-md shadow-blue-600/20"
-                : "bg-white text-slate-700 border border-slate-200/90 hover:bg-blue-50 hover:text-[#2563EB]"
+                ? "bg-[#129AE8] text-white shadow-md shadow-blue-600/20"
+                : "bg-white text-slate-700 border border-slate-200/90 hover:bg-blue-50 hover:text-[#129AE8]"
             }`}
           >
             <Calendar className="w-3.5 h-3.5" />
@@ -327,8 +327,8 @@ export default function CourseExamRoutineView({
             }}
             className={`px-3 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
               activeTab === "archive"
-                ? "bg-[#2563EB] text-white shadow-md shadow-blue-600/20"
-                : "bg-white text-slate-700 border border-slate-200/90 hover:bg-blue-50 hover:text-[#2563EB]"
+                ? "bg-[#129AE8] text-white shadow-md shadow-blue-600/20"
+                : "bg-white text-slate-700 border border-slate-200/90 hover:bg-blue-50 hover:text-[#129AE8]"
             }`}
           >
             <Archive className="w-3.5 h-3.5" />
@@ -343,8 +343,8 @@ export default function CourseExamRoutineView({
             }}
             className={`px-3 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
               activeTab === "results"
-                ? "bg-[#2563EB] text-white shadow-md shadow-blue-600/20"
-                : "bg-white text-slate-700 border border-slate-200/90 hover:bg-blue-50 hover:text-[#2563EB]"
+                ? "bg-[#129AE8] text-white shadow-md shadow-blue-600/20"
+                : "bg-white text-slate-700 border border-slate-200/90 hover:bg-blue-50 hover:text-[#129AE8]"
             }`}
           >
             <Award className="w-3.5 h-3.5" />
@@ -361,7 +361,7 @@ export default function CourseExamRoutineView({
           {routineTotalCount === 0 ? (
             <div className="space-y-4">
               <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 text-center space-y-2.5 shadow-2xs">
-                <div className="w-11 h-11 bg-blue-50 text-[#2563EB] rounded-2xl flex items-center justify-center mx-auto text-xl font-black">
+                <div className="w-11 h-11 bg-blue-50 text-[#129AE8] rounded-2xl flex items-center justify-center mx-auto text-xl font-black">
                   <Calendar className="w-5.5 h-5.5" />
                 </div>
                 <h3 className="text-sm sm:text-base font-black text-slate-800">
@@ -401,7 +401,7 @@ export default function CourseExamRoutineView({
                         });
                       }
                     }}
-                    className="w-full py-3 px-4 bg-white hover:bg-blue-50/80 border border-blue-200 hover:border-[#2563EB] text-[#2563EB] rounded-2xl text-xs sm:text-sm font-black shadow-2xs hover:shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-3 px-4 bg-white hover:bg-blue-50/80 border border-blue-200 hover:border-[#129AE8] text-[#129AE8] rounded-2xl text-xs sm:text-sm font-black shadow-2xs hover:shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span>আরো দেখুন</span>
                     <ChevronRight className="w-4 h-4 stroke-[2.6px]" />
@@ -443,7 +443,7 @@ export default function CourseExamRoutineView({
                             <>
                               <span>•</span>
                               <span className="text-slate-600 font-semibold">
-                                <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                               </span>
                             </>
                           )}
@@ -460,7 +460,7 @@ export default function CourseExamRoutineView({
                             onStartExam(paper);
                             playClick();
                           }}
-                          className="flex-1 py-2 sm:py-2.5 px-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black shadow-md shadow-blue-600/20 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer min-w-[90px]"
+                          className="flex-1 py-2 sm:py-2.5 px-3 bg-[#129AE8] hover:bg-[#0E82C6] text-white rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black shadow-md shadow-blue-600/20 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer min-w-[90px]"
                         >
                           <Play className="w-3.5 h-3.5 fill-white" />
                           <span>পরীক্ষা দিন</span>
@@ -511,7 +511,7 @@ export default function CourseExamRoutineView({
                       <div key={paper.id || idx} className="space-y-1.5">
                         {/* Clean Date Header above card */}
                         <div className="text-xs sm:text-sm font-black text-slate-800 px-1 pt-1 flex items-center gap-1.5 text-left">
-                          <Calendar className="w-3.5 h-3.5 text-[#2563EB]" />
+                          <Calendar className="w-3.5 h-3.5 text-[#129AE8]" />
                           <span>{formattedDate}</span>
                         </div>
 
@@ -529,7 +529,7 @@ export default function CourseExamRoutineView({
                                 <>
                                   <span>•</span>
                                   <span className="text-slate-600 font-semibold">
-                                    <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                    <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                                   </span>
                                 </>
                               )}
@@ -618,7 +618,7 @@ export default function CourseExamRoutineView({
                         });
                       }
                     }}
-                    className="w-full py-3 px-4 bg-white hover:bg-blue-50/80 border border-blue-200 hover:border-[#2563EB] text-[#2563EB] rounded-2xl text-xs sm:text-sm font-black shadow-2xs hover:shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-3 px-4 bg-white hover:bg-blue-50/80 border border-blue-200 hover:border-[#129AE8] text-[#129AE8] rounded-2xl text-xs sm:text-sm font-black shadow-2xs hover:shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span>আরো দেখুন</span>
                     <ChevronRight className="w-4 h-4 stroke-[2.6px]" />
@@ -688,7 +688,7 @@ export default function CourseExamRoutineView({
                       onViewLeaderboard(archivedPapers[0]);
                     }
                   }}
-                  className="px-3 py-1.5 bg-[#2563EB] text-white rounded-xl text-xs font-black shadow-xs hover:bg-[#1D4ED8] transition-all cursor-pointer"
+                  className="px-3 py-1.5 bg-[#129AE8] text-white rounded-xl text-xs font-black shadow-xs hover:bg-[#0E82C6] transition-all cursor-pointer"
                 >
                   সার্বক্ষণিক লিডারবোর্ড
                 </button>
@@ -753,7 +753,7 @@ export default function CourseExamRoutineView({
             <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-100 animate-scale-up text-left overflow-hidden">
               
               {/* Modal Header */}
-              <div className="p-4 sm:p-5 bg-gradient-to-r from-blue-600 via-[#2563EB] to-amber-500 text-white flex items-center justify-between shrink-0 shadow-sm">
+              <div className="p-4 sm:p-5 bg-gradient-to-r from-blue-600 via-[#129AE8] to-amber-500 text-white flex items-center justify-between shrink-0 shadow-sm">
                 <div className="space-y-0.5 min-w-0 pr-3">
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-black bg-white/20 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
@@ -810,7 +810,7 @@ export default function CourseExamRoutineView({
                       setRevealedAnswers({});
                       playClick();
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-[#2563EB] text-white text-[11px] font-black cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-[#129AE8] text-white text-[11px] font-black cursor-pointer flex items-center gap-1"
                   >
                     {showAllAnswers ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                     <span>{showAllAnswers ? "লুকান" : "সব উত্তর"}</span>
@@ -822,7 +822,7 @@ export default function CourseExamRoutineView({
               <div className="p-3 sm:p-5 overflow-y-auto space-y-4 flex-1">
                 {isLoadingQuestions && paperQuestions.length === 0 ? (
                   <div className="py-14 flex flex-col items-center justify-center gap-3 text-center">
-                    <Loader2 className="w-8 h-8 text-[#2563EB] animate-spin" />
+                    <Loader2 className="w-8 h-8 text-[#129AE8] animate-spin" />
                     <p className="text-sm font-black text-slate-700">সার্ভার থেকে প্রশ্নপত্র লোড হচ্ছে...</p>
                     <p className="text-xs font-bold text-slate-400">অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন</p>
                   </div>
@@ -833,7 +833,7 @@ export default function CourseExamRoutineView({
                     <button
                       type="button"
                       onClick={() => handleOpenPaperQuestions(selectedQuestionsPaper)}
-                      className="px-4 py-2 bg-[#2563EB] text-white text-xs font-black rounded-xl cursor-pointer active:scale-95 transition-all"
+                      className="px-4 py-2 bg-[#129AE8] text-white text-xs font-black rounded-xl cursor-pointer active:scale-95 transition-all"
                     >
                       আবার চেষ্টা করুন
                     </button>
@@ -862,7 +862,7 @@ export default function CourseExamRoutineView({
                       >
                         {/* Question Text */}
                         <div className="flex items-start gap-2.5">
-                          <span className="w-6 h-6 rounded-full bg-[#2563EB] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                          <span className="w-6 h-6 rounded-full bg-[#129AE8] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                             {qIdx + 1}
                           </span>
                           <div className="flex-1 space-y-1 min-w-0">
@@ -895,7 +895,7 @@ export default function CourseExamRoutineView({
                                 btnStyle = "bg-white/70 border-slate-200 text-slate-400 opacity-60";
                               }
                             } else if (isSelectedByUser) {
-                              btnStyle = "bg-blue-50 border-[#2563EB] text-[#2563EB] font-black";
+                              btnStyle = "bg-blue-50 border-[#129AE8] text-[#129AE8] font-black";
                             }
 
                             return (
@@ -1017,7 +1017,7 @@ export default function CourseExamRoutineView({
                 <button
                   type="button"
                   onClick={closeQuestionsModal}
-                  className="px-5 sm:px-6 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs sm:text-sm rounded-xl cursor-pointer shadow-md shadow-blue-600/20 active:scale-95 transition-all"
+                  className="px-5 sm:px-6 py-2 bg-[#129AE8] hover:bg-[#0E82C6] text-white font-black text-xs sm:text-sm rounded-xl cursor-pointer shadow-md shadow-blue-600/20 active:scale-95 transition-all"
                 >
                   বন্ধ করুন
                 </button>
@@ -1036,7 +1036,7 @@ export default function CourseExamRoutineView({
           <div className="bg-white rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl border border-slate-100 space-y-4 animate-scale-up text-left">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center font-black">
+                <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#129AE8] flex items-center justify-center font-black">
                   <BookOpen className="w-4 h-4" />
                 </div>
                 <h4 className="font-black text-base text-slate-800">পরীক্ষার সিলেবাস</h4>
@@ -1057,7 +1057,7 @@ export default function CourseExamRoutineView({
               </div>
 
               <div className="p-3.5 bg-blue-50/70 rounded-2xl border border-blue-200/80 space-y-1">
-                <h5 className="text-xs font-black text-[#2563EB] uppercase tracking-wide">সিলেবাস ও বিষয় বিবরণ</h5>
+                <h5 className="text-xs font-black text-[#129AE8] uppercase tracking-wide">সিলেবাস ও বিষয় বিবরণ</h5>
                 <p className="text-xs font-bold text-slate-700 leading-relaxed pt-0.5">
                   {selectedSyllabusPaper.topic || "এই পরীক্ষার নির্দিষ্ট কোনো সিলেবাস নেই। সাধারণ পাঠ্যক্রম ও বিষয়ভিত্তিক প্রস্তুতি অনুযায়ী পরীক্ষা অনুষ্ঠিত হবে।"}
                 </p>
@@ -1078,7 +1078,7 @@ export default function CourseExamRoutineView({
             <button
               type="button"
               onClick={() => setSelectedSyllabusPaper(null)}
-              className="w-full py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black rounded-xl text-xs sm:text-sm active:scale-95 transition-all cursor-pointer shadow-md shadow-blue-600/20"
+              className="w-full py-2.5 bg-[#129AE8] hover:bg-[#0E82C6] text-white font-black rounded-xl text-xs sm:text-sm active:scale-95 transition-all cursor-pointer shadow-md shadow-blue-600/20"
             >
               বন্ধ করুন
             </button>

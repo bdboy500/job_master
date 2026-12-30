@@ -44,8 +44,8 @@ export const LECTURE_SUBJECTS: LectureSubject[] = [
     name: "বাংলা সাহিত্য",
     subtitle: "যুগবিভাগ, সাহিত্যিক ও গুরুত্বপূর্ণ নোট",
     badgeText: "সাহিত্য",
-    accentBg: "bg-[#EFF6FF]",
-    accentText: "text-[#2563EB]",
+    accentBg: "bg-[#EDF7FD]",
+    accentText: "text-[#129AE8]",
     borderColor: "border-blue-200/80",
   },
   {

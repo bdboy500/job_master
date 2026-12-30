@@ -164,11 +164,11 @@ export default function IntroOffer({ onClose, onAction, disabled = false, config
           </div>
         ) : (
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-[#2563EB] to-amber-500 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-[#129AE8] to-amber-500 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
               <Gift className="w-5 h-5 stroke-[2.5px]" />
             </div>
             {popupConfig.badgeText && (
-              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[#2563EB] text-[10px] sm:text-[11px] font-black tracking-tight">
+              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[#129AE8] text-[10px] sm:text-[11px] font-black tracking-tight">
                 <Sparkles className="w-3 h-3 text-amber-500 fill-amber-400" />
                 <span>{popupConfig.badgeText}</span>
               </div>
@@ -179,7 +179,7 @@ export default function IntroOffer({ onClose, onAction, disabled = false, config
         {/* Content */}
         <div className="space-y-1">
           {popupConfig.bannerImageUrl && popupConfig.bannerImageUrl.trim() !== "" && popupConfig.badgeText && (
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[#2563EB] text-[10px] font-black tracking-tight mb-0.5">
+            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[#129AE8] text-[10px] font-black tracking-tight mb-0.5">
               <Sparkles className="w-2.5 h-2.5 text-amber-500 fill-amber-400" />
               <span>{popupConfig.badgeText}</span>
             </div>
@@ -188,7 +188,7 @@ export default function IntroOffer({ onClose, onAction, disabled = false, config
           <h3 className="text-sm sm:text-base font-black text-slate-900 leading-snug">
             {popupConfig.title || "প্রথমবার প্রস্তুতি শুরু করুন"}{" "}
             {popupConfig.highlightText && (
-              <span className="text-[#2563EB]">{popupConfig.highlightText}</span>
+              <span className="text-[#129AE8]">{popupConfig.highlightText}</span>
             )}
           </h3>
 
@@ -219,7 +219,7 @@ export default function IntroOffer({ onClose, onAction, disabled = false, config
         <div className="pt-0.5 flex flex-col gap-1">
           <button
             onClick={handleClaim}
-            className="w-full py-2.5 px-4 bg-gradient-to-r from-[#2563EB] to-[#1E40AF] hover:from-blue-700 hover:to-blue-800 text-white font-black text-xs sm:text-sm rounded-xl transition-all shadow-md shadow-blue-600/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-4 bg-gradient-to-r from-[#129AE8] to-[#0B6AA3] hover:from-blue-700 hover:to-blue-800 text-white font-black text-xs sm:text-sm rounded-xl transition-all shadow-md shadow-blue-600/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
           >
             <span>{popupConfig.buttonText || "এখনই পরীক্ষা দিন"}</span>
             <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5px]" />

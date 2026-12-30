@@ -351,7 +351,7 @@ export default function AdminPage() {
   const [courseFormDesc, setCourseFormDesc] = useState<string>("");
   const [courseFormCategory, setCourseFormCategory] = useState<string>("BCS");
   const [courseFormIcon, setCourseFormIcon] = useState<string>("BookOpen");
-  const [courseFormBg, setCourseFormBg] = useState<string>("bg-[#EFF6FF]");
+  const [courseFormBg, setCourseFormBg] = useState<string>("bg-[#EDF7FD]");
   const [courseFormIconColor, setCourseFormIconColor] = useState<string>("text-blue-700");
   const [courseFormSubSubjects, setCourseFormSubSubjects] = useState<SubCategoryItem[]>([]);
 
@@ -364,7 +364,7 @@ export default function AdminPage() {
   const [prepFormBnName, setPrepFormBnName] = useState<string>("");
   const [prepFormSub, setPrepFormSub] = useState<string>("");
   const [prepFormIcon, setPrepFormIcon] = useState<string>("BookOpen");
-  const [prepFormBg, setPrepFormBg] = useState<string>("bg-[#EFF6FF]");
+  const [prepFormBg, setPrepFormBg] = useState<string>("bg-[#EDF7FD]");
   const [prepFormText, setPrepFormText] = useState<string>("text-blue-700");
   const [prepFormShowQuickTools, setPrepFormShowQuickTools] = useState<boolean>(true);
   const [prepFormSubSubjects, setPrepFormSubSubjects] = useState<SubCategoryItem[]>([]);
@@ -2093,7 +2093,7 @@ export default function AdminPage() {
     setCourseFormTitle(course.title);
     setCourseFormDesc(course.desc);
     setCourseFormIcon(course.icon || "BookOpen");
-    setCourseFormBg(course.bg || "bg-[#EFF6FF]");
+    setCourseFormBg(course.bg || "bg-[#EDF7FD]");
     setCourseFormIconColor(course.iconColor || "text-blue-700");
     setCourseFormSubSubjects(course.subSubjects ? JSON.parse(JSON.stringify(course.subSubjects)) : []);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2107,7 +2107,7 @@ export default function AdminPage() {
     setCourseFormTitle("");
     setCourseFormDesc("");
     setCourseFormIcon("BookOpen");
-    setCourseFormBg("bg-[#EFF6FF]");
+    setCourseFormBg("bg-[#EDF7FD]");
     setCourseFormIconColor("text-blue-700");
     setCourseFormSubSubjects([]);
   };
@@ -2274,7 +2274,7 @@ export default function AdminPage() {
     setPrepFormBnName(prep.bnName || prep.name || "");
     setPrepFormSub(prep.sub || "");
     setPrepFormIcon(prep.icon || "BookOpen");
-    setPrepFormBg(prep.bg || "bg-[#EFF6FF]");
+    setPrepFormBg(prep.bg || "bg-[#EDF7FD]");
     setPrepFormText(prep.text || "text-blue-700");
     setPrepFormShowQuickTools(prep.showQuickTools !== false);
     setPrepFormSubSubjects(prep.subSubjects ? JSON.parse(JSON.stringify(prep.subSubjects)) : []);
@@ -2290,7 +2290,7 @@ export default function AdminPage() {
     setPrepFormBnName("");
     setPrepFormSub("");
     setPrepFormIcon("BookOpen");
-    setPrepFormBg("bg-[#EFF6FF]");
+    setPrepFormBg("bg-[#EDF7FD]");
     setPrepFormText("text-blue-700");
     setPrepFormShowQuickTools(true);
     setPrepFormSubSubjects([]);
@@ -4409,7 +4409,7 @@ export default function AdminPage() {
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-blue-50 text-[#2563EB] rounded-xl flex items-center justify-center shrink-0 border border-blue-100/80">
+            <div className="w-8 h-8 bg-blue-50 text-[#129AE8] rounded-xl flex items-center justify-center shrink-0 border border-blue-100/80">
               <Layers className="w-4 h-4 stroke-[2.5px]" />
             </div>
             <div>
@@ -4429,17 +4429,17 @@ export default function AdminPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 bg-gradient-to-r from-blue-600/10 to-amber-500/10 text-[#2563EB] font-black text-xs rounded-xl border border-[#2563EB]/20 whitespace-nowrap">
+            <span className="px-3 py-1 bg-gradient-to-r from-blue-600/10 to-amber-500/10 text-[#129AE8] font-black text-xs rounded-xl border border-[#129AE8]/20 whitespace-nowrap">
               মোট: {displayTotal} টি
             </span>
             <button
               type="button"
               onClick={() => fetchSubjectWiseCounts(true)}
               disabled={loadingSubjectCounts}
-              className="p-1.5 hover:bg-blue-50 text-slate-400 hover:text-[#2563EB] rounded-xl transition-all cursor-pointer border border-slate-100 hover:border-blue-200 active:scale-95"
+              className="p-1.5 hover:bg-blue-50 text-slate-400 hover:text-[#129AE8] rounded-xl transition-all cursor-pointer border border-slate-100 hover:border-blue-200 active:scale-95"
               title="তাজা ডাটার জন্য রিফ্রেশ করুন (সাধারণত স্মার্ট ক্যাশে সংরক্ষিত থাকে যাতে সার্ভার ব্যান্ডউইথ সাশ্রয় হয়)"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingSubjectCounts ? "animate-spin text-[#2563EB]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingSubjectCounts ? "animate-spin text-[#129AE8]" : ""}`} />
             </button>
           </div>
         </div>
@@ -4462,18 +4462,18 @@ export default function AdminPage() {
                 }}
                 className={`p-3 rounded-2xl border transition-all cursor-pointer select-none group relative ${
                   isSelected
-                    ? "bg-blue-50/80 border-[#2563EB] ring-2 ring-[#2563EB]/25 shadow-xs"
+                    ? "bg-blue-50/80 border-[#129AE8] ring-2 ring-[#129AE8]/25 shadow-xs"
                     : "bg-slate-50/70 hover:bg-white hover:border-blue-200/80 border-slate-100 hover:shadow-xs"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-extrabold text-xs text-slate-800 group-hover:text-[#2563EB] transition-colors truncate">
+                      <span className="font-extrabold text-xs text-slate-800 group-hover:text-[#129AE8] transition-colors truncate">
                         {meta.bn}
                       </span>
                       {isSelected && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#129AE8] shrink-0" />
                       )}
                     </div>
                     <span className="text-[10px] text-slate-400 font-semibold block truncate">
@@ -4484,7 +4484,7 @@ export default function AdminPage() {
                   <div className="shrink-0 text-right">
                     <span className={`inline-block px-2.5 py-1 text-xs font-black rounded-xl border ${
                       count > 0
-                        ? "bg-white text-[#2563EB] border-blue-200 shadow-xs"
+                        ? "bg-white text-[#129AE8] border-blue-200 shadow-xs"
                         : "bg-slate-100/90 text-slate-400 border-slate-200"
                     }`}>
                       {count} টি
@@ -4496,7 +4496,7 @@ export default function AdminPage() {
                 <div className="mt-2.5 flex items-center gap-2">
                   <div className="flex-1 h-1.5 bg-slate-200/70 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-blue-400 to-[#2563EB] rounded-full transition-all duration-500"
+                      className="h-full bg-gradient-to-r from-blue-400 to-[#129AE8] rounded-full transition-all duration-500"
                       style={{ width: `${Math.min(100, Math.max(count > 0 ? 6 : 0, percentage))}%` }}
                     />
                   </div>
@@ -4519,7 +4519,7 @@ export default function AdminPage() {
                 setSelectedSubjectFilter("All");
                 loadQuestionsFromDb(displayLimit, "All", searchQuery);
               }}
-              className="text-[#2563EB] hover:underline font-extrabold cursor-pointer"
+              className="text-[#129AE8] hover:underline font-extrabold cursor-pointer"
             >
               ফিল্টার মুছুন (সব দেখুন)
             </button>
@@ -5319,7 +5319,7 @@ export default function AdminPage() {
   if (isAuthenticated === null) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center font-sans">
-        <div className="w-10 h-10 border-4 border-[#2563EB] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-10 h-10 border-4 border-[#129AE8] border-t-transparent rounded-full animate-spin"></div>
         <p className="mt-4 text-xs font-semibold text-slate-500">লোডিং হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</p>
       </div>
     );
@@ -5330,7 +5330,7 @@ export default function AdminPage() {
   // ==========================================
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-[#1e293b] to-slate-950 flex flex-col items-center justify-center p-4 font-sans selection:bg-[#2563EB] selection:text-white">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-[#1e293b] to-slate-950 flex flex-col items-center justify-center p-4 font-sans selection:bg-[#129AE8] selection:text-white">
         
         {/* Toast Notification */}
         {notification && (
@@ -5356,7 +5356,7 @@ export default function AdminPage() {
               </button>
 
               <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-                <div className="w-8 h-8 bg-blue-50 text-[#2563EB] rounded-xl flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 bg-blue-50 text-[#129AE8] rounded-xl flex items-center justify-center shrink-0">
                   <Trophy className="w-4 h-4" />
                 </div>
                 <div>
@@ -5394,7 +5394,7 @@ export default function AdminPage() {
                     type="text"
                     value={editUserName}
                     onChange={(e) => setEditUserName(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                     required
                   />
                 </div>
@@ -5409,7 +5409,7 @@ export default function AdminPage() {
                       min="0"
                       value={editTodayScore}
                       onChange={(e) => setEditTodayScore(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       required
                     />
                   </div>
@@ -5423,7 +5423,7 @@ export default function AdminPage() {
                       min="0"
                       value={editWeekScore}
                       onChange={(e) => setEditWeekScore(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       required
                     />
                   </div>
@@ -5437,7 +5437,7 @@ export default function AdminPage() {
                       min="0"
                       value={editMonthScore}
                       onChange={(e) => setEditMonthScore(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       required
                     />
                   </div>
@@ -5451,7 +5451,7 @@ export default function AdminPage() {
                       min="0"
                       value={editAllTimeScore}
                       onChange={(e) => setEditAllTimeScore(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       required
                     />
                   </div>
@@ -5467,7 +5467,7 @@ export default function AdminPage() {
                   </button>
                   <button
                     type="submit"
-                    className="bg-[#2563EB] hover:bg-blue-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-md shadow-blue-600/20 cursor-pointer transition-all"
+                    className="bg-[#129AE8] hover:bg-blue-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-md shadow-blue-600/20 cursor-pointer transition-all"
                   >
                     স্কোর সেভ করুন (Save Changes)
                   </button>
@@ -5479,15 +5479,15 @@ export default function AdminPage() {
 
         <div className="w-full max-w-lg bg-white border border-slate-200 rounded-[2.5rem] p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
           {/* Accent decoration */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#2563EB] opacity-5 rounded-full translate-x-12 -translate-y-12"></div>
+          <div className="absolute top-0 right-0 w-32 h-32 bg-[#129AE8] opacity-5 rounded-full translate-x-12 -translate-y-12"></div>
           
           <div className="text-center space-y-2">
-            <div className="inline-flex w-14 h-14 bg-blue-50 text-[#2563EB] rounded-2xl items-center justify-center shadow-inner">
+            <div className="inline-flex w-14 h-14 bg-blue-50 text-[#129AE8] rounded-2xl items-center justify-center shadow-inner">
               <ShieldCheck className="w-8 h-8 stroke-[2]" />
             </div>
             
             <h2 className="text-xl font-black text-slate-800 tracking-tight">
-              Job Master <span className="text-[#2563EB]">Admin Hub</span>
+              Job Master <span className="text-[#129AE8]">Admin Hub</span>
             </h2>
             <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
               Role-Based Access Control (Admin • Supervisor • Editor)
@@ -5534,7 +5534,7 @@ export default function AdminPage() {
                     placeholder="আপনার ইমেইল বা মোবাইল নম্বর দিন..."
                     value={loginIdentifier}
                     onChange={(e) => setLoginIdentifier(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all font-semibold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#129AE8] focus:border-transparent transition-all font-semibold"
                     required
                   />
                   <div className="absolute left-3.5 top-3.5 text-slate-400">
@@ -5553,7 +5553,7 @@ export default function AdminPage() {
                     placeholder="আপনার পাসওয়ার্ড দিন..."
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-11 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all font-semibold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-11 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#129AE8] focus:border-transparent transition-all font-semibold"
                     required
                   />
                   <div className="absolute left-3.5 top-3.5 text-slate-400">
@@ -5580,7 +5580,7 @@ export default function AdminPage() {
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full bg-[#2563EB] hover:bg-blue-700 active:scale-95 text-white font-black py-3.5 rounded-2xl text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 transition-all cursor-pointer disabled:opacity-50"
+                className="w-full bg-[#129AE8] hover:bg-blue-700 active:scale-95 text-white font-black py-3.5 rounded-2xl text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 transition-all cursor-pointer disabled:opacity-50"
               >
                 {authLoading ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -5603,7 +5603,7 @@ export default function AdminPage() {
                   placeholder="যেমন: তানভীর আহমেদ"
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#129AE8]"
                   required
                 />
               </div>
@@ -5618,7 +5618,7 @@ export default function AdminPage() {
                     placeholder="name@example.com"
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#129AE8]"
                     required
                   />
                 </div>
@@ -5631,7 +5631,7 @@ export default function AdminPage() {
                     placeholder="017xxxxxxxx"
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#129AE8]"
                   />
                 </div>
               </div>
@@ -5646,7 +5646,7 @@ export default function AdminPage() {
                     placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড..."
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-10 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-10 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#129AE8]"
                     required
                     minLength={6}
                   />
@@ -5668,7 +5668,7 @@ export default function AdminPage() {
                 <select
                   value={regRequestedRole}
                   onChange={(e) => setRegRequestedRole(e.target.value as AdminRole)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#129AE8]"
                 >
                   <option value="editor">এডিটর (Editor - শুধুমাত্র প্রশ্ন ব্যাংক তৈরি ও এডিট)</option>
                   <option value="supervisor">সুপারভাইজার (Supervisor - ইউজার, অফার ও প্রশ্ন ম্যানেজ)</option>
@@ -5686,7 +5686,7 @@ export default function AdminPage() {
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full bg-[#2563EB] hover:bg-blue-700 active:scale-95 text-white font-black py-3 rounded-2xl text-xs tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 transition-all cursor-pointer disabled:opacity-50"
+                className="w-full bg-[#129AE8] hover:bg-blue-700 active:scale-95 text-white font-black py-3 rounded-2xl text-xs tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 transition-all cursor-pointer disabled:opacity-50"
               >
                 {authLoading ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -5701,7 +5701,7 @@ export default function AdminPage() {
           )}
 
           <div className="pt-4 border-t border-slate-100 flex justify-center items-center text-[11px] font-bold text-slate-400">
-            <Link href="/" prefetch={false} className="flex items-center gap-1.5 hover:text-[#2563EB] transition-colors">
+            <Link href="/" prefetch={false} className="flex items-center gap-1.5 hover:text-[#129AE8] transition-colors">
               <ArrowLeft className="w-3.5 h-3.5" /> মেইন সাইটে ফিরুন
             </Link>
           </div>
@@ -5714,7 +5714,7 @@ export default function AdminPage() {
   // RENDER: DASHBOARD COMPONENT
   // ==========================================
   return (
-    <div className="admin-panel admin-root h-screen h-dvh w-full bg-slate-50/50 flex flex-col font-sans selection:bg-[#2563EB] selection:text-white overflow-hidden">
+    <div className="admin-panel admin-root h-screen h-dvh w-full bg-slate-50/50 flex flex-col font-sans selection:bg-[#129AE8] selection:text-white overflow-hidden">
       
 
 
@@ -5735,7 +5735,7 @@ export default function AdminPage() {
         <div className="flex items-center gap-3">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
-              <span className="text-[9px] font-black tracking-[0.1em] text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded uppercase">
+              <span className="text-[9px] font-black tracking-[0.1em] text-[#129AE8] bg-blue-50 px-2 py-0.5 rounded uppercase">
                 ADMIN HUB
               </span>
               <span className="text-[10px] text-emerald-600 font-extrabold flex items-center gap-0.5">
@@ -5744,7 +5744,7 @@ export default function AdminPage() {
               </span>
             </div>
             <h1 className="text-sm sm:text-base font-black text-slate-800 tracking-tight flex items-center gap-1.5">
-              Job <span className="text-[#2563EB]">Master Panel</span>
+              Job <span className="text-[#129AE8]">Master Panel</span>
             </h1>
           </div>
         </div>
@@ -5792,11 +5792,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("questions")}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                   activeTab === "questions"
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                 }`}
               >
-                <HelpCircle className={`w-4 h-4 ${activeTab === "questions" ? "text-white" : "text-[#2563EB]"}`} />
+                <HelpCircle className={`w-4 h-4 ${activeTab === "questions" ? "text-white" : "text-[#129AE8]"}`} />
                 <span>এমসিকিউ ভান্ডার ({displayTotalQuestionsCount})</span>
               </button>
             )}
@@ -5806,11 +5806,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("exam_papers")}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                   activeTab === "exam_papers"
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                 }`}
               >
-                <FileText className={`w-4 h-4 ${activeTab === "exam_papers" ? "text-white" : "text-[#2563EB]"}`} />
+                <FileText className={`w-4 h-4 ${activeTab === "exam_papers" ? "text-white" : "text-[#129AE8]"}`} />
                 <span>প্রশ্ন পত্র তৈরি ({displayRegularExamCount})</span>
               </button>
             )}
@@ -5820,11 +5820,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("question_bank")}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                   activeTab === "question_bank"
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                 }`}
               >
-                <Database className={`w-4 h-4 ${activeTab === "question_bank" ? "text-white" : "text-[#2563EB]"}`} />
+                <Database className={`w-4 h-4 ${activeTab === "question_bank" ? "text-white" : "text-[#129AE8]"}`} />
                 <span>প্রশ্ন ব্যাংক ({displayQuestionBankCount})</span>
               </button>
             )}
@@ -5834,11 +5834,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("users")}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                   activeTab === "users"
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                 }`}
               >
-                <Users className={`w-4 h-4 ${activeTab === "users" ? "text-white" : "text-[#2563EB]"}`} />
+                <Users className={`w-4 h-4 ${activeTab === "users" ? "text-white" : "text-[#129AE8]"}`} />
                 <span>ইউজার লিস্ট ({displayUsersCount})</span>
               </button>
             )}
@@ -5876,11 +5876,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("offers")}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                   activeTab === "offers"
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                 }`}
               >
-                <Megaphone className={`w-4 h-4 ${activeTab === "offers" ? "text-white" : "text-[#2563EB]"}`} />
+                <Megaphone className={`w-4 h-4 ${activeTab === "offers" ? "text-white" : "text-[#129AE8]"}`} />
                 <span>ব্যানার ও অফার</span>
               </button>
             )}
@@ -5890,11 +5890,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("packages")}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                   activeTab === "packages"
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                 }`}
               >
-                <Tag className={`w-4 h-4 ${activeTab === "packages" ? "text-white" : "text-[#2563EB]"}`} />
+                <Tag className={`w-4 h-4 ${activeTab === "packages" ? "text-white" : "text-[#129AE8]"}`} />
                 <span>প্যাকেজ কন্ট্রোল</span>
               </button>
             )}
@@ -5905,11 +5905,11 @@ export default function AdminPage() {
                   onClick={() => setActiveTab("courses")}
                   className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                     activeTab === "courses"
-                      ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                      : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                      ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                      : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                   }`}
                 >
-                  <Compass className={`w-4 h-4 ${activeTab === "courses" ? "text-white" : "text-[#2563EB]"}`} />
+                  <Compass className={`w-4 h-4 ${activeTab === "courses" ? "text-white" : "text-[#129AE8]"}`} />
                   <span>কোর্সসমূহ</span>
                 </button>
               </>
@@ -5920,11 +5920,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("prep_hub")}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                   activeTab === "prep_hub"
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                 }`}
               >
-                <BookOpen className={`w-4 h-4 ${activeTab === "prep_hub" ? "text-white" : "text-[#2563EB]"}`} />
+                <BookOpen className={`w-4 h-4 ${activeTab === "prep_hub" ? "text-white" : "text-[#129AE8]"}`} />
                 <span>প্রিপারেশন হাব</span>
               </button>
             )}
@@ -5935,11 +5935,11 @@ export default function AdminPage() {
                   onClick={() => setActiveTab("job_circulars")}
                   className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                     activeTab === "job_circulars"
-                      ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                      : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                      ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                      : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                   }`}
                 >
-                  <Newspaper className={`w-4 h-4 ${activeTab === "job_circulars" ? "text-white" : "text-[#2563EB]"}`} />
+                  <Newspaper className={`w-4 h-4 ${activeTab === "job_circulars" ? "text-white" : "text-[#129AE8]"}`} />
                   <span>চাকরির বিজ্ঞপ্তি ({circularCategories.length})</span>
                 </button>
               </>
@@ -5950,11 +5950,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("switches")}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                   activeTab === "switches"
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                 }`}
               >
-                <Sliders className={`w-4 h-4 ${activeTab === "switches" ? "text-white" : "text-[#2563EB]"}`} />
+                <Sliders className={`w-4 h-4 ${activeTab === "switches" ? "text-white" : "text-[#129AE8]"}`} />
                 <span>কন্ট্রোল সুইচ</span>
               </button>
             )}
@@ -5964,11 +5964,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("leaderboard")}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                   activeTab === "leaderboard"
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                 }`}
               >
-                <Trophy className={`w-4 h-4 ${activeTab === "leaderboard" ? "text-white" : "text-[#2563EB]"}`} />
+                <Trophy className={`w-4 h-4 ${activeTab === "leaderboard" ? "text-white" : "text-[#129AE8]"}`} />
                 <span>কুইজ লিডারবোর্ড ({displayLeaderboardCount})</span>
               </button>
             )}
@@ -5978,11 +5978,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("notifications")}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
                   activeTab === "notifications"
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm shadow-blue-600/30 scale-[1.02]"
-                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                 }`}
               >
-                <Bell className={`w-4 h-4 ${activeTab === "notifications" ? "text-white" : "text-[#2563EB]"}`} />
+                <Bell className={`w-4 h-4 ${activeTab === "notifications" ? "text-white" : "text-[#129AE8]"}`} />
                 <span>পুশ নোটিফিকেশন</span>
               </button>
             )}
@@ -6032,7 +6032,7 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("questions")}
                 className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                   activeTab === "questions"
-                    ? "bg-blue-50 text-[#2563EB]"
+                    ? "bg-blue-50 text-[#129AE8]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
@@ -6047,7 +6047,7 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("exam_papers")}
                 className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                   activeTab === "exam_papers"
-                    ? "bg-blue-50 text-[#2563EB]"
+                    ? "bg-blue-50 text-[#129AE8]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
@@ -6062,7 +6062,7 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("question_bank")}
                 className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                   activeTab === "question_bank"
-                    ? "bg-blue-50 text-[#2563EB]"
+                    ? "bg-blue-50 text-[#129AE8]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
@@ -6077,7 +6077,7 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("users")}
                 className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                   activeTab === "users"
-                    ? "bg-blue-50 text-[#2563EB]"
+                    ? "bg-blue-50 text-[#129AE8]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
@@ -6128,7 +6128,7 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("offers")}
                 className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                   activeTab === "offers"
-                    ? "bg-blue-50 text-[#2563EB]"
+                    ? "bg-blue-50 text-[#129AE8]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
@@ -6143,7 +6143,7 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("packages")}
                 className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                   activeTab === "packages"
-                    ? "bg-blue-50 text-[#2563EB]"
+                    ? "bg-blue-50 text-[#129AE8]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
@@ -6159,7 +6159,7 @@ export default function AdminPage() {
                   onClick={() => setActiveTab("courses")}
                   className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                     activeTab === "courses"
-                      ? "bg-blue-50 text-[#2563EB]"
+                      ? "bg-blue-50 text-[#129AE8]"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
@@ -6174,7 +6174,7 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("prep_hub")}
                 className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                   activeTab === "prep_hub"
-                    ? "bg-blue-50 text-[#2563EB]"
+                    ? "bg-blue-50 text-[#129AE8]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
@@ -6189,7 +6189,7 @@ export default function AdminPage() {
                   onClick={() => setActiveTab("job_circulars")}
                   className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                     activeTab === "job_circulars"
-                      ? "bg-blue-50 text-[#2563EB]"
+                      ? "bg-blue-50 text-[#129AE8]"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
@@ -6205,7 +6205,7 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("switches")}
                 className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                   activeTab === "switches"
-                    ? "bg-blue-50 text-[#2563EB]"
+                    ? "bg-blue-50 text-[#129AE8]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
@@ -6220,11 +6220,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("leaderboard")}
                 className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                   activeTab === "leaderboard"
-                    ? "bg-blue-50 text-[#2563EB]"
+                    ? "bg-blue-50 text-[#129AE8]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
-                <Trophy className="w-4 h-4 text-[#2563EB]" />
+                <Trophy className="w-4 h-4 text-[#129AE8]" />
                 <span>কুইজ লিডারবোর্ড ({displayLeaderboardCount})</span>
               </button>
             )}
@@ -6235,11 +6235,11 @@ export default function AdminPage() {
                 onClick={() => setActiveTab("notifications")}
                 className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
                   activeTab === "notifications"
-                    ? "bg-blue-50 text-[#2563EB]"
+                    ? "bg-blue-50 text-[#129AE8]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
-                <Bell className="w-4 h-4 text-[#2563EB]" />
+                <Bell className="w-4 h-4 text-[#129AE8]" />
                 <span>পুশ নোটিফিকেশন হাব</span>
               </button>
             )}
@@ -6294,8 +6294,8 @@ export default function AdminPage() {
             
             {/* Stat Box 1: Questions */}
             <div className="bg-white border border-slate-100 rounded-3xl p-4 sm:p-5 shadow-sm flex items-center gap-3.5 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-16 h-16 bg-[#2563EB] opacity-5 rounded-full translate-x-4 -translate-y-4"></div>
-              <div className="w-10 h-10 bg-blue-50 text-[#2563EB] rounded-2xl flex items-center justify-center shrink-0">
+              <div className="absolute top-0 right-0 w-16 h-16 bg-[#129AE8] opacity-5 rounded-full translate-x-4 -translate-y-4"></div>
+              <div className="w-10 h-10 bg-blue-50 text-[#129AE8] rounded-2xl flex items-center justify-center shrink-0">
                 <HelpCircle className="w-5 h-5 stroke-[2.2px]" />
               </div>
               <div className="space-y-0.5 text-left">
@@ -6350,14 +6350,14 @@ export default function AdminPage() {
               className="bg-white border border-slate-100 hover:border-blue-200 rounded-3xl p-4 sm:p-5 shadow-sm flex items-center gap-3.5 relative overflow-hidden cursor-pointer transition-all hover:shadow-md group"
               title="কুইজ লিডারবোর্ড ও প্রতিযোগী তালিকা দেখতে ক্লিক করুন"
             >
-              <div className="absolute top-0 right-0 w-16 h-16 bg-[#2563EB] opacity-5 group-hover:opacity-10 rounded-full translate-x-4 -translate-y-4 transition-opacity"></div>
-              <div className="w-10 h-10 bg-blue-50 text-[#2563EB] rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <div className="absolute top-0 right-0 w-16 h-16 bg-[#129AE8] opacity-5 group-hover:opacity-10 rounded-full translate-x-4 -translate-y-4 transition-opacity"></div>
+              <div className="w-10 h-10 bg-blue-50 text-[#129AE8] rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <Trophy className="w-5 h-5 stroke-[2.2px]" />
               </div>
               <div className="space-y-0.5 text-left">
                 <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">কুইজ প্রতিযোগী</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-base sm:text-lg font-black text-[#2563EB] leading-none">
+                  <span className="text-base sm:text-lg font-black text-[#129AE8] leading-none">
                     {displayLeaderboardCount} জন
                   </span>
                   <span className="text-[10px] font-black text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded-md hidden sm:inline-block">লিডারবোর্ড &rarr;</span>
@@ -6382,7 +6382,7 @@ export default function AdminPage() {
                 <div className="lg:col-span-5 space-y-6">
                   <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                     <div className="flex items-center gap-2 pb-3 border-b border-slate-50">
-                      <div className="w-7 h-7 bg-blue-50 text-[#2563EB] rounded-lg flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 bg-blue-50 text-[#129AE8] rounded-lg flex items-center justify-center shrink-0">
                         <Plus className="w-4 h-4 stroke-[2.5px]" />
                       </div>
                       <h3 className="font-extrabold text-sm text-slate-800 tracking-tight">
@@ -6402,7 +6402,7 @@ export default function AdminPage() {
                             placeholder="যেমন: নিচের কোন চিত্রটি সঠিক?"
                             value={newQuestionText}
                             onChange={(e) => setNewQuestionText(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                           />
                           <QuestionMediaInput
                             label="প্রশ্নের চিত্র"
@@ -6421,7 +6421,7 @@ export default function AdminPage() {
                           <select
                             value={newSubjectName}
                             onChange={(e) => setNewSubjectName(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all text-slate-800 cursor-pointer"
+                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all text-slate-800 cursor-pointer"
                           >
                             {ALL_ADMIN_MCQ_SUBJECTS.map((sub) => (
                               <option key={sub} value={sub}>{sub === QUESTION_BANK_SUBJECT ? "আউটডেটেড" : sub}</option>
@@ -6444,7 +6444,7 @@ export default function AdminPage() {
                                 placeholder={`অপশন ${idx + 1} (টেক্সট বা চিত্র দিন)`}
                                 value={opt}
                                 onChange={(e) => handleOptionChange(idx, e.target.value)}
-                                className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
+                                className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
                               />
                               <QuestionMediaInput
                                 label={`অপশন ${idx + 1} চিত্র`}
@@ -6467,7 +6467,7 @@ export default function AdminPage() {
                           <select
                             value={correctOptionIdx}
                             onChange={(e) => setCorrectOptionIdx(parseInt(e.target.value))}
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all text-slate-800 cursor-pointer"
+                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all text-slate-800 cursor-pointer"
                           >
                             <option value={0}>অপশন ১ (Option 1)</option>
                             <option value={1}>অপশন ২ (Option 2)</option>
@@ -6490,7 +6490,7 @@ export default function AdminPage() {
                               e.target.style.height = "auto";
                               e.target.style.height = `${e.target.scrollHeight}px`;
                             }}
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 resize-y min-h-[90px] leading-relaxed"
+                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 resize-y min-h-[90px] leading-relaxed"
                           />
                           <QuestionMediaInput
                             label="ব্যাখ্যার ডায়াগ্রাম"
@@ -6507,7 +6507,7 @@ export default function AdminPage() {
                         <button
                           type="submit"
                           disabled={dbLoading}
-                          className="bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-6 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/10 cursor-pointer flex items-center gap-1.5"
+                          className="bg-[#129AE8] hover:bg-blue-700 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-6 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/10 cursor-pointer flex items-center gap-1.5"
                         >
                           <Plus className="w-4 h-4 stroke-[2.5px]" />
                           প্রশ্ন যুক্ত করুন
@@ -6553,7 +6553,7 @@ export default function AdminPage() {
                           className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
                           title="লাইভ Supabase থেকে ডেটা রিফ্রেশ করুন"
                         >
-                          <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${dbLoading ? "animate-spin" : ""}`} />
+                          <RefreshCw className={`w-3.5 h-3.5 text-[#129AE8] ${dbLoading ? "animate-spin" : ""}`} />
                           রিফ্রেশ সিঙ্ক
                         </button>
 
@@ -6561,7 +6561,7 @@ export default function AdminPage() {
                         <button
                           onClick={handleSeedDatabase}
                           disabled={dbLoading}
-                          className="bg-blue-50 hover:bg-blue-100 border border-blue-200/50 text-[#2563EB] font-black text-xs px-3.5 py-2 rounded-xl transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+                          className="bg-blue-50 hover:bg-blue-100 border border-blue-200/50 text-[#129AE8] font-black text-xs px-3.5 py-2 rounded-xl transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
                           title="৩১টি প্রশ্ন দিয়ে ডেটাবেজ সিড করুন"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
@@ -6579,7 +6579,7 @@ export default function AdminPage() {
                           placeholder="প্রশ্ন বা গণিত সমীকরণ দিয়ে সার্চ করুন (যেমন: x/y, 2y/x, a+b=12, a^2-b^2)..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
-                          className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none transition-all text-slate-800"
+                          className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none transition-all text-slate-800"
                         />
                       </div>
 
@@ -6589,7 +6589,7 @@ export default function AdminPage() {
                         <select
                           value={selectedSubjectFilter}
                           onChange={(e) => setSelectedSubjectFilter(e.target.value)}
-                          className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none transition-all text-slate-800 cursor-pointer"
+                          className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none transition-all text-slate-800 cursor-pointer"
                         >
                           <option value="All">সকল বিষয় (All Subjects)</option>
                           {ALL_ADMIN_MCQ_SUBJECTS.map((sub) => (
@@ -6615,7 +6615,7 @@ export default function AdminPage() {
                             }}
                             className={`px-3 py-1 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${
                               displayLimit === num
-                                ? "bg-[#2563EB] text-white shadow-sm shadow-blue-600/20"
+                                ? "bg-[#129AE8] text-white shadow-sm shadow-blue-600/20"
                                 : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
                             }`}
                           >
@@ -6645,7 +6645,7 @@ export default function AdminPage() {
                         <span className="text-[10px] font-extrabold bg-slate-100 text-slate-500 px-3 py-1 rounded-full">
                           মোট: {totalQuestionsCount || questions.length} টি
                         </span>
-                        <span className="text-[10px] font-extrabold bg-blue-50 text-[#2563EB] border border-blue-100 px-3 py-1 rounded-full">
+                        <span className="text-[10px] font-extrabold bg-blue-50 text-[#129AE8] border border-blue-100 px-3 py-1 rounded-full">
                           প্রদর্শিত: {displayedQuestions.length} টি (সর্বোচ্চ {displayLimit} টি)
                         </span>
                       </div>
@@ -6692,7 +6692,7 @@ export default function AdminPage() {
                                 <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-md">
                                   {typeof idVal === "number" ? `#${idVal}` : `#${String(idVal).slice(0, 6)}`}
                                 </span>
-                                <span className="text-[10px] font-extrabold bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/20 px-3 py-0.5 rounded-full">
+                                <span className="text-[10px] font-extrabold bg-[#129AE8]/10 text-[#129AE8] border border-[#129AE8]/20 px-3 py-0.5 rounded-full">
                                   {isQuestionBankSubject(subjectLabel) ? "আউটডেটেড" : subjectLabel}
                                 </span>
                               </div>
@@ -6829,7 +6829,7 @@ export default function AdminPage() {
               <div ref={examPaperBuilderRef} className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-6 scroll-mt-4">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 bg-blue-50 text-[#2563EB] rounded-xl flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 bg-blue-50 text-[#129AE8] rounded-xl flex items-center justify-center shrink-0">
                       <FileText className="w-5 h-5 stroke-[2.2px]" />
                     </div>
                     <div>
@@ -6868,7 +6868,7 @@ export default function AdminPage() {
                         }}
                         className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
                           paperCategoryType === "our_course"
-                            ? "bg-[#2563EB] text-white shadow-md shadow-blue-600/20"
+                            ? "bg-[#129AE8] text-white shadow-md shadow-blue-600/20"
                             : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
                         }`}
                       >
@@ -6885,7 +6885,7 @@ export default function AdminPage() {
                         }}
                         className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
                           paperCategoryType === "weekly_model_test"
-                            ? "bg-[#2563EB] text-white shadow-md shadow-blue-600/20"
+                            ? "bg-[#129AE8] text-white shadow-md shadow-blue-600/20"
                             : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
                         }`}
                       >
@@ -6913,7 +6913,7 @@ export default function AdminPage() {
                         }
                         value={paperTitle}
                         onChange={(e) => setPaperTitle(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                         required={paperCategoryType !== "weekly_model_test"}
                       />
                     </div>
@@ -6929,10 +6929,10 @@ export default function AdminPage() {
                           placeholder="যেমন: ৮"
                           value={paperExamNumber}
                           onChange={(e) => setPaperExamNumber(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                         />
                         {paperExamNumber.trim() !== "" && (
-                          <p className="text-[11px] font-bold text-[#2563EB] pl-1">
+                          <p className="text-[11px] font-bold text-[#129AE8] pl-1">
                             ইউজার সাইটে দেখাবে: পরীক্ষা নং- {paperExamNumber.trim()}
                           </p>
                         )}
@@ -6953,7 +6953,7 @@ export default function AdminPage() {
                           }
                           value={paperTopic}
                           onChange={(e) => setPaperTopic(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                         />
                       </div>
                     </div>
@@ -6973,7 +6973,7 @@ export default function AdminPage() {
                               const list = getAdminSubOptions("our_course", val);
                               setPaperSubSubject(list.length > 0 ? list[0].id : "");
                             }}
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
+                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
                           >
                             {coursesList.map(c => (
                               <option key={c.id} value={c.id}>{c.name}</option>
@@ -6988,7 +6988,7 @@ export default function AdminPage() {
                           return (
                             <div className="space-y-1.5 animate-fade-in">
                               <label className={`text-[11px] font-extrabold uppercase block pl-1 ${
-                                hasSubs ? "text-[#2563EB]" : "text-slate-400"
+                                hasSubs ? "text-[#129AE8]" : "text-slate-400"
                               }`}>
                                 ৩.১ বিষয় পেপার / সাব-ক্যাটাগরি (Sub-Subject / Paper) {hasSubs ? "*" : "(প্রযোজ্য নয়)"}
                               </label>
@@ -6998,7 +6998,7 @@ export default function AdminPage() {
                                 onChange={(e) => setPaperSubSubject(e.target.value)}
                                 className={`w-full rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all ${
                                   hasSubs
-                                    ? "bg-blue-50/50 border border-blue-200/90 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 text-slate-800 cursor-pointer"
+                                    ? "bg-blue-50/50 border border-blue-200/90 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 text-slate-800 cursor-pointer"
                                     : "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed opacity-60"
                                 }`}
                                 required={hasSubs}
@@ -7037,7 +7037,7 @@ export default function AdminPage() {
                             setPaperDate(formatDisplayDate(nowLocal));
                           }
                         }}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none text-slate-800 cursor-pointer"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none text-slate-800 cursor-pointer"
                       >
                         <option value="Upcoming">Upcoming (আসন্ন)</option>
                         <option value="Live">Live (লাইভ)</option>
@@ -7143,7 +7143,7 @@ export default function AdminPage() {
                   <div className="p-4 bg-blue-50/50 border border-blue-100/80 rounded-2xl space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <label className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                        <Compass className="w-4 h-4 text-[#2563EB]" />
+                        <Compass className="w-4 h-4 text-[#129AE8]" />
                         <span>৬. প্রতি সেটে কতটি প্রশ্ন থাকবে (Question Capacity):</span>
                       </label>
                       
@@ -7161,7 +7161,7 @@ export default function AdminPage() {
                             }}
                             className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
                               paperTargetCount === cnt
-                                ? "bg-[#2563EB] text-white shadow-sm"
+                                ? "bg-[#129AE8] text-white shadow-sm"
                                 : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
                             }`}
                           >
@@ -7173,7 +7173,7 @@ export default function AdminPage() {
 
                     <div className="text-[11px] font-bold text-slate-600 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-blue-100/60">
                       <span>
-                        মোট সিলেক্টেড প্রশ্ন: <strong className="text-[#2563EB]">{paperQuestions.length} / {paperTargetCount}</strong> টি
+                        মোট সিলেক্টেড প্রশ্ন: <strong className="text-[#129AE8]">{paperQuestions.length} / {paperTargetCount}</strong> টি
                       </span>
                       <span>
                         পরীক্ষার সময় নির্ধারণ: <strong className="text-slate-800">{paperQuestions.length * 36} সেকেন্ড</strong> ({Math.floor((paperQuestions.length * 36) / 60)} মিনিট {(paperQuestions.length * 36) % 60} সেকেন্ড @ ৩৬ সেকেন্ড/প্রশ্ন)
@@ -7222,13 +7222,13 @@ export default function AdminPage() {
                         placeholder="প্রশ্ন, গণিত সমীকরণ বা কীওয়ার্ড দিয়ে খুঁজুন (যেমন: x/y, 2y/x, a+b=12)..."
                         value={paperSearchQuery}
                         onChange={(e) => setPaperSearchQuery(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-[#2563EB]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-[#129AE8]"
                       />
 
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 pl-0.5">
                           <span>বিষয় ফিল্টার (একাধিক সাবজেক্ট সিলেক্ট করা যাবে):</span>
-                          <span className="text-[#2563EB] font-extrabold">
+                          <span className="text-[#129AE8] font-extrabold">
                             {paperSearchSubjects.includes("All") 
                               ? "সকল বিষয় (All)" 
                               : `সিলেক্টেড: ${paperSearchSubjects.length} টি বিষয়`}
@@ -7259,7 +7259,7 @@ export default function AdminPage() {
                                   onClick={() => togglePaperSearchSubject(s)}
                                   className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer flex items-center gap-1 ${
                                     isSelected
-                                      ? "bg-[#2563EB] text-white shadow-2xs"
+                                      ? "bg-[#129AE8] text-white shadow-2xs"
                                       : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
                                   }`}
                                 >
@@ -7333,7 +7333,7 @@ export default function AdminPage() {
                             return (
                               <div key={q.id || idx} className="bg-white p-2.5 rounded-xl border border-slate-100 flex items-center justify-between gap-3 shadow-2xs hover:border-blue-200">
                                 <div className="text-xs text-slate-800 font-semibold flex-1 flex items-center gap-1.5 flex-wrap">
-                                  <span className="text-[10px] font-extrabold text-[#2563EB] bg-blue-50 px-1.5 py-0.5 rounded mr-1 shrink-0">
+                                  <span className="text-[10px] font-extrabold text-[#129AE8] bg-blue-50 px-1.5 py-0.5 rounded mr-1 shrink-0">
                                     {q.subject || q.subjectName || "General"}
                                   </span>
                                   <span className="inline-block space-y-1">
@@ -7423,7 +7423,7 @@ export default function AdminPage() {
                   <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
                     <button
                       type="submit"
-                      className="bg-[#2563EB] hover:bg-blue-700 text-white font-black text-xs sm:text-sm px-8 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/10 cursor-pointer flex items-center gap-2"
+                      className="bg-[#129AE8] hover:bg-blue-700 text-white font-black text-xs sm:text-sm px-8 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/10 cursor-pointer flex items-center gap-2"
                     >
                       <Plus className="w-4 h-4 stroke-[2.5px]" />
                       <span>{editingPaperId ? "প্রশ্ন পত্র আপডেট করুন" : "প্রশ্ন পত্র পাবলিশ করুন"}</span>
@@ -7436,7 +7436,7 @@ export default function AdminPage() {
               <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-[#2563EB]" />
+                    <BookOpen className="w-5 h-5 text-[#129AE8]" />
                     <h3 className="font-extrabold text-sm text-slate-800 tracking-tight">
                       পাবলিশকৃত প্রশ্ন পত্রসমূহের তালিকা ({regularExamPapers.length} টি)
                     </h3>
@@ -7464,7 +7464,7 @@ export default function AdminPage() {
                         }
                       }}
                       disabled={isSyncingPapers}
-                      className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#2563EB] text-xs font-black rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50"
+                      className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#129AE8] text-xs font-black rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50"
                       title="সার্ভার থেকে সর্বশেষ প্রশ্নপত্রের তালিকা রিফ্রেশ ও সিঙ্ক করুন"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isSyncingPapers ? "animate-spin" : ""}`} />
@@ -7481,7 +7481,7 @@ export default function AdminPage() {
                           onClick={() => setExamPaperDisplayLimit(limit)}
                           className={`px-2 py-1 text-xs font-black rounded-lg transition-all cursor-pointer ${
                             examPaperDisplayLimit === limit
-                              ? "bg-[#2563EB] text-white shadow-2xs"
+                              ? "bg-[#129AE8] text-white shadow-2xs"
                               : "text-slate-600 hover:bg-slate-200/60"
                           }`}
                         >
@@ -7714,7 +7714,7 @@ export default function AdminPage() {
                       {/* Active Filter Counter */}
                       <div className="flex items-center justify-between text-xs font-bold text-slate-500 px-1">
                         <span>
-                          মোট {regularExamPapers.length} টির মধ্যে ফিল্টার অনুযায়ী <strong className="text-[#2563EB] font-black">{filteredList.length}</strong> টি প্রশ্নপত্র পাওয়া গেছে
+                          মোট {regularExamPapers.length} টির মধ্যে ফিল্টার অনুযায়ী <strong className="text-[#129AE8] font-black">{filteredList.length}</strong> টি প্রশ্নপত্র পাওয়া গেছে
                         </span>
                         {filteredList.length > examPaperDisplayLimit && (
                           <span className="text-[11px] text-slate-400">
@@ -7779,7 +7779,7 @@ export default function AdminPage() {
                                   {computedStatus === "Live" && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>}
                                   {computedStatus}
                                 </span>
-                                <span className="text-[10px] font-extrabold text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded uppercase">
+                                <span className="text-[10px] font-extrabold text-[#129AE8] bg-blue-50 px-2 py-0.5 rounded uppercase">
                                   {paper.categoryType === "weekly_model_test" ? "সাপ্তাহিক মডেল টেস্ট" : paper.categoryType === "pro_feature" ? "PRO FEATURE" : paper.categoryType === "prep_hub" ? "PREP HUB" : "OUR COURSE"} • {resolvedParentLabel} • {paper.examType.toUpperCase()}
                                 </span>
                                 {hasRealSubSubject && (
@@ -7789,13 +7789,13 @@ export default function AdminPage() {
                                 )}
                               </div>
 
-                              <h4 className="text-xs sm:text-sm font-black text-slate-800 group-hover:text-[#2563EB] transition-colors">
+                              <h4 className="text-xs sm:text-sm font-black text-slate-800 group-hover:text-[#129AE8] transition-colors">
                                 {paper.title}
                               </h4>
 
                               {paper.topic && paper.topic.trim() !== "" && (
                                 <p className="text-[11px] font-semibold text-slate-600 leading-snug">
-                                  <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                  <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                                 </p>
                               )}
 
@@ -7897,7 +7897,7 @@ export default function AdminPage() {
               <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 bg-blue-50 text-[#2563EB] rounded-xl flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 bg-blue-50 text-[#129AE8] rounded-xl flex items-center justify-center shrink-0">
                       <Layers className="w-5 h-5 stroke-[2.2px]" />
                     </div>
                     <div>
@@ -7928,7 +7928,7 @@ export default function AdminPage() {
                           key={sub.id || sub.name}
                           className={`p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-3 transition-all ${
                             isEditingThis
-                              ? "bg-blue-50/70 border-[#2563EB]"
+                              ? "bg-blue-50/70 border-[#129AE8]"
                               : "bg-slate-50 border-slate-200/80 hover:border-blue-300"
                           }`}
                         >
@@ -7939,7 +7939,7 @@ export default function AdminPage() {
                                 type="button"
                                 onClick={() => handleMoveQbSubjectSerial(idx, "up")}
                                 disabled={idx === 0}
-                                className="p-1 hover:bg-blue-50 text-slate-600 hover:text-[#2563EB] disabled:opacity-25 rounded-lg cursor-pointer"
+                                className="p-1 hover:bg-blue-50 text-slate-600 hover:text-[#129AE8] disabled:opacity-25 rounded-lg cursor-pointer"
                                 title="উপরে তুলুন"
                               >
                                 <ArrowUp className="w-3.5 h-3.5 stroke-[2.5px]" />
@@ -7951,14 +7951,14 @@ export default function AdminPage() {
                                 type="button"
                                 onClick={() => handleMoveQbSubjectSerial(idx, "down")}
                                 disabled={idx === qbSubSubjectsList.length - 1}
-                                className="p-1 hover:bg-blue-50 text-slate-600 hover:text-[#2563EB] disabled:opacity-25 rounded-lg cursor-pointer"
+                                className="p-1 hover:bg-blue-50 text-slate-600 hover:text-[#129AE8] disabled:opacity-25 rounded-lg cursor-pointer"
                                 title="নিচে নামান"
                               >
                                 <ArrowDown className="w-3.5 h-3.5 stroke-[2.5px]" />
                               </button>
                             </div>
 
-                            <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#129AE8] flex items-center justify-center shrink-0">
                               <BookOpen className="w-4 h-4 stroke-[2.2px]" />
                             </div>
 
@@ -7967,7 +7967,7 @@ export default function AdminPage() {
                                 <span className="font-extrabold text-xs sm:text-sm text-slate-900 truncate">
                                   {sub.name}
                                 </span>
-                                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100 text-[#2563EB] shrink-0">
+                                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100 text-[#129AE8] shrink-0">
                                   {toBanglaDigits(paperCnt)}টি প্রশ্নপত্র
                                 </span>
                               </div>
@@ -7983,7 +7983,7 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => handleEditQbSubSubject(sub)}
-                              className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200/80 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#129AE8] border border-blue-200/80 font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1"
                               title="সাবজেক্ট এডিট করুন"
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -8027,7 +8027,7 @@ export default function AdminPage() {
                         value={qbNewSubName}
                         onChange={(e) => setQbNewSubName(e.target.value)}
                         placeholder="সাবজেক্টের নাম (যেমন: বিসিএস প্রশ্নব্যাংক)"
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       />
                     </div>
                     <div className="sm:col-span-4">
@@ -8036,13 +8036,13 @@ export default function AdminPage() {
                         value={qbNewSubDesc}
                         onChange={(e) => setQbNewSubDesc(e.target.value)}
                         placeholder="সংক্ষিপ্ত বিবরণ (ঐচ্ছিক, যেমন: ১০ম-৫০তম বিসিএস)"
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       />
                     </div>
                     <div className="sm:col-span-3">
                       <button
                         type="submit"
-                        className="w-full h-full py-2.5 px-4 bg-[#2563EB] hover:bg-blue-700 text-white font-black text-xs rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm shadow-blue-600/20"
+                        className="w-full h-full py-2.5 px-4 bg-[#129AE8] hover:bg-blue-700 text-white font-black text-xs rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm shadow-blue-600/20"
                       >
                         {qbEditingSubId ? (
                           <>
@@ -8065,7 +8065,7 @@ export default function AdminPage() {
               <div ref={qbBuilderRef} className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-5 scroll-mt-4">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 bg-blue-50 text-[#2563EB] rounded-xl flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 bg-blue-50 text-[#129AE8] rounded-xl flex items-center justify-center shrink-0">
                       <Database className="w-5 h-5 stroke-[2.2px]" />
                     </div>
                     <div>
@@ -8101,19 +8101,19 @@ export default function AdminPage() {
                         placeholder="যেমন: ৫০ তম বিসিএস প্রিলিমিনারি টেস্ট / প্রাথমিক বিদ্যালয় প্রধান শিক্ষক নিয়োগ পরীক্ষা-2012-(নাগলিঙ্গম-01)"
                         value={qbTitle}
                         onChange={(e) => setQbTitle(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                         required
                       />
                     </div>
 
                     <div className="md:col-span-5 space-y-1.5">
-                      <label className="text-[11px] font-extrabold text-[#2563EB] uppercase block pl-1">
+                      <label className="text-[11px] font-extrabold text-[#129AE8] uppercase block pl-1">
                         ২. সাব-সাবজেক্ট সিলেক্ট করুন *
                       </label>
                       <select
                         value={qbSubSubject}
                         onChange={(e) => setQbSubSubject(e.target.value)}
-                        className="w-full bg-blue-50/50 border border-blue-200/90 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none text-slate-800 cursor-pointer"
+                        className="w-full bg-blue-50/50 border border-blue-200/90 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none text-slate-800 cursor-pointer"
                         required={qbSubSubjectsList.length > 0}
                       >
                         {qbSubSubjectsList.length === 0 ? (
@@ -8138,10 +8138,10 @@ export default function AdminPage() {
                   <div className="p-4 bg-blue-50/50 border border-blue-200/70 rounded-2xl space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                        <Calendar className="w-4 h-4 text-[#2563EB]" />
+                        <Calendar className="w-4 h-4 text-[#129AE8]" />
                         <span>৩. পরীক্ষার সাল, মাস ও সময় নির্ধারণ (সাল অনুযায়ী সিরিয়াল হবে) *</span>
                       </span>
-                      <span className="text-xs font-black text-[#2563EB] bg-white border border-blue-200 px-3 py-1 rounded-full flex items-center gap-1.5">
+                      <span className="text-xs font-black text-[#129AE8] bg-white border border-blue-200 px-3 py-1 rounded-full flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5" />
                         <span>কার্ডে দেখাবে: {formatQuestionBankDisplayDate(qbYear, qbMonth || undefined)}</span>
                       </span>
@@ -8158,7 +8158,7 @@ export default function AdminPage() {
                           max={2099}
                           value={qbYear}
                           onChange={(e) => setQbYear(Number(e.target.value) || new Date().getFullYear())}
-                          className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-black text-slate-800 focus:outline-none"
+                          className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-black text-slate-800 focus:outline-none"
                           required
                         />
                       </div>
@@ -8170,7 +8170,7 @@ export default function AdminPage() {
                         <select
                           value={qbMonth}
                           onChange={(e) => setQbMonth(e.target.value)}
-                          className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none cursor-pointer"
+                          className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none cursor-pointer"
                         >
                           <option value="">মাস ছাড়া (শুধু সাল)</option>
                           {QB_MONTH_NAMES.map((m, idx) => (
@@ -8189,7 +8189,7 @@ export default function AdminPage() {
                           max={600}
                           value={qbDurationMinutes}
                           onChange={(e) => setQbDurationMinutes(Math.max(1, Number(e.target.value) || 60))}
-                          className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-black text-slate-800 focus:outline-none"
+                          className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-black text-slate-800 focus:outline-none"
                           required
                         />
                       </div>
@@ -8204,7 +8204,7 @@ export default function AdminPage() {
                           onClick={() => setQbDurationMinutes(m)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
                             qbDurationMinutes === m
-                              ? "bg-[#2563EB] text-white shadow-2xs"
+                              ? "bg-[#129AE8] text-white shadow-2xs"
                               : "bg-white border border-slate-200 text-slate-600 hover:border-blue-300"
                           }`}
                         >
@@ -8224,7 +8224,7 @@ export default function AdminPage() {
                       placeholder="যেমন: ৫০তম বিসিএস প্রিলিমিনারি পূর্ণাঙ্গ প্রশ্ন ও সমাধান"
                       value={qbTopic}
                       onChange={(e) => setQbTopic(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none"
                     />
                   </div>
 
@@ -8232,7 +8232,7 @@ export default function AdminPage() {
                   <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Upload className="w-4 h-4 text-[#2563EB]" />
+                        <Upload className="w-4 h-4 text-[#129AE8]" />
                         <span className="text-xs font-black text-slate-800">
                           ৫. প্রশ্ন যুক্ত করার দ্রুত মাধ্যম (JSON ফাইল / পেস্ট অথবা সার্ভার ব্যাংক)
                         </span>
@@ -8240,7 +8240,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => setQbBulkJsonOpen(!qbBulkJsonOpen)}
-                        className="px-3 py-1.5 bg-white hover:bg-blue-50 border border-blue-200 text-[#2563EB] rounded-xl text-xs font-black transition-all cursor-pointer"
+                        className="px-3 py-1.5 bg-white hover:bg-blue-50 border border-blue-200 text-[#129AE8] rounded-xl text-xs font-black transition-all cursor-pointer"
                       >
                         {qbBulkJsonOpen ? "JSON বক্স বন্ধ করুন" : "📥 JSON দিয়ে একসাথে ৮০-২০০ প্রশ্ন যোগ করুন"}
                       </button>
@@ -8280,14 +8280,14 @@ export default function AdminPage() {
                           value={qbBulkJsonText}
                           onChange={(e) => setQbBulkJsonText(e.target.value)}
                           placeholder='[{"question":"বাংলাদেশের রাজধানী কোনটি?","options":["ঢাকা","খুলনা","সিলেট","রাজশাহী"],"correctIndex":0,"explanation":"ঢাকা বাংলাদেশের রাজধানী।"}]'
-                          className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl p-3 text-xs font-mono text-slate-800 focus:outline-none"
+                          className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl p-3 text-xs font-mono text-slate-800 focus:outline-none"
                         />
 
                         <div className="flex justify-end">
                           <button
                             type="button"
                             onClick={() => handleQbBulkJsonImport(qbBulkJsonText)}
-                            className="px-4 py-2 bg-[#2563EB] hover:bg-blue-700 text-white font-black text-xs rounded-xl cursor-pointer"
+                            className="px-4 py-2 bg-[#129AE8] hover:bg-blue-700 text-white font-black text-xs rounded-xl cursor-pointer"
                           >
                             JSON প্রশ্নগুলো যুক্ত করুন
                           </button>
@@ -8300,7 +8300,7 @@ export default function AdminPage() {
                   <div className="space-y-3 pt-1">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <h4 className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                        <Database className="w-4 h-4 text-[#2563EB]" />
+                        <Database className="w-4 h-4 text-[#129AE8]" />
                         <span>৬. সকল সাবজেক্ট থেকে প্রশ্ন সার্চ ও যোগ করুন:</span>
                       </h4>
 
@@ -8332,7 +8332,7 @@ export default function AdminPage() {
                           type="button"
                           onClick={handleQbAutoFillQuestions}
                           disabled={qbLoadingQuestions}
-                          className="px-3 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#2563EB] font-extrabold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                          className="px-3 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#129AE8] font-extrabold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Auto Fill</span>
@@ -8343,7 +8343,7 @@ export default function AdminPage() {
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 pl-0.5">
                         <span>সাবজেক্ট ফিল্টার (সকল সাবজেক্ট বা একাধিক সাবজেক্ট সিলেক্ট করা যাবে):</span>
-                        <span className="text-[#2563EB] font-extrabold">
+                        <span className="text-[#129AE8] font-extrabold">
                           {qbSearchSubjects.includes("All") || qbSearchSubjects.length === 0
                             ? "সকল বিষয় (All)"
                             : `সিলেক্টেড: ${qbSearchSubjects.length} টি বিষয়`}
@@ -8372,7 +8372,7 @@ export default function AdminPage() {
                               onClick={() => toggleQbSearchSubject(s)}
                               className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer flex items-center gap-1 ${
                                 isSelected
-                                  ? "bg-[#2563EB] text-white shadow-2xs"
+                                  ? "bg-[#129AE8] text-white shadow-2xs"
                                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
                               }`}
                             >
@@ -8395,20 +8395,20 @@ export default function AdminPage() {
                           loadQbQuestionsFromDb(qbSearchQuery, true, qbTargetCount, qbSearchSubjects);
                         }
                       }}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-[#2563EB]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-[#129AE8]"
                     />
 
                     {qbHasFetched && (
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-blue-50/70 border border-blue-200/80 rounded-xl">
                           <span className="text-xs font-extrabold text-slate-800">
-                            লোডকৃত প্রশ্ন: <strong className="text-[#2563EB]">{qbAvailableQuestions.length}</strong> টি
+                            লোডকৃত প্রশ্ন: <strong className="text-[#129AE8]">{qbAvailableQuestions.length}</strong> টি
                           </span>
                           <button
                             type="button"
                             onClick={handleQbSelectAllAvailable}
                             disabled={qbAvailableQuestions.length === 0}
-                            className="px-3 py-1.5 bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-200 text-white font-black text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
+                            className="px-3 py-1.5 bg-[#129AE8] hover:bg-blue-700 disabled:bg-slate-200 text-white font-black text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
                           >
                             <CheckSquare className="w-3.5 h-3.5" />
                             <span>সিলেক্ট অল (সব যোগ করুন)</span>
@@ -8427,7 +8427,7 @@ export default function AdminPage() {
                               return (
                                 <div key={q.id || idx} className="bg-white p-2.5 rounded-xl border border-slate-100 flex items-center justify-between gap-3 shadow-2xs">
                                   <div className="text-xs text-slate-800 font-semibold flex-1 flex items-center gap-1.5 flex-wrap">
-                                    <span className="text-[10px] font-extrabold text-[#2563EB] bg-blue-50 px-1.5 py-0.5 rounded shrink-0">
+                                    <span className="text-[10px] font-extrabold text-[#129AE8] bg-blue-50 px-1.5 py-0.5 rounded shrink-0">
                                       {isQuestionBankSubject(rawQSub) ? "আউটডেটেড" : rawQSub}
                                     </span>
                                     <div className="space-y-1">
@@ -8483,7 +8483,7 @@ export default function AdminPage() {
                     </div>
 
                     {qbLoadingQuestions && qbQuestions.length === 0 ? (
-                      <div className="p-6 border-2 border-dashed border-blue-200 bg-blue-50/40 rounded-2xl text-center text-xs font-bold text-[#2563EB] flex items-center justify-center gap-2">
+                      <div className="p-6 border-2 border-dashed border-blue-200 bg-blue-50/40 rounded-2xl text-center text-xs font-bold text-[#129AE8] flex items-center justify-center gap-2">
                         <RefreshCw className="w-4 h-4 animate-spin" />
                         <span>প্রশ্নসমূহ লোড হচ্ছে...</span>
                       </div>
@@ -8496,7 +8496,7 @@ export default function AdminPage() {
                         {qbQuestions.map((pq, idx) => (
                           <div key={idx} className="bg-slate-50/70 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-3">
                             <div className="text-xs text-slate-800 font-bold flex items-center gap-2 min-w-0">
-                              <span className="w-6 h-6 bg-blue-100 text-[#2563EB] rounded-full flex items-center justify-center text-[10px] font-black shrink-0">
+                              <span className="w-6 h-6 bg-blue-100 text-[#129AE8] rounded-full flex items-center justify-center text-[10px] font-black shrink-0">
                                 {idx + 1}
                               </span>
                               <div className="min-w-0 truncate space-y-1">
@@ -8532,7 +8532,7 @@ export default function AdminPage() {
                     <button
                       type="submit"
                       disabled={qbSavingPaper}
-                      className="bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-8 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/20 cursor-pointer flex items-center gap-2"
+                      className="bg-[#129AE8] hover:bg-blue-700 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-8 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/20 cursor-pointer flex items-center gap-2"
                     >
                       <Plus className="w-4 h-4 stroke-[2.5px]" />
                       <span>
@@ -8551,7 +8551,7 @@ export default function AdminPage() {
               <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-[#2563EB]" />
+                    <BookOpen className="w-5 h-5 text-[#129AE8]" />
                     <h3 className="font-extrabold text-sm text-slate-800 tracking-tight">
                       প্রশ্ন ব্যাংকের সংরক্ষিত প্রশ্নপত্র ({toBanglaDigits(questionBankPapers.length)} টি) — লেটেস্ট ডেট সবার আগে
                     </h3>
@@ -8577,7 +8577,7 @@ export default function AdminPage() {
                         }
                       }}
                       disabled={qbSyncing}
-                      className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#2563EB] text-xs font-black rounded-xl cursor-pointer flex items-center gap-1.5"
+                      className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#129AE8] text-xs font-black rounded-xl cursor-pointer flex items-center gap-1.5"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${qbSyncing ? "animate-spin" : ""}`} />
                       <span>{qbSyncing ? "সিঙ্ক হচ্ছে..." : "সিঙ্ক্রোনাইজ"}</span>
@@ -8590,7 +8590,7 @@ export default function AdminPage() {
                           type="button"
                           onClick={() => setQbDisplayLimit(lim)}
                           className={`px-2 py-1 text-xs font-black rounded-lg cursor-pointer ${
-                            qbDisplayLimit === lim ? "bg-[#2563EB] text-white" : "text-slate-600 hover:bg-slate-200/60"
+                            qbDisplayLimit === lim ? "bg-[#129AE8] text-white" : "text-slate-600 hover:bg-slate-200/60"
                           }`}
                         >
                           {lim}
@@ -8605,7 +8605,7 @@ export default function AdminPage() {
                   <select
                     value={qbFilterSub}
                     onChange={(e) => setQbFilterSub(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#2563EB] cursor-pointer"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#129AE8] cursor-pointer"
                   >
                     <option value="all">সকল সাব-সাবজেক্ট ({questionBankPapers.length} টি)</option>
                     {qbSubSubjectsList.map((sub) => (
@@ -8620,7 +8620,7 @@ export default function AdminPage() {
                       value={qbSearchPaper}
                       onChange={(e) => setQbSearchPaper(e.target.value)}
                       placeholder="শিরোনাম বা সাল দিয়ে খুঁজুন (যেমন: ৫০ তম, ২০২৬, প্রধান শিক্ষক)..."
-                      className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#2563EB]"
+                      className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#129AE8]"
                     />
                     {qbSearchPaper && (
                       <button
@@ -8686,7 +8686,7 @@ export default function AdminPage() {
                           >
                             <div className="space-y-1.5 text-left">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[10px] font-black text-[#2563EB] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                                <span className="text-[10px] font-black text-[#129AE8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
                                   প্রশ্ন ব্যাংক
                                 </span>
                                 {paper.subSubject && (
@@ -8696,24 +8696,24 @@ export default function AdminPage() {
                                 )}
                                 {formattedDate && (
                                   <span className="text-[11px] font-bold text-slate-600 inline-flex items-center gap-1">
-                                    <Calendar className="w-3.5 h-3.5 text-[#2563EB]" />
+                                    <Calendar className="w-3.5 h-3.5 text-[#129AE8]" />
                                     {formattedDate}
                                   </span>
                                 )}
                               </div>
 
-                              <h4 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-[#2563EB] transition-colors">
+                              <h4 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-[#129AE8] transition-colors">
                                 {paper.title}
                               </h4>
 
                               {paper.topic && paper.topic.trim() !== "" && (
                                 <p className="text-[11px] font-semibold text-slate-600 leading-snug">
-                                  <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                  <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                                 </p>
                               )}
 
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[11px] font-black px-2.5 py-0.5 rounded-lg border border-blue-200 bg-blue-50 text-[#2563EB]">
+                                <span className="text-[11px] font-black px-2.5 py-0.5 rounded-lg border border-blue-200 bg-blue-50 text-[#129AE8]">
                                   {toBanglaDigits(durationMins)} মিনিট
                                 </span>
                                 <span className="text-[11px] font-black px-2.5 py-0.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700">
@@ -8730,7 +8730,7 @@ export default function AdminPage() {
                               <button
                                 type="button"
                                 onClick={() => handleViewExamPaperDetails(paper)}
-                                className="px-3 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#2563EB] text-xs font-extrabold rounded-xl transition-all cursor-pointer flex items-center gap-1"
+                                className="px-3 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#129AE8] text-xs font-extrabold rounded-xl transition-all cursor-pointer flex items-center gap-1"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>দেখুন</span>
@@ -8839,7 +8839,7 @@ export default function AdminPage() {
                             }}
                             onFocus={() => setShowSearchSuggestions(true)}
                             placeholder="ইমেইল, মোবাইল নম্বর, স্টুডেন্ট আইডি বা নাম লিখে সার্চ করুন..."
-                            className="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
+                            className="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-[#129AE8] focus:ring-2 focus:ring-blue-600/20 outline-none transition-all"
                           />
                           {userSearchQuery && (
                             <button
@@ -8858,7 +8858,7 @@ export default function AdminPage() {
                             <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 overflow-hidden divide-y divide-slate-100 animate-fade-in">
                               <div className="p-2 text-[10px] font-black text-slate-400 uppercase tracking-wider bg-slate-50 flex items-center justify-between">
                                 <span>সার্চ সাজেশন (Matching Users)</span>
-                                <span className="text-[9px] text-[#2563EB] font-bold">
+                                <span className="text-[9px] text-[#129AE8] font-bold">
                                   {filteredUsersList.length} রেজাল্ট পাওয়া গেছে
                                 </span>
                               </div>
@@ -8875,7 +8875,7 @@ export default function AdminPage() {
                                   >
                                     <div className="flex flex-col min-w-0 pr-2">
                                       <div className="flex items-center gap-2">
-                                        <span className="text-xs font-black text-slate-800 group-hover:text-[#2563EB] truncate">
+                                        <span className="text-xs font-black text-slate-800 group-hover:text-[#129AE8] truncate">
                                           {sug.full_name || "শিক্ষার্থী"}
                                         </span>
                                         <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded whitespace-nowrap">
@@ -8902,7 +8902,7 @@ export default function AdminPage() {
                         {/* List Count Selector Buttons (10 / 20 / 50 / 100) */}
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[11px] font-black text-slate-500 flex items-center gap-1 whitespace-nowrap">
-                            <ListFilter className="w-3.5 h-3.5 text-[#2563EB]" />
+                            <ListFilter className="w-3.5 h-3.5 text-[#129AE8]" />
                             <span>তালিকা সংখ্যা:</span>
                           </span>
                           <div className="inline-flex bg-white p-1 rounded-xl border border-slate-200/80 gap-1 shadow-2xs">
@@ -8913,7 +8913,7 @@ export default function AdminPage() {
                                 onClick={() => setUserVisibleLimit(limit)}
                                 className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                                   userVisibleLimit === limit
-                                    ? "bg-[#2563EB] text-white shadow-xs"
+                                    ? "bg-[#129AE8] text-white shadow-xs"
                                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                                 }`}
                               >
@@ -9070,7 +9070,7 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => setUserVisibleLimit((prev) => prev + 10)}
-                              className="inline-flex items-center gap-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black px-5 py-2 rounded-xl shadow-sm shadow-blue-600/20 transition-all active:scale-95 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 bg-[#129AE8] hover:bg-[#0E82C6] text-white text-xs font-black px-5 py-2 rounded-xl shadow-sm shadow-blue-600/20 transition-all active:scale-95 cursor-pointer"
                             >
                               <span>সি মোর (+{toBanglaDigits(nextLoadCount)})</span>
                               <ChevronDown className="w-4 h-4" />
@@ -9832,7 +9832,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             <div className="bg-white border border-slate-200/70 rounded-xl p-3 space-y-1.5 text-xs">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
-                                  <Tag className="w-3.5 h-3.5 text-[#2563EB]" />
+                                  <Tag className="w-3.5 h-3.5 text-[#129AE8]" />
                                   প্যাকেজ:
                                 </span>
                                 <span className="font-black text-slate-800 text-right truncate">
@@ -10010,7 +10010,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       placeholder="যেমন: \uD83D\uDD25 বিসিএস মেগা কোর্স ২০% ছাড়!"
                       value={newOfferTitle}
                       onChange={(e) => setNewOfferTitle(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                       required
                     />
                   </div>
@@ -10025,7 +10025,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       value={newOfferDesc}
                       onChange={(e) => setNewOfferDesc(e.target.value)}
                       rows={3}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 resize-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 resize-none"
                       required
                     />
                   </div>
@@ -10037,7 +10037,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       id="offer-active-checkbox"
                       checked={newOfferActive}
                       onChange={(e) => setNewOfferActive(e.target.checked)}
-                      className="w-4.5 h-4.5 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB] cursor-pointer"
+                      className="w-4.5 h-4.5 rounded border-slate-300 text-[#129AE8] focus:ring-[#129AE8] cursor-pointer"
                     />
                     <label htmlFor="offer-active-checkbox" className="text-xs font-bold text-slate-600 cursor-pointer select-none">
                       তৈরি করার সাথে সাথে ব্যানারটি সরাসরি ওয়েবসাইটে লাইভ দেখান
@@ -10047,7 +10047,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   {/* Submit */}
                   <button
                     type="submit"
-                    className="bg-[#2563EB] hover:bg-blue-700 text-white font-black text-xs sm:text-sm px-6 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/10 cursor-pointer flex items-center gap-1.5"
+                    className="bg-[#129AE8] hover:bg-blue-700 text-white font-black text-xs sm:text-sm px-6 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/10 cursor-pointer flex items-center gap-1.5"
                   >
                     <Plus className="w-4 h-4 stroke-[2.5px]" />
                     ব্যানার যুক্ত করুন
@@ -10073,7 +10073,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <div className="space-y-1 text-left">
                           <span className={`text-[8px] font-black px-2 py-0.5 rounded-full uppercase ${
                             offer.active 
-                              ? "bg-blue-50 text-[#2563EB] border border-blue-100" 
+                              ? "bg-blue-50 text-[#129AE8] border border-blue-100" 
                               : "bg-slate-100 text-slate-400 border border-transparent"
                           }`}>
                             {offer.active ? "ACTIVE BANNER" : "INACTIVE"}
@@ -10087,7 +10087,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <button
                           onClick={() => toggleOfferActive(offer.id)}
                           className={`w-11 h-6 rounded-full transition-colors relative flex items-center px-1 shrink-0 ${
-                            offer.active ? "bg-[#2563EB]" : "bg-slate-300"
+                            offer.active ? "bg-[#129AE8]" : "bg-slate-300"
                           }`}
                           title="ব্যানার স্ট্যাটাস পরিবর্তন করুন"
                         >
@@ -10558,7 +10558,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                 <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 bg-blue-50 text-[#2563EB] rounded-xl flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 bg-blue-50 text-[#129AE8] rounded-xl flex items-center justify-center shrink-0">
                         <Compass className="w-4 h-4 stroke-[2.5px]" />
                       </div>
                       <div>
@@ -10592,7 +10592,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           min={1}
                           value={courseFormSerial}
                           onChange={(e) => setCourseFormSerial(parseInt(e.target.value) || 1)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3.5 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3.5 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
                           required
                         />
                       </div>
@@ -10605,7 +10605,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           placeholder="যেমন: office_assistant"
                           value={courseFormId}
                           onChange={(e) => setCourseFormId(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3.5 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3.5 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
                         />
                       </div>
                     </div>
@@ -10620,7 +10620,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         placeholder="যেমন: অফিস সহায়ক (Office Assistant)"
                         value={courseFormName}
                         onChange={(e) => setCourseFormName(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                         required
                       />
                     </div>
@@ -10635,7 +10635,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         placeholder="যেমন: অফিস সহকারী ও কম্পিউটার অপারেটর প্রস্তুতি"
                         value={courseFormTitle}
                         onChange={(e) => setCourseFormTitle(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                         required
                       />
                     </div>
@@ -10650,7 +10650,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         placeholder="কোর্স সম্পর্কে সংক্ষিপ্ত বিবরণ লিখুন..."
                         value={courseFormDesc}
                         onChange={(e) => setCourseFormDesc(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-4 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-4 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
                       />
                     </div>
 
@@ -10662,7 +10662,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       <select
                         value={courseFormIcon}
                         onChange={(e) => setCourseFormIcon(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer"
                       >
                         <option value="BookOpen">📖 BookOpen</option>
                         <option value="Compass">🧭 Compass</option>
@@ -10684,10 +10684,10 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <select
                           value={courseFormBg}
                           onChange={(e) => setCourseFormBg(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer"
                         >
                           <option value="bg-blue-50">Orange Light (bg-blue-50)</option>
-                          <option value="bg-[#EFF6FF]">Warm Peach (bg-[#EFF6FF])</option>
+                          <option value="bg-[#EDF7FD]">Warm Peach (bg-[#EDF7FD])</option>
                           <option value="bg-purple-50">Purple Light (bg-purple-50)</option>
                           <option value="bg-blue-50">Blue Light (bg-blue-50)</option>
                           <option value="bg-emerald-50">Emerald Light (bg-emerald-50)</option>
@@ -10702,7 +10702,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <select
                           value={courseFormIconColor}
                           onChange={(e) => setCourseFormIconColor(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer"
                         >
                           <option value="text-blue-700">Orange (text-blue-700)</option>
                           <option value="text-purple-600">Purple (text-purple-600)</option>
@@ -10718,7 +10718,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       <div className="flex items-center justify-between gap-2">
                         <div>
                           <h4 className="font-extrabold text-xs text-slate-800 flex items-center gap-1.5">
-                            <Layers className="w-4 h-4 text-[#2563EB]" />
+                            <Layers className="w-4 h-4 text-[#129AE8]" />
                             <span>সাব-সাবজেক্ট ও অধ্যায়সমূহ (Sub-Subjects)</span>
                           </h4>
                           <p className="text-[10px] text-slate-400 font-bold">
@@ -10744,7 +10744,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             };
                             setCourseFormSubSubjects([...courseFormSubSubjects, newSub]);
                           }}
-                          className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#2563EB] font-extrabold text-[11px] rounded-xl transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 border border-blue-200/80"
+                          className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#129AE8] font-extrabold text-[11px] rounded-xl transition-all flex items-center gap-1 cursor-pointer active:scale-95 shrink-0 border border-blue-200/80"
                         >
                           <Plus className="w-3.5 h-3.5 stroke-[3px]" />
                           <span>সাব-সাবজেক্ট</span>
@@ -10774,7 +10774,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                       updated.forEach((s, i) => { s.serial = i + 1; });
                                       setCourseFormSubSubjects(updated);
                                     }}
-                                    className="p-0.5 hover:bg-blue-50 text-slate-600 hover:text-[#2563EB] disabled:opacity-25 rounded cursor-pointer"
+                                    className="p-0.5 hover:bg-blue-50 text-slate-600 hover:text-[#129AE8] disabled:opacity-25 rounded cursor-pointer"
                                     title="উপরে তুলুন"
                                   >
                                     <ArrowUp className="w-3 h-3 stroke-[2.5px]" />
@@ -10791,7 +10791,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                       updated.forEach((s, i) => { s.serial = i + 1; });
                                       setCourseFormSubSubjects(updated);
                                     }}
-                                    className="p-0.5 hover:bg-blue-50 text-slate-600 hover:text-[#2563EB] disabled:opacity-25 rounded cursor-pointer"
+                                    className="p-0.5 hover:bg-blue-50 text-slate-600 hover:text-[#129AE8] disabled:opacity-25 rounded cursor-pointer"
                                     title="নিচে নামান"
                                   >
                                     <ArrowDown className="w-3 h-3 stroke-[2.5px]" />
@@ -10811,7 +10811,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                     updated[sIdx] = { ...updated[sIdx], name: e.target.value };
                                     setCourseFormSubSubjects(updated);
                                   }}
-                                  className="flex-1 min-w-0 bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none"
+                                  className="flex-1 min-w-0 bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none"
                                 />
 
                                 <button
@@ -10861,7 +10861,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                       updated[sIdx] = { ...updated[sIdx], bannerTitle: e.target.value };
                                       setCourseFormSubSubjects(updated);
                                     }}
-                                    className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none"
+                                    className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none"
                                   />
                                 </div>
                                 <div className="space-y-1">
@@ -10881,7 +10881,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                       };
                                       setCourseFormSubSubjects(updated);
                                     }}
-                                    className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none"
+                                    className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none"
                                   />
                                 </div>
                               </div>
@@ -10915,7 +10915,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                     updated[sIdx] = { ...updated[sIdx], badgeText: e.target.value };
                                     setCourseFormSubSubjects(updated);
                                   }}
-                                  className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none"
+                                  className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none"
                                 />
                                 <div className="flex flex-wrap gap-1">
                                   {SUB_SUBJECT_BADGE_QUICK_TEXTS.map((quickText) => (
@@ -11023,8 +11023,8 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                         title={opt.label}
                                         className={`h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer border ${
                                           isSelected
-                                            ? "bg-[#2563EB] text-white border-[#2563EB] shadow-xs"
-                                            : "bg-slate-50 text-slate-600 border-slate-200/70 hover:bg-blue-50 hover:text-[#2563EB]"
+                                            ? "bg-[#129AE8] text-white border-[#129AE8] shadow-xs"
+                                            : "bg-slate-50 text-slate-600 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
                                         }`}
                                       >
                                         {renderCourseSubIcon(opt.key, "w-4 h-4 stroke-[2.2px]")}
@@ -11038,7 +11038,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               <div className="bg-white border border-slate-200/60 rounded-xl p-2 space-y-2">
                                 <div className="flex items-center justify-between text-[10px] font-bold text-slate-500">
                                   <span>🏷️ লেভেল ৩ টপিকসমূহ (ঐচ্ছিক):</span>
-                                  <span className="text-[#2563EB] font-bold">
+                                  <span className="text-[#129AE8] font-bold">
                                     {(subItem.subCategories2 || []).length}টি টপিক
                                   </span>
                                 </div>
@@ -11081,7 +11081,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                     type="text"
                                     id={`input_course_sub2_${sIdx}`}
                                     placeholder="নতুন টপিক লিখুন..."
-                                    className="flex-1 min-w-0 bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-lg px-2.5 py-1 text-xs text-slate-800 focus:outline-none"
+                                    className="flex-1 min-w-0 bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-lg px-2.5 py-1 text-xs text-slate-800 focus:outline-none"
                                     onKeyDown={(e) => {
                                       if (e.key === "Enter") {
                                         e.preventDefault();
@@ -11116,7 +11116,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                         input.value = "";
                                       }
                                     }}
-                                    className="px-2.5 py-1 bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-[11px] rounded-lg transition-all cursor-pointer shrink-0"
+                                    className="px-2.5 py-1 bg-[#129AE8] hover:bg-blue-700 text-white font-bold text-[11px] rounded-lg transition-all cursor-pointer shrink-0"
                                   >
                                     + যোগ
                                   </button>
@@ -11130,7 +11130,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
 
                     <button
                       type="submit"
-                      className="w-full bg-[#2563EB] hover:bg-blue-700 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-md shadow-blue-600/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer mt-2"
+                      className="w-full bg-[#129AE8] hover:bg-blue-700 text-white font-extrabold py-3 rounded-2xl text-xs sm:text-sm shadow-md shadow-blue-600/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer mt-2"
                     >
                       <Plus className="w-4 h-4 stroke-[3]" />
                       <span>{editingCourseId ? "কোর্স আপডেট করুন" : "কোর্স সেভ করুন"}</span>
@@ -11145,7 +11145,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                 <div className="bg-white border border-slate-100 rounded-[2rem] p-4 sm:p-5 shadow-sm flex items-center justify-between gap-4">
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <Briefcase className="w-4 h-4 text-[#2563EB] shrink-0" />
+                      <Briefcase className="w-4 h-4 text-[#129AE8] shrink-0" />
                       <h3 className="font-extrabold text-xs sm:text-sm text-slate-800">
                         হোমে &ldquo;সকল কোর্স দেখুন&rdquo; কার্ড দেখান
                       </h3>
@@ -11197,7 +11197,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                 <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#129AE8]" />
                       <h3 className="font-extrabold text-sm text-slate-800">
                         বিদ্যমান কোর্সসমূহ ({coursesList.length}টি)
                       </h3>
@@ -11217,7 +11217,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <div
                           key={course.id || idx}
                           className={`bg-slate-50/70 border ${
-                            editingCourseId === course.id ? "border-[#2563EB] ring-2 ring-[#2563EB]/10" : "border-slate-100"
+                            editingCourseId === course.id ? "border-[#129AE8] ring-2 ring-[#129AE8]/10" : "border-slate-100"
                           } hover:border-blue-200 rounded-2xl p-3.5 space-y-2.5 transition-all`}
                         >
                           <div className="flex items-center justify-between gap-3">
@@ -11253,7 +11253,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                     {course.name}
                                   </span>
                                   {(course.subSubjects || []).length > 0 && (
-                                    <span className="text-[10px] font-black text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/80">
+                                    <span className="text-[10px] font-black text-[#129AE8] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/80">
                                       {(course.subSubjects || []).length} টি সাব-সাবজেক্ট
                                     </span>
                                   )}
@@ -11268,7 +11268,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             <div className="flex items-center gap-1.5 shrink-0">
                               <button
                                 onClick={() => handleEditCourse(course)}
-                                className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#2563EB] font-bold text-xs rounded-xl transition-all flex items-center gap-1 active:scale-95 cursor-pointer"
+                                className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#129AE8] font-bold text-xs rounded-xl transition-all flex items-center gap-1 active:scale-95 cursor-pointer"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                                 <span>এডিট</span>
@@ -11320,7 +11320,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                         type="button"
                                         disabled={sIdx === 0}
                                         onClick={() => handleMoveCourseSubSubjectInList(idx, sIdx, "up")}
-                                        className="p-1 hover:bg-blue-50 text-slate-600 hover:text-[#2563EB] disabled:opacity-25 rounded-lg cursor-pointer"
+                                        className="p-1 hover:bg-blue-50 text-slate-600 hover:text-[#129AE8] disabled:opacity-25 rounded-lg cursor-pointer"
                                         title="উপরে তুলুন"
                                       >
                                         <ArrowUp className="w-3 h-3 stroke-[2.5px]" />
@@ -11329,7 +11329,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                         type="button"
                                         disabled={sIdx === course.subSubjects!.length - 1}
                                         onClick={() => handleMoveCourseSubSubjectInList(idx, sIdx, "down")}
-                                        className="p-1 hover:bg-blue-50 text-slate-600 hover:text-[#2563EB] disabled:opacity-25 rounded-lg cursor-pointer"
+                                        className="p-1 hover:bg-blue-50 text-slate-600 hover:text-[#129AE8] disabled:opacity-25 rounded-lg cursor-pointer"
                                         title="নিচে নামান"
                                       >
                                         <ArrowDown className="w-3 h-3 stroke-[2.5px]" />
@@ -11486,7 +11486,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           onChange={(e) => setPrepFormBg(e.target.value)}
                           className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer"
                         >
-                          <option value="bg-[#EFF6FF]">Orange Tint</option>
+                          <option value="bg-[#EDF7FD]">Orange Tint</option>
                           <option value="bg-[#E6F0FA]">Blue Tint</option>
                           <option value="bg-[#EBF7EE]">Green Tint</option>
                           <option value="bg-[#F3E8FF]">Purple Tint</option>
@@ -11907,7 +11907,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
               <div ref={prepBuilderRef} className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-5 scroll-mt-4">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 bg-blue-50 text-[#2563EB] rounded-xl flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 bg-blue-50 text-[#129AE8] rounded-xl flex items-center justify-center shrink-0">
                       <FileText className="w-5 h-5 stroke-[2.2px]" />
                     </div>
                     <div>
@@ -11943,7 +11943,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         placeholder="যেমন: বাংলা ব্যাকরণ — ধ্বনি ও বর্ণ টেস্ট ০১"
                         value={prepPaperTitle}
                         onChange={(e) => setPrepPaperTitle(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                         required
                       />
                     </div>
@@ -11957,7 +11957,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         placeholder="যেমন: ধ্বনি ও বর্ণ, সন্ধি, সমাস ইত্যাদি"
                         value={prepPaperTopic}
                         onChange={(e) => setPrepPaperTopic(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                       />
                     </div>
                   </div>
@@ -11976,7 +11976,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           const list = getAdminSubOptions("prep_hub", val);
                           setPaperPrepSubSubject(list.length > 0 ? list[0].id : "");
                         }}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 cursor-pointer"
                         required
                       >
                         {prepSubjectsList.map((s) => (
@@ -11992,7 +11992,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       const hasSubs = list.length > 0;
                       return (
                         <div className="space-y-1.5">
-                          <label className={`text-[11px] font-extrabold uppercase block pl-1 ${hasSubs ? "text-[#2563EB]" : "text-slate-400"}`}>
+                          <label className={`text-[11px] font-extrabold uppercase block pl-1 ${hasSubs ? "text-[#129AE8]" : "text-slate-400"}`}>
                             ৩.১ সাব-সাবজেক্ট / পেপার (Sub-Subject) {hasSubs ? "*" : "(প্রযোজ্য নয়)"}
                           </label>
                           <select
@@ -12001,7 +12001,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             onChange={(e) => setPaperPrepSubSubject(e.target.value)}
                             className={`w-full rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all ${
                               hasSubs
-                                ? "bg-blue-50/50 border border-blue-200/90 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 text-slate-800 cursor-pointer"
+                                ? "bg-blue-50/50 border border-blue-200/90 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 text-slate-800 cursor-pointer"
                                 : "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed opacity-60"
                             }`}
                             required={hasSubs}
@@ -12023,7 +12023,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Upload className="w-4 h-4 text-[#2563EB]" />
+                        <Upload className="w-4 h-4 text-[#129AE8]" />
                         <span className="text-xs font-black text-slate-800">
                           ৪. প্রশ্ন যুক্ত করার দ্রুত মাধ্যম (JSON ফাইল / পেস্ট অথবা সার্ভার ব্যাংক)
                         </span>
@@ -12031,7 +12031,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       <button
                         type="button"
                         onClick={() => setPrepPaperBulkJsonOpen(!prepPaperBulkJsonOpen)}
-                        className="px-3 py-1.5 bg-white hover:bg-blue-50 border border-blue-200 text-[#2563EB] rounded-xl text-xs font-black transition-all cursor-pointer"
+                        className="px-3 py-1.5 bg-white hover:bg-blue-50 border border-blue-200 text-[#129AE8] rounded-xl text-xs font-black transition-all cursor-pointer"
                       >
                         {prepPaperBulkJsonOpen ? "JSON বক্স বন্ধ করুন" : "📥 JSON দিয়ে একসাথে প্রশ্ন যোগ করুন"}
                       </button>
@@ -12071,14 +12071,14 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           value={prepPaperBulkJsonText}
                           onChange={(e) => setPrepPaperBulkJsonText(e.target.value)}
                           placeholder='[{"question":"বাংলাদেশের রাজধানী কোনটি?","options":["ঢাকা","খুলনা","সিলেট","রাজশাহী"],"correctIndex":0,"explanation":"ঢাকা বাংলাদেশের রাজধানী।"}]'
-                          className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl p-3 text-xs font-mono text-slate-800 focus:outline-none"
+                          className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl p-3 text-xs font-mono text-slate-800 focus:outline-none"
                         />
 
                         <div className="flex justify-end">
                           <button
                             type="button"
                             onClick={() => handlePrepPaperBulkJsonImport(prepPaperBulkJsonText)}
-                            className="px-4 py-2 bg-[#2563EB] hover:bg-blue-700 text-white font-black text-xs rounded-xl cursor-pointer"
+                            className="px-4 py-2 bg-[#129AE8] hover:bg-blue-700 text-white font-black text-xs rounded-xl cursor-pointer"
                           >
                             JSON প্রশ্নগুলো যুক্ত করুন
                           </button>
@@ -12091,7 +12091,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <div className="space-y-3 pt-1">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <h4 className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                        <Database className="w-4 h-4 text-[#2563EB]" />
+                        <Database className="w-4 h-4 text-[#129AE8]" />
                         <span>৫. এমসিকিউ ভান্ডার থেকে প্রশ্ন সার্চ ও যোগ করুন:</span>
                       </h4>
 
@@ -12123,7 +12123,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           type="button"
                           onClick={handlePrepPaperAutoFill}
                           disabled={prepPaperLoadingQuestions}
-                          className="px-3 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#2563EB] font-extrabold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                          className="px-3 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#129AE8] font-extrabold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Auto Fill</span>
@@ -12134,7 +12134,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 pl-0.5">
                         <span>সাবজেক্ট ফিল্টার (একাধিক সাবজেক্ট সিলেক্ট করা যাবে):</span>
-                        <span className="text-[#2563EB] font-extrabold">
+                        <span className="text-[#129AE8] font-extrabold">
                           {prepPaperSearchSubjects.length === 0 || prepPaperSearchSubjects.includes("All")
                             ? "সকল বিষয় (All)"
                             : `সিলেক্টেড: ${prepPaperSearchSubjects.length} টি বিষয়`}
@@ -12163,7 +12163,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               onClick={() => togglePrepPaperSearchSubject(s)}
                               className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold transition-all cursor-pointer flex items-center gap-1 ${
                                 isSelected
-                                  ? "bg-[#2563EB] text-white shadow-2xs"
+                                  ? "bg-[#129AE8] text-white shadow-2xs"
                                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
                               }`}
                             >
@@ -12186,20 +12186,20 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           loadPrepPaperQuestionsFromDb(prepPaperSearchSubjects, prepPaperSearchQuery, prepPaperTargetCount);
                         }
                       }}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-[#2563EB]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-[#129AE8]"
                     />
 
                     {prepPaperHasFetched && (
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-blue-50/70 border border-blue-200/80 rounded-xl">
                           <span className="text-xs font-extrabold text-slate-800">
-                            লোডকৃত প্রশ্ন: <strong className="text-[#2563EB]">{prepPaperAvailableQuestions.length}</strong> টি
+                            লোডকৃত প্রশ্ন: <strong className="text-[#129AE8]">{prepPaperAvailableQuestions.length}</strong> টি
                           </span>
                           <button
                             type="button"
                             onClick={handlePrepPaperSelectAllAvailable}
                             disabled={prepPaperAvailableQuestions.length === 0}
-                            className="px-3 py-1.5 bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-200 text-white font-black text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
+                            className="px-3 py-1.5 bg-[#129AE8] hover:bg-blue-700 disabled:bg-slate-200 text-white font-black text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
                           >
                             <CheckSquare className="w-3.5 h-3.5" />
                             <span>সিলেক্ট অল (সব যোগ করুন)</span>
@@ -12218,7 +12218,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               return (
                                 <div key={q.id || idx} className="bg-white p-2.5 rounded-xl border border-slate-100 flex items-center justify-between gap-3 shadow-2xs">
                                   <div className="text-xs text-slate-800 font-semibold flex-1 flex items-center gap-1.5 flex-wrap">
-                                    <span className="text-[10px] font-extrabold text-[#2563EB] bg-blue-50 px-1.5 py-0.5 rounded shrink-0">
+                                    <span className="text-[10px] font-extrabold text-[#129AE8] bg-blue-50 px-1.5 py-0.5 rounded shrink-0">
                                       {rawQSub}
                                     </span>
                                     <div className="space-y-1">
@@ -12274,7 +12274,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     </div>
 
                     {prepPaperLoadingQuestions && prepPaperQuestions.length === 0 ? (
-                      <div className="p-6 border-2 border-dashed border-blue-200 bg-blue-50/40 rounded-2xl text-center text-xs font-bold text-[#2563EB] flex items-center justify-center gap-2">
+                      <div className="p-6 border-2 border-dashed border-blue-200 bg-blue-50/40 rounded-2xl text-center text-xs font-bold text-[#129AE8] flex items-center justify-center gap-2">
                         <RefreshCw className="w-4 h-4 animate-spin" />
                         <span>প্রশ্নসমূহ লোড হচ্ছে...</span>
                       </div>
@@ -12287,7 +12287,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         {prepPaperQuestions.map((pq, idx) => (
                           <div key={idx} className="bg-slate-50/70 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-3">
                             <div className="text-xs text-slate-800 font-bold flex items-center gap-2 min-w-0">
-                              <span className="w-6 h-6 bg-blue-100 text-[#2563EB] rounded-full flex items-center justify-center text-[10px] font-black shrink-0">
+                              <span className="w-6 h-6 bg-blue-100 text-[#129AE8] rounded-full flex items-center justify-center text-[10px] font-black shrink-0">
                                 {idx + 1}
                               </span>
                               <div className="min-w-0 truncate space-y-1">
@@ -12323,7 +12323,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     <button
                       type="submit"
                       disabled={prepPaperSaving}
-                      className="bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-8 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/20 cursor-pointer flex items-center gap-2"
+                      className="bg-[#129AE8] hover:bg-blue-700 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-8 py-3.5 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/20 cursor-pointer flex items-center gap-2"
                     >
                       <Plus className="w-4 h-4 stroke-[2.5px]" />
                       <span>
@@ -12344,7 +12344,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
               <div className="bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-[#2563EB]" />
+                    <BookOpen className="w-5 h-5 text-[#129AE8]" />
                     <h3 className="font-extrabold text-sm text-slate-800 tracking-tight">
                       প্রিপারেশন হাবের সংরক্ষিত প্রশ্নপত্র ({toBanglaDigits(prepHubPapers.length)} টি)
                     </h3>
@@ -12371,7 +12371,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         }
                       }}
                       disabled={prepPaperSyncing}
-                      className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#2563EB] text-xs font-black rounded-xl cursor-pointer flex items-center gap-1.5"
+                      className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#129AE8] text-xs font-black rounded-xl cursor-pointer flex items-center gap-1.5"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${prepPaperSyncing ? "animate-spin" : ""}`} />
                       <span>{prepPaperSyncing ? "সিঙ্ক হচ্ছে..." : "সিঙ্ক্রোনাইজ"}</span>
@@ -12384,7 +12384,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           type="button"
                           onClick={() => setPrepPaperDisplayLimit(lim)}
                           className={`px-2 py-1 text-xs font-black rounded-lg cursor-pointer ${
-                            prepPaperDisplayLimit === lim ? "bg-[#2563EB] text-white" : "text-slate-600 hover:bg-slate-200/60"
+                            prepPaperDisplayLimit === lim ? "bg-[#129AE8] text-white" : "text-slate-600 hover:bg-slate-200/60"
                           }`}
                         >
                           {lim}
@@ -12402,7 +12402,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       setPrepPaperFilterSubject(e.target.value);
                       setPrepPaperFilterSub("all");
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#2563EB] cursor-pointer"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#129AE8] cursor-pointer"
                   >
                     <option value="all">সকল সাবজেক্ট ({prepHubPapers.length} টি)</option>
                     {prepSubjectsList.map((s) => (
@@ -12414,7 +12414,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     value={prepPaperFilterSub}
                     onChange={(e) => setPrepPaperFilterSub(e.target.value)}
                     disabled={prepPaperFilterSubject === "all"}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#2563EB] cursor-pointer disabled:opacity-50"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#129AE8] cursor-pointer disabled:opacity-50"
                   >
                     <option value="all">সকল সাব-সাবজেক্ট</option>
                     {prepPaperFilterSubject !== "all" &&
@@ -12430,7 +12430,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       value={prepPaperSearchText}
                       onChange={(e) => setPrepPaperSearchText(e.target.value)}
                       placeholder="শিরোনাম বা টপিক দিয়ে খুঁজুন..."
-                      className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#2563EB]"
+                      className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-[#129AE8]"
                     />
                     {prepPaperSearchText && (
                       <button
@@ -12507,7 +12507,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           >
                             <div className="space-y-1.5 text-left">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[10px] font-black text-[#2563EB] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                                <span className="text-[10px] font-black text-[#129AE8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
                                   প্রিপারেশন হাব
                                 </span>
                                 {resolvedParentLabel && (
@@ -12522,13 +12522,13 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                 )}
                               </div>
 
-                              <h4 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-[#2563EB] transition-colors">
+                              <h4 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-[#129AE8] transition-colors">
                                 {paper.title}
                               </h4>
 
                               {paper.topic && paper.topic.trim() !== "" && (
                                 <p className="text-[11px] font-semibold text-slate-600 leading-snug">
-                                  <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                  <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                                 </p>
                               )}
 
@@ -12547,7 +12547,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               <button
                                 type="button"
                                 onClick={() => handleViewExamPaperDetails(paper)}
-                                className="px-3 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#2563EB] text-xs font-extrabold rounded-xl transition-all cursor-pointer flex items-center gap-1"
+                                className="px-3 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#129AE8] text-xs font-extrabold rounded-xl transition-all cursor-pointer flex items-center gap-1"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>দেখুন</span>
@@ -12591,7 +12591,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                 <div className="lg:col-span-5 bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
-                      <Newspaper className="w-4 h-4 text-[#2563EB]" />
+                      <Newspaper className="w-4 h-4 text-[#129AE8]" />
                       <span>{editingCircularCatId ? "বিজ্ঞপ্তি সাবজেক্ট এডিট করুন" : "নতুন বিজ্ঞপ্তি সাবজেক্ট যোগ করুন"}</span>
                     </h3>
                     {editingCircularCatId && (
@@ -12614,7 +12614,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           min={1}
                           value={circularCatSerial}
                           onChange={(e) => setCircularCatSerial(parseInt(e.target.value) || 1)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                           required
                         />
                       </div>
@@ -12625,7 +12625,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           placeholder="যেমন: সরকারি, ব্যাংক, রেলওয়ে"
                           value={circularCatName}
                           onChange={(e) => setCircularCatName(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                           required
                         />
                       </div>
@@ -12643,7 +12643,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               className="w-full h-full object-cover block"
                             />
                           ) : (
-                            <Briefcase className="w-5 h-5 text-[#2563EB]" />
+                            <Briefcase className="w-5 h-5 text-[#129AE8]" />
                           )}
                         </div>
                         <div className="w-full flex-1 bg-white px-1 flex items-center justify-center">
@@ -12676,7 +12676,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             }}
                             className={`rounded-xl border p-1 transition-all cursor-pointer flex flex-col items-center gap-1 ${
                               circularCatImageUrl === preset.imageUrl
-                                ? "border-[#2563EB] bg-blue-50 ring-2 ring-[#2563EB]/20"
+                                ? "border-[#129AE8] bg-blue-50 ring-2 ring-[#129AE8]/20"
                                 : "border-slate-200 bg-white hover:border-blue-200"
                             }`}
                           >
@@ -12705,9 +12705,9 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           placeholder="/assets/circulars/govt.svg বা https://..."
                           value={circularCatImageUrl}
                           onChange={(e) => setCircularCatImageUrl(e.target.value)}
-                          className="flex-1 bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none min-w-0"
+                          className="flex-1 bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none min-w-0"
                         />
-                        <label className="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200 rounded-2xl text-xs font-extrabold cursor-pointer flex items-center gap-1 shrink-0">
+                        <label className="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-[#129AE8] border border-blue-200 rounded-2xl text-xs font-extrabold cursor-pointer flex items-center gap-1 shrink-0">
                           <Upload className="w-3.5 h-3.5" />
                           <span>আপলোড</span>
                           <input
@@ -12726,7 +12726,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <select
                           value={circularCatIcon}
                           onChange={(e) => setCircularCatIcon(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                         >
                           {["Landmark", "Building2", "Briefcase", "HeartHandshake", "ShieldCheck", "Shield", "GraduationCap", "FlaskConical", "Newspaper", "FileText"].map((ic) => (
                             <option key={ic} value={ic}>{ic}</option>
@@ -12752,7 +12752,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
 
                     <button
                       type="submit"
-                      className="w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-xs py-3 rounded-2xl transition-all cursor-pointer shadow-md shadow-blue-600/20 flex items-center justify-center gap-2"
+                      className="w-full bg-[#129AE8] hover:bg-[#0E82C6] text-white font-extrabold text-xs py-3 rounded-2xl transition-all cursor-pointer shadow-md shadow-blue-600/20 flex items-center justify-center gap-2"
                     >
                       <Plus className="w-4 h-4 stroke-[2.5px]" />
                       <span>{editingCircularCatId ? "সাবজেক্ট আপডেট করুন" : "নতুন সাবজেক্ট যোগ করুন"}</span>
@@ -12765,7 +12765,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
                     <div>
                       <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
-                        <Layers className="w-4 h-4 text-[#2563EB]" />
+                        <Layers className="w-4 h-4 text-[#129AE8]" />
                         <span>বিজ্ঞপ্তি সাবজেক্ট তালিকা ও ক্রমবিন্যাস ({circularCategories.length} টি)</span>
                       </h3>
                       <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
@@ -12790,7 +12790,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               type="button"
                               onClick={() => handleMoveCircularCatSerial(idx, "up")}
                               disabled={idx === 0}
-                              className="p-1 hover:bg-blue-50 hover:text-[#2563EB] text-slate-600 disabled:opacity-25 rounded-lg cursor-pointer"
+                              className="p-1 hover:bg-blue-50 hover:text-[#129AE8] text-slate-600 disabled:opacity-25 rounded-lg cursor-pointer"
                               title="আগে নিন"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
@@ -12802,7 +12802,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               type="button"
                               onClick={() => handleMoveCircularCatSerial(idx, "down")}
                               disabled={idx === circularCategories.length - 1}
-                              className="p-1 hover:bg-blue-50 hover:text-[#2563EB] text-slate-600 disabled:opacity-25 rounded-lg cursor-pointer"
+                              className="p-1 hover:bg-blue-50 hover:text-[#129AE8] text-slate-600 disabled:opacity-25 rounded-lg cursor-pointer"
                               title="পরে নিন"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
@@ -12818,7 +12818,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <Briefcase className="w-4 h-4 text-[#2563EB]" />
+                              <Briefcase className="w-4 h-4 text-[#129AE8]" />
                             )}
                           </div>
 
@@ -12853,7 +12853,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           <button
                             type="button"
                             onClick={() => handleEditCircularCat(cat)}
-                            className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#2563EB] font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1"
+                            className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#129AE8] font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                             <span>এডিট</span>
@@ -12879,7 +12879,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                 <div className="lg:col-span-5 bg-white border border-slate-100 rounded-[2rem] p-5 sm:p-6 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-[#2563EB]" />
+                      <FileText className="w-4 h-4 text-[#129AE8]" />
                       <span>{editingCircularPostId ? "বিজ্ঞপ্তি এডিট করুন" : "নতুন চাকরির বিজ্ঞপ্তি পোস্ট করুন"}</span>
                     </h3>
                     {editingCircularPostId && (
@@ -12899,7 +12899,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <label className="text-[11px] font-extrabold text-slate-500 uppercase">
                           সাবজেক্ট / ক্যাটাগরি (একাধিক নির্বাচন করা যাবে)
                         </label>
-                        <span className="text-[10px] font-black text-[#2563EB]">
+                        <span className="text-[10px] font-black text-[#129AE8]">
                           {circularPostCategoryIds.length} টি নির্বাচিত
                         </span>
                       </div>
@@ -12919,14 +12919,14 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               }}
                               className={`px-2.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-2 text-left transition-all cursor-pointer ${
                                 isSelected
-                                  ? "bg-blue-50 border-[#2563EB] text-[#2563EB] shadow-2xs"
+                                  ? "bg-blue-50 border-[#129AE8] text-[#129AE8] shadow-2xs"
                                   : "bg-slate-50 border-slate-200 text-slate-700 hover:border-blue-200"
                               }`}
                             >
                               <span
                                 className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
                                   isSelected
-                                    ? "bg-[#2563EB] border-[#2563EB] text-white"
+                                    ? "bg-[#129AE8] border-[#129AE8] text-white"
                                     : "bg-white border-slate-300"
                                 }`}
                               >
@@ -12949,7 +12949,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         placeholder="যেমন: বাংলাদেশ ব্যাংক অফিসার (জেনারেল) নিয়োগ ২০২৬"
                         value={circularPostTitle}
                         onChange={(e) => setCircularPostTitle(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                         required
                       />
                     </div>
@@ -12961,7 +12961,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         placeholder="যেমন: বাংলাদেশ ব্যাংক / গণপ্রজাতন্ত্রী বাংলাদেশ সরকার"
                         value={circularPostOrganization}
                         onChange={(e) => setCircularPostOrganization(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       />
                     </div>
 
@@ -12973,7 +12973,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           placeholder="যেমন: ৩২০ জন"
                           value={circularPostVacancies}
                           onChange={(e) => setCircularPostVacancies(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                         />
                       </div>
 
@@ -12989,9 +12989,9 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               } catch (e) {}
                               circularDeadlineInputRef.current?.focus();
                             }}
-                            className="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 hover:border-[#2563EB] focus-within:border-[#2563EB] rounded-2xl px-3 py-2 cursor-pointer transition-colors"
+                            className="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 hover:border-[#129AE8] focus-within:border-[#129AE8] rounded-2xl px-3 py-2 cursor-pointer transition-colors"
                           >
-                            <Calendar className="w-4 h-4 text-[#2563EB] shrink-0" />
+                            <Calendar className="w-4 h-4 text-[#129AE8] shrink-0" />
                             <input
                               ref={circularDeadlineInputRef}
                               type="date"
@@ -13017,11 +13017,11 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
 
                         {circularPostDeadline && (
                           <div className="bg-blue-50 border border-blue-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-extrabold text-[#1E3A8A] flex items-center gap-1.5">
-                              <Calendar className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                            <span className="text-[11px] font-extrabold text-[#085483] flex items-center gap-1.5">
+                              <Calendar className="w-3.5 h-3.5 text-[#129AE8] shrink-0" />
                               <span>বাংলা প্রিভিউ: {formatCircularDeadlineDisplay(circularPostDeadline)}</span>
                             </span>
-                            <span className="text-[10px] font-bold text-[#2563EB] bg-white px-2 py-0.5 rounded-md border border-blue-200">
+                            <span className="text-[10px] font-bold text-[#129AE8] bg-white px-2 py-0.5 rounded-md border border-blue-200">
                               সঠিক ফরম্যাট
                             </span>
                           </div>
@@ -13039,7 +13039,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           onClick={() => setCircularPostFileType("pdf")}
                           className={`py-2 px-3 rounded-xl text-xs font-extrabold border flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                             circularPostFileType === "pdf"
-                              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-xs"
+                              ? "bg-[#129AE8] text-white border-[#129AE8] shadow-xs"
                               : "bg-slate-50 text-slate-700 border-slate-200"
                           }`}
                         >
@@ -13072,7 +13072,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             setCircularPostFileType("pdf");
                           }
                         }}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       />
                       {extractGoogleDriveFileId(circularPostFileUrl) ? (
                         <p className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5">
@@ -13092,7 +13092,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         placeholder="https://..."
                         value={circularPostApplyUrl}
                         onChange={(e) => setCircularPostApplyUrl(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       />
                     </div>
 
@@ -13103,7 +13103,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         placeholder="যোগ্যতা, বয়সসীমা ও আবেদন প্রক্রিয়া..."
                         value={circularPostDescription}
                         onChange={(e) => setCircularPostDescription(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       />
                     </div>
 
@@ -13124,7 +13124,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
 
                     <button
                       type="submit"
-                      className="w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-xs py-3 rounded-2xl transition-all cursor-pointer shadow-md shadow-blue-600/20 flex items-center justify-center gap-2"
+                      className="w-full bg-[#129AE8] hover:bg-[#0E82C6] text-white font-extrabold text-xs py-3 rounded-2xl transition-all cursor-pointer shadow-md shadow-blue-600/20 flex items-center justify-center gap-2"
                     >
                       <Plus className="w-4 h-4 stroke-[2.5px]" />
                       <span>{editingCircularPostId ? "বিজ্ঞপ্তি আপডেট করুন" : "বিজ্ঞপ্তি প্রকাশ করুন"}</span>
@@ -13149,7 +13149,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
                           <div>
                             <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
-                              <Megaphone className="w-4 h-4 text-[#2563EB]" />
+                              <Megaphone className="w-4 h-4 text-[#129AE8]" />
                               <span>প্রকাশিত চাকরির বিজ্ঞপ্তি ({totalCircularDisplayCount} টি)</span>
                             </h3>
                             <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
@@ -13167,7 +13167,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                   onClick={() => handleSelectCircularLimit(lim)}
                                   className={`px-2 py-1 text-xs font-black rounded-lg cursor-pointer transition-all ${
                                     circularVisibleLimit === lim
-                                      ? "bg-[#2563EB] text-white"
+                                      ? "bg-[#129AE8] text-white"
                                       : "text-slate-600 hover:bg-slate-200/60"
                                   }`}
                                 >
@@ -13198,7 +13198,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                   navigator.clipboard?.writeText(JOB_CIRCULARS_SUPABASE_SQL);
                                   triggerNotification("success", "Supabase SQL কোড কপি করা হয়েছে!");
                                 }}
-                                className="px-3 py-1 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-black flex items-center gap-1 cursor-pointer"
+                                className="px-3 py-1 rounded-lg bg-[#129AE8] hover:bg-[#0E82C6] text-white text-[11px] font-black flex items-center gap-1 cursor-pointer"
                               >
                                 <Copy className="w-3 h-3" />
                                 <span>SQL কপি করুন</span>
@@ -13212,7 +13212,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
 
                         {isLoadingCirculars && visibleCircularPosts.length === 0 ? (
                           <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-6 text-center text-xs text-slate-500 font-bold flex items-center justify-center gap-2">
-                            <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
+                            <Loader2 className="w-4 h-4 animate-spin text-[#129AE8]" />
                             <span>বিজ্ঞপ্তি লোড হচ্ছে...</span>
                           </div>
                         ) : visibleCircularPosts.length === 0 ? (
@@ -13241,7 +13241,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                       <div className="flex items-center gap-1.5 flex-wrap">
                                         <span
                                           className={`text-[10px] font-black text-white px-2 py-0.5 rounded-md ${
-                                            postFileType === "image" ? "bg-indigo-600" : "bg-[#2563EB]"
+                                            postFileType === "image" ? "bg-indigo-600" : "bg-[#129AE8]"
                                           }`}
                                         >
                                           {postFileType === "image" ? "PNG/IMG" : "PDF"}
@@ -13249,7 +13249,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                         {(catNames.length > 0 ? catNames : ["অজানা"]).map((cName) => (
                                           <span
                                             key={cName}
-                                            className="text-[10px] font-black text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200"
+                                            className="text-[10px] font-black text-[#129AE8] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200"
                                           >
                                             {cName}
                                           </span>
@@ -13267,7 +13267,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                           );
                                         })()}
                                         <span className="text-[10px] font-extrabold text-slate-700 bg-white border border-slate-200 px-1.5 py-0.5 rounded-md flex items-center gap-1">
-                                          <Eye className="w-3 h-3 text-[#2563EB]" />
+                                          <Eye className="w-3 h-3 text-[#129AE8]" />
                                           <span>রিয়েল ভিউ: {post.views ?? 0}</span>
                                         </span>
                                         {isDriveLink && (
@@ -13280,7 +13280,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                         {post.title}
                                       </p>
                                       {post.organization && (
-                                        <p className="text-[11px] font-bold text-[#2563EB]">{post.organization}</p>
+                                        <p className="text-[11px] font-bold text-[#129AE8]">{post.organization}</p>
                                       )}
                                     </div>
 
@@ -13299,7 +13299,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                       <button
                                         type="button"
                                         onClick={() => handleEditCircularPost(post)}
-                                        className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#2563EB] font-bold text-xs rounded-xl cursor-pointer flex items-center gap-1"
+                                        className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#129AE8] font-bold text-xs rounded-xl cursor-pointer flex items-center gap-1"
                                       >
                                         <Pencil className="w-3.5 h-3.5" />
                                         <span>এডিট</span>
@@ -13324,7 +13324,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                   type="button"
                                   onClick={handleLoadMoreCirculars}
                                   disabled={isLoadingMoreCirculars}
-                                  className="px-6 py-2.5 rounded-2xl bg-blue-50 hover:bg-blue-100 disabled:opacity-60 border border-blue-200 text-[#2563EB] text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all"
+                                  className="px-6 py-2.5 rounded-2xl bg-blue-50 hover:bg-blue-100 disabled:opacity-60 border border-blue-200 text-[#129AE8] text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all"
                                 >
                                   {isLoadingMoreCirculars ? (
                                     <>
@@ -13360,7 +13360,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-black">
+                      <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#129AE8] flex items-center justify-center font-black">
                         <Sparkles className="w-4 h-4" />
                       </div>
                       <h3 className="font-black text-base sm:text-lg text-slate-800 tracking-tight">
@@ -13401,7 +13401,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         }
                       }}
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        appSettings.popupNotification?.enabled !== false ? "bg-[#2563EB]" : "bg-slate-300"
+                        appSettings.popupNotification?.enabled !== false ? "bg-[#129AE8]" : "bg-slate-300"
                       }`}
                     >
                       <span
@@ -13435,7 +13435,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             }
                           });
                         }}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
                       >
                         <option value="once_a_day">প্রতিদিন ১ বার দেখাবে (Once a Day - Recommended)</option>
                         <option value="once_per_session">প্রতি সেশনে ১ বার (Once per browser session)</option>
@@ -13460,7 +13460,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               popupNotification: { ...current, badgeText: e.target.value }
                             });
                           }}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                         />
                       </div>
 
@@ -13480,7 +13480,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               popupNotification: { ...current, highlightText: e.target.value }
                             });
                           }}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -13501,7 +13501,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             popupNotification: { ...current, title: e.target.value }
                           });
                         }}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       />
                     </div>
 
@@ -13521,7 +13521,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             popupNotification: { ...current, bannerImageUrl: e.target.value }
                           });
                         }}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none font-mono"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none font-mono"
                       />
                     </div>
 
@@ -13541,7 +13541,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             popupNotification: { ...current, message: e.target.value }
                           });
                         }}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 focus:outline-none"
                       />
                     </div>
 
@@ -13562,7 +13562,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               popupNotification: { ...current, points: pts }
                             });
                           }}
-                          className="text-[10px] font-black bg-blue-100 text-[#2563EB] hover:bg-blue-200 px-2.5 py-1 rounded-lg cursor-pointer transition-all flex items-center gap-1"
+                          className="text-[10px] font-black bg-blue-100 text-[#129AE8] hover:bg-blue-200 px-2.5 py-1 rounded-lg cursor-pointer transition-all flex items-center gap-1"
                         >
                           <Plus className="w-3 h-3 stroke-[3]" />
                           <span>পয়েন্ট যোগ করুন</span>
@@ -13587,7 +13587,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                   popupNotification: { ...current, points: pts }
                                 });
                               }}
-                              className="flex-1 bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800"
+                              className="flex-1 bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800"
                             />
                             <button
                               type="button"
@@ -13633,7 +13633,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               popupNotification: { ...current, buttonText: e.target.value }
                             });
                           }}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                         />
                       </div>
 
@@ -13654,7 +13654,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               }
                             });
                           }}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
                         >
                           <option value="all-live-exams">লাইভ এক্সাম পেজ (Live Exams)</option>
                           <option value="all-courses">সকল কোর্স পেজ (All Courses)</option>
@@ -13679,7 +13679,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                               popupNotification: { ...current, cancelButtonText: e.target.value }
                             });
                           }}
-                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                          className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -13690,7 +13690,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <div className="lg:col-span-5 space-y-3">
                     <div className="flex items-center justify-between pb-1">
                       <span className="text-xs font-black text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
-                        <Eye className="w-4 h-4 text-[#2563EB]" />
+                        <Eye className="w-4 h-4 text-[#129AE8]" />
                         <span>লাইভ প্রিভিউ (Real-Time Preview)</span>
                       </span>
                       <span className="text-[10px] font-bold text-slate-400">
@@ -13706,7 +13706,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-blue-600 to-rose-500" />
 
                         {/* Badge */}
-                        <div className="inline-flex items-center gap-1.5 bg-blue-100 text-[#2563EB] px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide">
+                        <div className="inline-flex items-center gap-1.5 bg-blue-100 text-[#129AE8] px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide">
                           <Sparkles className="w-3 h-3 text-amber-500 fill-amber-400" />
                           <span>{appSettings.popupNotification?.badgeText || "বিশেষ শিক্ষার্থী অফার"}</span>
                         </div>
@@ -13714,7 +13714,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         {/* Title */}
                         <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug">
                           {appSettings.popupNotification?.title || "প্রথমবার প্রস্তুতি শুরু করুন"}{" "}
-                          <span className="text-[#2563EB]">
+                          <span className="text-[#129AE8]">
                             {appSettings.popupNotification?.highlightText || "সম্পূর্ণ ফ্রিতে!"}
                           </span>
                         </h4>
@@ -13740,7 +13740,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <div className="space-y-1.5 pt-1">
                           <button
                             type="button"
-                            className="w-full py-2.5 bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white text-xs font-black rounded-xl shadow-md flex items-center justify-center gap-1.5 cursor-default"
+                            className="w-full py-2.5 bg-gradient-to-r from-[#0E82C6] to-[#129AE8] text-white text-xs font-black rounded-xl shadow-md flex items-center justify-center gap-1.5 cursor-default"
                           >
                             <span>{appSettings.popupNotification?.buttonText || "এখনই পরীক্ষা দিন"}</span>
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -13771,7 +13771,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         triggerNotification("error", "সেটিংস সেভ করতে সমস্যা হয়েছে।");
                       }
                     }}
-                    className="bg-[#2563EB] hover:bg-blue-700 text-white font-black px-6 py-3 rounded-2xl text-xs sm:text-sm shadow-md shadow-blue-600/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+                    className="bg-[#129AE8] hover:bg-blue-700 text-white font-black px-6 py-3 rounded-2xl text-xs sm:text-sm shadow-md shadow-blue-600/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                   >
                     <Check className="w-4 h-4 stroke-[3]" />
                     <span>পপ-আপ সেটিংস সেভ করুন (Save Popup Settings)</span>
@@ -13783,7 +13783,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
               <div className="bg-white border border-slate-100 rounded-[2rem] p-6 shadow-sm space-y-6">
                 <div>
                   <h3 className="font-extrabold text-base text-slate-800 flex items-center gap-2">
-                    <Sliders className="w-5 h-5 text-[#2563EB]" />
+                    <Sliders className="w-5 h-5 text-[#129AE8]" />
                     <span>হোম স্ক্রিন গ্রিড ডিসপ্লে কন্ট্রোল ও সেটিংস (Control Switches)</span>
                   </h3>
                   <p className="text-xs font-medium text-slate-500 mt-1">
@@ -13796,10 +13796,10 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 space-y-4">
                     <div className="flex items-center justify-between">
                       <h4 className="text-sm font-black text-slate-800 flex items-center gap-2">
-                        <Compass className="w-4 h-4 text-[#2563EB]" />
+                        <Compass className="w-4 h-4 text-[#129AE8]" />
                         <span>১. আওয়ার কোর্স (Our Courses)</span>
                       </h4>
-                      <span className="text-xs font-black bg-blue-100 text-[#2563EB] px-2.5 py-1 rounded-full">
+                      <span className="text-xs font-black bg-blue-100 text-[#129AE8] px-2.5 py-1 rounded-full">
                         {appSettings.ourCoursesHomeLimit || 5} টি কোর্স
                       </span>
                     </div>
@@ -13820,7 +13820,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           }}
                           className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
                             appSettings.ourCoursesHomeLimit === num
-                              ? "bg-[#2563EB] text-white shadow-sm shadow-blue-600/20 scale-105"
+                              ? "bg-[#129AE8] text-white shadow-sm shadow-blue-600/20 scale-105"
                               : "bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 hover:border-blue-300"
                           }`}
                         >
@@ -13838,10 +13838,10 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 space-y-4">
                     <div className="flex items-center justify-between">
                       <h4 className="text-sm font-black text-slate-800 flex items-center gap-2">
-                        <BookOpen className="w-4 h-4 text-[#2563EB]" />
+                        <BookOpen className="w-4 h-4 text-[#129AE8]" />
                         <span>২. প্রেপারেশন হাব (Preparation Hub)</span>
                       </h4>
-                      <span className="text-xs font-black bg-blue-100 text-[#2563EB] px-2.5 py-1 rounded-full">
+                      <span className="text-xs font-black bg-blue-100 text-[#129AE8] px-2.5 py-1 rounded-full">
                         {appSettings.prepHubHomeLimit || 4} টি বিষয়
                       </span>
                     </div>
@@ -13862,7 +13862,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           }}
                           className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
                             appSettings.prepHubHomeLimit === num
-                              ? "bg-[#2563EB] text-white shadow-sm shadow-blue-600/20 scale-105"
+                              ? "bg-[#129AE8] text-white shadow-sm shadow-blue-600/20 scale-105"
                               : "bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 hover:border-blue-300"
                           }`}
                         >
@@ -13888,7 +13888,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         triggerNotification("error", "সেটিংস সেভ করতে সমস্যা হয়েছে।");
                       }
                     }}
-                    className="bg-[#2563EB] hover:bg-blue-700 text-white font-black px-6 py-3 rounded-2xl text-xs sm:text-sm shadow-md shadow-blue-600/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+                    className="bg-[#129AE8] hover:bg-blue-700 text-white font-black px-6 py-3 rounded-2xl text-xs sm:text-sm shadow-md shadow-blue-600/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                   >
                     <Check className="w-4 h-4 stroke-[3]" />
                     <span>সেটিংস সেভ করুন (Save Settings)</span>
@@ -13944,7 +13944,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <h4 className="font-extrabold text-sm text-slate-900 flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
+                        <ShieldCheck className="w-4 h-4 text-[#129AE8]" />
                         <span>Android App Links ও Smart Play Store Fallback</span>
                       </h4>
                       <p className="text-[11px] font-medium text-slate-600 mt-0.5">
@@ -13955,7 +13955,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       href="/.well-known/assetlinks.json"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#2563EB] bg-white border border-blue-200 px-3 py-1.5 rounded-xl hover:bg-blue-50 transition-colors shrink-0 self-start"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#129AE8] bg-white border border-blue-200 px-3 py-1.5 rounded-xl hover:bg-blue-50 transition-colors shrink-0 self-start"
                     >
                       <span>assetlinks.json দেখুন</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -13972,7 +13972,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         value={assetLinksPkgInput}
                         onChange={(e) => setAssetLinksPkgInput(e.target.value)}
                         placeholder="com.bd.jobmaster.app"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB]"
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-[#129AE8]"
                       />
                     </div>
 
@@ -13994,7 +13994,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             setAssetLinksSaveMsg("স্মার্ট লিংক কপি হয়েছে!");
                             setTimeout(() => setAssetLinksSaveMsg(""), 2500);
                           }}
-                          className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#2563EB] text-xs font-extrabold text-slate-700 hover:text-[#2563EB] flex items-center gap-1 cursor-pointer shrink-0"
+                          className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#129AE8] text-xs font-extrabold text-slate-700 hover:text-[#129AE8] flex items-center gap-1 cursor-pointer shrink-0"
                         >
                           <Copy className="w-3.5 h-3.5" />
                           <span>কপি</span>
@@ -14012,7 +14012,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       value={assetLinksShaInput}
                       onChange={(e) => setAssetLinksShaInput(e.target.value)}
                       placeholder="AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99"
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:border-[#2563EB]"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:border-[#129AE8]"
                     />
                   </div>
 
@@ -14044,7 +14044,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         );
                         setTimeout(() => setAssetLinksSaveMsg(""), 3500);
                       }}
-                      className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black shadow-sm active:scale-95 transition-all cursor-pointer disabled:opacity-60"
+                      className="px-4 py-2 rounded-xl bg-[#129AE8] hover:bg-[#0E82C6] text-white text-xs font-black shadow-sm active:scale-95 transition-all cursor-pointer disabled:opacity-60"
                     >
                       {savingAssetLinks ? "সেভ হচ্ছে..." : "App Links সেভ করুন"}
                     </button>
@@ -14069,13 +14069,13 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                   <div>
                     <div className="flex items-center gap-2.5">
-                      <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2563EB] shadow-xs shrink-0">
+                      <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#129AE8] shadow-xs shrink-0">
                         <Trophy className="w-5 h-5" />
                       </div>
                       <div>
                         <h3 className="font-black text-base sm:text-lg text-slate-800 flex items-center gap-2">
                           <span>কুইজ লিডারবোর্ড ও ইউজার র‍্যাঙ্কিং</span>
-                          <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-blue-100 text-[#2563EB]">
+                          <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-blue-100 text-[#129AE8]">
                             {adminLeaderboardUsers.length} জন প্রতিযোগী
                           </span>
                         </h3>
@@ -14106,7 +14106,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     <button
                       onClick={() => refreshAdminLeaderboard(false)}
                       disabled={isAdminLeaderboardLoading}
-                      className="inline-flex items-center gap-2 bg-[#2563EB] hover:bg-blue-700 text-white border border-blue-600 px-4 py-2 rounded-xl text-xs font-black cursor-pointer transition-all shadow-sm shadow-blue-600/20 active:scale-95 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 bg-[#129AE8] hover:bg-blue-700 text-white border border-blue-600 px-4 py-2 rounded-xl text-xs font-black cursor-pointer transition-all shadow-sm shadow-blue-600/20 active:scale-95 disabled:opacity-50"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isAdminLeaderboardLoading ? "animate-spin" : ""}`} />
                       <span>{isAdminLeaderboardLoading ? "লোড হচ্ছে..." : "সার্ভার রিফ্রেশ"}</span>
@@ -14179,12 +14179,12 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       onClick={() => setAdminLeaderboardSortPeriod("all_time")}
                       className={`flex items-center justify-between p-3 rounded-2xl border text-xs font-black transition-all cursor-pointer ${
                         adminLeaderboardSortPeriod === "all_time"
-                          ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md shadow-blue-600/20 scale-[1.01]"
+                          ? "bg-[#129AE8] text-white border-[#129AE8] shadow-md shadow-blue-600/20 scale-[1.01]"
                           : "bg-blue-50/50 hover:bg-blue-50 text-blue-900 border-blue-200/70"
                       }`}
                     >
                       <div className="flex items-center gap-2">
-                        <Trophy className={`w-4 h-4 ${adminLeaderboardSortPeriod === "all_time" ? "text-blue-200" : "text-[#2563EB]"}`} />
+                        <Trophy className={`w-4 h-4 ${adminLeaderboardSortPeriod === "all_time" ? "text-blue-200" : "text-[#129AE8]"}`} />
                         <span>All Time Score (সর্বকালীন)</span>
                       </div>
                       {adminLeaderboardSortPeriod === "all_time" && (
@@ -14199,7 +14199,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   {/* Limit Filter Buttons */}
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-black text-slate-500 flex items-center gap-1">
-                      <ListFilter className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <ListFilter className="w-3.5 h-3.5 text-[#129AE8]" />
                       <span>সর্বোচ্চ তালিকা সংখ্যা:</span>
                     </span>
                     <div className="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/70 gap-1">
@@ -14210,7 +14210,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           onClick={() => setAdminLeaderboardVisibleLimit(limit)}
                           className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
                             adminLeaderboardVisibleLimit === limit
-                              ? "bg-[#2563EB] text-white shadow-xs"
+                              ? "bg-[#129AE8] text-white shadow-xs"
                               : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
                           }`}
                         >
@@ -14228,7 +14228,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       placeholder="নাম বা স্টুডেন্ট আইডি খুঁজুন..."
                       value={leaderboardSearchQuery}
                       onChange={(e) => setLeaderboardSearchQuery(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl pl-10 pr-9 py-2 text-xs font-bold text-slate-800 focus:outline-none transition-all"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl pl-10 pr-9 py-2 text-xs font-bold text-slate-800 focus:outline-none transition-all"
                     />
                     {leaderboardSearchQuery && (
                       <button
@@ -14255,7 +14255,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     </span>
                   </div>
                   <div>
-                    প্রদর্শন: <span className="text-[#2563EB] font-black">{visibleLeaderboardUsers.length}</span> / {filteredLeaderboardUsers.length} জন
+                    প্রদর্শন: <span className="text-[#129AE8] font-black">{visibleLeaderboardUsers.length}</span> / {filteredLeaderboardUsers.length} জন
                   </div>
                 </div>
 
@@ -14287,7 +14287,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                         <th className={`p-3.5 transition-colors ${adminLeaderboardSortPeriod === "all_time" ? "bg-blue-50/70 text-blue-950 font-extrabold" : ""}`}>
                           <div className="flex items-center gap-1">
                             <span>All Time Score</span>
-                            {adminLeaderboardSortPeriod === "all_time" && <ArrowDown className="w-3 h-3 text-[#2563EB]" />}
+                            {adminLeaderboardSortPeriod === "all_time" && <ArrowDown className="w-3 h-3 text-[#129AE8]" />}
                           </div>
                         </th>
                         <th className="p-3.5 text-right">অ্যাকশন</th>
@@ -14366,7 +14366,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                   {user.month_score || 0} pt
                                 </span>
                               </td>
-                              <td className={`p-3.5 font-black text-[#2563EB] transition-colors ${adminLeaderboardSortPeriod === "all_time" ? "bg-blue-50/40" : ""}`}>
+                              <td className={`p-3.5 font-black text-[#129AE8] transition-colors ${adminLeaderboardSortPeriod === "all_time" ? "bg-blue-50/40" : ""}`}>
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 border border-blue-100">
                                   {user.all_time_score || 0} pt
                                 </span>
@@ -14381,7 +14381,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                     setEditMonthScore(user.month_score || 0);
                                     setEditAllTimeScore(user.all_time_score || 0);
                                   }}
-                                  className="bg-blue-50 hover:bg-blue-100 text-[#2563EB] font-black px-3.5 py-1.5 rounded-xl border border-blue-200/60 cursor-pointer transition-all inline-flex items-center gap-1.5 active:scale-95"
+                                  className="bg-blue-50 hover:bg-blue-100 text-[#129AE8] font-black px-3.5 py-1.5 rounded-xl border border-blue-200/60 cursor-pointer transition-all inline-flex items-center gap-1.5 active:scale-95"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
                                   <span>স্কোর মডিফাই</span>
@@ -14827,7 +14827,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <div className="rounded-2xl border border-blue-200/80 bg-gradient-to-br from-blue-50/50 to-white p-5 space-y-4 shadow-2xs">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="flex items-start gap-3.5">
-                        <div className="w-11 h-11 rounded-2xl bg-[#2563EB] text-white flex items-center justify-center shadow-sm shadow-blue-600/25 shrink-0">
+                        <div className="w-11 h-11 rounded-2xl bg-[#129AE8] text-white flex items-center justify-center shadow-sm shadow-blue-600/25 shrink-0">
                           <GraduationCap className="w-5 h-5" />
                         </div>
                         <div className="space-y-1">
@@ -14844,7 +14844,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                             Job Master ওয়েবসাইট এবং অ্যান্ড্রয়েড অ্যাপের মূল গোপনীয়তা নীতি (ইউজার সেকশন ও প্রোফাইল ড্রয়ারে সংযুক্ত)।
                           </p>
                           <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 pt-0.5 break-all">
-                            <Globe className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                            <Globe className="w-3.5 h-3.5 text-[#129AE8] shrink-0" />
                             <span>https://jobmaster.com.bd/privacy-policy</span>
                           </div>
                         </div>
@@ -14855,7 +14855,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           href="/privacy-policy"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black shadow-sm shadow-blue-600/25 active:scale-95 transition-all"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#129AE8] hover:bg-[#0E82C6] text-white text-xs font-black shadow-sm shadow-blue-600/25 active:scale-95 transition-all"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>এক ক্লিকে দেখুন</span>
@@ -15031,7 +15031,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       placeholder="যেমন: নিচের কোন চিত্রটি সঠিক?"
                       value={editQuestionText}
                       onChange={(e) => setEditQuestionText(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800"
                     />
                     <QuestionMediaInput
                       label="প্রশ্নের চিত্র"
@@ -15050,7 +15050,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     <select
                       value={editSubjectName}
                       onChange={(e) => setEditSubjectName(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all text-slate-800 cursor-pointer"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all text-slate-800 cursor-pointer"
                     >
                       {ALL_ADMIN_MCQ_SUBJECTS.map((sub) => (
                         <option key={sub} value={sub}>{sub === QUESTION_BANK_SUBJECT ? "আউটডেটেড" : sub}</option>
@@ -15073,7 +15073,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                           placeholder={`অপশন ${idx + 1} (টেক্সট বা চিত্র দিন)`}
                           value={opt}
                           onChange={(e) => handleEditOptionChange(idx, e.target.value)}
-                          className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
+                          className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none transition-all text-slate-800"
                         />
                         <QuestionMediaInput
                           label={`অপশন ${idx + 1} চিত্র`}
@@ -15095,7 +15095,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <select
                     value={editCorrectOptionIdx}
                     onChange={(e) => setEditCorrectOptionIdx(parseInt(e.target.value))}
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all text-slate-800 cursor-pointer"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold focus:outline-none transition-all text-slate-800 cursor-pointer"
                   >
                     <option value={0}>অপশন ১ (Option 1)</option>
                     <option value={1}>অপশন ২ (Option 2)</option>
@@ -15118,7 +15118,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       e.target.style.height = "auto";
                       e.target.style.height = `${e.target.scrollHeight}px`;
                     }}
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 resize-y min-h-[100px] leading-relaxed"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-[#129AE8]/20 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold focus:outline-none transition-all text-slate-800 resize-y min-h-[100px] leading-relaxed"
                   />
                   <QuestionMediaInput
                     label="ব্যাখ্যার ডায়াগ্রাম"
@@ -15131,7 +15131,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   {/* Live Math / Markdown Preview */}
                   {editExplanation && (
                     <div className="mt-2 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-1">
-                      <span className="text-[10px] font-extrabold text-[#2563EB] uppercase block">
+                      <span className="text-[10px] font-extrabold text-[#129AE8] uppercase block">
                         {"\uD83D\uDCD0"} লাইভ গাণিতিক সংকেত প্রাকদর্শন (Live Math Preview):
                       </span>
                       <MathRenderer content={editExplanation} />
@@ -15151,7 +15151,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <button
                     type="submit"
                     disabled={dbLoading}
-                    className="bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-6 py-3 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/10 cursor-pointer flex items-center gap-1.5"
+                    className="bg-[#129AE8] hover:bg-blue-700 disabled:bg-slate-400 text-white font-black text-xs sm:text-sm px-6 py-3 rounded-2xl active:scale-95 transition-all shadow-md shadow-blue-600/10 cursor-pointer flex items-center gap-1.5"
                   >
                     {dbLoading ? (
                       <RefreshCw className="w-4 h-4 animate-spin" />
@@ -15177,7 +15177,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
               <div className="p-5 sm:p-6 bg-[#1A0B2E] text-white flex items-center justify-between shrink-0">
                 <div className="space-y-1 text-left">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-black bg-[#2563EB] text-white px-2.5 py-0.5 rounded-full uppercase">
+                    <span className="text-[10px] font-black bg-[#129AE8] text-white px-2.5 py-0.5 rounded-full uppercase">
                       {(COURSES.find(c => c.id === viewingExamPaper.course)?.name || viewingExamPaper.course).toUpperCase()}
                     </span>
                     <span className="text-[10px] font-extrabold bg-white/10 text-slate-200 px-2.5 py-0.5 rounded-full uppercase">
@@ -15352,7 +15352,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
               </button>
 
               <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-                <div className="w-8 h-8 bg-blue-50 text-[#2563EB] rounded-xl flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 bg-blue-50 text-[#129AE8] rounded-xl flex items-center justify-center shrink-0">
                   <Trophy className="w-4 h-4" />
                 </div>
                 <div>
@@ -15390,7 +15390,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     type="text"
                     value={editUserName}
                     onChange={(e) => setEditUserName(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                     required
                   />
                 </div>
@@ -15405,7 +15405,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       min="0"
                       value={editTodayScore}
                       onChange={(e) => setEditTodayScore(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       required
                     />
                   </div>
@@ -15419,7 +15419,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       min="0"
                       value={editWeekScore}
                       onChange={(e) => setEditWeekScore(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       required
                     />
                   </div>
@@ -15433,7 +15433,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       min="0"
                       value={editMonthScore}
                       onChange={(e) => setEditMonthScore(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       required
                     />
                   </div>
@@ -15447,7 +15447,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                       min="0"
                       value={editAllTimeScore}
                       onChange={(e) => setEditAllTimeScore(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none"
                       required
                     />
                   </div>
@@ -15463,7 +15463,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   </button>
                   <button
                     type="submit"
-                    className="bg-[#2563EB] hover:bg-blue-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-md shadow-blue-600/20 cursor-pointer transition-all"
+                    className="bg-[#129AE8] hover:bg-blue-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-md shadow-blue-600/20 cursor-pointer transition-all"
                   >
                     স্কোর সেভ করুন (Save Changes)
                   </button>
@@ -15626,7 +15626,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                   <button
                     type="button"
                     onClick={handleUndoResetPaperQuestions}
-                    className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-black text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl bg-[#129AE8] hover:bg-blue-700 text-white font-black text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
                   >
                     <RotateCcw className="w-3.5 h-3.5 stroke-[2.5px]" />
                     <span>আনডু (Undo)</span>
@@ -15643,7 +15643,7 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
               </div>
               <div className="h-1 w-full bg-slate-800">
                 <div
-                  className="h-full bg-[#2563EB] transition-all duration-200"
+                  className="h-full bg-[#129AE8] transition-all duration-200"
                   style={{ width: `${Math.min(100, Math.max(0, (paperResetUndoSeconds / 30) * 100))}%` }}
                 />
               </div>

@@ -167,7 +167,7 @@ import type { LectureSubjectId } from "@/src/lib/lecture_sheets";
 const LectureSheetsView = dynamic(() => import("../components/LectureSheetsView"), {
   loading: () => (
     <div className="px-4 py-12 flex flex-col items-center justify-center gap-2.5">
-      <Loader2 className="w-7 h-7 animate-spin text-[#2563EB]" />
+      <Loader2 className="w-7 h-7 animate-spin text-[#129AE8]" />
       <p className="text-xs font-bold text-slate-500">লেকচার শিট লোড হচ্ছে...</p>
     </div>
   ),
@@ -185,7 +185,7 @@ const CvMakerView = dynamic(() => import("../components/CvMakerView"), {
 const CourseExamRoutineView = dynamic(() => import("../components/CourseExamRoutineView"), {
   loading: () => (
     <div className="bg-white border border-slate-100 rounded-[2rem] p-8 flex flex-col items-center justify-center gap-3 shadow-2xs">
-      <Loader2 className="w-7 h-7 animate-spin text-[#2563EB]" />
+      <Loader2 className="w-7 h-7 animate-spin text-[#129AE8]" />
       <p className="text-xs font-black text-slate-500">কোর্স ও রুটিন লোড হচ্ছে...</p>
     </div>
   ),
@@ -3606,8 +3606,8 @@ export default function Home() {
       name: "লেকচার শিট",
       sub: "বিষয়ভিত্তিক PDF নোট",
       icon: BookOpen,
-      bg: "bg-[#EFF6FF]",
-      text: "text-[#2563EB]",
+      bg: "bg-[#EDF7FD]",
+      text: "text-[#129AE8]",
       active: true,
     },
     {
@@ -3651,7 +3651,7 @@ export default function Home() {
       name: "PDF সেকশন",
       sub: "পিডিএফ ও লেকচার শিট",
       icon: FileText,
-      bg: "bg-[#EFF6FF]",
+      bg: "bg-[#EDF7FD]",
       text: "text-blue-700",
       active: true,
     },
@@ -3694,7 +3694,7 @@ export default function Home() {
   }, [coursesList, ICON_MAP]);
 
   const DEFAULT_PREP_SUBJECTS = useMemo(() => [
-    { id: "prep-bangla", name: "বাংলা", enName: "Bangla", bnName: "বাংলা", icon: BookOpen, bg: "bg-[#EFF6FF]", text: "text-blue-700", sub: "সাহিত্য ও ব্যাকরণ" },
+    { id: "prep-bangla", name: "বাংলা", enName: "Bangla", bnName: "বাংলা", icon: BookOpen, bg: "bg-[#EDF7FD]", text: "text-blue-700", sub: "সাহিত্য ও ব্যাকরণ" },
     { id: "prep-english", name: "English", enName: "English", bnName: "English", icon: Globe, bg: "bg-[#F3E8FF]", text: "text-purple-600", sub: "Literature & Grammar" },
     { id: "prep-math", name: "গণিত", enName: "Mathematics", bnName: "গণিত", icon: Calculator, bg: "bg-[#E6F0FA]", text: "text-blue-600", sub: "পাটিগণিত ও বীজগণিত" },
     { id: "prep-gk", name: "সাধারণ জ্ঞান", enName: "General Knowledge", bnName: "সাধারণ জ্ঞান", icon: Award, bg: "bg-[#FCE7F3]", text: "text-rose-600", sub: "বাংলাদেশ ও আন্তর্জাতিক" },
@@ -4805,7 +4805,7 @@ export default function Home() {
               id="header-brand-button"
             >
               {/* Custom icon combining orange graduation cap */}
-              <div className="bg-[#2563EB] p-1.5 sm:p-2 rounded-xl shadow-md shadow-blue-600/20 shrink-0">
+              <div className="bg-[#129AE8] p-1.5 sm:p-2 rounded-xl shadow-md shadow-blue-600/20 shrink-0">
                 <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
               <div className="flex flex-col justify-center min-w-0 flex-1">
@@ -4828,31 +4828,31 @@ export default function Home() {
                     if (isGrade1120) {
                       return (
                         <>
-                          ১১-২০ গ্রেডের <span className="text-[#2563EB]">সকল চাকরি</span>
+                          ১১-২০ গ্রেডের <span className="text-[#129AE8]">সকল চাকরি</span>
                         </>
                       );
                     }
                     return (
                       <>
                         {selectedCourseDetail.title.split(" ")[0]}{" "}
-                        <span className="text-[#2563EB]">
+                        <span className="text-[#129AE8]">
                           {selectedCourseDetail.title.split(" ").slice(1).join(" ")}
                         </span>
                       </>
                     );
                   })() : currentScreen === "prep-all-subjects" ? (
                     <>
-                      {isProSectionActive ? "Pro" : "Preparation"} <span className="text-[#2563EB]">{isProSectionActive ? "Features" : "Hub"}</span>
+                      {isProSectionActive ? "Pro" : "Preparation"} <span className="text-[#129AE8]">{isProSectionActive ? "Features" : "Hub"}</span>
                     </>
                   ) : currentScreen === "prep-sub" ? (
                     isQuestionBankActive || (!isProSectionActive && isQuestionBankTarget(selectedPrepSubject)) ? (
                       <>
-                        প্রশ্ন <span className="text-[#2563EB]">ব্যাংক</span>
+                        প্রশ্ন <span className="text-[#129AE8]">ব্যাংক</span>
                       </>
                     ) : (
                       <>
                         {selectedPrepSubject}{" "}
-                        <span className="text-[#2563EB]">
+                        <span className="text-[#129AE8]">
                           {isCurrentSubjectProFeature ? "Pro" : "Hub"}
                         </span>
                       </>
@@ -4863,16 +4863,16 @@ export default function Home() {
                     if (parts.length <= 1) return cleanName;
                     return (
                       <>
-                        {parts[0]} <span className="text-[#2563EB]">{parts.slice(1).join(" ")}</span>
+                        {parts[0]} <span className="text-[#129AE8]">{parts.slice(1).join(" ")}</span>
                       </>
                     );
                   })() : currentScreen === "quiz" ? (
                     <>
-                      Quiz <span className="text-[#2563EB]">Master</span>
+                      Quiz <span className="text-[#129AE8]">Master</span>
                     </>
                   ) : currentScreen === "all-live-exams" ? (
                     <>
-                      Live <span className="text-[#2563EB]">Exams</span>
+                      Live <span className="text-[#129AE8]">Exams</span>
                     </>
                   ) : currentScreen === "packages" ? (
                     <>
@@ -4888,59 +4888,59 @@ export default function Home() {
                     </>
                   ) : currentScreen === "notice" ? (
                     <>
-                      Notice <span className="text-[#2563EB]">Board</span>
+                      Notice <span className="text-[#129AE8]">Board</span>
                     </>
                   ) : currentScreen === "job-circulars" ? (
                     <>
-                      চাকরির <span className="text-[#2563EB]">বিজ্ঞপ্তি</span>
+                      চাকরির <span className="text-[#129AE8]">বিজ্ঞপ্তি</span>
                     </>
                   ) : currentScreen === "cv-maker" ? (
                     <>
-                      CV <span className="text-[#2563EB]">Maker</span>
+                      CV <span className="text-[#129AE8]">Maker</span>
                     </>
                   ) : currentScreen === "age-checker" ? (
                     <>
-                      বয়স <span className="text-[#2563EB]">যাচাই</span>
+                      বয়স <span className="text-[#129AE8]">যাচাই</span>
                     </>
                   ) : currentScreen === "lecture-sheets" ? (
                     lectureSheetHeaderTitle ? (
                       <>{lectureSheetHeaderTitle}</>
                     ) : (
                       <>
-                        লেকচার <span className="text-[#2563EB]">শিট</span>
+                        লেকচার <span className="text-[#129AE8]">শিট</span>
                       </>
                     )
                   ) : currentScreen === "pdf-section" ? (
                     <>
-                      PDF <span className="text-[#2563EB]">সেকশন</span>
+                      PDF <span className="text-[#129AE8]">সেকশন</span>
                     </>
                   ) : currentScreen === "privacy-policy" ? (
                     <>
-                      Privacy <span className="text-[#2563EB]">Policy</span>
+                      Privacy <span className="text-[#129AE8]">Policy</span>
                     </>
                   ) : currentScreen === "contact" ? (
                     <>
-                      Contact & <span className="text-[#2563EB]">Support</span>
+                      Contact & <span className="text-[#129AE8]">Support</span>
                     </>
                   ) : currentScreen === "auth" ? (
                     <>
                       {authModalMode === "signup" ? (
-                        <>Sign <span className="text-[#2563EB]">Up</span></>
+                        <>Sign <span className="text-[#129AE8]">Up</span></>
                       ) : (
-                        <>Sign <span className="text-[#2563EB]">In</span></>
+                        <>Sign <span className="text-[#129AE8]">In</span></>
                       )}
                     </>
                   ) : currentScreen === "daily-quick-test" ? (
                     <>
-                      সাপ্তাহিক <span className="text-[#2563EB]">মডেল টেস্ট</span>
+                      সাপ্তাহিক <span className="text-[#129AE8]">মডেল টেস্ট</span>
                     </>
                   ) : currentScreen === "smart-custom-exam" ? (
                     <>
-                      কাস্টম <span className="text-[#2563EB]">পরীক্ষা</span>
+                      কাস্টম <span className="text-[#129AE8]">পরীক্ষা</span>
                     </>
                   ) : (
                     <span className="text-[20px] sm:text-[23px] md:text-[26px] leading-none tracking-tight">
-                      Job <span className="text-[#2563EB]">Master</span>
+                      Job <span className="text-[#129AE8]">Master</span>
                     </span>
                   )}
                 </span>
@@ -4967,7 +4967,7 @@ export default function Home() {
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
                 currentScreen === "home"
-                  ? "bg-white text-[#2563EB] shadow-2xs"
+                  ? "bg-white text-[#129AE8] shadow-2xs"
                   : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
               }`}
             >
@@ -4989,7 +4989,7 @@ export default function Home() {
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
                 currentScreen === "profile"
-                  ? "bg-white text-[#2563EB] shadow-2xs"
+                  ? "bg-white text-[#129AE8] shadow-2xs"
                   : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
               }`}
             >
@@ -5011,7 +5011,7 @@ export default function Home() {
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
                 currentScreen === "rankings"
-                  ? "bg-white text-[#2563EB] shadow-2xs"
+                  ? "bg-white text-[#129AE8] shadow-2xs"
                   : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
               }`}
             >
@@ -5033,7 +5033,7 @@ export default function Home() {
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
                 currentScreen === "packages"
-                  ? "bg-white text-[#2563EB] shadow-2xs"
+                  ? "bg-white text-[#129AE8] shadow-2xs"
                   : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
               }`}
             >
@@ -5054,11 +5054,11 @@ export default function Home() {
                   mainScrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
                   setTimeout(() => setIsRefreshingAuthView(false), 600);
                 }}
-                className="p-1.5 sm:p-2 rounded-xl border border-slate-200/80 bg-white hover:bg-blue-50 text-slate-700 hover:text-[#2563EB] active:scale-95 transition-all cursor-pointer flex items-center justify-center shadow-2xs"
+                className="p-1.5 sm:p-2 rounded-xl border border-slate-200/80 bg-white hover:bg-blue-50 text-slate-700 hover:text-[#129AE8] active:scale-95 transition-all cursor-pointer flex items-center justify-center shadow-2xs"
                 title="সাইন ইন পেজ রিফ্রেশ করুন"
                 aria-label="Refresh Sign In Page"
               >
-                <RefreshCw className={`w-4 h-4 stroke-[2.3px] ${isRefreshingAuthView ? "animate-spin text-[#2563EB]" : ""}`} />
+                <RefreshCw className={`w-4 h-4 stroke-[2.3px] ${isRefreshingAuthView ? "animate-spin text-[#129AE8]" : ""}`} />
               </button>
             )}
 
@@ -5130,7 +5130,7 @@ export default function Home() {
                   text: shareText
                 });
               }}
-              className="px-2.5 py-1.5 rounded-xl border border-slate-200/80 bg-white hover:bg-blue-50 text-slate-700 hover:text-[#2563EB] active:scale-95 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-black shadow-2xs"
+              className="px-2.5 py-1.5 rounded-xl border border-slate-200/80 bg-white hover:bg-blue-50 text-slate-700 hover:text-[#129AE8] active:scale-95 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-black shadow-2xs"
               title="লিংক শেয়ার করুন"
             >
               <Share2 className="w-4 h-4 stroke-[2.2px]" />
@@ -5146,11 +5146,11 @@ export default function Home() {
                   setLeaderboardRefreshKey((prev) => prev + 1);
                 }}
                 disabled={isRefreshingLeaderboard}
-                className="p-2 rounded-xl border border-slate-200/80 bg-white hover:bg-blue-50 text-slate-700 hover:text-[#2563EB] active:scale-95 transition-all cursor-pointer flex items-center justify-center shadow-2xs disabled:opacity-70"
+                className="p-2 rounded-xl border border-slate-200/80 bg-white hover:bg-blue-50 text-slate-700 hover:text-[#129AE8] active:scale-95 transition-all cursor-pointer flex items-center justify-center shadow-2xs disabled:opacity-70"
                 title="স্কোর রিফ্রেশ করুন"
                 aria-label="স্কোর রিফ্রেশ করুন"
               >
-                <RefreshCw className={`w-4 h-4 stroke-[2.3px] ${isRefreshingLeaderboard ? "animate-spin text-[#2563EB]" : ""}`} />
+                <RefreshCw className={`w-4 h-4 stroke-[2.3px] ${isRefreshingLeaderboard ? "animate-spin text-[#129AE8]" : ""}`} />
               </button>
             ) : (
               <button 
@@ -5165,13 +5165,13 @@ export default function Home() {
                   if (soundEnabled) quizAudio.playClick();
                 }}
                 className={`p-2 rounded-xl relative active:scale-95 transition-all cursor-pointer ${
-                  currentScreen === "notice" ? "bg-blue-50 text-[#2563EB]" : "text-slate-600 hover:bg-slate-100"
+                  currentScreen === "notice" ? "bg-blue-50 text-[#129AE8]" : "text-slate-600 hover:bg-slate-100"
                 }`}
                 title="নোটিশ ও বিজ্ঞপ্তি"
               >
                 <Bell className="w-5 h-5 stroke-[2.2px]" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#2563EB] rounded-full animate-ping" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#2563EB] rounded-full" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#129AE8] rounded-full animate-ping" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#129AE8] rounded-full" />
               </button>
             )}
 
@@ -5206,7 +5206,7 @@ export default function Home() {
                   openAuthScreen("signin");
                   if (soundEnabled) quizAudio.playClick();
                 }}
-                className="px-2.5 py-1.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl font-extrabold text-xs shadow-md shadow-blue-600/20 active:scale-95 transition-all cursor-pointer flex items-center gap-1"
+                className="px-2.5 py-1.5 bg-[#129AE8] hover:bg-blue-700 text-white rounded-xl font-extrabold text-xs shadow-md shadow-blue-600/20 active:scale-95 transition-all cursor-pointer flex items-center gap-1"
               >
                 <User className="w-3.5 h-3.5 stroke-[2.5px]" />
                 <span className="hidden sm:inline-block">Sign In</span>
@@ -5241,7 +5241,7 @@ export default function Home() {
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
                     </span>
-                    <h3 className="font-black text-[15px] sm:text-lg text-[#2563EB] tracking-tight">
+                    <h3 className="font-black text-[15px] sm:text-lg text-[#129AE8] tracking-tight">
                       Live Exam (
                       <button
                         type="button"
@@ -5250,7 +5250,7 @@ export default function Home() {
                           setCurrentScreen("all-live-exams");
                           if (soundEnabled) quizAudio.playClick();
                         }}
-                        className="text-black hover:text-[#2563EB] hover:underline active:scale-95 transition-all cursor-pointer font-black inline"
+                        className="text-black hover:text-[#129AE8] hover:underline active:scale-95 transition-all cursor-pointer font-black inline"
                       >
                         {toBanglaDigits(liveExamsList.length)} টি
                       </button>
@@ -5263,7 +5263,7 @@ export default function Home() {
                       setCurrentScreen("all-live-exams");
                       if (soundEnabled) quizAudio.playClick();
                     }}
-                    className="text-xs font-bold text-[#2563EB] hover:underline active:scale-95 transition-all flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[#129AE8] hover:underline active:scale-95 transition-all flex items-center gap-1 cursor-pointer"
                   >
                     <span>সকল পরীক্ষা দেখুন</span>
                     <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -5338,7 +5338,7 @@ export default function Home() {
                                     className="bg-white border border-slate-200/90 rounded-[5px] overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
                                   >
                                     {/* Top Banner Strip: Exam Title in White */}
-                                    <div className="bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center text-white shadow-2xs">
+                                    <div className="bg-gradient-to-r from-[#129AE8] via-[#0E82C6] to-[#0B6AA3] px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center text-white shadow-2xs">
                                       <h4 className="text-[13px] sm:text-[14.5px] font-black tracking-tight leading-snug text-white line-clamp-2 w-full text-left">
                                         {currentLive.title}
                                       </h4>
@@ -5362,7 +5362,7 @@ export default function Home() {
                                             )}
                                           {currentLive.topic && currentLive.topic.trim() !== "" && (
                                             <span className="text-slate-600 font-semibold">
-                                              <span className="font-extrabold text-[#2563EB]">টপিক:</span> {currentLive.topic}
+                                              <span className="font-extrabold text-[#129AE8]">টপিক:</span> {currentLive.topic}
                                             </span>
                                           )}
                                         </p>
@@ -5404,7 +5404,7 @@ export default function Home() {
                     if (soundEnabled) quizAudio.playClick();
                     openAuthScreen("signin");
                   }}
-                  className="w-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 shadow-sm shadow-blue-600/20 cursor-pointer active:scale-[0.99] transition-all"
+                  className="w-full bg-gradient-to-r from-[#129AE8] via-[#0E82C6] to-[#0B6AA3] rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 shadow-sm shadow-blue-600/20 cursor-pointer active:scale-[0.99] transition-all"
                 >
                   <p className="text-white font-normal text-[12px] min-[380px]:text-[13px] sm:text-sm leading-snug text-left min-w-0">
                     অ্যাপের সকল ফিচার উপভোগ করতে লগইন করুন
@@ -5416,7 +5416,7 @@ export default function Home() {
                       if (soundEnabled) quizAudio.playClick();
                       openAuthScreen("signin");
                     }}
-                    className="animate-login-ghost animate-shimmer-dark bg-white hover:bg-blue-50 text-[#2563EB] font-bold text-xs sm:text-[13px] shadow-xs px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl shrink-0 transition-colors active:scale-95 cursor-pointer whitespace-nowrap"
+                    className="animate-login-ghost animate-shimmer-dark bg-white hover:bg-blue-50 text-[#129AE8] font-bold text-xs sm:text-[13px] shadow-xs px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl shrink-0 transition-colors active:scale-95 cursor-pointer whitespace-nowrap"
                   >
                     লগইন করুন
                   </button>
@@ -5426,8 +5426,8 @@ export default function Home() {
               {/* Our Courses Section */}
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-[15px] sm:text-lg text-[#2563EB] tracking-tight flex items-center gap-2">
-                    <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-[#2563EB] stroke-[2.3] shrink-0" />
+                  <h3 className="font-black text-[15px] sm:text-lg text-[#129AE8] tracking-tight flex items-center gap-2">
+                    <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-[#129AE8] stroke-[2.3] shrink-0" />
                     <span>আমাদের কোর্স সমূহ</span>
                   </h3>
                   <button 
@@ -5437,7 +5437,7 @@ export default function Home() {
                       setCurrentScreen("courses");
                       if (soundEnabled) quizAudio.playClick();
                     }}
-                    className="text-xs font-extrabold text-[#2563EB] bg-blue-100/90 border border-blue-200/60 px-3 py-1 rounded-full hover:bg-blue-200/80 active:scale-95 transition-all cursor-pointer"
+                    className="text-xs font-extrabold text-[#129AE8] bg-blue-100/90 border border-blue-200/60 px-3 py-1 rounded-full hover:bg-blue-200/80 active:scale-95 transition-all cursor-pointer"
                   >
                     সকল কোর্স দেখুন
                   </button>
@@ -5486,14 +5486,14 @@ export default function Home() {
                             setCurrentScreen("courses");
                             if (soundEnabled) quizAudio.playClick();
                           }}
-                          className={`bg-blue-100/90 hover:bg-blue-200/80 border border-blue-200/90 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center justify-center gap-2 sm:gap-2.5 shadow-2xs transition-all cursor-pointer active:scale-95 text-[#2563EB] min-w-0 h-full text-center ${
+                          className={`bg-blue-100/90 hover:bg-blue-200/80 border border-blue-200/90 rounded-2xl pl-2 pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center justify-center gap-2 sm:gap-2.5 shadow-2xs transition-all cursor-pointer active:scale-95 text-[#129AE8] min-w-0 h-full text-center ${
                             isEvenCoursesCount ? "col-span-2 justify-self-center w-[calc(50%-0.25rem)] sm:w-[calc(50%-0.3125rem)]" : ""
                           }`}
                         >
-                          <div className="w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-8.5 sm:h-8.5 bg-[#2563EB]/10 rounded-lg min-[360px]:rounded-xl flex items-center justify-center text-[#2563EB] shrink-0 self-center">
+                          <div className="w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-8.5 sm:h-8.5 bg-[#129AE8]/10 rounded-lg min-[360px]:rounded-xl flex items-center justify-center text-[#129AE8] shrink-0 self-center">
                             <Briefcase className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5px]" />
                           </div>
-                          <span className="text-[12px] min-[360px]:text-[12.5px] min-[480px]:text-[13px] sm:text-[13.5px] lg:text-[14px] font-semibold text-[#2563EB] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0">সকল কোর্স দেখুন</span>
+                          <span className="text-[12px] min-[360px]:text-[12.5px] min-[480px]:text-[13px] sm:text-[13.5px] lg:text-[14px] font-semibold text-[#129AE8] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0">সকল কোর্স দেখুন</span>
                         </div>
                       )}
                     </div>
@@ -5517,7 +5517,7 @@ export default function Home() {
                       onMouseEnter={() => prefetchLiveQuizBatch()}
                       onTouchStart={() => prefetchLiveQuizBatch()}
                       onClick={() => startQuizFlow("Live Quiz Game", "লাইভ কুইজ")}
-                      className="bg-[#2563EB] rounded-[5px] px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-white relative overflow-hidden shadow-md shadow-blue-600/15 border border-blue-600/20 flex items-center justify-between gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.98] transition-all"
+                      className="bg-[#129AE8] rounded-[5px] px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-white relative overflow-hidden shadow-md shadow-blue-600/15 border border-blue-600/20 flex items-center justify-between gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.98] transition-all"
                     >
                       <div className="flex-1 min-w-0 flex flex-col items-center justify-center text-center gap-1.5">
                         <h3 className="text-[12.5px] min-[360px]:text-[13px] sm:text-base font-semibold tracking-tight leading-tight text-white truncate w-full text-center">
@@ -5529,9 +5529,9 @@ export default function Home() {
                             e.stopPropagation();
                             startQuizFlow("Live Quiz Game", "লাইভ কুইজ");
                           }}
-                          className="animate-quiz-cta w-fit max-w-full self-center mx-auto bg-white hover:bg-blue-50 text-[#1E40AF] font-black text-[11px] min-[360px]:text-xs sm:text-sm px-2.5 py-1 min-h-[28px] sm:min-h-[32px] leading-[1.2] rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1 border border-white/80"
+                          className="animate-quiz-cta w-fit max-w-full self-center mx-auto bg-white hover:bg-blue-50 text-[#0B6AA3] font-black text-[11px] min-[360px]:text-xs sm:text-sm px-2.5 py-1 min-h-[28px] sm:min-h-[32px] leading-[1.2] rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1 border border-white/80"
                         >
-                          <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#1E40AF] fill-[#1E40AF] animate-zap-icon shrink-0" />
+                          <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#0B6AA3] fill-[#0B6AA3] animate-zap-icon shrink-0" />
                           <span className="font-black leading-[1.2] truncate">Start Quiz</span>
                         </button>
                       </div>
@@ -5556,7 +5556,7 @@ export default function Home() {
                     {/* RIGHT CARD: সাপ্তাহিক মডেল টেস্ট */}
                     <div className="relative p-[2.5px] rounded-[5px] overflow-hidden group shadow-2xs hover:shadow-md transition-shadow h-full">
                       {/* Clockwise rotating animated glowing border */}
-                      <div className="absolute -inset-[150%] bg-[conic-gradient(from_0deg_at_50%_50%,#2563EB_0deg,#3B82F6_90deg,#60A5FA_180deg,#1D4ED8_270deg,#2563EB_360deg)] animate-border-clockwise opacity-90 group-hover:opacity-100 pointer-events-none" />
+                      <div className="absolute -inset-[150%] bg-[conic-gradient(from_0deg_at_50%_50%,#129AE8_0deg,#38ADF0_90deg,#63C2F5_180deg,#0E82C6_270deg,#129AE8_360deg)] animate-border-clockwise opacity-90 group-hover:opacity-100 pointer-events-none" />
 
                       <div
                         onClick={() => {
@@ -5570,7 +5570,7 @@ export default function Home() {
                         <div className="flex-1 min-w-0 flex flex-col items-center justify-center h-full">
                           <div className="min-w-0 w-full flex flex-col items-center">
                             <div className="flex items-center justify-center gap-1 min-w-0 max-w-full">
-                              <h4 className="font-black text-[15px] min-[360px]:text-[16px] sm:text-[19px] text-slate-900 group-hover:text-[#2563EB] transition-colors leading-tight text-center">
+                              <h4 className="font-black text-[15px] min-[360px]:text-[16px] sm:text-[19px] text-slate-900 group-hover:text-[#129AE8] transition-colors leading-tight text-center">
                                 সাপ্তাহিক মডেল টেস্ট
                               </h4>
                               {weeklyLiveCount > 0 && (
@@ -5628,8 +5628,8 @@ export default function Home() {
               {/* Other Features Section (অন্যান্য ফিচার) */}
               <div className="space-y-2 pt-2 sm:pt-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-[15px] sm:text-lg text-[#2563EB] tracking-tight flex items-center gap-2">
-                    <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6 text-[#2563EB] stroke-[2.3] shrink-0" />
+                  <h3 className="font-black text-[15px] sm:text-lg text-[#129AE8] tracking-tight flex items-center gap-2">
+                    <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6 text-[#129AE8] stroke-[2.3] shrink-0" />
                     <span>অন্যান্য ফিচার</span>
                   </h3>
                   <button 
@@ -5641,7 +5641,7 @@ export default function Home() {
                       setCurrentScreen("prep-all-subjects");
                       if (soundEnabled) quizAudio.playClick();
                     }}
-                    className="text-xs font-extrabold text-[#2563EB] bg-blue-100/90 border border-blue-200/60 px-3 py-1 rounded-full hover:bg-blue-200/80 active:scale-95 transition-all cursor-pointer"
+                    className="text-xs font-extrabold text-[#129AE8] bg-blue-100/90 border border-blue-200/60 px-3 py-1 rounded-full hover:bg-blue-200/80 active:scale-95 transition-all cursor-pointer"
                   >
                     সকল ফিচার দেখুন
                   </button>
@@ -5789,7 +5789,7 @@ export default function Home() {
                             ) : (
                               <div className="relative w-10 h-10 flex items-center justify-center">
                                 <div className="w-8 h-8 bg-blue-200 rounded-full opacity-60" />
-                                <FallbackIcon className="w-4 h-4 text-[#2563EB] relative z-10 stroke-[2px]" />
+                                <FallbackIcon className="w-4 h-4 text-[#129AE8] relative z-10 stroke-[2px]" />
                               </div>
                             )}
                           </div>
@@ -5807,8 +5807,8 @@ export default function Home() {
                 return (
                   <div className="space-y-1.5 pt-2 sm:pt-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-black text-[15px] sm:text-lg text-[#2563EB] tracking-tight flex items-center gap-2">
-                        <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-[#2563EB] stroke-[2.3] shrink-0" />
+                      <h3 className="font-black text-[15px] sm:text-lg text-[#129AE8] tracking-tight flex items-center gap-2">
+                        <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-[#129AE8] stroke-[2.3] shrink-0" />
                         <span>চাকরির বিজ্ঞপ্তি</span>
                       </h3>
                     </div>
@@ -5854,8 +5854,8 @@ export default function Home() {
               {/* Preparation Hub Section */}
               <div className="space-y-2 pt-2 sm:pt-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-[15px] sm:text-lg text-[#2563EB] tracking-tight flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#2563EB] stroke-[2.3] shrink-0" />
+                  <h3 className="font-black text-[15px] sm:text-lg text-[#129AE8] tracking-tight flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#129AE8] stroke-[2.3] shrink-0" />
                     <span>প্রিপারেশন হাব</span>
                   </h3>
                   <button 
@@ -5867,7 +5867,7 @@ export default function Home() {
                       setCurrentScreen("prep-all-subjects");
                       if (soundEnabled) quizAudio.playClick();
                     }}
-                    className="text-xs font-extrabold text-[#2563EB] bg-blue-100/90 border border-blue-200/60 px-3 py-1 rounded-full hover:bg-blue-200/80 active:scale-95 transition-all cursor-pointer"
+                    className="text-xs font-extrabold text-[#129AE8] bg-blue-100/90 border border-blue-200/60 px-3 py-1 rounded-full hover:bg-blue-200/80 active:scale-95 transition-all cursor-pointer"
                   >
                     সকল বিষয় দেখুন
                   </button>
@@ -5900,8 +5900,8 @@ export default function Home() {
               {/* Community Section (কমিউনিটি) */}
               <div className="space-y-2 pt-2 sm:pt-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-[15px] sm:text-lg text-[#2563EB] tracking-tight flex items-center gap-2">
-                    <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-[#2563EB] stroke-[2.3] shrink-0" />
+                  <h3 className="font-black text-[15px] sm:text-lg text-[#129AE8] tracking-tight flex items-center gap-2">
+                    <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-[#129AE8] stroke-[2.3] shrink-0" />
                     <span>কমিউনিটি</span>
                   </h3>
                 </div>
@@ -5923,11 +5923,11 @@ export default function Home() {
                           <path d="M24 6l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6L24 6z" fill="#F59E0B" />
                           <path d="M13 11l1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4L13 11z" fill="#FBBF24" />
                           <path d="M35 11l1.2 2.5 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4L35 11z" fill="#FBBF24" />
-                          <path d="M14 27h5v14h-5a2 2 0 01-2-2V29a2 2 0 012-2z" fill="#60A5FA" />
+                          <path d="M14 27h5v14h-5a2 2 0 01-2-2V29a2 2 0 012-2z" fill="#63C2F5" />
                           <path d="M19 28l5.3-7.6a2.3 2.3 0 014.1 1.4V27h5.2a3.4 3.4 0 013.3 4.2l-1.9 7.8a3.2 3.2 0 01-3.1 2.5H19V28z" fill="#FDE68A" stroke="#F59E0B" strokeWidth="1.2" strokeLinejoin="round" />
                         </svg>
                       </div>
-                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#2563EB] leading-tight text-center">
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#129AE8] leading-tight text-center">
                         অ্যাপ রিভিউ
                       </span>
                     </a>
@@ -5951,7 +5951,7 @@ export default function Home() {
                           />
                         </svg>
                       </div>
-                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#2563EB] leading-tight text-center">
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#129AE8] leading-tight text-center">
                         ফেসবুক পেজ
                       </span>
                     </a>
@@ -5982,7 +5982,7 @@ export default function Home() {
                           />
                         </svg>
                       </div>
-                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#2563EB] leading-tight text-center">
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#129AE8] leading-tight text-center">
                         মেসেঞ্জার
                       </span>
                     </a>
@@ -6032,7 +6032,7 @@ export default function Home() {
                           <path d="M38.2 31.5h-4.1V30c0-1.2-.2-2.3-.6-3.3 2.7.2 4.7 2.2 4.7 4.8z" fill="#E0F2FE" />
                         </svg>
                       </div>
-                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#2563EB] leading-tight text-center">
+                      <span className="text-[10px] min-[380px]:text-[11px] sm:text-xs font-medium text-slate-700 group-hover:text-[#129AE8] leading-tight text-center">
                         ফেসবুক গ্রুপ
                       </span>
                     </button>
@@ -6081,7 +6081,7 @@ export default function Home() {
                           cx="40"
                           cy="40"
                           r="31"
-                          stroke={timeLeft <= 10 ? "#EF4444" : "#2563EB"}
+                          stroke={timeLeft <= 10 ? "#EF4444" : "#129AE8"}
                           strokeWidth="7"
                           strokeDasharray={194.78}
                           strokeDashoffset={194.78 * (1 - timeLeft / 30)}
@@ -6163,8 +6163,8 @@ export default function Home() {
 
                   {/* Informative loading banner underneath skeleton */}
                   <div className="bg-white/95 border border-blue-200/80 rounded-2xl py-3 px-4 shadow-xs flex flex-col items-center justify-center text-center gap-1.5 animate-pulse">
-                    <div className="flex items-center gap-2 text-[#2563EB] font-black text-xs sm:text-sm">
-                      <RefreshCw className="w-4 h-4 animate-spin text-[#2563EB]" />
+                    <div className="flex items-center gap-2 text-[#129AE8] font-black text-xs sm:text-sm">
+                      <RefreshCw className="w-4 h-4 animate-spin text-[#129AE8]" />
                       <span>{waitingForQuizAd ? "বিজ্ঞাপন প্রদর্শিত হচ্ছে..." : "কুইজ লোড হচ্ছে..."}</span>
                     </div>
                     <p className="text-[11px] text-slate-500 font-bold">
@@ -6192,7 +6192,7 @@ export default function Home() {
                   <div className="grid grid-cols-2 gap-3 w-full pt-1">
                     <button
                       onClick={handleRestart}
-                      className="py-3.5 px-4 bg-[#2563EB] hover:bg-[#1E40AF] text-white font-extrabold text-xs rounded-2xl active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                      className="py-3.5 px-4 bg-[#129AE8] hover:bg-[#0B6AA3] text-white font-extrabold text-xs rounded-2xl active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4" />
                       আবার খেলুন
@@ -6214,7 +6214,7 @@ export default function Home() {
               {/* Completed Screen */}
               {!loading && !waitingForQuizAd && isCompleted && (
                 <div className="bg-white border border-slate-100 rounded-3xl p-6 sm:p-8 text-center flex flex-col items-center gap-5 shadow-md">
-                  <div className="w-16 h-16 bg-blue-50 text-[#2563EB] rounded-3xl flex items-center justify-center border border-blue-200 shadow-2xs">
+                  <div className="w-16 h-16 bg-blue-50 text-[#129AE8] rounded-3xl flex items-center justify-center border border-blue-200 shadow-2xs">
                     <Award className="w-8 h-8" />
                   </div>
                   <div className="space-y-1.5">
@@ -6246,7 +6246,7 @@ export default function Home() {
 
                   <div className="w-full bg-blue-50/80 border border-blue-200/80 rounded-2xl p-3.5 flex justify-between items-center text-xs font-extrabold text-slate-700">
                     <span>সঠিক উত্তর হার (Accuracy)</span>
-                    <span className="text-[#2563EB] font-mono font-black text-lg">
+                    <span className="text-[#129AE8] font-mono font-black text-lg">
                       {submittedCount > 0 ? Math.round((score / submittedCount) * 100) : 0}%
                     </span>
                   </div>
@@ -6254,7 +6254,7 @@ export default function Home() {
                   <div className="grid grid-cols-2 gap-3 w-full">
                     <button
                       onClick={handleRestart}
-                      className="py-3.5 bg-[#2563EB] hover:bg-[#1E40AF] text-white font-extrabold rounded-2xl active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer text-xs"
+                      className="py-3.5 bg-[#129AE8] hover:bg-[#0B6AA3] text-white font-extrabold rounded-2xl active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer text-xs"
                     >
                       <RotateCcw className="w-4 h-4" /> আবার খেলুন
                     </button>
@@ -6278,7 +6278,7 @@ export default function Home() {
                   
                   {/* Top Question Header: Question index badge & Animated Red Live Quiz Badge */}
                   <div className="flex items-center justify-between">
-                    <span className="bg-blue-50 text-[#2563EB] border border-blue-200/90 font-black text-xs px-3 py-1 rounded-xl">
+                    <span className="bg-blue-50 text-[#129AE8] border border-blue-200/90 font-black text-xs px-3 py-1 rounded-xl">
                       প্রশ্ন {currentQuestionIndex + 1} / {questions.length}
                     </span>
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200/80 shadow-2xs">
@@ -6307,17 +6307,17 @@ export default function Home() {
                       const isCorrectOption = index === currentQuestion.correctIndex;
                       const prefixLetters = ["A", "B", "C", "D"];
                       
-                      let containerStyle = "border-2 border-slate-200/90 bg-white text-black hover:border-[#2563EB]/70 hover:bg-blue-50/20";
-                      let prefixStyle = "bg-[#2563EB] text-white shadow-xs";
+                      let containerStyle = "border-2 border-slate-200/90 bg-white text-black hover:border-[#129AE8]/70 hover:bg-blue-50/20";
+                      let prefixStyle = "bg-[#129AE8] text-white shadow-xs";
                       let rightIndicator = null;
 
                       if (isSubmitted) {
                         if (isSelected && isCorrectOption) {
                           // Correctly selected option (Theme orange border, orange bg tint, orange checkmark)
-                          containerStyle = "bg-blue-50/90 border-2 border-[#2563EB] text-black font-black shadow-xs";
-                          prefixStyle = "bg-[#2563EB] text-white shadow-xs";
+                          containerStyle = "bg-blue-50/90 border-2 border-[#129AE8] text-black font-black shadow-xs";
+                          prefixStyle = "bg-[#129AE8] text-white shadow-xs";
                           rightIndicator = (
-                            <div className="w-6 h-6 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                            <div className="w-6 h-6 rounded-full bg-[#129AE8] text-white flex items-center justify-center shrink-0 shadow-2xs">
                               <Check className="w-3.5 h-3.5 stroke-[3.5px]" />
                             </div>
                           );
@@ -6332,20 +6332,20 @@ export default function Home() {
                           );
                         } else if (isCorrectOption) {
                           // Show the correct answer in theme orange when user answered wrongly
-                          containerStyle = "bg-blue-50/70 border-2 border-[#2563EB] text-black font-black";
-                          prefixStyle = "bg-[#2563EB] text-white shadow-xs";
+                          containerStyle = "bg-blue-50/70 border-2 border-[#129AE8] text-black font-black";
+                          prefixStyle = "bg-[#129AE8] text-white shadow-xs";
                           rightIndicator = (
-                            <div className="w-6 h-6 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                            <div className="w-6 h-6 rounded-full bg-[#129AE8] text-white flex items-center justify-center shrink-0 shadow-2xs">
                               <Check className="w-3.5 h-3.5 stroke-[3.5px]" />
                             </div>
                           );
                         } else {
                           containerStyle = "bg-slate-50/80 border-2 border-slate-200/70 text-black";
-                          prefixStyle = "bg-[#2563EB]/80 text-white";
+                          prefixStyle = "bg-[#129AE8]/80 text-white";
                         }
                       } else if (isSelected) {
-                        containerStyle = "border-2 border-[#2563EB] bg-blue-50/90 text-black font-black shadow-xs";
-                        prefixStyle = "bg-[#2563EB] text-white shadow-xs";
+                        containerStyle = "border-2 border-[#129AE8] bg-blue-50/90 text-black font-black shadow-xs";
+                        prefixStyle = "bg-[#129AE8] text-white shadow-xs";
                       }
 
                       return (
@@ -6383,7 +6383,7 @@ export default function Home() {
                       disabled={!isSubmitted}
                       className={`w-full py-4 px-6 font-black rounded-2xl text-xs sm:text-sm tracking-wider uppercase transition-all flex items-center justify-center gap-2 ${
                         isSubmitted
-                          ? "bg-gradient-to-r from-[#2563EB] to-[#1E40AF] hover:from-[#1D4ED8] hover:to-[#1E3A8A] text-white shadow-md shadow-blue-600/25 active:scale-[0.98] cursor-pointer"
+                          ? "bg-gradient-to-r from-[#129AE8] to-[#0B6AA3] hover:from-[#0E82C6] hover:to-[#085483] text-white shadow-md shadow-blue-600/25 active:scale-[0.98] cursor-pointer"
                           : "bg-slate-100 text-slate-400 border border-slate-200/60 cursor-not-allowed opacity-75"
                       }`}
                     >
@@ -6408,7 +6408,7 @@ export default function Home() {
                       className={`w-full py-3 px-6 rounded-2xl text-sm font-black tracking-widest uppercase border transition-all flex items-center justify-center gap-2 ${
                         isSubmitted || isTimedOut || loading || waitingForQuizAd
                           ? "bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed opacity-75"
-                          : "bg-blue-50 hover:bg-blue-100/90 border-blue-200 text-[#2563EB] shadow-xs active:scale-[0.98] cursor-pointer"
+                          : "bg-blue-50 hover:bg-blue-100/90 border-blue-200 text-[#129AE8] shadow-xs active:scale-[0.98] cursor-pointer"
                       }`}
                       title="এই প্রশ্ন স্কিপ করুন"
                     >
@@ -6420,7 +6420,7 @@ export default function Home() {
                   {/* Bottom Question Count / Progress Indicator */}
                   <div className="pt-2.5 border-t border-slate-100 flex items-center justify-center text-center text-xs sm:text-sm font-bold text-slate-700">
                     <span>
-                      {questions.length} টির মধ্যে <span className="text-[#2563EB] font-black">{submittedCount}</span> টি উত্তর দেওয়া হয়েছে
+                      {questions.length} টির মধ্যে <span className="text-[#129AE8] font-black">{submittedCount}</span> টি উত্তর দেওয়া হয়েছে
                     </span>
                   </div>
 
@@ -6430,7 +6430,7 @@ export default function Home() {
               {/* Safety Fallback: Never leave the quiz screen blank */}
               {!loading && !waitingForQuizAd && !isTimedOut && !isCompleted && (!quizStarted || !currentQuestion) && (
                 <div className="bg-white border border-slate-200/80 rounded-3xl p-6 text-center shadow-sm space-y-3.5 animate-fade-in">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200/70 text-[#2563EB] flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200/70 text-[#129AE8] flex items-center justify-center mx-auto">
                     <RefreshCw className="w-5 h-5 animate-spin" />
                   </div>
                   <div className="space-y-1">
@@ -6443,7 +6443,7 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={() => startQuizFlow("Live Quiz Game", "লাইভ কুইজ", undefined, false)}
-                      className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-[#129AE8] hover:bg-[#0E82C6] text-white text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer"
                     >
                       কুইজ শুরু করুন
                     </button>
@@ -6472,7 +6472,7 @@ export default function Home() {
                 >
                   {soundEnabled ? (
                     <>
-                      <Volume2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <Volume2 className="w-3.5 h-3.5 text-[#129AE8]" />
                       <span className="text-xs font-bold text-slate-700">শব্দ চালু</span>
                     </>
                   ) : (
@@ -6506,7 +6506,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={handleOpenQuizGiftRules}
-                    className="text-[11.5px] sm:text-xs font-bold text-[#1E40AF] hover:text-[#2563EB] underline underline-offset-4 decoration-blue-300 cursor-pointer transition-colors py-0.5 px-2 active:scale-95"
+                    className="text-[11.5px] sm:text-xs font-bold text-[#0B6AA3] hover:text-[#129AE8] underline underline-offset-4 decoration-blue-300 cursor-pointer transition-colors py-0.5 px-2 active:scale-95"
                   >
                     প্রতিযোগীতার নিয়ম জানতে ক্লিক করুন
                   </button>
@@ -6537,7 +6537,7 @@ export default function Home() {
                 </div>
               ) : liveExamsList.length === 0 ? (
                 <div className="bg-white border border-slate-200/80 rounded-[2rem] p-8 sm:p-10 text-center space-y-3 shadow-2xs">
-                  <div className="w-14 h-14 bg-blue-50 text-[#2563EB] rounded-2xl flex items-center justify-center mx-auto text-2xl font-black">
+                  <div className="w-14 h-14 bg-blue-50 text-[#129AE8] rounded-2xl flex items-center justify-center mx-auto text-2xl font-black">
                     {"\uD83D\uDCE2"}
                   </div>
                   <h3 className="text-base sm:text-lg font-black text-slate-800">
@@ -6551,7 +6551,7 @@ export default function Home() {
                       setCurrentScreen("rankings");
                       if (soundEnabled) quizAudio.playClick();
                     }}
-                    className="mt-2 inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-xs active:scale-95 transition-all cursor-pointer"
+                    className="mt-2 inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#129AE8] hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-xs active:scale-95 transition-all cursor-pointer"
                   >
                     <Trophy className="w-4 h-4 text-amber-300" />
                     <span>Rankings দেখুন</span>
@@ -6574,7 +6574,7 @@ export default function Home() {
                         className="bg-white border border-slate-200/90 rounded-[5px] overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group active:scale-[0.99] relative"
                       >
                         {/* Top Banner Strip: Exam Title in White + Share Button */}
-                        <div className="bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center justify-between gap-2 text-white shadow-2xs">
+                        <div className="bg-gradient-to-r from-[#129AE8] via-[#0E82C6] to-[#0B6AA3] px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center justify-between gap-2 text-white shadow-2xs">
                           <h4 className="text-[13px] sm:text-[14.5px] font-black tracking-tight leading-snug text-white line-clamp-2 flex-1 min-w-0 text-left">
                             {currentLive.title}
                           </h4>
@@ -6615,7 +6615,7 @@ export default function Home() {
                               <>
                                 <span className="text-slate-300">•</span>
                                 <span className="text-slate-600 font-semibold">
-                                  <span className="font-extrabold text-[#2563EB]">টপিক:</span> {currentLive.topic}
+                                  <span className="font-extrabold text-[#129AE8]">টপিক:</span> {currentLive.topic}
                                 </span>
                               </>
                             )}
@@ -6717,7 +6717,7 @@ export default function Home() {
                                   <>
                                     <span className="text-slate-300">•</span>
                                     <span className="text-slate-600 font-semibold">
-                                      <span className="font-extrabold text-[#2563EB]">টপিক:</span> {upcomingExam.topic}
+                                      <span className="font-extrabold text-[#129AE8]">টপিক:</span> {upcomingExam.topic}
                                     </span>
                                   </>
                                 )}
@@ -6778,7 +6778,7 @@ export default function Home() {
                         }}
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-all active:scale-95 cursor-pointer border ${
                           selectedCustomSubject || selectedCustomCount
-                            ? "bg-blue-50 hover:bg-blue-100 text-[#2563EB] border-blue-200/80"
+                            ? "bg-blue-50 hover:bg-blue-100 text-[#129AE8] border-blue-200/80"
                             : "bg-slate-50 hover:bg-slate-100 text-slate-500 border-slate-200/80"
                         }`}
                       >
@@ -6791,18 +6791,18 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={() => openCustomSheet("subject")}
-                      className={`w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border-[1.5px] border-[#2563EB] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer text-left ${
+                      className={`w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border-[1.5px] border-[#129AE8] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer text-left ${
                         selectedCustomSubject
-                          ? "bg-blue-50/85 ring-2 ring-[#2563EB]/15 shadow-[0_6px_18px_-6px_rgba(37, 99, 235,0.28)]"
-                          : "bg-white hover:bg-blue-50/40 shadow-[0_6px_16px_-6px_rgba(37, 99, 235,0.18)]"
+                          ? "bg-blue-50/85 ring-2 ring-[#129AE8]/15 shadow-[0_6px_18px_-6px_rgba(18, 154, 232,0.28)]"
+                          : "bg-white hover:bg-blue-50/40 shadow-[0_6px_16px_-6px_rgba(18, 154, 232,0.18)]"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div
                           className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                             selectedCustomSubject
-                              ? "bg-[#2563EB] text-white shadow-sm shadow-blue-600/25"
-                              : "bg-blue-50 text-[#2563EB] border border-blue-200/70"
+                              ? "bg-[#129AE8] text-white shadow-sm shadow-blue-600/25"
+                              : "bg-blue-50 text-[#129AE8] border border-blue-200/70"
                           }`}
                         >
                           <BookOpen className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2.2]" />
@@ -6810,7 +6810,7 @@ export default function Home() {
                         <div className="min-w-0 flex-1">
                           <span
                             className={`block text-sm sm:text-base font-black leading-snug truncate transition-colors ${
-                              selectedCustomSubject ? "text-[#2563EB]" : "text-slate-950"
+                              selectedCustomSubject ? "text-[#129AE8]" : "text-slate-950"
                             }`}
                           >
                             {selectedCustomSubject ? selectedCustomSubject.bnName : "সাবজেক্ট সিলেক্ট করুন"}
@@ -6818,7 +6818,7 @@ export default function Home() {
                         </div>
                       </div>
 
-                      <div className="w-8 h-8 rounded-xl bg-[#2563EB] text-white shadow-sm shadow-blue-600/20 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-[#129AE8] text-white shadow-sm shadow-blue-600/20 flex items-center justify-center shrink-0">
                         <ChevronDown
                           className={`w-4 h-4 stroke-[2.8] transition-transform ${
                             activeCustomSheet === "subject" && isCustomSheetVisible ? "rotate-180" : ""
@@ -6833,20 +6833,20 @@ export default function Home() {
                     type="button"
                     disabled={!selectedCustomSubject}
                     onClick={() => openCustomSheet("count")}
-                    className={`w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border-[1.5px] border-[#2563EB] flex items-center justify-between gap-3 transition-all text-left ${
+                    className={`w-full px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl border-[1.5px] border-[#129AE8] flex items-center justify-between gap-3 transition-all text-left ${
                       !selectedCustomSubject
                         ? "bg-white/75 opacity-55 cursor-not-allowed shadow-none"
                         : selectedCustomCount
-                        ? "bg-blue-50/85 ring-2 ring-[#2563EB]/15 shadow-[0_6px_18px_-6px_rgba(37, 99, 235,0.28)] active:scale-[0.99] cursor-pointer"
-                        : "bg-white hover:bg-blue-50/40 shadow-[0_6px_16px_-6px_rgba(37, 99, 235,0.18)] active:scale-[0.99] cursor-pointer"
+                        ? "bg-blue-50/85 ring-2 ring-[#129AE8]/15 shadow-[0_6px_18px_-6px_rgba(18, 154, 232,0.28)] active:scale-[0.99] cursor-pointer"
+                        : "bg-white hover:bg-blue-50/40 shadow-[0_6px_16px_-6px_rgba(18, 154, 232,0.18)] active:scale-[0.99] cursor-pointer"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div
                         className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                           selectedCustomCount
-                            ? "bg-[#2563EB] text-white shadow-sm shadow-blue-600/25"
-                            : "bg-blue-50 text-[#2563EB] border border-blue-200/70"
+                            ? "bg-[#129AE8] text-white shadow-sm shadow-blue-600/25"
+                            : "bg-blue-50 text-[#129AE8] border border-blue-200/70"
                         }`}
                       >
                         <HelpCircle className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2.2]" />
@@ -6854,7 +6854,7 @@ export default function Home() {
                       <div className="min-w-0 flex-1">
                         <span
                           className={`block text-sm sm:text-base font-black leading-snug truncate transition-colors ${
-                            selectedCustomCount ? "text-[#2563EB]" : "text-slate-950"
+                            selectedCustomCount ? "text-[#129AE8]" : "text-slate-950"
                           }`}
                         >
                           {selectedCustomCount ? `${toBanglaDigits(selectedCustomCount)} টি প্রশ্ন` : "প্রশ্ন সিলেক্ট করুন"}
@@ -6862,7 +6862,7 @@ export default function Home() {
                       </div>
                     </div>
 
-                    <div className="w-8 h-8 rounded-xl bg-[#2563EB] text-white shadow-sm shadow-blue-600/20 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-[#129AE8] text-white shadow-sm shadow-blue-600/20 flex items-center justify-center shrink-0">
                       <ChevronDown
                         className={`w-4 h-4 stroke-[2.8] transition-transform ${
                           activeCustomSheet === "count" && isCustomSheetVisible ? "rotate-180" : ""
@@ -6877,7 +6877,7 @@ export default function Home() {
               {!selectedCustomSubject ? (
                 <div className="py-10 sm:py-12 px-4 text-center space-y-4">
                   <div className="w-24 h-24 rounded-[2rem] bg-blue-50 border border-blue-100/90 flex items-center justify-center mx-auto shadow-inner">
-                    <div className="w-14 h-14 rounded-2xl bg-[#2563EB] text-white flex items-center justify-center shadow-lg shadow-blue-600/25">
+                    <div className="w-14 h-14 rounded-2xl bg-[#129AE8] text-white flex items-center justify-center shadow-lg shadow-blue-600/25">
                       <Sparkles className="w-7 h-7 stroke-[2.2]" />
                     </div>
                   </div>
@@ -6899,7 +6899,7 @@ export default function Home() {
                   <div className="bg-white border border-blue-200/80 rounded-[1.75rem] p-4 sm:p-5 shadow-2xs space-y-3.5 animate-fade-in">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 space-y-0.5">
-                        <span className="text-[10.5px] font-extrabold text-[#2563EB] uppercase tracking-wider block">
+                        <span className="text-[10.5px] font-extrabold text-[#129AE8] uppercase tracking-wider block">
                           নির্বাচিত সাবজেক্ট
                         </span>
                         <h4 className="text-base sm:text-lg font-black text-slate-900 leading-snug truncate">
@@ -6909,7 +6909,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => openCustomSheet("subject")}
-                        className="text-[11px] font-extrabold text-[#2563EB] bg-blue-50 hover:bg-blue-100 border border-blue-200/70 px-2.5 py-1 rounded-full shrink-0 cursor-pointer transition-all"
+                        className="text-[11px] font-extrabold text-[#129AE8] bg-blue-50 hover:bg-blue-100 border border-blue-200/70 px-2.5 py-1 rounded-full shrink-0 cursor-pointer transition-all"
                       >
                         পরিবর্তন
                       </button>
@@ -6947,7 +6947,7 @@ export default function Home() {
                       </>
                     ) : (
                       <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-2xl text-xs font-bold text-slate-600 flex items-center gap-2">
-                        <HelpCircle className="w-4 h-4 text-[#2563EB] shrink-0" />
+                        <HelpCircle className="w-4 h-4 text-[#129AE8] shrink-0" />
                         <span>এবার উপরের বক্স থেকে প্রশ্ন সংখ্যা সিলেক্ট করুন।</span>
                       </div>
                     )}
@@ -6957,7 +6957,7 @@ export default function Home() {
 
               {/* Shown ONLY if server takes >=450ms (zero artificial delay) */}
               {isCustomExamSlowLoading && (
-                <div className="flex items-center justify-center gap-2 text-xs font-extrabold text-[#2563EB] bg-blue-50/90 border border-blue-200/80 rounded-2xl px-3.5 py-2.5 animate-fade-in">
+                <div className="flex items-center justify-center gap-2 text-xs font-extrabold text-[#129AE8] bg-blue-50/90 border border-blue-200/80 rounded-2xl px-3.5 py-2.5 animate-fade-in">
                   <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                   <span>প্রশ্ন লোড হচ্ছে, একটু অপেক্ষা করুন...</span>
                 </div>
@@ -6975,7 +6975,7 @@ export default function Home() {
                   }}
                   className={`w-full py-3.5 sm:py-4 rounded-2xl font-black text-sm sm:text-base transition-all flex items-center justify-center gap-2 ${
                     selectedCustomSubject && selectedCustomCount
-                      ? "bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] text-white shadow-lg shadow-blue-600/25 active:scale-[0.99] cursor-pointer disabled:opacity-80"
+                      ? "bg-gradient-to-r from-[#129AE8] to-[#0E82C6] hover:from-[#0E82C6] hover:to-[#0B6AA3] text-white shadow-lg shadow-blue-600/25 active:scale-[0.99] cursor-pointer disabled:opacity-80"
                       : "bg-slate-200 text-slate-400 cursor-not-allowed"
                   }`}
                 >
@@ -7038,7 +7038,7 @@ export default function Home() {
               return (
                 <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-12">
                   <div className="pt-1 pb-1 text-center">
-                    <h3 className="font-extrabold text-base sm:text-lg text-[#2563EB] tracking-tight">
+                    <h3 className="font-extrabold text-base sm:text-lg text-[#129AE8] tracking-tight">
                       আমাদের কোর্স সমূহ
                     </h3>
                   </div>
@@ -7092,7 +7092,7 @@ export default function Home() {
             return (
               <div className="px-4 sm:px-6 pt-3.5 sm:pt-5 pb-12 space-y-3.5 sm:space-y-4 animate-fade-in">
                 <div className="pt-0.5 pb-1 text-center">
-                  <h3 className="font-extrabold text-[15px] sm:text-lg text-[#2563EB] tracking-tight">
+                  <h3 className="font-extrabold text-[15px] sm:text-lg text-[#129AE8] tracking-tight">
                     আমাদের কোর্স সমূহ
                   </h3>
                 </div>
@@ -7259,13 +7259,13 @@ export default function Home() {
                         }
                         showShareToast(`${subject.name} — শীঘ্রই আসিতেছে!`, "info");
                       }}
-                      className="h-full bg-white border border-slate-100 hover:border-[#2563EB]/40 rounded-2xl pl-1.5 pr-2 min-[360px]:pl-2 min-[360px]:pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-1.5 min-[360px]:gap-1.5 sm:gap-2 shadow-xs hover:shadow-md transition-all cursor-pointer active:scale-95 group text-left min-w-0"
+                      className="h-full bg-white border border-slate-100 hover:border-[#129AE8]/40 rounded-2xl pl-1.5 pr-2 min-[360px]:pl-2 min-[360px]:pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-1.5 min-[360px]:gap-1.5 sm:gap-2 shadow-xs hover:shadow-md transition-all cursor-pointer active:scale-95 group text-left min-w-0"
                     >
                       <div className={`w-7 h-7 min-[360px]:w-7.5 min-[360px]:h-7.5 sm:w-8.5 sm:h-8.5 ${subject.bg} ${subject.text} rounded-lg min-[360px]:rounded-xl flex items-center justify-center shrink-0 self-center`}>
                         <SubIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <span className="text-[13px] min-[360px]:text-[13.5px] min-[380px]:text-sm sm:text-base font-semibold text-[#334155] tracking-[0.01em] block line-clamp-2 break-words leading-tight sm:leading-snug group-hover:text-[#2563EB] transition-colors min-w-0">
+                        <span className="text-[13px] min-[360px]:text-[13.5px] min-[380px]:text-sm sm:text-base font-semibold text-[#334155] tracking-[0.01em] block line-clamp-2 break-words leading-tight sm:leading-snug group-hover:text-[#129AE8] transition-colors min-w-0">
                           {subject.name}
                         </span>
                       </div>
@@ -7296,7 +7296,7 @@ export default function Home() {
           {(currentScreen === "lecture-sheets" || currentScreen === "pdf-section") && (
             currentScreen === "pdf-section" && !(isLoggedIn && isSubscriptionActive(activeSubscription)) ? (
               <div className="px-4 py-12 flex flex-col items-center justify-center text-center gap-3">
-                <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200/80 text-[#2563EB] flex items-center justify-center shadow-2xs">
+                <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200/80 text-[#129AE8] flex items-center justify-center shadow-2xs">
                   <Lock className="w-7 h-7 stroke-[2.2]" />
                 </div>
                 <h3 className="text-base sm:text-lg font-bold text-slate-900">
@@ -7311,7 +7311,7 @@ export default function Home() {
                     if (soundEnabled) quizAudio.playClick();
                     setShowLectureSheetProModal(true);
                   }}
-                  className="mt-1 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold shadow-sm active:scale-95 transition-all cursor-pointer"
+                  className="mt-1 px-5 py-2.5 rounded-xl bg-[#129AE8] hover:bg-[#0E82C6] text-white text-sm font-bold shadow-sm active:scale-95 transition-all cursor-pointer"
                 >
                   প্যাকেজ কিনুন
                 </button>
@@ -7548,7 +7548,7 @@ export default function Home() {
                         if (qbSorted.length === 0) {
                           return (
                             <div className="bg-white border border-blue-100 rounded-[2rem] p-8 text-center space-y-3 shadow-2xs">
-                              <div className="w-12 h-12 bg-blue-50 text-[#2563EB] rounded-2xl flex items-center justify-center mx-auto">
+                              <div className="w-12 h-12 bg-blue-50 text-[#129AE8] rounded-2xl flex items-center justify-center mx-auto">
                                 <Database className="w-6 h-6" />
                               </div>
                               <h3 className="text-sm sm:text-base font-black text-slate-800">
@@ -7575,15 +7575,15 @@ export default function Home() {
                                   <div
                                     key={paper.id}
                                     onClick={() => handleOpenViewPaper(paper)}
-                                    className="bg-white border-[1.5px] border-blue-300/85 hover:border-[#2563EB] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-5 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.1),0_2px_6px_-1px_rgba(37, 99, 235,0.08)] hover:shadow-[0_10px_24px_-4px_rgba(37, 99, 235,0.18)] transition-all cursor-pointer group space-y-3 text-left"
+                                    className="bg-white border-[1.5px] border-blue-300/85 hover:border-[#129AE8] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-5 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.1),0_2px_6px_-1px_rgba(18, 154, 232,0.08)] hover:shadow-[0_10px_24px_-4px_rgba(18, 154, 232,0.18)] transition-all cursor-pointer group space-y-3 text-left"
                                   >
-                                    <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-[#2563EB] transition-colors">
+                                    <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-[#129AE8] transition-colors">
                                       <MathRenderer content={paper.title} />
                                     </h4>
 
                                     <div className="flex items-center justify-between gap-1.5 sm:gap-2 flex-nowrap">
                                       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                                        <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border border-blue-300/90 bg-blue-50/70 text-[#2563EB] text-[11px] sm:text-xs font-black whitespace-nowrap">
+                                        <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border border-blue-300/90 bg-blue-50/70 text-[#129AE8] text-[11px] sm:text-xs font-black whitespace-nowrap">
                                           <Clock className="w-3 h-3 shrink-0" />
                                           <span>{toBanglaDigits(durationMins)} মিনিট</span>
                                         </span>
@@ -7594,7 +7594,7 @@ export default function Home() {
 
                                       {displayDate && (
                                         <div className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-slate-500 min-w-0">
-                                          <Calendar className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                                          <Calendar className="w-3.5 h-3.5 text-[#129AE8] shrink-0" />
                                           <span className="truncate whitespace-nowrap">{displayDate}</span>
                                         </div>
                                       )}
@@ -7643,7 +7643,7 @@ export default function Home() {
                                         <>
                                           <span className="text-slate-300">•</span>
                                           <span className="text-slate-600 font-semibold">
-                                            <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                            <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                                           </span>
                                         </>
                                       )}
@@ -7684,7 +7684,7 @@ export default function Home() {
                       if (prepRootSorted.length === 0) {
                         return (
                           <div className="bg-white border border-blue-100 rounded-[2rem] p-8 text-center space-y-3 shadow-2xs">
-                            <div className="w-12 h-12 bg-blue-50 text-[#2563EB] rounded-2xl flex items-center justify-center mx-auto">
+                            <div className="w-12 h-12 bg-blue-50 text-[#129AE8] rounded-2xl flex items-center justify-center mx-auto">
                               <BookOpen className="w-6 h-6" />
                             </div>
                             <h3 className="text-sm sm:text-base font-black text-slate-800">
@@ -7705,15 +7705,15 @@ export default function Home() {
                               <div
                                 key={paper.id}
                                 onClick={() => handleOpenViewPaper(paper)}
-                                className="bg-white border-[1.5px] border-blue-300/85 hover:border-[#2563EB] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-5 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.1),0_2px_6px_-1px_rgba(37, 99, 235,0.08)] hover:shadow-[0_10px_24px_-4px_rgba(37, 99, 235,0.18)] transition-all cursor-pointer group space-y-3 text-left"
+                                className="bg-white border-[1.5px] border-blue-300/85 hover:border-[#129AE8] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-5 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.1),0_2px_6px_-1px_rgba(18, 154, 232,0.08)] hover:shadow-[0_10px_24px_-4px_rgba(18, 154, 232,0.18)] transition-all cursor-pointer group space-y-3 text-left"
                               >
                                 <div className="space-y-1">
-                                  <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-[#2563EB] transition-colors">
+                                  <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-[#129AE8] transition-colors">
                                     <MathRenderer content={paper.title} />
                                   </h4>
                                   {paper.topic && paper.topic.trim() !== "" && (
                                     <p className="text-[11px] sm:text-xs font-semibold text-slate-600 leading-snug">
-                                      <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                      <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                                     </p>
                                   )}
                                 </div>
@@ -7730,7 +7730,7 @@ export default function Home() {
                                         if (soundEnabled) quizAudio.playClick();
                                         handleOpenTakeExam(paper);
                                       }}
-                                      className="px-3 py-1.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-[11px] sm:text-xs font-black transition-all active:scale-95 cursor-pointer shadow-xs"
+                                      className="px-3 py-1.5 bg-[#129AE8] hover:bg-blue-700 text-white rounded-xl text-[11px] sm:text-xs font-black transition-all active:scale-95 cursor-pointer shadow-xs"
                                     >
                                       📝 পরীক্ষা দিন
                                     </button>
@@ -7831,15 +7831,15 @@ export default function Home() {
                             setCurrentScreen("prep-sub-detail");
                             if (soundEnabled) quizAudio.playClick();
                           }}
-                          className="bg-white border border-slate-100 hover:border-[#2563EB]/40 rounded-[2rem] p-4.5 shadow-xs cursor-pointer hover:shadow-md transition-all active:scale-[0.98] group space-y-2.5"
+                          className="bg-white border border-slate-100 hover:border-[#129AE8]/40 rounded-[2rem] p-4.5 shadow-xs cursor-pointer hover:shadow-md transition-all active:scale-[0.98] group space-y-2.5"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3.5 min-w-0">
-                              <div className="w-11 h-11 bg-blue-50 text-blue-700 rounded-2xl flex items-center justify-center shrink-0 shadow-2xs group-hover:bg-[#2563EB] group-hover:text-white transition-colors">
+                              <div className="w-11 h-11 bg-blue-50 text-blue-700 rounded-2xl flex items-center justify-center shrink-0 shadow-2xs group-hover:bg-[#129AE8] group-hover:text-white transition-colors">
                                 <BookOpen className="w-5.5 h-5.5 stroke-[2.2px]" />
                               </div>
                               <div className="text-left space-y-0.5 truncate">
-                                <h5 className="text-base sm:text-lg font-black text-slate-800 leading-snug group-hover:text-[#2563EB] transition-colors truncate">
+                                <h5 className="text-base sm:text-lg font-black text-slate-800 leading-snug group-hover:text-[#129AE8] transition-colors truncate">
                                   {sub.name}
                                 </h5>
                                 <p className="text-[10px] font-bold text-slate-400 truncate">{sub.sub}</p>
@@ -7856,7 +7856,7 @@ export default function Home() {
                                   ভেতরে দেখুন
                                 </span>
                               )}
-                              <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-blue-50 group-hover:text-[#2563EB] flex items-center justify-center text-slate-400 transition-colors">
+                              <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-blue-50 group-hover:text-[#129AE8] flex items-center justify-center text-slate-400 transition-colors">
                                 <ChevronRight className="w-4 h-4 stroke-[2.5px]" />
                               </div>
                             </div>
@@ -7890,7 +7890,7 @@ export default function Home() {
           {currentScreen === "prep-sub-detail" && selectedPrepSubSubject && (
             <div className="px-1.5 sm:px-2.5 pt-1.5 sm:pt-2 pb-10 animate-fade-in text-left space-y-2.5 sm:space-y-3">
               {/* Full Sub-Subject Title Banner Card (matches login banner style) */}
-              <div className="w-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] rounded-xl sm:rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 flex items-center justify-center text-center shadow-sm shadow-blue-600/20">
+              <div className="w-full bg-gradient-to-r from-[#129AE8] via-[#0E82C6] to-[#0B6AA3] rounded-xl sm:rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 flex items-center justify-center text-center shadow-sm shadow-blue-600/20">
                 <h2 className="text-white font-bold text-[13.5px] min-[380px]:text-[14.5px] sm:text-base leading-snug break-words">
                   {selectedPrepSubSubject.name}
                 </h2>
@@ -7913,7 +7913,7 @@ export default function Home() {
                       onClick={() => setSelectedLevel3Topic(null)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
                         !selectedLevel3Topic
-                          ? "bg-[#2563EB] text-white shadow-xs"
+                          ? "bg-[#129AE8] text-white shadow-xs"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
                     >
@@ -8077,7 +8077,7 @@ export default function Home() {
                   if (qbSubSorted.length === 0) {
                     return (
                       <div className="bg-white border border-blue-100 rounded-[2rem] p-8 text-center space-y-3 shadow-2xs">
-                        <div className="w-12 h-12 bg-blue-50 text-[#2563EB] rounded-2xl flex items-center justify-center mx-auto">
+                        <div className="w-12 h-12 bg-blue-50 text-[#129AE8] rounded-2xl flex items-center justify-center mx-auto">
                           <Database className="w-6 h-6" />
                         </div>
                         <h3 className="text-sm sm:text-base font-black text-slate-800">
@@ -8110,17 +8110,17 @@ export default function Home() {
                           <div
                             key={paper.id}
                             onClick={() => handleOpenViewPaper(paper)}
-                            className="bg-white border-[1.5px] border-blue-300/85 hover:border-[#2563EB] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-5 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.1),0_2px_6px_-1px_rgba(37, 99, 235,0.08)] hover:shadow-[0_10px_24px_-4px_rgba(37, 99, 235,0.18)] transition-all cursor-pointer group space-y-3 text-left"
+                            className="bg-white border-[1.5px] border-blue-300/85 hover:border-[#129AE8] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-5 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.1),0_2px_6px_-1px_rgba(18, 154, 232,0.08)] hover:shadow-[0_10px_24px_-4px_rgba(18, 154, 232,0.18)] transition-all cursor-pointer group space-y-3 text-left"
                           >
                             {/* Top Row: Title */}
-                            <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-[#2563EB] transition-colors">
+                            <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-[#129AE8] transition-colors">
                               <MathRenderer content={paper.title} />
                             </h4>
 
                             {/* Middle Row: Duration, Question Count, and Month Year on one single line */}
                             <div className="flex items-center justify-between gap-1.5 sm:gap-2 flex-nowrap">
                               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                                <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border border-blue-300/90 bg-blue-50/70 text-[#2563EB] text-[11px] sm:text-xs font-black whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border border-blue-300/90 bg-blue-50/70 text-[#129AE8] text-[11px] sm:text-xs font-black whitespace-nowrap">
                                   <Clock className="w-3 h-3 shrink-0" />
                                   <span>{toBanglaDigits(durationMins)} মিনিট</span>
                                 </span>
@@ -8131,7 +8131,7 @@ export default function Home() {
 
                               {displayDate && (
                                 <div className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-slate-500 min-w-0">
-                                  <Calendar className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                                  <Calendar className="w-3.5 h-3.5 text-[#129AE8] shrink-0" />
                                   <span className="truncate whitespace-nowrap">{displayDate}</span>
                                 </div>
                               )}
@@ -8180,7 +8180,7 @@ export default function Home() {
                                   <>
                                     <span className="text-slate-300">•</span>
                                     <span className="text-slate-600 font-semibold">
-                                      <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                      <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                                     </span>
                                   </>
                                 )}
@@ -8222,7 +8222,7 @@ export default function Home() {
                   if (prepSubSorted.length === 0) {
                     return (
                       <div className="bg-white border border-blue-100 rounded-[2rem] p-8 text-center space-y-3 shadow-2xs">
-                        <div className="w-12 h-12 bg-blue-50 text-[#2563EB] rounded-2xl flex items-center justify-center mx-auto">
+                        <div className="w-12 h-12 bg-blue-50 text-[#129AE8] rounded-2xl flex items-center justify-center mx-auto">
                           <BookOpen className="w-6 h-6" />
                         </div>
                         <h3 className="text-sm sm:text-base font-black text-slate-800">
@@ -8243,15 +8243,15 @@ export default function Home() {
                           <div
                             key={paper.id}
                             onClick={() => handleOpenViewPaper(paper)}
-                            className="bg-white border-[1.5px] border-blue-300/85 hover:border-[#2563EB] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-5 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.1),0_2px_6px_-1px_rgba(37, 99, 235,0.08)] hover:shadow-[0_10px_24px_-4px_rgba(37, 99, 235,0.18)] transition-all cursor-pointer group space-y-3 text-left"
+                            className="bg-white border-[1.5px] border-blue-300/85 hover:border-[#129AE8] rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-5 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.1),0_2px_6px_-1px_rgba(18, 154, 232,0.08)] hover:shadow-[0_10px_24px_-4px_rgba(18, 154, 232,0.18)] transition-all cursor-pointer group space-y-3 text-left"
                           >
                             <div className="space-y-1">
-                              <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-[#2563EB] transition-colors">
+                              <h4 className="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-[#129AE8] transition-colors">
                                 <MathRenderer content={paper.title} />
                               </h4>
                               {paper.topic && paper.topic.trim() !== "" && (
                                 <p className="text-[11px] sm:text-xs font-semibold text-slate-600 leading-snug">
-                                  <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                  <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                                 </p>
                               )}
                             </div>
@@ -8268,7 +8268,7 @@ export default function Home() {
                                     if (soundEnabled) quizAudio.playClick();
                                     handleOpenTakeExam(paper);
                                   }}
-                                  className="px-3 py-1.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-[11px] sm:text-xs font-black transition-all active:scale-95 cursor-pointer shadow-xs"
+                                  className="px-3 py-1.5 bg-[#129AE8] hover:bg-blue-700 text-white rounded-xl text-[11px] sm:text-xs font-black transition-all active:scale-95 cursor-pointer shadow-xs"
                                 >
                                   📝 পরীক্ষা দিন
                                 </button>
@@ -8412,7 +8412,7 @@ export default function Home() {
             <div className="px-4 sm:px-6 pt-3.5 sm:pt-5 pb-12 animate-fade-in text-left space-y-3.5 sm:space-y-4">
               {/* Section Heading Directly Below App Bar */}
               <div className="text-center pt-0.5 pb-1">
-                <h3 className="font-extrabold text-[15px] sm:text-lg text-[#2563EB] tracking-tight">
+                <h3 className="font-extrabold text-[15px] sm:text-lg text-[#129AE8] tracking-tight">
                   {courseSectionHeading}
                 </h3>
               </div>
@@ -8565,7 +8565,7 @@ export default function Home() {
 
                 <button 
                   type="submit"
-                  className="w-full py-2.5 bg-[#2563EB] text-white font-extrabold text-[10px] rounded-xl tracking-wider uppercase hover:bg-blue-700 transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                  className="w-full py-2.5 bg-[#129AE8] text-white font-extrabold text-[10px] rounded-xl tracking-wider uppercase hover:bg-blue-700 transition-colors flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add to study routine
                 </button>
@@ -8594,7 +8594,7 @@ export default function Home() {
                       </button>
 
                       <div className="space-y-0.5">
-                        <span className="text-[8px] font-extrabold text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded uppercase">
+                        <span className="text-[8px] font-extrabold text-[#129AE8] bg-blue-50 px-2 py-0.5 rounded uppercase">
                           {task.category}
                         </span>
                         <p className={`text-xs font-semibold leading-relaxed ${task.completed ? "line-through text-slate-400" : "text-slate-700"}`}>
@@ -8655,7 +8655,7 @@ export default function Home() {
                         className="bg-white border border-slate-100 rounded-3xl p-4 flex items-center justify-between shadow-sm"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-[#EFF6FF] rounded-xl flex items-center justify-center text-blue-700 shrink-0">
+                          <div className="w-10 h-10 bg-[#EDF7FD] rounded-xl flex items-center justify-center text-blue-700 shrink-0">
                             <FileText className="w-5 h-5 stroke-[2px]" />
                           </div>
                           <div>
@@ -8929,7 +8929,7 @@ export default function Home() {
                             setSelectedCircularPost(null);
                             if (soundEnabled) quizAudio.playClick();
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-[#2563EB] hover:bg-blue-50 text-xs font-extrabold cursor-pointer shadow-2xs transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-[#129AE8] hover:bg-blue-50 text-xs font-extrabold cursor-pointer shadow-2xs transition-colors"
                         >
                           <ArrowLeft className="w-3.5 h-3.5" />
                           <span>তালিকায় ফিরে যান</span>
@@ -8938,14 +8938,14 @@ export default function Home() {
                           {(detailCatNames.length > 0 ? detailCatNames : ["নিয়োগ বিজ্ঞপ্তি"]).map((cName) => (
                             <span
                               key={cName}
-                              className="text-[11px] font-black text-[#2563EB] bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200"
+                              className="text-[11px] font-black text-[#129AE8] bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200"
                             >
                               {cName}
                             </span>
                           ))}
                           <span
                             className={`text-[11px] font-black text-white px-2.5 py-1 rounded-lg ${
-                              fileType === "image" ? "bg-indigo-600" : "bg-[#2563EB]"
+                              fileType === "image" ? "bg-indigo-600" : "bg-[#129AE8]"
                             }`}
                           >
                             {fileType === "image" ? "IMAGE" : "PDF"}
@@ -8959,7 +8959,7 @@ export default function Home() {
                             {activeDetailPost.title}
                           </h3>
                           {activeDetailPost.organization && (
-                            <p className="text-xs sm:text-sm font-bold text-[#2563EB] flex items-center gap-1.5">
+                            <p className="text-xs sm:text-sm font-bold text-[#129AE8] flex items-center gap-1.5">
                               <Building2 className="w-4 h-4 shrink-0" />
                               <span>{activeDetailPost.organization}</span>
                             </p>
@@ -8975,7 +8975,7 @@ export default function Home() {
                                   className={`w-3.5 h-3.5 shrink-0 ${
                                     detailDeadlineStatus.status === "expired_grace"
                                       ? "text-rose-600"
-                                      : "text-[#2563EB]"
+                                      : "text-[#129AE8]"
                                   }`}
                                 />
                                 {detailDeadlineStatus.status === "expired_grace" ? (
@@ -9007,7 +9007,7 @@ export default function Home() {
                                 triggerAndroidInterstitialAd("download_circular");
                                 if (soundEnabled) quizAudio.playClick();
                               }}
-                              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-black shadow-md shadow-blue-600/20 active:scale-[0.98] transition-all"
+                              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#129AE8] hover:bg-[#0E82C6] text-white text-xs sm:text-sm font-black shadow-md shadow-blue-600/20 active:scale-[0.98] transition-all"
                             >
                               <Download className="w-4 h-4 shrink-0" />
                               <span>১ ক্লিকে ডাউনলোড করুন ({fileType === "image" ? "Image" : "PDF"})</span>
@@ -9024,7 +9024,7 @@ export default function Home() {
                               }}
                               className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shadow-xs transition-all cursor-pointer active:scale-[0.98] ${
                                 showCircularApplyLinkBox
-                                  ? "bg-[#2563EB] hover:bg-[#1D4ED8] text-white"
+                                  ? "bg-[#129AE8] hover:bg-[#0E82C6] text-white"
                                   : "bg-slate-900 hover:bg-slate-800 text-white"
                               }`}
                             >
@@ -9041,7 +9041,7 @@ export default function Home() {
                         {activeDetailPost.applyUrl && showCircularApplyLinkBox && (
                           <div className="bg-slate-50 border border-blue-200 rounded-xl p-2.5 sm:p-3 flex items-center justify-between gap-2.5 animate-fade-in">
                             <div className="min-w-0 flex-1 space-y-0.5">
-                              <span className="text-[10px] font-black text-[#2563EB] block">
+                              <span className="text-[10px] font-black text-[#129AE8] block">
                                 অনলাইন আবেদন লিংকঃ
                               </span>
                               <p className="text-xs font-bold text-slate-800 break-all select-all">
@@ -9079,7 +9079,7 @@ export default function Home() {
                               className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black transition-all active:scale-95 cursor-pointer border ${
                                 circularApplyLinkCopied
                                   ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                                  : "bg-white hover:bg-blue-50 text-[#2563EB] border-blue-200 shadow-2xs"
+                                  : "bg-white hover:bg-blue-50 text-[#129AE8] border-blue-200 shadow-2xs"
                               }`}
                             >
                               {circularApplyLinkCopied ? (
@@ -9103,9 +9103,9 @@ export default function Home() {
                           <div className="flex items-center justify-between gap-2 pb-1 border-b border-slate-100">
                             <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
                               {fileType === "image" ? (
-                                <ImageIcon className="w-4 h-4 text-[#2563EB]" />
+                                <ImageIcon className="w-4 h-4 text-[#129AE8]" />
                               ) : (
-                                <FileText className="w-4 h-4 text-[#2563EB]" />
+                                <FileText className="w-4 h-4 text-[#129AE8]" />
                               )}
                               <span>সার্কুলার এর ছবি</span>
                             </div>
@@ -9117,7 +9117,7 @@ export default function Home() {
                                   triggerAndroidInterstitialAd("download_circular");
                                   if (soundEnabled) quizAudio.playClick();
                                 }}
-                                className="text-[11px] font-extrabold text-[#2563EB] hover:underline flex items-center gap-1"
+                                className="text-[11px] font-extrabold text-[#129AE8] hover:underline flex items-center gap-1"
                               >
                                 <Download className="w-3 h-3" />
                                 <span>ডাউনলোড করুন</span>
@@ -9172,11 +9172,11 @@ export default function Home() {
                             ? `${activeCategoryObj.name} বিভাগে পদ বা প্রতিষ্ঠানের নাম খুঁজুন...`
                             : "প্রতিষ্ঠান বা পদের নাম দিয়ে খুঁজুন..."
                         }
-                        className="w-full bg-white border border-slate-200 focus:border-[#2563EB] rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none shadow-2xs"
+                        className="w-full bg-white border border-slate-200 focus:border-[#129AE8] rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none shadow-2xs"
                       />
                     </div>
 
-                    {/* Circular Posts List matching reference card format & JobMaster #2563EB theme */}
+                    {/* Circular Posts List matching reference card format & JobMaster #129AE8 theme */}
                     {isCircularPostsLoading && visiblePosts.length === 0 ? (
                       <div className="space-y-2.5">
                         {[1, 2, 3].map((sk) => (
@@ -9199,7 +9199,7 @@ export default function Home() {
                       </div>
                     ) : visiblePosts.length === 0 ? (
                       <div className="bg-white border border-slate-200/80 rounded-2xl p-8 text-center space-y-2.5 shadow-2xs">
-                        <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center mx-auto">
+                        <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#129AE8] flex items-center justify-center mx-auto">
                           <Newspaper className="w-6 h-6" />
                         </div>
                         <h4 className="font-extrabold text-sm text-slate-800">
@@ -9230,7 +9230,7 @@ export default function Home() {
                                 incrementJobCircularViewCount(post.id);
                                 if (soundEnabled) quizAudio.playClick();
                               }}
-                              className="w-full text-left bg-white border border-blue-100 hover:border-[#2563EB]/60 rounded-2xl p-3 sm:p-3.5 shadow-xs flex items-center gap-3 transition-colors cursor-pointer"
+                              className="w-full text-left bg-white border border-blue-100 hover:border-[#129AE8]/60 rounded-2xl p-3 sm:p-3.5 shadow-xs flex items-center gap-3 transition-colors cursor-pointer"
                             >
                               {/* Left Document Badge (Folded Page + PDF / IMG Pill matching reference card) */}
                               <div className="w-[54px] h-[62px] shrink-0 relative flex items-center justify-end pr-0.5">
@@ -9243,7 +9243,7 @@ export default function Home() {
                                 </div>
                                 <span
                                   className={`absolute left-0 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide text-white shadow-xs ${
-                                    isImage ? "bg-indigo-600" : "bg-[#2563EB]"
+                                    isImage ? "bg-indigo-600" : "bg-[#129AE8]"
                                   }`}
                                 >
                                   {isImage ? "PNG" : "PDF"}
@@ -9258,12 +9258,12 @@ export default function Home() {
 
                                 {/* পদ সংখ্যা (left) + মন্ত্রণালয়/প্রতিষ্ঠানের নাম (right) on the same line */}
                                 <div className="flex items-center gap-2 min-w-0">
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/80 text-[#2563EB] text-[10.5px] sm:text-[11px] font-black leading-tight shrink-0">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/80 text-[#129AE8] text-[10.5px] sm:text-[11px] font-black leading-tight shrink-0">
                                     <span>পদ সংখ্যাঃ</span>
                                     <span className="text-black font-black">{post.vacancies || "বিজ্ঞপ্তি অনুযায়ী"}</span>
                                   </span>
                                   {post.organization && (
-                                    <p className="text-[12px] sm:text-[13px] font-bold text-[#2563EB] leading-snug truncate min-w-0">
+                                    <p className="text-[12px] sm:text-[13px] font-bold text-[#129AE8] leading-snug truncate min-w-0">
                                       {post.organization}
                                     </p>
                                   )}
@@ -9276,7 +9276,7 @@ export default function Home() {
                                       {deadlineStatus.displayText}
                                     </p>
                                   ) : (
-                                    <p className="text-[11px] sm:text-xs font-bold text-[#1E3A8A] leading-snug truncate">
+                                    <p className="text-[11px] sm:text-xs font-bold text-[#085483] leading-snug truncate">
                                       আবেদনের শেষ তারিখঃ {deadlineStatus.displayText}
                                     </p>
                                   )}
@@ -9305,7 +9305,7 @@ export default function Home() {
               
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 bg-blue-50 border border-blue-100 rounded-2xl flex items-center justify-center text-[#2563EB] shrink-0">
+                  <div className="w-10 h-10 bg-blue-50 border border-blue-100 rounded-2xl flex items-center justify-center text-[#129AE8] shrink-0">
                     <Bell className="w-5 h-5 stroke-[2.2px]" />
                   </div>
                   <div>
@@ -9323,7 +9323,7 @@ export default function Home() {
               <div className="space-y-3 pt-1">
                 <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-2.5 hover:border-blue-200 transition-all">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black text-[#2563EB] bg-blue-50 px-2.5 py-0.5 rounded-full uppercase border border-blue-200">
+                    <span className="text-[10px] font-black text-[#129AE8] bg-blue-50 px-2.5 py-0.5 rounded-full uppercase border border-blue-200">
                       {"\uD83D\uDD14"} স্পেশাল আপডেট
                     </span>
                     <span className="text-[11px] font-bold text-slate-400">আজ, ১০:৩০ AM</span>
@@ -9464,12 +9464,12 @@ export default function Home() {
                 return (
                   <div className="pt-1 space-y-1.5">
                     <h3 className="font-black text-sm sm:text-[15px] text-slate-800 tracking-tight px-1 flex items-center gap-1.5">
-                      <Crown className="w-4 h-4 text-[#2563EB] stroke-[2.3]" />
+                      <Crown className="w-4 h-4 text-[#129AE8] stroke-[2.3]" />
                       <span>আমার প্যাকেজ</span>
                     </h3>
                     <div
                       onClick={openPackagesFromProfile}
-                      className="w-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] rounded-xl sm:rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2.5 shadow-sm shadow-blue-600/20 cursor-pointer active:scale-[0.99] transition-all"
+                      className="w-full bg-gradient-to-r from-[#129AE8] via-[#0E82C6] to-[#0B6AA3] rounded-xl sm:rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2.5 shadow-sm shadow-blue-600/20 cursor-pointer active:scale-[0.99] transition-all"
                     >
                       <div className="min-w-0 text-left space-y-0.5">
                         <p className="text-white font-semibold text-[12px] min-[380px]:text-[13px] sm:text-sm leading-snug">
@@ -9489,7 +9489,7 @@ export default function Home() {
                           e.stopPropagation();
                           openPackagesFromProfile();
                         }}
-                        className="bg-white hover:bg-blue-50 text-[#2563EB] font-bold text-xs sm:text-[13px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl shrink-0 transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs"
+                        className="bg-white hover:bg-blue-50 text-[#129AE8] font-bold text-xs sm:text-[13px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl shrink-0 transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs"
                       >
                         প্যাকেজ দেখুন
                       </button>
@@ -9524,14 +9524,14 @@ export default function Home() {
                     className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition-colors group cursor-pointer text-left"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#129AE8] flex items-center justify-center shrink-0">
                         <User className="w-4.5 h-4.5 stroke-[2.2]" />
                       </div>
-                      <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-[#2563EB] transition-colors truncate">
+                      <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-[#129AE8] transition-colors truncate">
                         Edit Profile
                       </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#129AE8] group-hover:translate-x-0.5 transition-all shrink-0" />
                   </button>
 
                   {/* Change Password */}
@@ -9546,11 +9546,11 @@ export default function Home() {
                       <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                         <Lock className="w-4.5 h-4.5 stroke-[2.2]" />
                       </div>
-                      <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-[#2563EB] transition-colors truncate">
+                      <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-[#129AE8] transition-colors truncate">
                         Change Password
                       </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#129AE8] group-hover:translate-x-0.5 transition-all shrink-0" />
                   </button>
 
                   {/* Log Out / Log In */}
@@ -9577,14 +9577,14 @@ export default function Home() {
                       className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-blue-50 transition-colors group cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#129AE8] flex items-center justify-center shrink-0">
                           <LogIn className="w-4.5 h-4.5 stroke-[2.2]" />
                         </div>
-                        <span className="text-xs sm:text-sm font-extrabold text-[#2563EB] group-hover:text-blue-800 transition-colors truncate">
+                        <span className="text-xs sm:text-sm font-extrabold text-[#129AE8] group-hover:text-blue-800 transition-colors truncate">
                           Sign In / Sign Up
                         </span>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-blue-300 group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-blue-300 group-hover:text-[#129AE8] group-hover:translate-x-0.5 transition-all shrink-0" />
                     </button>
                   )}
                 </div>
@@ -9599,7 +9599,7 @@ export default function Home() {
           {currentScreen === "packages" && (
             <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-12">
               {/* Header Banner (Theme Color Gradient Card) */}
-              <div className="bg-gradient-to-r from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] text-white rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 shadow-md shadow-blue-600/20 flex items-center justify-center gap-2">
+              <div className="bg-gradient-to-r from-[#38ADF0] via-[#129AE8] to-[#0E82C6] text-white rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 shadow-md shadow-blue-600/20 flex items-center justify-center gap-2">
                 <Tag className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0" />
                 <h2 className="text-[15.5px] min-[390px]:text-[17px] sm:text-xl font-extrabold tracking-tight leading-snug text-center">
                   মাসিক ও বাৎসরিক প্যাকেজ প্রাইস
@@ -9629,7 +9629,7 @@ export default function Home() {
               {(!isLoggedIn || !isValidRegisteredEmail(currentUser?.email)) && (
                 <div className="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">
                   <div className="flex items-start gap-2.5">
-                    <Mail className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                    <Mail className="w-4 h-4 text-[#129AE8] shrink-0 mt-0.5" />
                     <div className="space-y-0.5">
                       <p className="text-xs font-extrabold text-slate-800">
                         প্যাকেজ কিনতে ইমেইল রেজিস্ট্রেশন আবশ্যক
@@ -9642,7 +9642,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => openAuthScreen("signup")}
-                    className="shrink-0 px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-black rounded-xl transition-all active:scale-95 cursor-pointer"
+                    className="shrink-0 px-3 py-1.5 bg-[#129AE8] hover:bg-[#0E82C6] text-white text-[11px] font-black rounded-xl transition-all active:scale-95 cursor-pointer"
                   >
                     রেজিস্টার / লগইন
                   </button>
@@ -9677,7 +9677,7 @@ export default function Home() {
                             {pkg.badge && (
                               <span className={`text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider shrink-0 ${
                                 pkg.badge === "NEW"
-                                  ? "bg-[#2563EB] text-white"
+                                  ? "bg-[#129AE8] text-white"
                                   : "bg-amber-100 text-amber-800 border border-amber-200/80"
                               }`}>
                                 {pkg.badge}
@@ -9700,7 +9700,7 @@ export default function Home() {
                                 text: `JobMaster এর ${pkg.title} প্যাকেজ সাবস্ক্রাইব করে সকল পরীক্ষার আনলিমিটেড ও অ্যাড-ফ্রি এক্সেস পান!`
                               });
                             }}
-                            className="p-1.5 bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-500 hover:text-[#2563EB] rounded-lg transition-all active:scale-90 cursor-pointer shrink-0"
+                            className="p-1.5 bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-500 hover:text-[#129AE8] rounded-lg transition-all active:scale-90 cursor-pointer shrink-0"
                             title="প্যাকেজ লিংক শেয়ার করুন"
                             aria-label="প্যাকেজ লিংক শেয়ার করুন"
                           >
@@ -9732,7 +9732,7 @@ export default function Home() {
                               openPackagePurchaseModal(pkg);
                               if (soundEnabled) quizAudio.playClick();
                             }}
-                            className="shrink-0 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-[13px] sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-[0_3px_10px_rgba(37, 99, 235,0.28)] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                            className="shrink-0 bg-[#129AE8] hover:bg-[#0E82C6] text-white font-bold text-[13px] sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-[0_3px_10px_rgba(18, 154, 232,0.28)] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
                           >
                             প্যাকেজ কিনুন
                           </button>
@@ -9794,7 +9794,7 @@ export default function Home() {
                                   text: `JobMaster এর ${pkg.title} প্যাকেজ সাবস্ক্রাইব করে সকল পরীক্ষার আনলিমিটেড ও অ্যাড-ফ্রি এক্সেস পান!`
                                 });
                               }}
-                              className="p-1.5 bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-500 hover:text-[#2563EB] rounded-lg transition-all active:scale-90 cursor-pointer shrink-0"
+                              className="p-1.5 bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-500 hover:text-[#129AE8] rounded-lg transition-all active:scale-90 cursor-pointer shrink-0"
                               title="প্যাকেজ লিংক শেয়ার করুন"
                               aria-label="প্যাকেজ লিংক শেয়ার করুন"
                             >
@@ -9826,7 +9826,7 @@ export default function Home() {
                                 openPackagePurchaseModal(pkg);
                                 if (soundEnabled) quizAudio.playClick();
                               }}
-                              className="shrink-0 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-[13px] sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-[0_3px_10px_rgba(37, 99, 235,0.28)] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                              className="shrink-0 bg-[#129AE8] hover:bg-[#0E82C6] text-white font-bold text-[13px] sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-[0_3px_10px_rgba(18, 154, 232,0.28)] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
                             >
                               প্যাকেজ কিনুন
                             </button>
@@ -9938,7 +9938,7 @@ export default function Home() {
                         placeholder="পরীক্ষা, কোর্স, বিষয় বা প্রশ্ন খুঁজুন..."
                         value={desktopSearchQuery}
                         onChange={(e) => setDesktopSearchQuery(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 rounded-2xl pl-10 pr-10 py-3 text-xs sm:text-sm font-bold text-slate-800 transition-all outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#129AE8] focus:ring-2 focus:ring-blue-600/20 rounded-2xl pl-10 pr-10 py-3 text-xs sm:text-sm font-bold text-slate-800 transition-all outline-none"
                       />
                       <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                       {desktopSearchQuery && (
@@ -9969,7 +9969,7 @@ export default function Home() {
                         }}
                         className={`px-3 py-1.5 rounded-xl text-[11px] font-black tracking-wide shrink-0 transition-all cursor-pointer ${
                           searchCategoryFilter === cat.id
-                            ? "bg-[#2563EB] text-white shadow-md shadow-blue-600/20"
+                            ? "bg-[#129AE8] text-white shadow-md shadow-blue-600/20"
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                         }`}
                       >
@@ -9982,7 +9982,7 @@ export default function Home() {
                 {/* Suggested Hot Search Keywords if query empty */}
                 {!query && (
                   <div className="bg-blue-50/60 border border-blue-100 rounded-3xl p-4 space-y-2.5">
-                    <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-wider block">{"\uD83D\uDD25"} জনপ্রিয় বিষয়গুলো খুঁজুন</span>
+                    <span className="text-[10px] font-black text-[#129AE8] uppercase tracking-wider block">{"\uD83D\uDD25"} জনপ্রিয় বিষয়গুলো খুঁজুন</span>
                     <div className="flex flex-wrap gap-2">
                       {[
                         "বিসিএস প্রিলি",
@@ -10000,7 +10000,7 @@ export default function Home() {
                             setDesktopSearchQuery(tag);
                             if (soundEnabled) quizAudio.playClick();
                           }}
-                          className="bg-white hover:bg-blue-100 border border-blue-200/60 text-slate-700 hover:text-[#2563EB] px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                          className="bg-white hover:bg-blue-100 border border-blue-200/60 text-slate-700 hover:text-[#129AE8] px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
                         >
                           #{tag}
                         </button>
@@ -10029,10 +10029,10 @@ export default function Home() {
                             className="bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-4 shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
                           >
                             <div className="space-y-1">
-                              <span className="text-[9px] font-black uppercase text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded">
+                              <span className="text-[9px] font-black uppercase text-[#129AE8] bg-blue-50 px-2 py-0.5 rounded">
                                 {paper.course.toUpperCase()} • {paper.examType}
                               </span>
-                              <h5 className="font-extrabold text-xs sm:text-sm text-slate-800 group-hover:text-[#2563EB] transition-colors leading-snug">
+                              <h5 className="font-extrabold text-xs sm:text-sm text-slate-800 group-hover:text-[#129AE8] transition-colors leading-snug">
                                 <MathRenderer content={paper.title} />
                               </h5>
                             </div>
@@ -10046,12 +10046,12 @@ export default function Home() {
                                   <>
                                     <span>•</span>
                                     <span className="text-slate-600 font-semibold">
-                                      <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                      <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                                     </span>
                                   </>
                                 )}
                               </div>
-                              <span className="text-[11px] text-[#2563EB] font-black flex items-center gap-1 group-hover:translate-x-1 transition-transform shrink-0">
+                              <span className="text-[11px] text-[#129AE8] font-black flex items-center gap-1 group-hover:translate-x-1 transition-transform shrink-0">
                                 পরীক্ষা দিন <ChevronRight className="w-3.5 h-3.5" />
                               </span>
                             </div>
@@ -10164,7 +10164,7 @@ export default function Home() {
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex-1 min-w-0">
                                 <h5 className="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
-                                  <span className="font-black text-[#2563EB] mr-1.5">{idx + 1}.</span>
+                                  <span className="font-black text-[#129AE8] mr-1.5">{idx + 1}.</span>
                                   <MathRenderer content={q.question} />
                                 </h5>
                                 <QuestionMedia media={(q as any).questionImage || (q as any).question_image} variant="question" />
@@ -10290,7 +10290,7 @@ export default function Home() {
           id="app-drawer-panel"
         >
           {/* Drawer Header */}
-          <div className="bg-gradient-to-r from-[#2563EB] to-[#1E40AF] p-5 pt-8 text-white flex flex-col gap-3 relative shrink-0">
+          <div className="bg-gradient-to-r from-[#129AE8] to-[#0B6AA3] p-5 pt-8 text-white flex flex-col gap-3 relative shrink-0">
             <button 
               onClick={() => {
                 setDrawerOpen(false);
@@ -10333,7 +10333,7 @@ export default function Home() {
                       Pro Member
                     </span>
                   ) : (
-                    <span className="inline-block text-[8px] font-black w-max px-1.5 py-0.5 rounded bg-white text-[#1E40AF] shadow-xs">
+                    <span className="inline-block text-[8px] font-black w-max px-1.5 py-0.5 rounded bg-white text-[#0B6AA3] shadow-xs">
                       Free Member
                     </span>
                   )}
@@ -10358,12 +10358,12 @@ export default function Home() {
               }}
               className={`w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-left transition-all ${
                 currentScreen === "home" 
-                  ? "bg-blue-50 text-[#2563EB] font-black" 
+                  ? "bg-blue-50 text-[#129AE8] font-black" 
                   : "text-slate-800 hover:bg-slate-100 font-extrabold"
               } text-base sm:text-lg`}
               id="drawer-item-home"
             >
-              <HomeIcon className={`w-6 h-6 ${currentScreen === "home" ? "text-[#2563EB]" : "text-slate-500"}`} />
+              <HomeIcon className={`w-6 h-6 ${currentScreen === "home" ? "text-[#129AE8]" : "text-slate-500"}`} />
               <span>Home</span>
             </button>
 
@@ -10376,12 +10376,12 @@ export default function Home() {
               }}
               className={`w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-left transition-all ${
                 currentScreen === "profile" 
-                  ? "bg-blue-50 text-[#2563EB] font-black" 
+                  ? "bg-blue-50 text-[#129AE8] font-black" 
                   : "text-slate-800 hover:bg-slate-100 font-extrabold"
               } text-base sm:text-lg`}
               id="drawer-item-profile"
             >
-              <CircleUser className={`w-6 h-6 ${currentScreen === "profile" ? "text-[#2563EB]" : "text-slate-500"}`} />
+              <CircleUser className={`w-6 h-6 ${currentScreen === "profile" ? "text-[#129AE8]" : "text-slate-500"}`} />
               <span>Profile</span>
             </button>
 
@@ -10396,12 +10396,12 @@ export default function Home() {
               }}
               className={`w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-left transition-all ${
                 currentScreen === "rankings"
-                  ? "bg-blue-50 text-[#2563EB] font-black"
+                  ? "bg-blue-50 text-[#129AE8] font-black"
                   : "text-slate-800 hover:bg-slate-100 font-extrabold"
               } text-base sm:text-lg`}
               id="drawer-item-leaderboard"
             >
-              <Trophy className={`w-6 h-6 ${currentScreen === "rankings" ? "text-[#2563EB]" : "text-slate-500"}`} />
+              <Trophy className={`w-6 h-6 ${currentScreen === "rankings" ? "text-[#129AE8]" : "text-slate-500"}`} />
               <span>Leaderboard</span>
             </button>
 
@@ -10416,12 +10416,12 @@ export default function Home() {
               }}
               className={`w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-left transition-all ${
                 currentScreen === "packages"
-                  ? "bg-blue-50 text-[#2563EB] font-black"
+                  ? "bg-blue-50 text-[#129AE8] font-black"
                   : "text-slate-800 hover:bg-slate-100 font-extrabold"
               } text-base sm:text-lg`}
               id="drawer-item-package"
             >
-              <Tag className={`w-6 h-6 ${currentScreen === "packages" ? "text-[#2563EB]" : "text-slate-500"}`} />
+              <Tag className={`w-6 h-6 ${currentScreen === "packages" ? "text-[#129AE8]" : "text-slate-500"}`} />
               <span>Package</span>
             </button>
 
@@ -10450,12 +10450,12 @@ export default function Home() {
               }}
               className={`w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-left transition-all ${
                 currentScreen === "contact"
-                  ? "bg-blue-50 text-[#2563EB] font-black"
+                  ? "bg-blue-50 text-[#129AE8] font-black"
                   : "text-slate-800 hover:bg-slate-100 font-extrabold"
               } text-base sm:text-lg cursor-pointer`}
               id="drawer-item-contact"
             >
-              <HelpCircle className={`w-6 h-6 ${currentScreen === "contact" ? "text-[#2563EB]" : "text-slate-500"}`} />
+              <HelpCircle className={`w-6 h-6 ${currentScreen === "contact" ? "text-[#129AE8]" : "text-slate-500"}`} />
               <span>Contact Us</span>
             </button>
 
@@ -10506,7 +10506,7 @@ export default function Home() {
                 }
               }}
               className={`w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-left transition-all font-black text-base sm:text-lg mt-2 border-t border-slate-200/80 pt-4 cursor-pointer ${
-                isLoggedIn ? "text-red-600 hover:bg-red-50" : "text-[#2563EB] hover:bg-blue-50"
+                isLoggedIn ? "text-red-600 hover:bg-red-50" : "text-[#129AE8] hover:bg-blue-50"
               }`}
               id="drawer-item-auth"
             >
@@ -10517,7 +10517,7 @@ export default function Home() {
                 </>
               ) : (
                 <>
-                  <LogIn className="w-6 h-6 text-[#2563EB]" />
+                  <LogIn className="w-6 h-6 text-[#129AE8]" />
                   <span>Sign In</span>
                 </>
               )}
@@ -10535,10 +10535,10 @@ export default function Home() {
                   setDrawerOpen(false);
                   if (soundEnabled) quizAudio.playClick();
                 }}
-                className="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700 hover:text-[#2563EB] transition-colors py-1.5 px-2.5 rounded-xl hover:bg-blue-50 border border-slate-200/90 bg-white shadow-xs cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700 hover:text-[#129AE8] transition-colors py-1.5 px-2.5 rounded-xl hover:bg-blue-50 border border-slate-200/90 bg-white shadow-xs cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
                 id="drawer-footer-privacy-link"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#129AE8] shrink-0" />
                 <span>Privacy Policy</span>
                 <ExternalLink className="w-3 h-3 text-slate-400 shrink-0" />
               </a>
@@ -10551,10 +10551,10 @@ export default function Home() {
                   setDrawerOpen(false);
                   if (soundEnabled) quizAudio.playClick();
                 }}
-                className="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700 hover:text-[#2563EB] transition-colors py-1.5 px-2.5 rounded-xl hover:bg-blue-50 border border-slate-200/90 bg-white shadow-xs cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700 hover:text-[#129AE8] transition-colors py-1.5 px-2.5 rounded-xl hover:bg-blue-50 border border-slate-200/90 bg-white shadow-xs cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
                 id="drawer-footer-terms-link"
               >
-                <FileText className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                <FileText className="w-3.5 h-3.5 text-[#129AE8] shrink-0" />
                 <span>T&amp;C</span>
                 <ExternalLink className="w-3 h-3 text-slate-400 shrink-0" />
               </a>
@@ -10730,7 +10730,7 @@ export default function Home() {
                       }}
                       className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between font-bold text-xs ${
                         selectedLanguage === "BN" 
-                          ? "border-[#2563EB] bg-blue-50/10 text-[#2563EB]" 
+                          ? "border-[#129AE8] bg-blue-50/10 text-[#129AE8]" 
                           : "border-slate-100 bg-slate-50/50 text-slate-700"
                       }`}
                     >
@@ -10747,7 +10747,7 @@ export default function Home() {
                       }}
                       className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between font-bold text-xs ${
                         selectedLanguage === "EN" 
-                          ? "border-[#2563EB] bg-blue-50/10 text-[#2563EB]" 
+                          ? "border-[#129AE8] bg-blue-50/10 text-[#129AE8]" 
                           : "border-slate-100 bg-slate-50/50 text-slate-700"
                       }`}
                     >
@@ -10778,7 +10778,7 @@ export default function Home() {
                             localStorage.setItem("job_master_sound", String(!soundEnabled));
                           }
                         }}
-                        className={`w-9 h-5 rounded-full p-0.5 transition-colors ${soundEnabled ? "bg-[#2563EB]" : "bg-slate-300"}`}
+                        className={`w-9 h-5 rounded-full p-0.5 transition-colors ${soundEnabled ? "bg-[#129AE8]" : "bg-slate-300"}`}
                       >
                         <div className={`w-4 h-4 bg-white rounded-full transition-transform ${soundEnabled ? "translate-x-4" : "translate-x-0"}`} />
                       </button>
@@ -10824,7 +10824,7 @@ export default function Home() {
                           <p className="text-[8px] text-slate-400 font-bold">General Knowledge Daily</p>
                         </div>
                       </div>
-                      <span className="text-[8px] font-black text-[#2563EB] bg-blue-50 px-1.5 py-0.5 rounded-full">Installed</span>
+                      <span className="text-[8px] font-black text-[#129AE8] bg-blue-50 px-1.5 py-0.5 rounded-full">Installed</span>
                     </div>
 
                     <div className="p-2 border border-slate-100 rounded-xl bg-slate-50/50 flex items-center justify-between">
@@ -10853,7 +10853,7 @@ export default function Home() {
 
         {/* Android/iOS App-Style Bottom Navigation Bar (Persistent across all screens including Quiz) */}
         <nav 
-          className="md:hidden fixed bottom-0 left-0 right-0 w-full bg-[#EFF6FF] border-t-2 border-[#2563EB]/30 flex justify-around items-center pt-1.5 pb-[clamp(0.35rem,env(safe-area-inset-bottom),0.85rem)] shadow-[0_-6px_20px_rgba(37,99,235,0.08)] z-50 transition-all duration-300 select-none"
+          className="md:hidden fixed bottom-0 left-0 right-0 w-full bg-[#EDF7FD] border-t-2 border-[#129AE8]/30 flex justify-around items-center pt-1.5 pb-[clamp(0.35rem,env(safe-area-inset-bottom),0.85rem)] shadow-[0_-6px_20px_rgba(18,154,232,0.08)] z-50 transition-all duration-300 select-none"
           id="mobile-bottom-nav"
         >
           {/* Home Tab */}
@@ -10876,12 +10876,12 @@ export default function Home() {
           >
             <HomeIcon 
               className={`w-5 h-5 transition-colors ${
-                currentScreen === "home" ? "text-[#2563EB]" : "text-slate-400"
+                currentScreen === "home" ? "text-[#129AE8]" : "text-slate-400"
               }`} 
             />
             <span 
               className={`text-[9px] mt-1 font-bold transition-colors ${
-                currentScreen === "home" ? "text-[#2563EB]" : "text-slate-500"
+                currentScreen === "home" ? "text-[#129AE8]" : "text-slate-500"
               }`}
             >
               Home
@@ -10908,12 +10908,12 @@ export default function Home() {
           >
             <Trophy 
               className={`w-5 h-5 transition-colors ${
-                currentScreen === "rankings" ? "text-[#2563EB]" : "text-slate-400"
+                currentScreen === "rankings" ? "text-[#129AE8]" : "text-slate-400"
               }`} 
             />
             <span 
               className={`text-[9px] mt-1 font-bold transition-colors ${
-                currentScreen === "rankings" ? "text-[#2563EB]" : "text-slate-500"
+                currentScreen === "rankings" ? "text-[#129AE8]" : "text-slate-500"
               }`}
             >
               Rankings
@@ -10940,12 +10940,12 @@ export default function Home() {
           >
             <Tag 
               className={`w-5 h-5 transition-colors ${
-                currentScreen === "packages" ? "text-[#2563EB]" : "text-slate-400"
+                currentScreen === "packages" ? "text-[#129AE8]" : "text-slate-400"
               }`} 
             />
             <span 
               className={`text-[9px] mt-1 font-bold transition-colors ${
-                currentScreen === "packages" ? "text-[#2563EB]" : "text-slate-500"
+                currentScreen === "packages" ? "text-[#129AE8]" : "text-slate-500"
               }`}
             >
               Packages
@@ -10972,12 +10972,12 @@ export default function Home() {
           >
             <CircleUser 
               className={`w-5 h-5 transition-colors ${
-                currentScreen === "profile" ? "text-[#2563EB]" : "text-slate-400"
+                currentScreen === "profile" ? "text-[#129AE8]" : "text-slate-400"
               }`} 
             />
             <span 
               className={`text-[9px] mt-1 font-bold transition-colors ${
-                currentScreen === "profile" ? "text-[#2563EB]" : "text-slate-500"
+                currentScreen === "profile" ? "text-[#129AE8]" : "text-slate-500"
               }`}
             >
               Profile
@@ -10995,12 +10995,12 @@ export default function Home() {
           >
             <Menu 
               className={`w-5 h-5 transition-colors ${
-                drawerOpen ? "text-[#2563EB]" : "text-slate-400"
+                drawerOpen ? "text-[#129AE8]" : "text-slate-400"
               }`} 
             />
             <span 
               className={`text-[9px] mt-1 font-bold transition-colors ${
-                drawerOpen ? "text-[#2563EB]" : "text-slate-500"
+                drawerOpen ? "text-[#129AE8]" : "text-slate-500"
               }`}
             >
               Others
@@ -11122,7 +11122,7 @@ export default function Home() {
                     return subList.map((sub: any, sIdx: number) => (
                       <div key={sIdx} className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2 text-left">
                         <div className="flex items-center gap-2">
-                          <span className="w-6 h-6 rounded-lg bg-blue-100 text-[#2563EB] font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-lg bg-blue-100 text-[#129AE8] font-extrabold text-[11px] flex items-center justify-center shrink-0">
                             #{sIdx + 1}
                           </span>
                           <div>
@@ -11216,13 +11216,13 @@ export default function Home() {
                 {/* Course Filter Dropdown */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
-                    <Filter className="w-4 h-4 text-[#2563EB]" />
+                    <Filter className="w-4 h-4 text-[#129AE8]" />
                     <span>কোর্স ফিল্টার করুন:</span>
                   </label>
                   <select
                     value={archiveFilterCourse}
                     onChange={(e) => setArchiveFilterCourse(e.target.value)}
-                    className="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-extrabold rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#2563EB] cursor-pointer"
+                    className="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-extrabold rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#129AE8] cursor-pointer"
                   >
                     <option value="all">{"\uD83C\uDF10"} সকল কোর্স (All Courses)</option>
                     {allCoursesData.map((c: any) => (
@@ -11374,7 +11374,7 @@ export default function Home() {
                                 <>
                                   <span>•</span>
                                   <span className="text-slate-600 font-semibold">
-                                    <span className="font-extrabold text-[#2563EB]">টপিক:</span> {paper.topic}
+                                    <span className="font-extrabold text-[#129AE8]">টপিক:</span> {paper.topic}
                                   </span>
                                 </>
                               )}
@@ -11429,11 +11429,11 @@ export default function Home() {
                   <ArrowLeft className="w-5 h-5 stroke-[2.5px]" />
                 </button>
                 <div className="flex items-center gap-2">
-                  <span className="w-7 h-7 bg-[#2563EB] text-white font-black text-xs rounded-lg flex items-center justify-center">
+                  <span className="w-7 h-7 bg-[#129AE8] text-white font-black text-xs rounded-lg flex items-center justify-center">
                     LM
                   </span>
                   <h2 className="font-extrabold text-sm sm:text-base text-slate-800 tracking-tight">
-                    Live <span className="text-[#2563EB]">MCQ</span> • প্রশ্নপত্র
+                    Live <span className="text-[#129AE8]">MCQ</span> • প্রশ্নপত্র
                   </h2>
                 </div>
               </div>
@@ -11443,7 +11443,7 @@ export default function Home() {
                 <select
                   value={paperFilterSubject}
                   onChange={(e) => setPaperFilterSubject(e.target.value)}
-                  className="bg-slate-100 border border-slate-200 text-slate-800 text-xs font-extrabold rounded-xl px-3 py-2 focus:outline-none focus:border-[#2563EB] cursor-pointer"
+                  className="bg-slate-100 border border-slate-200 text-slate-800 text-xs font-extrabold rounded-xl px-3 py-2 focus:outline-none focus:border-[#129AE8] cursor-pointer"
                 >
                   <option value="All">সকল বিষয়</option>
                   {Array.from(new Set(viewingPaperModal.questions.map(q => q.subject).filter(Boolean))).map(s => (
@@ -11458,7 +11458,7 @@ export default function Home() {
               {/* Title Banner */}
               <div className="bg-white border border-blue-100/90 rounded-[2rem] p-5 shadow-2xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[10px] font-black uppercase text-[#2563EB] bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200/70">
+                  <span className="text-[10px] font-black uppercase text-[#129AE8] bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200/70">
                     {isQuestionBankPaper(viewingPaperModal)
                       ? `প্রশ্ন ব্যাংক${viewingPaperModal.subSubject ? ` • ${viewingPaperModal.subSubject}` : ""}`
                       : isPrepHubPaper(viewingPaperModal)
@@ -11467,7 +11467,7 @@ export default function Home() {
                   </span>
                   {!isPrepHubPaper(viewingPaperModal) && viewingPaperModal.examDate && (
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500">
-                      <Calendar className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <Calendar className="w-3.5 h-3.5 text-[#129AE8]" />
                       <span>{viewingPaperModal.examDate}</span>
                     </span>
                   )}
@@ -11486,7 +11486,7 @@ export default function Home() {
                       setViewingPaperModal(null);
                       handleOpenTakeExam(paperToTake);
                     }}
-                    className="px-4 py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-black transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1.5 shadow-sm shadow-blue-600/20"
+                    className="px-4 py-2 bg-[#129AE8] hover:bg-blue-700 text-white rounded-xl text-xs font-black transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1.5 shadow-sm shadow-blue-600/20"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>এই প্রশ্নপত্রে পরীক্ষা দিন</span>
@@ -11522,7 +11522,7 @@ export default function Home() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 min-w-0">
                             <h3 className="text-sm sm:text-base font-black text-slate-800 leading-relaxed flex items-start gap-1.5">
-                              <span className="text-[#2563EB] shrink-0">{idx + 1})</span>
+                              <span className="text-[#129AE8] shrink-0">{idx + 1})</span>
                               <span className="min-w-0 flex-1"><MathRenderer content={qText} /></span>
                             </h3>
                             <QuestionMedia media={(q as any).questionImage || (q as any).question_image} variant="question" />
@@ -11686,7 +11686,7 @@ export default function Home() {
 
               {/* Timer Countdown Display */}
               <div className="flex items-center gap-2 bg-blue-50 border border-blue-200/80 px-3 py-1.5 rounded-xl">
-                <Timer className="w-4 h-4 text-[#2563EB] animate-pulse" />
+                <Timer className="w-4 h-4 text-[#129AE8] animate-pulse" />
                 <span className="font-black text-xs sm:text-sm text-slate-800 tracking-wider">
                   {Math.floor(examTimer / 60).toString().padStart(2, '0')}:{(examTimer % 60).toString().padStart(2, '0')}
                 </span>
@@ -11695,7 +11695,7 @@ export default function Home() {
               {/* Submit Button */}
               <button
                 onClick={() => setShowExamSubmitConfirmModal(true)}
-                className="bg-[#2563EB] hover:bg-blue-700 text-white font-black text-xs px-4 py-2 rounded-xl transition-all shadow-md shadow-blue-600/20 cursor-pointer active:scale-95"
+                className="bg-[#129AE8] hover:bg-blue-700 text-white font-black text-xs px-4 py-2 rounded-xl transition-all shadow-md shadow-blue-600/20 cursor-pointer active:scale-95"
               >
                 Submit
               </button>
@@ -11726,7 +11726,7 @@ export default function Home() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <h3 className="text-sm sm:text-base font-black text-slate-800 leading-relaxed flex items-start gap-1.5">
-                          <span className="text-[#2563EB] shrink-0 font-extrabold">{qIdx + 1}.</span>
+                          <span className="text-[#129AE8] shrink-0 font-extrabold">{qIdx + 1}.</span>
                           <span className="min-w-0 flex-1 break-words"><MathRenderer content={q.question} /></span>
                         </h3>
                         <QuestionMedia media={(q as any).questionImage || (q as any).question_image} variant="question" />
@@ -11784,12 +11784,12 @@ export default function Home() {
             {/* Bottom Floating Bar */}
             <div className="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 p-3 flex items-center justify-between px-6 shadow-lg">
               <span className="text-xs font-black text-slate-600">
-                Answered: <strong className="text-[#2563EB]">{Object.keys(examUserAnswers).length}</strong> / {takingExamModal.questions.length}
+                Answered: <strong className="text-[#129AE8]">{Object.keys(examUserAnswers).length}</strong> / {takingExamModal.questions.length}
               </span>
 
               <button
                 onClick={() => setShowExamSubmitConfirmModal(true)}
-                className="bg-[#2563EB] hover:bg-blue-700 text-white font-black text-xs px-6 py-2.5 rounded-xl transition-all active:scale-95 shadow-md shadow-blue-600/20 cursor-pointer"
+                className="bg-[#129AE8] hover:bg-blue-700 text-white font-black text-xs px-6 py-2.5 rounded-xl transition-all active:scale-95 shadow-md shadow-blue-600/20 cursor-pointer"
               >
                 পরীক্ষা জমা দিন (Submit Exam)
               </button>
@@ -11799,7 +11799,7 @@ export default function Home() {
             {showExamSubmitConfirmModal && (
               <div className="fixed inset-0 z-[130] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
                 <div className="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl space-y-4 border border-slate-100 relative">
-                  <div className="w-12 h-12 bg-blue-100 text-[#2563EB] rounded-full flex items-center justify-center mx-auto shadow-2xs">
+                  <div className="w-12 h-12 bg-blue-100 text-[#129AE8] rounded-full flex items-center justify-center mx-auto shadow-2xs">
                     <HelpCircle className="w-6 h-6 stroke-[2.5px]" />
                   </div>
 
@@ -11811,7 +11811,7 @@ export default function Home() {
                       আপনি কি নিশ্চিত যে আপনার পরীক্ষার খাতা জমা দিবেন? নাকি এখনো পরীক্ষা চালিয়ে যেতে চান?
                     </p>
                     <div className="bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-xs text-slate-600 font-bold flex justify-around mt-2">
-                      <span>উত্তর দিয়েছেন: <strong className="text-[#2563EB]">{Object.keys(examUserAnswers).length}</strong></span>
+                      <span>উত্তর দিয়েছেন: <strong className="text-[#129AE8]">{Object.keys(examUserAnswers).length}</strong></span>
                       <span>বাকি: <strong className="text-slate-800">{takingExamModal.questions.length - Object.keys(examUserAnswers).length}</strong></span>
                     </div>
                   </div>
@@ -11828,7 +11828,7 @@ export default function Home() {
                         setShowExamSubmitConfirmModal(false);
                         handleFinishExam();
                       }}
-                      className="flex-1 py-3 px-3 bg-[#2563EB] hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl transition-all shadow-md shadow-blue-600/20 cursor-pointer active:scale-95"
+                      className="flex-1 py-3 px-3 bg-[#129AE8] hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl transition-all shadow-md shadow-blue-600/20 cursor-pointer active:scale-95"
                     >
                       Yes
                     </button>
@@ -11862,7 +11862,7 @@ export default function Home() {
                     <div>ভুল: <strong className="text-rose-600">{examResultSummary.wrongCount}</strong></div>
                     <div className="col-span-2 pt-2 border-t border-slate-200 flex justify-between text-sm">
                       <span>প্রাপ্ত নম্বর:</span>
-                      <span className="font-black text-[#2563EB]">{examResultSummary.netMarks}</span>
+                      <span className="font-black text-[#129AE8]">{examResultSummary.netMarks}</span>
                     </div>
                   </div>
 
@@ -12231,11 +12231,11 @@ export default function Home() {
                 <div className="bg-white border border-slate-200/80 rounded-[2rem] p-6 shadow-2xs space-y-5">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-blue-100 text-[#2563EB] rounded-2xl flex items-center justify-center font-black">
+                      <div className="w-12 h-12 bg-blue-100 text-[#129AE8] rounded-2xl flex items-center justify-center font-black">
                         <Award className="w-6 h-6 stroke-[2.5px]" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-black uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2.5 py-1 rounded-full">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-[#129AE8] bg-blue-50 px-2.5 py-1 rounded-full">
                           Result Card
                         </span>
                         <h3 className="text-lg font-black text-slate-900 mt-1">
@@ -12245,7 +12245,7 @@ export default function Home() {
                     </div>
                     <div className="text-right">
                       <span className="text-xs text-slate-400 font-bold block">প্রাপ্ত নম্বর</span>
-                      <span className="text-2xl font-black text-[#2563EB]">
+                      <span className="text-2xl font-black text-[#129AE8]">
                         {viewingAnswerSheetData.summary.netMarks} <span className="text-xs font-extrabold text-slate-400">/ {viewingAnswerSheetData.summary.totalQuestions}</span>
                       </span>
                     </div>
@@ -12351,7 +12351,7 @@ export default function Home() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 min-w-0">
                             <h4 className="text-sm sm:text-base font-black text-slate-800 leading-relaxed flex items-start gap-1.5">
-                              <span className="text-[#2563EB] shrink-0">{qIdx + 1})</span>
+                              <span className="text-[#129AE8] shrink-0">{qIdx + 1})</span>
                               <span className="min-w-0 flex-1"><MathRenderer content={q.question} /></span>
                             </h4>
                             <QuestionMedia media={(q as any).questionImage || (q as any).question_image} variant="question" />
@@ -12427,7 +12427,7 @@ export default function Home() {
                                 [qIdx]: !prev[qIdx]
                               }));
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200/80 rounded-xl text-xs font-black transition-all cursor-pointer active:scale-95"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#129AE8] border border-blue-200/80 rounded-xl text-xs font-black transition-all cursor-pointer active:scale-95"
                           >
                             <HelpCircle className="w-3.5 h-3.5 stroke-[2.5]" />
                             <span>{expandedExplanations[qIdx] ? "ব্যাখ্যা লুকান" : "ব্যাখ্যা দেখুন"}</span>
@@ -12436,7 +12436,7 @@ export default function Home() {
 
                           {expandedExplanations[qIdx] && (
                             <div className="mt-2.5 p-3.5 bg-slate-50 border border-blue-100 rounded-xl text-xs text-slate-800 space-y-1.5 animate-fade-in">
-                              <div className="font-extrabold text-[#2563EB] flex items-center gap-1">
+                              <div className="font-extrabold text-[#129AE8] flex items-center gap-1">
                                 {"\uD83D\uDCCC"} <span>ব্যাখ্যা ও সমাধান:</span>
                               </div>
                               <div className="text-slate-700 font-medium leading-relaxed">
@@ -12478,7 +12478,7 @@ export default function Home() {
                 <X className="w-5 h-5" />
               </button>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 text-[#2563EB] rounded-xl flex items-center justify-center font-black">
+                <div className="w-10 h-10 bg-blue-100 text-[#129AE8] rounded-xl flex items-center justify-center font-black">
                   {"\uD83D\uDCDE"}
                 </div>
                 <div>
@@ -12492,10 +12492,10 @@ export default function Home() {
                   className="p-3 bg-slate-50 hover:bg-blue-50/50 rounded-xl border border-slate-100 flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-[#2563EB]" />
+                    <Mail className="w-4 h-4 text-[#129AE8]" />
                     <span>ইমেইল সাপোর্ট:</span>
                   </span>
-                  <span className="font-mono text-[#2563EB] text-xs">mobileseba247@gmail.com</span>
+                  <span className="font-mono text-[#129AE8] text-xs">mobileseba247@gmail.com</span>
                 </a>
                 <a
                   href="https://wa.me/8801830235681"
@@ -12512,7 +12512,7 @@ export default function Home() {
               </div>
               <button
                 onClick={() => setShowContactModal(false)}
-                className="w-full py-3 bg-[#2563EB] hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl cursor-pointer"
+                className="w-full py-3 bg-[#129AE8] hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl cursor-pointer"
               >
                 ঠিক আছে
               </button>
@@ -12531,7 +12531,7 @@ export default function Home() {
                 <X className="w-5 h-5" />
               </button>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 text-[#2563EB] rounded-xl flex items-center justify-center font-black">
+                <div className="w-10 h-10 bg-blue-100 text-[#129AE8] rounded-xl flex items-center justify-center font-black">
                   LM
                 </div>
                 <div>
@@ -12544,7 +12544,7 @@ export default function Home() {
               </p>
               <button
                 onClick={() => setShowAboutModal(false)}
-                className="w-full py-3 bg-[#2563EB] hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl cursor-pointer"
+                className="w-full py-3 bg-[#129AE8] hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl cursor-pointer"
               >
                 বন্ধ করুন
               </button>
@@ -12568,7 +12568,7 @@ export default function Home() {
               </button>
               
               <div className="flex items-center gap-2">
-                <div className="p-2 bg-blue-50 text-[#2563EB] rounded-xl">
+                <div className="p-2 bg-blue-50 text-[#129AE8] rounded-xl">
                   <User className="w-5 h-5" />
                 </div>
                 <div>
@@ -12616,7 +12616,7 @@ export default function Home() {
                     value={profileName}
                     onChange={(e) => setProfileName(e.target.value)}
                     placeholder="আপনার নাম লিখুন"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#129AE8] focus:bg-white"
                   />
                 </div>
 
@@ -12629,7 +12629,7 @@ export default function Home() {
                     value={profilePhone}
                     onChange={(e) => setProfilePhone(e.target.value)}
                     placeholder="01XXXXXXXXX"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#129AE8] focus:bg-white"
                   />
                 </div>
 
@@ -12642,7 +12642,7 @@ export default function Home() {
                     value={profileEmail}
                     onChange={(e) => setProfileEmail(e.target.value)}
                     placeholder="example@gmail.com"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#129AE8] focus:bg-white"
                   />
                 </div>
 
@@ -12662,7 +12662,7 @@ export default function Home() {
                   <button
                     type="submit"
                     disabled={isSavingProfile}
-                    className="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white font-extrabold rounded-xl text-xs shadow-md shadow-blue-600/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-[#129AE8] hover:bg-[#0E82C6] disabled:bg-slate-300 text-white font-extrabold rounded-xl text-xs shadow-md shadow-blue-600/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                   >
                     {isSavingProfile ? (
                       <>
@@ -12726,7 +12726,7 @@ export default function Home() {
                     value={currentPasswordInput}
                     onChange={(e) => setCurrentPasswordInput(e.target.value)}
                     placeholder="বর্তমান পাসওয়ার্ড দিন"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#129AE8] focus:bg-white"
                   />
                 </div>
 
@@ -12740,7 +12740,7 @@ export default function Home() {
                     value={newPasswordInput}
                     onChange={(e) => setNewPasswordInput(e.target.value)}
                     placeholder="অন্তত ৬ অক্ষর..."
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#129AE8] focus:bg-white"
                   />
                 </div>
 
@@ -12754,7 +12754,7 @@ export default function Home() {
                     value={confirmNewPasswordInput}
                     onChange={(e) => setConfirmNewPasswordInput(e.target.value)}
                     placeholder="আবার নতুন পাসওয়ার্ড লিখুন"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#129AE8] focus:bg-white"
                   />
                 </div>
 
@@ -12762,7 +12762,7 @@ export default function Home() {
                   <button
                     type="submit"
                     disabled={isChangingPassword}
-                    className="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white font-extrabold rounded-xl text-xs shadow-md shadow-blue-600/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-[#129AE8] hover:bg-[#0E82C6] disabled:bg-slate-300 text-white font-extrabold rounded-xl text-xs shadow-md shadow-blue-600/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                   >
                     {isChangingPassword ? (
                       <>
@@ -12790,12 +12790,12 @@ export default function Home() {
                 <X className="w-5 h-5" />
               </button>
               <div className="flex items-center gap-2">
-                <Bell className="w-5 h-5 text-[#2563EB]" />
+                <Bell className="w-5 h-5 text-[#129AE8]" />
                 <h3 className="font-black text-base text-slate-900">বিজ্ঞপ্তি (Notifications)</h3>
               </div>
               <div className="space-y-2 text-xs font-bold text-slate-700">
                 <div className="p-3 bg-blue-50 border border-blue-200/80 rounded-xl space-y-1">
-                  <span className="text-[10px] text-[#2563EB] font-black uppercase">নতুন আপডেট</span>
+                  <span className="text-[10px] text-[#129AE8] font-black uppercase">নতুন আপডেট</span>
                   <p className="text-slate-800">বিসিএস প্রিলিমিনারি ৪৫তম ও ৪৬তম স্পেশাল মডেল টেস্ট যুক্ত করা হয়েছে!</p>
                 </div>
                 <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl space-y-1">
@@ -12818,7 +12818,7 @@ export default function Home() {
                 <X className="w-5 h-5" />
               </button>
               <div className="flex items-center gap-2">
-                <Settings className="w-5 h-5 text-[#2563EB]" />
+                <Settings className="w-5 h-5 text-[#129AE8]" />
                 <h3 className="font-black text-base text-slate-900">সেটিংস (Settings)</h3>
               </div>
               <div className="space-y-3 pt-2 text-xs font-bold">
@@ -12843,8 +12843,8 @@ export default function Home() {
               
               {/* Top Badge & Close button */}
               <div className="flex items-center justify-between">
-                <span className="bg-blue-100 text-[#2563EB] text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-ping"></span>
+                <span className="bg-blue-100 text-[#129AE8] text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#129AE8] animate-ping"></span>
                   🔴 লাইভ পরীক্ষা বিবরণ
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -12858,7 +12858,7 @@ export default function Home() {
                         text: `${selectedLiveExamModal.title} - JobMaster লাইভ পরীক্ষায় অংশ নিন!`
                       });
                     }}
-                    className="px-2.5 py-1 text-slate-600 hover:text-[#2563EB] bg-slate-100 hover:bg-blue-50 border border-slate-200 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-[11px] font-black"
+                    className="px-2.5 py-1 text-slate-600 hover:text-[#129AE8] bg-slate-100 hover:bg-blue-50 border border-slate-200 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-[11px] font-black"
                     title="পরীক্ষা লিংক শেয়ার করুন"
                   >
                     <Share2 className="w-3.5 h-3.5" />
@@ -12878,7 +12878,7 @@ export default function Home() {
                 <h3 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
                   {selectedLiveExamModal.title}
                 </h3>
-                <p className="text-xs font-extrabold text-[#2563EB]">
+                <p className="text-xs font-extrabold text-[#129AE8]">
                   {getPaperSubjectDisplayName(selectedLiveExamModal)}
                 </p>
               </div>
@@ -12905,7 +12905,7 @@ export default function Home() {
 
               {selectedLiveExamModal.topic && selectedLiveExamModal.topic.trim() !== "" && (
                 <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-2xl text-xs font-semibold text-slate-700 space-y-0.5">
-                  <span className="font-black text-[#2563EB] block text-[11px]">টপিক / বিষয়বস্তু:</span>
+                  <span className="font-black text-[#129AE8] block text-[11px]">টপিক / বিষয়বস্তু:</span>
                   <p>{selectedLiveExamModal.topic}</p>
                 </div>
               )}
@@ -12936,7 +12936,7 @@ export default function Home() {
                     setSelectedLiveExamModal(null);
                     handleOpenTakeExam(paperToTake);
                   }}
-                  className="w-full py-3 bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] text-white font-extrabold rounded-2xl text-xs shadow-md shadow-blue-600/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                  className="w-full py-3 bg-gradient-to-r from-[#129AE8] to-[#0E82C6] hover:from-[#0E82C6] hover:to-[#0B6AA3] text-white font-extrabold rounded-2xl text-xs shadow-md shadow-blue-600/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   পরীক্ষা শুরু করুন
@@ -12991,7 +12991,7 @@ export default function Home() {
                       onClick={() => loadCustomExamSubjects(true)}
                       disabled={isLoadingCustomSubjects}
                       title="রিফ্রেশ"
-                      className="p-2 text-slate-500 hover:text-[#2563EB] hover:bg-blue-50 rounded-full transition-all cursor-pointer disabled:opacity-50"
+                      className="p-2 text-slate-500 hover:text-[#129AE8] hover:bg-blue-50 rounded-full transition-all cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw className={`w-4 h-4 ${isLoadingCustomSubjects ? "animate-spin" : ""}`} />
                     </button>
@@ -13025,7 +13025,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => loadCustomExamSubjects(true)}
-                        className="px-4 py-2 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-black rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                        className="px-4 py-2 bg-[#129AE8] hover:bg-blue-700 text-white text-xs font-black rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1.5"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>আবার চেষ্টা করুন</span>
@@ -13045,24 +13045,24 @@ export default function Home() {
                             }}
                             className={`px-3 py-3 rounded-xl border text-left transition-all active:scale-[0.98] cursor-pointer flex items-center gap-2.5 min-w-0 ${
                               isSelected
-                                ? "bg-blue-50/90 border-[#2563EB] shadow-xs shadow-blue-600/10"
+                                ? "bg-blue-50/90 border-[#129AE8] shadow-xs shadow-blue-600/10"
                                 : "bg-white border-slate-200/90 hover:border-blue-300"
                             }`}
                           >
                             {/* Radio Circle */}
                             <span
                               className={`w-4.5 h-4.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                                isSelected ? "border-[#2563EB]" : "border-slate-400"
+                                isSelected ? "border-[#129AE8]" : "border-slate-400"
                               }`}
                             >
                               {isSelected && (
-                                <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#129AE8]" />
                               )}
                             </span>
 
                             <span
                               className={`text-xs sm:text-[13px] font-bold leading-snug line-clamp-2 min-w-0 flex-1 ${
-                                isSelected ? "text-[#1E40AF]" : "text-slate-800"
+                                isSelected ? "text-[#0B6AA3]" : "text-slate-800"
                               }`}
                             >
                               {subj.bnName}
@@ -13088,25 +13088,25 @@ export default function Home() {
                           }}
                           className={`px-3.5 py-3.5 rounded-xl border text-left transition-all active:scale-[0.98] cursor-pointer flex items-center gap-2.5 min-w-0 ${
                             isSelected
-                              ? "bg-blue-50/90 border-[#2563EB] shadow-xs shadow-blue-600/10"
+                              ? "bg-blue-50/90 border-[#129AE8] shadow-xs shadow-blue-600/10"
                               : "bg-white border-slate-200/90 hover:border-blue-300"
                           }`}
                         >
                           {/* Radio Circle */}
                           <span
                             className={`w-4.5 h-4.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                              isSelected ? "border-[#2563EB]" : "border-slate-400"
+                              isSelected ? "border-[#129AE8]" : "border-slate-400"
                             }`}
                           >
                             {isSelected && (
-                              <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
+                              <span className="w-2.5 h-2.5 rounded-full bg-[#129AE8]" />
                             )}
                           </span>
 
                           <div className="min-w-0 flex-1">
                             <span
                               className={`text-xs sm:text-sm font-black block leading-tight ${
-                                isSelected ? "text-[#1E40AF]" : "text-slate-800"
+                                isSelected ? "text-[#0B6AA3]" : "text-slate-800"
                               }`}
                             >
                               {toBanglaDigits(cnt)} টি প্রশ্ন
@@ -13142,7 +13142,7 @@ export default function Home() {
                     setShowLogoutConfirmModal(false);
                     if (soundEnabled) quizAudio.playClick();
                   }}
-                  className="flex-1 py-3 px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-blue-600/25 active:scale-95 transition-all cursor-pointer"
+                  className="flex-1 py-3 px-4 bg-[#129AE8] hover:bg-[#0E82C6] text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-blue-600/25 active:scale-95 transition-all cursor-pointer"
                   id="logout-cancel-no-button"
                 >
                   না (No)
@@ -13165,7 +13165,7 @@ export default function Home() {
         {isPaperLoading && (
           <div className="fixed inset-0 z-[200] bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
             <div className="bg-white rounded-2xl p-5 shadow-2xl flex items-center gap-3.5 border border-slate-100">
-              <div className="w-6 h-6 border-3 border-[#2563EB] border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-6 h-6 border-3 border-[#129AE8] border-t-transparent rounded-full animate-spin"></div>
               <span className="text-xs font-black text-slate-800">প্রশ্নপত্র প্রস্তুত করা হচ্ছে...</span>
             </div>
           </div>
@@ -13364,7 +13364,7 @@ export default function Home() {
                 <X className="w-4.5 h-4.5 stroke-[2.4]" />
               </button>
 
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shadow-2xs">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#EDF7FD] text-[#129AE8] flex items-center justify-center shadow-2xs">
                 <Crown className="w-7 h-7 stroke-[2.2]" />
               </div>
 
@@ -13380,7 +13380,7 @@ export default function Home() {
                   setPreviousScreen(currentScreen);
                   setCurrentScreen("packages");
                 }}
-                className="w-full h-11 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                className="w-full h-11 rounded-xl bg-[#129AE8] hover:bg-[#0E82C6] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
               >
                 <Crown className="w-4 h-4 stroke-[2.3]" />
                 <span>প্যাকেজ কিনুন</span>

@@ -84,7 +84,7 @@ export async function GET(request: NextRequest) {
       width: 42px;
       height: 42px;
       border: 3.5px solid #DBEAFE;
-      border-top-color: #2563EB;
+      border-top-color: #129AE8;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
       margin: 0 auto 18px;

@@ -166,7 +166,7 @@ export default function ExamStartModal({
         {/* Header Bar */}
         <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-4 sm:p-5 text-white flex items-center justify-between shrink-0 border-b border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-600/20 border border-blue-600/30 flex items-center justify-center text-[#2563EB]">
+            <div className="w-10 h-10 rounded-2xl bg-blue-600/20 border border-blue-600/30 flex items-center justify-center text-[#129AE8]">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -197,7 +197,7 @@ export default function ExamStartModal({
 
             <button
               onClick={() => setShowConfirmSubmit(true)}
-              className="px-3.5 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black rounded-xl transition-all shadow-md shadow-blue-600/20 cursor-pointer"
+              className="px-3.5 py-1.5 bg-[#129AE8] hover:bg-[#0E82C6] text-white text-xs font-black rounded-xl transition-all shadow-md shadow-blue-600/20 cursor-pointer"
             >
               জমা দিন (Submit)
             </button>
@@ -225,7 +225,7 @@ export default function ExamStartModal({
           {currentQ ? (
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <span className="w-7 h-7 rounded-xl bg-blue-100 text-[#2563EB] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-7 h-7 rounded-xl bg-blue-100 text-[#129AE8] font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                   {currentQuestionIndex + 1}
                 </span>
                 <div className="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed flex-1 min-w-0">
@@ -245,13 +245,13 @@ export default function ExamStartModal({
                       onClick={() => handleOptionSelect(currentQuestionIndex, oIdx)}
                       className={`p-3.5 rounded-2xl text-left text-xs sm:text-sm font-semibold transition-all border flex items-center justify-between cursor-pointer ${
                         isSelected
-                          ? "bg-blue-50 border-[#2563EB] text-[#2563EB] shadow-sm font-extrabold"
+                          ? "bg-blue-50 border-[#129AE8] text-[#129AE8] shadow-sm font-extrabold"
                           : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
                       }`}
                     >
                       <div className="flex items-start gap-3 flex-1 min-w-0">
                         <span className={`w-6 h-6 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${
-                          isSelected ? "bg-[#2563EB] text-white" : "bg-slate-200 text-slate-600"
+                          isSelected ? "bg-[#129AE8] text-white" : "bg-slate-200 text-slate-600"
                         }`}>
                           {String.fromCharCode(65 + oIdx)}
                         </span>
@@ -260,7 +260,7 @@ export default function ExamStartModal({
                           <QuestionMedia media={optImg} variant="option" alt={`অপশন ${String.fromCharCode(65 + oIdx)}`} />
                         </div>
                       </div>
-                      {isSelected && <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />}
+                      {isSelected && <CheckCircle2 className="w-4 h-4 text-[#129AE8] shrink-0" />}
                     </button>
                   );
                 })}
@@ -285,7 +285,7 @@ export default function ExamStartModal({
                   onClick={() => setCurrentQuestionIndex(idx)}
                   className={`w-7 h-7 rounded-lg text-xs font-black transition-all shrink-0 cursor-pointer ${
                     isCurrent
-                      ? "ring-2 ring-[#2563EB] ring-offset-1 bg-[#2563EB] text-white"
+                      ? "ring-2 ring-[#129AE8] ring-offset-1 bg-[#129AE8] text-white"
                       : isAnswered
                       ? "bg-emerald-500 text-white"
                       : "bg-white text-slate-600 border border-slate-200"
@@ -319,7 +319,7 @@ export default function ExamStartModal({
         {showConfirmSubmit && (
           <div className="absolute inset-0 z-10 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl border border-slate-100 animate-scale-up">
-              <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#2563EB] flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#129AE8] flex items-center justify-center mx-auto">
                 <Send className="w-6 h-6" />
               </div>
               <h4 className="font-black text-lg text-slate-900">পরীক্ষা জমা দিতে চান?</h4>
@@ -336,7 +336,7 @@ export default function ExamStartModal({
                 </button>
                 <button
                   onClick={handleFinalSubmit}
-                  className="flex-1 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black rounded-xl shadow-md cursor-pointer"
+                  className="flex-1 py-2.5 bg-[#129AE8] hover:bg-[#0E82C6] text-white text-xs font-black rounded-xl shadow-md cursor-pointer"
                 >
                   হ্যাঁ, জমা দিন
                 </button>
