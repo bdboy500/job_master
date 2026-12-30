@@ -128,7 +128,7 @@ import { UserProfile, fetchUserProfile, upsertUserProfile, generateStudentId } f
 import { updateUsernameOnServer, changeUserPasswordOnServer } from "../lib/user_auth";
 import { useOneSignal } from "../hooks/useOneSignal";
 import ProVerifiedBadge from "../components/ProVerifiedBadge";
-import { triggerAndroidInterstitialAd, triggerAndroidRewardedAd, subscribeAndroidAdState, isAndroidAdPlayingNow, setAndroidAdsSuppressed, type AndroidAdActionEvent } from "../lib/android_bridge";
+import { triggerAndroidInterstitialAd, triggerAndroidRewardedAd, triggerCircularPostInterstitialWithCooldown, subscribeAndroidAdState, isAndroidAdPlayingNow, setAndroidAdsSuppressed } from "../lib/android_bridge";
 import {
   UserSubscription,
   PaymentTransaction,
@@ -2585,10 +2585,7 @@ export default function Home() {
     return null;
   };
 
-  const handleOpenTakeExamDirectly = async (
-    paper: ExamPaper,
-    adEvent: AndroidAdActionEvent = "start_exam"
-  ) => {
+  const handleOpenTakeExamDirectly = async (paper: ExamPaper) => {
     if (typeof window !== "undefined") {
       localStorage.removeItem("job_master_pending_paper_id");
       localStorage.removeItem("job_master_pending_intent");
@@ -2624,7 +2621,7 @@ export default function Home() {
     }
 
     const duration = fullPaper.totalDurationSeconds || (fullPaper.questions?.length || fullPaper.questionCount || 10) * 36;
-    triggerAndroidInterstitialAd(adEvent);
+    triggerAndroidInterstitialAd("start_exam");
     setTakingExamModal(fullPaper);
     setExamUserAnswers({});
     setExamSubmitted(false);
@@ -2650,7 +2647,6 @@ export default function Home() {
     // Lazy load full questions on demand if not loaded yet
     const fullPaper = await ensurePaperQuestionsLoaded(paper);
     if (!fullPaper) return;
-    triggerAndroidInterstitialAd("open_question_paper");
     setViewingPaperModal(fullPaper);
     setPaperFilterSubject("All");
     setRevealedAnswers({});
@@ -2943,7 +2939,7 @@ export default function Home() {
         customExamSlowTimerRef.current = null;
       }
       setIsCustomExamSlowLoading(false);
-      await handleOpenTakeExamDirectly(customPaper, "custom_exam_start");
+      await handleOpenTakeExamDirectly(customPaper);
     } catch (err: any) {
       if (err?.name === "AbortError") {
         showShareToast("⚠️ সার্ভার সাড়া দিতে দেরি হচ্ছে। ইন্টারনেট চেক করে আবার চেষ্টা করুন।", "offline");
@@ -4363,7 +4359,9 @@ export default function Home() {
   // Handle loading next question
   const handleNext = () => {
     const nextClickCount = currentQuestionIndex + 1;
-    if (nextClickCount === 6) {
+    if (nextClickCount === 3) {
+      triggerAndroidInterstitialAd("quiz_next_3");
+    } else if (nextClickCount === 6) {
       triggerAndroidInterstitialAd("quiz_next_6");
     }
 
@@ -5689,7 +5687,6 @@ export default function Home() {
                             return;
                           }
                           if (subject.id === "feature-age-checker") {
-                            triggerAndroidInterstitialAd("open_age_checker");
                             setPreviousScreen("home");
                             setCurrentScreen("age-checker");
                             return;
@@ -7245,7 +7242,6 @@ export default function Home() {
                             return;
                           }
                           if (subject.id === "feature-age-checker") {
-                            triggerAndroidInterstitialAd("open_age_checker");
                             setPreviousScreen("prep-all-subjects");
                             setCurrentScreen("age-checker");
                             return;
@@ -9028,11 +9024,7 @@ export default function Home() {
                             <button
                               type="button"
                               onClick={() => {
-                                const willOpen = !showCircularApplyLinkBox;
-                                if (willOpen) {
-                                  triggerAndroidInterstitialAd("view_circular_apply_link");
-                                }
-                                setShowCircularApplyLinkBox(willOpen);
+                                setShowCircularApplyLinkBox((prev) => !prev);
                                 setCircularApplyLinkCopied(false);
                                 if (soundEnabled) quizAudio.playClick();
                               }}
@@ -9236,7 +9228,7 @@ export default function Home() {
                               key={post.id}
                               type="button"
                               onClick={() => {
-                                triggerAndroidInterstitialAd("job_circular_post_click");
+                                triggerCircularPostInterstitialWithCooldown();
                                 setSelectedCircularPost(post);
                                 setJobCircularPosts((prev) =>
                                   prev.map((p) => (p.id === post.id ? { ...p, views: (p.views || 0) + 1 } : p))

@@ -28,13 +28,8 @@ export type AndroidAdActionEvent =
   | "view_leaderboard"
   | "open_question_paper"
   | "download_circular"
-  | "download_cv_pdf"
-  | "read_free_lecture_sheet"
-  | "view_circular_apply_link"
-  | "open_age_checker"
-  | "custom_exam_start";
+  | "download_cv_pdf";
 
-const GLOBAL_AD_MIN_GAP_MS = 2000;
 let androidAdsSuppressed = false;
 let adPlayingState = false;
 let sawFocusLostSinceAdTrigger = false;
@@ -192,48 +187,31 @@ export function isAndroidWebViewBridge(): boolean {
   );
 }
 
-function canTriggerAndroidAdNow(): boolean {
-  if (typeof window === "undefined" || androidAdsSuppressed) return false;
-  if (adPlayingState) return false;
-  if (adTriggerTimestamp > 0 && Date.now() - adTriggerTimestamp < GLOBAL_AD_MIN_GAP_MS) {
-    return false;
-  }
-  return true;
-}
-
 /**
  * Safely triggers a native Android AdMob Interstitial ad via `window.AndroidBridge.showInterstitialAd()`.
  * Pauses active quiz/exam timers until the ad finishes/closes.
- * Suppressed automatically if user holds an active purchased package or if an ad is already active/just triggered.
+ * Suppressed automatically if user holds an active purchased package.
  */
 export function triggerAndroidInterstitialAd(actionEvent?: AndroidAdActionEvent): boolean {
-  if (!canTriggerAndroidAdNow()) return false;
+  if (typeof window === "undefined" || androidAdsSuppressed) return false;
   installGlobalAdResumeListeners();
 
   try {
     const bridge = window.AndroidBridge;
     if (!bridge) return false;
 
-    if (typeof bridge.showInterstitialAd === "function") {
-      pauseForAndroidAd();
-      if (actionEvent && typeof bridge.onActionEvent === "function") {
-        try {
-          bridge.onActionEvent(actionEvent);
-        } catch {
-          // Ignore optional telemetry hook errors
-        }
-      }
-      bridge.showInterstitialAd();
-      return true;
-    }
-
     if (actionEvent && typeof bridge.onActionEvent === "function") {
       try {
-        adTriggerTimestamp = Date.now();
         bridge.onActionEvent(actionEvent);
       } catch {
         // Ignore optional telemetry hook errors
       }
+    }
+
+    if (typeof bridge.showInterstitialAd === "function") {
+      pauseForAndroidAd();
+      bridge.showInterstitialAd();
+      return true;
     }
   } catch {
     resumeFromAndroidAd();
@@ -245,36 +223,28 @@ export function triggerAndroidInterstitialAd(actionEvent?: AndroidAdActionEvent)
 /**
  * Safely triggers a native Android AdMob Rewarded ad via `window.AndroidBridge.showRewardedAd()`.
  * Pauses active quiz/exam timers until the ad finishes/closes.
- * Suppressed automatically if user holds an active purchased package or if an ad is already active/just triggered.
+ * Suppressed automatically if user holds an active purchased package.
  */
 export function triggerAndroidRewardedAd(actionEvent?: AndroidAdActionEvent): boolean {
-  if (!canTriggerAndroidAdNow()) return false;
+  if (typeof window === "undefined" || androidAdsSuppressed) return false;
   installGlobalAdResumeListeners();
 
   try {
     const bridge = window.AndroidBridge;
     if (!bridge) return false;
 
-    if (typeof bridge.showRewardedAd === "function") {
-      pauseForAndroidAd();
-      if (actionEvent && typeof bridge.onActionEvent === "function") {
-        try {
-          bridge.onActionEvent(actionEvent);
-        } catch {
-          // Ignore optional telemetry hook errors
-        }
-      }
-      bridge.showRewardedAd();
-      return true;
-    }
-
     if (actionEvent && typeof bridge.onActionEvent === "function") {
       try {
-        adTriggerTimestamp = Date.now();
         bridge.onActionEvent(actionEvent);
       } catch {
         // Ignore optional telemetry hook errors
       }
+    }
+
+    if (typeof bridge.showRewardedAd === "function") {
+      pauseForAndroidAd();
+      bridge.showRewardedAd();
+      return true;
     }
   } catch {
     resumeFromAndroidAd();
