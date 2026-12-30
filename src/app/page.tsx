@@ -5526,7 +5526,7 @@ export default function Home() {
                       className="bg-[#2563EB] rounded-[5px] px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-white relative overflow-hidden shadow-md shadow-blue-600/15 border border-blue-600/20 flex items-center justify-between gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.98] transition-all"
                     >
                       <div className="flex-1 min-w-0 flex flex-col items-center justify-center text-center gap-1.5">
-                        <h3 className="text-[12.5px] min-[360px]:text-[13px] sm:text-base font-black tracking-tight leading-tight text-white truncate w-full text-center">
+                        <h3 className="text-[12.5px] min-[360px]:text-[13px] sm:text-base font-semibold tracking-tight leading-tight text-white truncate w-full text-center">
                           Live Quiz Game
                         </h3>
                         <button
@@ -5576,7 +5576,7 @@ export default function Home() {
                         <div className="flex-1 min-w-0 flex flex-col items-center justify-center h-full">
                           <div className="min-w-0 w-full flex flex-col items-center">
                             <div className="flex items-center justify-center gap-1 min-w-0 max-w-full">
-                              <h4 className="font-black text-[12.5px] min-[360px]:text-[13px] sm:text-base text-slate-900 group-hover:text-[#2563EB] transition-colors leading-snug text-center">
+                              <h4 className="font-black text-[15px] min-[360px]:text-[16px] sm:text-[19px] text-slate-900 group-hover:text-[#2563EB] transition-colors leading-tight text-center">
                                 সাপ্তাহিক মডেল টেস্ট
                               </h4>
                               {weeklyLiveCount > 0 && (
@@ -10859,7 +10859,7 @@ export default function Home() {
 
         {/* Android/iOS App-Style Bottom Navigation Bar (Persistent across all screens including Quiz) */}
         <nav 
-          className="md:hidden fixed bottom-0 left-0 right-0 w-full bg-[#FFF5ED] border-t-2 border-[#2563EB]/30 flex justify-around items-center pt-1.5 pb-[clamp(0.35rem,env(safe-area-inset-bottom),0.85rem)] shadow-[0_-6px_20px_rgba(37, 99, 235,0.08)] z-50 transition-all duration-300 select-none"
+          className="md:hidden fixed bottom-0 left-0 right-0 w-full bg-[#EFF6FF] border-t-2 border-[#2563EB]/30 flex justify-around items-center pt-1.5 pb-[clamp(0.35rem,env(safe-area-inset-bottom),0.85rem)] shadow-[0_-6px_20px_rgba(37,99,235,0.08)] z-50 transition-all duration-300 select-none"
           id="mobile-bottom-nav"
         >
           {/* Home Tab */}
