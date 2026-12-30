@@ -128,7 +128,7 @@ import { UserProfile, fetchUserProfile, upsertUserProfile, generateStudentId } f
 import { updateUsernameOnServer, changeUserPasswordOnServer } from "../lib/user_auth";
 import { useOneSignal } from "../hooks/useOneSignal";
 import ProVerifiedBadge from "../components/ProVerifiedBadge";
-import { triggerAndroidInterstitialAd, triggerAndroidRewardedAd, triggerCircularPostInterstitialWithCooldown, subscribeAndroidAdState, isAndroidAdPlayingNow, setAndroidAdsSuppressed } from "../lib/android_bridge";
+import { triggerAndroidInterstitialAd, triggerAndroidRewardedAd, subscribeAndroidAdState, isAndroidAdPlayingNow, setAndroidAdsSuppressed, waitForAndroidAdClose } from "../lib/android_bridge";
 import {
   UserSubscription,
   PaymentTransaction,
@@ -2594,7 +2594,7 @@ export default function Home() {
     return null;
   };
 
-  const handleOpenTakeExamDirectly = async (paper: ExamPaper) => {
+  const handleOpenTakeExamDirectly = async (paper: ExamPaper, options?: { skipStartAd?: boolean }) => {
     if (typeof window !== "undefined") {
       localStorage.removeItem("job_master_pending_paper_id");
       localStorage.removeItem("job_master_pending_intent");
@@ -2630,7 +2630,9 @@ export default function Home() {
     }
 
     const duration = fullPaper.totalDurationSeconds || (fullPaper.questions?.length || fullPaper.questionCount || 10) * 36;
-    triggerAndroidInterstitialAd("start_exam");
+    if (!options?.skipStartAd) {
+      triggerAndroidInterstitialAd("start_exam");
+    }
     setTakingExamModal(fullPaper);
     setExamUserAnswers({});
     setExamSubmitted(false);
@@ -2900,6 +2902,9 @@ export default function Home() {
     setIsStartingCustomExam(true);
     setIsCustomExamSlowLoading(false);
 
+    // Show exactly one ad immediately when clicking "পরীক্ষা দিন", while fetching questions in parallel
+    const adTriggered = triggerAndroidInterstitialAd("custom_exam_start");
+
     // Show "প্রশ্ন লোড হচ্ছে..." ONLY if server response actually feels slow (>=450ms), zero artificial delay!
     if (customExamSlowTimerRef.current) {
       clearTimeout(customExamSlowTimerRef.current);
@@ -2948,7 +2953,10 @@ export default function Home() {
         customExamSlowTimerRef.current = null;
       }
       setIsCustomExamSlowLoading(false);
-      await handleOpenTakeExamDirectly(customPaper);
+      if (adTriggered) {
+        await waitForAndroidAdClose(15000);
+      }
+      await handleOpenTakeExamDirectly(customPaper, { skipStartAd: true });
     } catch (err: any) {
       if (err?.name === "AbortError") {
         showShareToast("⚠️ সার্ভার সাড়া দিতে দেরি হচ্ছে। ইন্টারনেট চেক করে আবার চেষ্টা করুন।", "offline");
@@ -5693,6 +5701,7 @@ export default function Home() {
                             return;
                           }
                           if (subject.id === "feature-age-checker") {
+                            triggerAndroidInterstitialAd("age_checker");
                             setPreviousScreen("home");
                             setCurrentScreen("age-checker");
                             return;
@@ -7248,6 +7257,7 @@ export default function Home() {
                             return;
                           }
                           if (subject.id === "feature-age-checker") {
+                            triggerAndroidInterstitialAd("age_checker");
                             setPreviousScreen("prep-all-subjects");
                             setCurrentScreen("age-checker");
                             return;
@@ -9234,7 +9244,7 @@ export default function Home() {
                               key={post.id}
                               type="button"
                               onClick={() => {
-                                triggerCircularPostInterstitialWithCooldown();
+                                triggerAndroidInterstitialAd("job_circular_post_click");
                                 setSelectedCircularPost(post);
                                 setJobCircularPosts((prev) =>
                                   prev.map((p) => (p.id === post.id ? { ...p, views: (p.views || 0) + 1 } : p))

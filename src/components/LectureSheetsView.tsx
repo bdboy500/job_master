@@ -32,6 +32,7 @@ import {
   triggerLecturePdfDownload,
 } from "@/src/lib/lecture_sheets";
 import LectureBookCover from "./LectureBookCover";
+import { triggerAndroidInterstitialAd, waitForAndroidAdClose } from "@/src/lib/android_bridge";
 
 const LecturePdfReader = dynamic(() => import("./LecturePdfReader"), {
   ssr: false,
@@ -93,6 +94,7 @@ export default function LectureSheetsView({
   const [readingSheet, setReadingSheet] = useState<LectureSheet | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [isOpeningReadAd, setIsOpeningReadAd] = useState<boolean>(false);
 
   useEffect(() => {
     if (isPdfSection) {
@@ -418,15 +420,30 @@ export default function LectureSheetsView({
 
                 <button
                   type="button"
-                  onClick={() => {
+                  disabled={isOpeningReadAd}
+                  onClick={async () => {
+                    if (isOpeningReadAd) return;
                     onClickSound?.();
                     const target = modalSheet;
+                    const adShown = triggerAndroidInterstitialAd("open_lecture_sheet_read");
+                    if (adShown) {
+                      setIsOpeningReadAd(true);
+                      try {
+                        await waitForAndroidAdClose(15000);
+                      } finally {
+                        setIsOpeningReadAd(false);
+                      }
+                    }
                     setModalSheet(null);
                     setReadingSheet(target);
                   }}
-                  className="h-11 rounded-xl bg-[#129AE8] hover:bg-[#0E82C6] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                  className="h-11 rounded-xl bg-[#129AE8] hover:bg-[#0E82C6] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-75"
                 >
-                  <BookOpen className="w-4 h-4 stroke-[2.3]" />
+                  {isOpeningReadAd ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <BookOpen className="w-4 h-4 stroke-[2.3]" />
+                  )}
                   <span>পড়ুন</span>
                 </button>
               </div>

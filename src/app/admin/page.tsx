@@ -7693,7 +7693,8 @@ export default function AdminPage() {
                         ""
                       ).toLowerCase();
                       const courseMatch = resolvedName.includes(q) || (paper.course || "").toLowerCase().includes(q);
-                      if (!titleMatch && !topicMatch && !subjectMatch && !subSubjectMatch && !courseMatch) return false;
+                      const examNumberMatch = (paper.examNumber || "").toLowerCase().includes(q);
+                      if (!titleMatch && !topicMatch && !subjectMatch && !subSubjectMatch && !courseMatch && !examNumberMatch) return false;
                     }
 
                     return true;
@@ -7785,6 +7786,11 @@ export default function AdminPage() {
                                 {hasRealSubSubject && (
                                   <span className="text-[9px] font-bold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded">
                                     {paper.subSubject}
+                                  </span>
+                                )}
+                                {paper.examNumber && paper.examNumber.trim() !== "" && (
+                                  <span className="text-[10px] font-black text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                                    পরীক্ষা নং- {paper.examNumber.trim()}
                                   </span>
                                 )}
                               </div>
@@ -8692,6 +8698,11 @@ export default function AdminPage() {
                                 {paper.subSubject && (
                                   <span className="text-[10px] font-extrabold text-slate-700 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
                                     {paper.subSubject}
+                                  </span>
+                                )}
+                                {paper.examNumber && paper.examNumber.trim() !== "" && (
+                                  <span className="text-[10px] font-black text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                                    পরীক্ষা নং- {paper.examNumber.trim()}
                                   </span>
                                 )}
                                 {formattedDate && (
@@ -12520,6 +12531,11 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                                     {subLabel}
                                   </span>
                                 )}
+                                {paper.examNumber && paper.examNumber.trim() !== "" && (
+                                  <span className="text-[10px] font-black text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                                    পরীক্ষা নং- {paper.examNumber.trim()}
+                                  </span>
+                                )}
                               </div>
 
                               <h4 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-[#129AE8] transition-colors">
@@ -15183,6 +15199,11 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
                     <span className="text-[10px] font-extrabold bg-white/10 text-slate-200 px-2.5 py-0.5 rounded-full uppercase">
                       {viewingExamPaper.examType}
                     </span>
+                    {viewingExamPaper.examNumber && viewingExamPaper.examNumber.trim() !== "" && (
+                      <span className="text-[10px] font-black bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-full">
+                        পরীক্ষা নং- {viewingExamPaper.examNumber.trim()}
+                      </span>
+                    )}
                   </div>
                   <h2 className="text-lg sm:text-xl font-black text-white">{viewingExamPaper.title}</h2>
                   {viewingExamPaper.topic && viewingExamPaper.topic.trim() !== "" && (

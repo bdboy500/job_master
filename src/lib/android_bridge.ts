@@ -7,8 +7,15 @@ export interface AndroidBridgeInterface {
 declare global {
   interface Window {
     AndroidBridge?: AndroidBridgeInterface;
+    Android?: AndroidBridgeInterface;
+    AndroidInterface?: AndroidBridgeInterface;
     onAndroidAdOpened?: () => void;
+    onAdOpened?: () => void;
     onAndroidAdClosed?: () => void;
+    onAdClosed?: () => void;
+    onAdFinished?: () => void;
+    onAdRewardEarned?: () => void;
+    onRewardEarned?: () => void;
   }
 }
 
@@ -23,6 +30,9 @@ export type AndroidAdActionEvent =
   | "quiz_replay_reward"
   | "quiz_rankings_reward"
   | "open_cv_maker_reward"
+  | "open_lecture_sheet_read"
+  | "age_checker"
+  | "custom_exam_start"
   | "job_circular_post_click"
   | "view_quiz_result"
   | "view_leaderboard"
@@ -107,16 +117,37 @@ function installGlobalAdResumeListeners() {
   if (listenersInstalled || typeof window === "undefined") return;
   listenersInstalled = true;
 
-  // Allow Android native code to explicitly notify when an ad opens/closes if desired:
-  // webView.evaluateJavascript("window.onAndroidAdClosed && window.onAndroidAdClosed()", null)
-  window.onAndroidAdOpened = () => {
+  // Allow Android native code to explicitly notify when an ad opens/closes/finishes:
+  // Supports all callbacks broadcast from MainActivity.kt
+  const handleNativeAdOpened = () => {
     sawFocusLostSinceAdTrigger = true;
     clearAdTimers();
     notifyAdState(true);
   };
-  window.onAndroidAdClosed = () => {
+  const handleNativeAdClosed = () => {
     resumeFromAndroidAd();
   };
+
+  window.onAndroidAdOpened = handleNativeAdOpened;
+  window.onAdOpened = handleNativeAdOpened;
+  window.onAndroidAdClosed = handleNativeAdClosed;
+  window.onAdClosed = handleNativeAdClosed;
+  window.onAdFinished = handleNativeAdClosed;
+  window.onAdRewardEarned = handleNativeAdClosed;
+  window.onRewardEarned = handleNativeAdClosed;
+
+  window.addEventListener("androidAdOpened", handleNativeAdOpened);
+  window.addEventListener("androidAdClosed", handleNativeAdClosed);
+  window.addEventListener("adClosed", handleNativeAdClosed);
+  window.addEventListener("message", (event: MessageEvent) => {
+    const data = event?.data;
+    if (!data || typeof data !== "object") return;
+    if (data.type === "ANDROID_AD_CLOSED" || data.type === "AD_CLOSED") {
+      handleNativeAdClosed();
+    } else if (data.type === "ANDROID_AD_OPENED" || data.type === "AD_OPENED") {
+      handleNativeAdOpened();
+    }
+  });
 
   const markFocusLost = () => {
     if (adPlayingState) {
@@ -174,30 +205,61 @@ export function subscribeAndroidAdState(cb: (isPlaying: boolean) => void): () =>
   };
 }
 
+function getAndroidBridge(): AndroidBridgeInterface | null {
+  if (typeof window === "undefined") return null;
+  return window.AndroidBridge || window.Android || window.AndroidInterface || null;
+}
+
 /**
  * Safely checks whether the page is running inside an Android WebView
- * with an exposed `window.AndroidBridge` interface.
+ * with an exposed Android ad bridge interface.
  */
 export function isAndroidWebViewBridge(): boolean {
-  if (typeof window === "undefined") return false;
+  const bridge = getAndroidBridge();
   return Boolean(
-    window.AndroidBridge &&
-      (typeof window.AndroidBridge.showInterstitialAd === "function" ||
-        typeof window.AndroidBridge.showRewardedAd === "function")
+    bridge &&
+      (typeof bridge.showInterstitialAd === "function" ||
+        typeof bridge.showRewardedAd === "function")
   );
 }
 
 /**
- * Safely triggers a native Android AdMob Interstitial ad via `window.AndroidBridge.showInterstitialAd()`.
+ * Resolves once the currently playing native Android ad closes (or immediately if none is playing),
+ * bounded by `maxWaitMs` so UI flows (PDF reader, Custom Exam start) never stay permanently stuck.
+ */
+export function waitForAndroidAdClose(maxWaitMs: number = 15000): Promise<void> {
+  if (typeof window === "undefined" || !adPlayingState) {
+    return Promise.resolve();
+  }
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      unsubscribe();
+      resolve();
+    };
+    const unsubscribe = subscribeAndroidAdState((playing) => {
+      if (!playing) finish();
+    });
+    const timer = setTimeout(finish, maxWaitMs);
+  });
+}
+
+/**
+ * Safely triggers a native Android AdMob Interstitial ad via the Android bridge.
  * Pauses active quiz/exam timers until the ad finishes/closes.
  * Suppressed automatically if user holds an active purchased package.
  */
 export function triggerAndroidInterstitialAd(actionEvent?: AndroidAdActionEvent): boolean {
   if (typeof window === "undefined" || androidAdsSuppressed) return false;
+  // Prevent stacking a second native ad if one is already actively showing
+  if (adPlayingState) return false;
   installGlobalAdResumeListeners();
 
   try {
-    const bridge = window.AndroidBridge;
+    const bridge = getAndroidBridge();
     if (!bridge) return false;
 
     if (actionEvent && typeof bridge.onActionEvent === "function") {
@@ -221,16 +283,17 @@ export function triggerAndroidInterstitialAd(actionEvent?: AndroidAdActionEvent)
 }
 
 /**
- * Safely triggers a native Android AdMob Rewarded ad via `window.AndroidBridge.showRewardedAd()`.
+ * Safely triggers a native Android AdMob Rewarded ad via the Android bridge.
  * Pauses active quiz/exam timers until the ad finishes/closes.
  * Suppressed automatically if user holds an active purchased package.
  */
 export function triggerAndroidRewardedAd(actionEvent?: AndroidAdActionEvent): boolean {
   if (typeof window === "undefined" || androidAdsSuppressed) return false;
+  if (adPlayingState) return false;
   installGlobalAdResumeListeners();
 
   try {
-    const bridge = window.AndroidBridge;
+    const bridge = getAndroidBridge();
     if (!bridge) return false;
 
     if (actionEvent && typeof bridge.onActionEvent === "function") {
