@@ -298,7 +298,7 @@ export default function LectureSheetsView({
                       sheet={sheet}
                       subjectLabel={
                         isPdfSection
-                          ? LECTURE_SUBJECTS.find((s) => s.id === sheet.subjectId)?.name || "বাংলা ভাষা"
+                          ? "বাংলা সাহিত্য"
                           : selectedSubject?.name || "বাংলা সাহিত্য"
                       }
                     />

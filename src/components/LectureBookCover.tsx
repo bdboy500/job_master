@@ -128,22 +128,6 @@ export default function LectureBookCover({
             </>
           )}
 
-          {/* Royal Photo Vignette Gradient */}
-          {cfg.motif === "royal-photo" && (
-            <>
-              <linearGradient id={`${p}-royal-top`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#09183F" stopOpacity="0.98" />
-                <stop offset="52%" stopColor="#0C2259" stopOpacity="0.88" />
-                <stop offset="100%" stopColor="#0C2259" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id={`${p}-royal-bottom`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#07122D" stopOpacity="0" />
-                <stop offset="72%" stopColor="#07122D" stopOpacity="0.86" />
-                <stop offset="100%" stopColor="#07122D" stopOpacity="1" />
-              </linearGradient>
-            </>
-          )}
-
           {/* Soft Spiral Metallic Ring Gradient */}
           <linearGradient id={`${p}-coil`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#1F2937" />
@@ -1260,46 +1244,6 @@ export default function LectureBookCover({
                 • {b}
               </text>
             ))}
-          </g>
-        )}
-
-        {cfg.motif === "royal-photo" && cfg.photo && (
-          <g>
-            {/* Dynamic photorealistic cover artwork framed to preserve full subject width */}
-            <image
-              href={cfg.photo}
-              x="0"
-              y="102"
-              width="300"
-              height="248"
-              preserveAspectRatio="xMidYMid slice"
-            />
-            {/* Seamless deep Royal Blue top & bottom blends for crisp text legibility */}
-            <rect x="0" y="0" width="300" height="196" fill={`url(#${p}-royal-top)`} />
-            <rect x="0" y="294" width="300" height="58" fill={`url(#${p}-royal-bottom)`} />
-            {/* Luxury gold inner frame matching generated PDF cover */}
-            <rect
-              x="22"
-              y="14"
-              width="266"
-              height="322"
-              rx="10"
-              fill="none"
-              stroke={cfg.accent}
-              strokeOpacity="0.46"
-              strokeWidth="1.2"
-            />
-            <rect
-              x="26"
-              y="18"
-              width="258"
-              height="314"
-              rx="8"
-              fill="none"
-              stroke="#FFFFFF"
-              strokeOpacity="0.14"
-              strokeWidth="0.7"
-            />
           </g>
         )}
 
