@@ -5746,6 +5746,103 @@ export default function Home() {
                 </div>
               </div>
 
+              {/* Running Courses Section ("চলমান কোর্স সমূহ") */}
+              {(() => {
+                const runningSubCourses = filteredCoursesList
+                  .flatMap((course: any) =>
+                    (Array.isArray(course.subSubjects) ? course.subSubjects : []).map((subItem: any) => ({
+                      course,
+                      subItem,
+                    }))
+                  )
+                  .filter(({ subItem }) => {
+                    const idStr = String(subItem?.id || "").toLowerCase();
+                    const nameStr = String(subItem?.name || "").trim().toLowerCase();
+                    const bannerTitleStr = String(subItem?.bannerTitle || "").trim().toLowerCase();
+                    const isWeekly =
+                      idStr.includes("weekly-model-test") ||
+                      idStr.includes("weekly_model_test") ||
+                      nameStr.includes("সাপ্তাহিক মডেল টেস্ট") ||
+                      bannerTitleStr.includes("সাপ্তাহিক");
+                    const isLectureSheet =
+                      idStr.includes("lecture-sheet") ||
+                      idStr.includes("lecture_sheet") ||
+                      nameStr.includes("লেকচার শিট") ||
+                      bannerTitleStr.includes("লেকচার শিট");
+                    return !isWeekly && !isLectureSheet;
+                  });
+
+                if (runningSubCourses.length === 0) return null;
+
+                return (
+                  <div className="space-y-2 pt-2 sm:pt-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-black text-[15px] sm:text-lg text-[#129AE8] tracking-tight flex items-center gap-2">
+                        <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-[#129AE8] stroke-[2.3] shrink-0" />
+                        <span>চলমান কোর্স সমূহ</span>
+                      </h3>
+                    </div>
+
+                    <div
+                      ref={runningCoursesStripRef}
+                      onMouseDown={(e) => {
+                        const scroller = runningCoursesStripRef.current;
+                        if (!scroller) return;
+                        runningCoursesIsDraggingRef.current = true;
+                        runningCoursesHasDraggedRef.current = false;
+                        runningCoursesDragStartXRef.current = e.clientX;
+                        runningCoursesDragStartScrollRef.current = scroller.scrollLeft;
+                      }}
+                      onMouseMove={(e) => {
+                        if (!runningCoursesIsDraggingRef.current) return;
+                        const scroller = runningCoursesStripRef.current;
+                        if (!scroller) return;
+                        const dx = e.clientX - runningCoursesDragStartXRef.current;
+                        if (Math.abs(dx) > 5) {
+                          runningCoursesHasDraggedRef.current = true;
+                          scroller.scrollLeft = runningCoursesDragStartScrollRef.current - dx;
+                        }
+                      }}
+                      onMouseUp={() => {
+                        runningCoursesIsDraggingRef.current = false;
+                      }}
+                      onMouseLeave={() => {
+                        runningCoursesIsDraggingRef.current = false;
+                      }}
+                      className="flex items-stretch gap-2.5 sm:gap-3 overflow-x-auto pb-1.5 pt-0.5 snap-x snap-proximity cursor-grab active:cursor-grabbing [touch-action:pan-x_pan-y] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      {runningSubCourses.map(({ course, subItem }, idx) => (
+                        <div
+                          key={`${course.id}-${subItem.id || idx}`}
+                          className="w-[168px] min-[360px]:w-[178px] sm:w-[210px] shrink-0 snap-start flex select-none"
+                        >
+                          <CourseSubSubjectCard
+                            subItem={subItem}
+                            index={idx}
+                            className="h-full"
+                            onClick={() => {
+                              if (runningCoursesHasDraggedRef.current) {
+                                runningCoursesHasDraggedRef.current = false;
+                                return;
+                              }
+                              setIsQuestionBankActive(false);
+                              setIsProSectionActive(false);
+                              setSelectedCourseDetail(course);
+                              setSelectedPrepSubject(course.title || course.name || "Course");
+                              setSelectedPrepSubSubject(subItem);
+                              setSelectedLevel3Topic(null);
+                              setPreviousScreen("home");
+                              setCurrentScreen("prep-sub-detail");
+                              if (soundEnabled) quizAudio.playClick();
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* চাকরির বিজ্ঞপ্তি (Job Circulars Horizontal Scroll Section) */}
               {(() => {
                 const activeCircularCats = [...jobCircularCategories]
@@ -5870,103 +5967,6 @@ export default function Home() {
                       {renderCircularCardsBlock(0, true)}
                       {renderCircularCardsBlock(1, false)}
                       {renderCircularCardsBlock(2, false)}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Running Courses Section ("চলমান কোর্স সমূহ") */}
-              {(() => {
-                const runningSubCourses = filteredCoursesList
-                  .flatMap((course: any) =>
-                    (Array.isArray(course.subSubjects) ? course.subSubjects : []).map((subItem: any) => ({
-                      course,
-                      subItem,
-                    }))
-                  )
-                  .filter(({ subItem }) => {
-                    const idStr = String(subItem?.id || "").toLowerCase();
-                    const nameStr = String(subItem?.name || "").trim().toLowerCase();
-                    const bannerTitleStr = String(subItem?.bannerTitle || "").trim().toLowerCase();
-                    const isWeekly =
-                      idStr.includes("weekly-model-test") ||
-                      idStr.includes("weekly_model_test") ||
-                      nameStr.includes("সাপ্তাহিক মডেল টেস্ট") ||
-                      bannerTitleStr.includes("সাপ্তাহিক");
-                    const isLectureSheet =
-                      idStr.includes("lecture-sheet") ||
-                      idStr.includes("lecture_sheet") ||
-                      nameStr.includes("লেকচার শিট") ||
-                      bannerTitleStr.includes("লেকচার শিট");
-                    return !isWeekly && !isLectureSheet;
-                  });
-
-                if (runningSubCourses.length === 0) return null;
-
-                return (
-                  <div className="space-y-2 pt-2 sm:pt-3">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-black text-[15px] sm:text-lg text-[#129AE8] tracking-tight flex items-center gap-2">
-                        <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-[#129AE8] stroke-[2.3] shrink-0" />
-                        <span>চলমান কোর্স সমূহ</span>
-                      </h3>
-                    </div>
-
-                    <div
-                      ref={runningCoursesStripRef}
-                      onMouseDown={(e) => {
-                        const scroller = runningCoursesStripRef.current;
-                        if (!scroller) return;
-                        runningCoursesIsDraggingRef.current = true;
-                        runningCoursesHasDraggedRef.current = false;
-                        runningCoursesDragStartXRef.current = e.clientX;
-                        runningCoursesDragStartScrollRef.current = scroller.scrollLeft;
-                      }}
-                      onMouseMove={(e) => {
-                        if (!runningCoursesIsDraggingRef.current) return;
-                        const scroller = runningCoursesStripRef.current;
-                        if (!scroller) return;
-                        const dx = e.clientX - runningCoursesDragStartXRef.current;
-                        if (Math.abs(dx) > 5) {
-                          runningCoursesHasDraggedRef.current = true;
-                          scroller.scrollLeft = runningCoursesDragStartScrollRef.current - dx;
-                        }
-                      }}
-                      onMouseUp={() => {
-                        runningCoursesIsDraggingRef.current = false;
-                      }}
-                      onMouseLeave={() => {
-                        runningCoursesIsDraggingRef.current = false;
-                      }}
-                      className="flex items-stretch gap-2.5 sm:gap-3 overflow-x-auto pb-1.5 pt-0.5 snap-x snap-proximity cursor-grab active:cursor-grabbing [touch-action:pan-x_pan-y] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-                    >
-                      {runningSubCourses.map(({ course, subItem }, idx) => (
-                        <div
-                          key={`${course.id}-${subItem.id || idx}`}
-                          className="w-[168px] min-[360px]:w-[178px] sm:w-[210px] shrink-0 snap-start flex select-none"
-                        >
-                          <CourseSubSubjectCard
-                            subItem={subItem}
-                            index={idx}
-                            className="h-full"
-                            onClick={() => {
-                              if (runningCoursesHasDraggedRef.current) {
-                                runningCoursesHasDraggedRef.current = false;
-                                return;
-                              }
-                              setIsQuestionBankActive(false);
-                              setIsProSectionActive(false);
-                              setSelectedCourseDetail(course);
-                              setSelectedPrepSubject(course.title || course.name || "Course");
-                              setSelectedPrepSubSubject(subItem);
-                              setSelectedLevel3Topic(null);
-                              setPreviousScreen("home");
-                              setCurrentScreen("prep-sub-detail");
-                              if (soundEnabled) quizAudio.playClick();
-                            }}
-                          />
-                        </div>
-                      ))}
                     </div>
                   </div>
                 );
