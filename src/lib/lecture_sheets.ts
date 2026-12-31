@@ -780,7 +780,21 @@ export const INITIAL_LECTURE_SHEETS: LectureSheet[] = [
 /**
  * Reference PDFs shown inside the Pro-only PDF Section.
  */
-export const REFERENCE_PDF_SHEETS: LectureSheet[] = [];
+export const REFERENCE_PDF_SHEETS: LectureSheet[] = [
+  {
+    id: "bn-lecture-03-shobder-orthogoto-utpottigoto",
+    subjectId: "bangla-language",
+    lectureNumber: "লেকচার - ০৩",
+    shortTitle: "শব্দের অর্থগত ও উৎপত্তিগত শ্রেণিবিভাগ",
+    title: "লেকচার - ০৩: শব্দের অর্থগত ও উৎপত্তিগত শ্রেণিবিভাগ",
+    description:
+      "গঠনগত, অর্থগত ও উৎসগত শব্দের শ্রেণিবিভাগ, মনে রাখার সহজ টেকনিক, মিশ্র ও জোড়কলম শব্দ এবং বিসিএস, নন-ক্যাডার, প্রাইমারি ও শিক্ষক নিবন্ধন পরীক্ষার ২৩১টি গুরুত্বপূর্ণ প্রশ্নোত্তর।",
+    pdfUrl: "/assets/lecture-sheets/bn-lecture-03-shobder-orthogoto-utpottigoto.pdf",
+    fileName: "bangla-language-lecture-03-shobder-orthogoto-utpottigoto.pdf",
+    pageCount: 56,
+    tag: "নতুন",
+  },
+];
 
 /**
  * Extracts a Google Drive file ID from common sharing/view/download URL formats.
