@@ -188,6 +188,7 @@ import {
   filterAndRankQuestions
 } from "../../lib/search_normalizer";
 import AdminPushNotificationTab from "@/src/components/AdminPushNotificationTab";
+import AdminPdfSectionTab from "@/src/components/admin/AdminPdfSectionTab";
 import QuestionMedia from "@/src/components/QuestionMedia";
 import QuestionMediaInput from "@/src/components/QuestionMediaInput";
 import {
@@ -230,6 +231,7 @@ export default function AdminPage() {
   // Authentication & RBAC states
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [currentStaffSession, setCurrentStaffSession] = useState<AdminStaffUser | null>(null);
+  const [adminBearerToken, setAdminBearerToken] = useState<string | null>(null);
   const [adminStaffList, setAdminStaffList] = useState<AdminStaffUser[]>(() => getCachedAdminStaff());
   const [adminAuthMode, setAdminAuthMode] = useState<"login" | "register">("login");
   const [loginIdentifier, setLoginIdentifier] = useState("");
@@ -5037,6 +5039,17 @@ export default function AdminPage() {
     if (result.success && result.user) {
       setCurrentStaffSession(result.user);
       setIsAuthenticated(true);
+      // Mint server-signed Bearer token in memory for protected API mutations
+      fetch("/api/admin/auth-token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, password: pass }),
+      })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.token) setAdminBearerToken(d.token);
+        })
+        .catch(() => {});
       if (result.user.role === "editor") {
         setActiveTab("questions");
       } else {
@@ -5192,6 +5205,7 @@ export default function AdminPage() {
   // Handle Logout
   const handleLogout = () => {
     clearAdminSession();
+    setAdminBearerToken(null);
     setIsAuthenticated(false);
     setCurrentStaffSession(null);
     setLoginIdentifier("");
@@ -5945,6 +5959,20 @@ export default function AdminPage() {
               </>
             )}
 
+            {(canManageCourses(currentStaffSession) || canManageExams(currentStaffSession)) && (
+              <button
+                onClick={() => setActiveTab("pdf_section")}
+                className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${
+                  activeTab === "pdf_section"
+                    ? "bg-[#129AE8] text-white border-[#129AE8] shadow-sm shadow-blue-600/30 scale-[1.02]"
+                    : "bg-slate-50 text-slate-700 border-slate-200/70 hover:bg-blue-50 hover:text-[#129AE8]"
+                }`}
+              >
+                <FileText className={`w-4 h-4 ${activeTab === "pdf_section" ? "text-white" : "text-[#129AE8]"}`} />
+                <span>PDF সেকশন</span>
+              </button>
+            )}
+
             {canManageSettings(currentStaffSession) && (
               <button
                 onClick={() => setActiveTab("switches")}
@@ -6197,6 +6225,20 @@ export default function AdminPage() {
                   <span>চাকরির বিজ্ঞপ্তি ({circularCategories.length})</span>
                 </button>
               </>
+            )}
+
+            {(canManageCourses(currentStaffSession) || canManageExams(currentStaffSession)) && (
+              <button
+                onClick={() => setActiveTab("pdf_section")}
+                className={`flex flex-none items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl text-xs font-black transition-all text-left ${
+                  activeTab === "pdf_section"
+                    ? "bg-blue-50 text-[#129AE8]"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                <FileText className="w-4 h-4" />
+                <span>PDF সেকশন (Supabase)</span>
+              </button>
             )}
 
             {/* Tab Button 8: Control Switches */}
@@ -14809,6 +14851,19 @@ CREATE POLICY "Public delete mcq-images" ON storage.objects FOR DELETE USING (bu
               triggerNotification={triggerNotification}
             />
           )}
+
+          {/* ========================================================= */}
+          {/* VIEW K2: PDF SECTION (SUPABASE STORAGE + DELETE/READ)     */}
+          {/* ========================================================= */}
+          {activeTab === "pdf_section" &&
+            (canManageCourses(currentStaffSession) || canManageExams(currentStaffSession)) && (
+              <AdminPdfSectionTab
+                adminEmail={currentStaffSession?.email || MASTER_ADMIN_EMAIL}
+                bearerToken={adminBearerToken}
+                onTokenRefreshed={(token) => setAdminBearerToken(token)}
+                onNotify={triggerNotification}
+              />
+            )}
 
           {/* ========================================================= */}
           {/* VIEW L: PRIVACY POLICIES HUB (ADMIN ONLY)                 */}

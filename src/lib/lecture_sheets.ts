@@ -33,7 +33,12 @@ export interface LectureSheet {
   pdfUrl: string;
   /** Optional explicit Google Drive link used if primary URL is absent */
   driveUrl?: string;
+  /** Optional custom cover image URL (e.g., Supabase Storage public URL) */
+  coverImageUrl?: string;
+  /** Optional Supabase Storage object path for direct deletion */
+  storagePath?: string;
   fileName: string;
+  fileSizeBytes?: number;
   pageCount?: number;
   tag?: string;
 }

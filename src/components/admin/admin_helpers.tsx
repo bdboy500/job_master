@@ -80,6 +80,7 @@ export const VALID_ADMIN_TABS = [
   "courses",
   "prep_hub",
   "job_circulars",
+  "pdf_section",
   "switches",
   "leaderboard",
   "notifications",

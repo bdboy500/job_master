@@ -31,6 +31,7 @@ import {
   LectureSubjectId,
   triggerLecturePdfDownload,
 } from "@/src/lib/lecture_sheets";
+import { fetchPdfSectionItems } from "@/src/lib/pdf_section";
 import LectureBookCover from "./LectureBookCover";
 import { triggerAndroidInterstitialAd, waitForAndroidAdClose } from "@/src/lib/android_bridge";
 
@@ -95,6 +96,30 @@ export default function LectureSheetsView({
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [isOpeningReadAd, setIsOpeningReadAd] = useState<boolean>(false);
+  const [remotePdfSheets, setRemotePdfSheets] = useState<LectureSheet[]>([]);
+  const [isLoadingRemotePdfs, setIsLoadingRemotePdfs] = useState<boolean>(isPdfSection);
+
+  useEffect(() => {
+    if (!isPdfSection) return;
+    let cancelled = false;
+    const load = async () => {
+      setIsLoadingRemotePdfs(true);
+      try {
+        const res = await fetchPdfSectionItems();
+        if (!cancelled && Array.isArray(res.items)) {
+          setRemotePdfSheets(res.items);
+        }
+      } catch {
+        // Keep fallback
+      } finally {
+        if (!cancelled) setIsLoadingRemotePdfs(false);
+      }
+    };
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [isPdfSection]);
 
   useEffect(() => {
     if (isPdfSection) {
@@ -157,8 +182,27 @@ export default function LectureSheetsView({
     }
   };
 
+  const combinedPdfSectionSheets = (() => {
+    if (!isPdfSection) return [];
+    const seen = new Set<string>();
+    const list: LectureSheet[] = [];
+    for (const item of remotePdfSheets) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        list.push(item);
+      }
+    }
+    for (const item of REFERENCE_PDF_SHEETS) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        list.push(item);
+      }
+    }
+    return list;
+  })();
+
   const activeSheets = isPdfSection
-    ? REFERENCE_PDF_SHEETS
+    ? combinedPdfSectionSheets
     : selectedSubject
     ? INITIAL_LECTURE_SHEETS.filter((s) => s.subjectId === selectedSubject.id)
     : [];
@@ -272,7 +316,14 @@ export default function LectureSheetsView({
               </h2>
             </div>
           )}
-          {activeSheets.length > 0 ? (
+          {isPdfSection && isLoadingRemotePdfs && activeSheets.length === 0 ? (
+            <div className="bg-white border border-slate-200/80 rounded-2xl p-8 text-center shadow-xs flex flex-col items-center gap-2.5">
+              <Loader2 className="w-7 h-7 animate-spin text-[#129AE8]" />
+              <p className="text-xs sm:text-sm font-semibold text-slate-500">
+                পিডিএফ শিট লোড হচ্ছে...
+              </p>
+            </div>
+          ) : activeSheets.length > 0 ? (
             <div className="w-full px-0.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-5 sm:gap-x-7 sm:gap-y-6">
               {activeSheets.map((sheet, idx) => {
                 const isFreePreview =
@@ -363,7 +414,7 @@ export default function LectureSheetsView({
                   sheet={modalSheet}
                   subjectLabel={
                     isPdfSection
-                      ? "বাংলা সাহিত্য"
+                      ? LECTURE_SUBJECTS.find((s) => s.id === modalSheet.subjectId)?.name || "PDF সেকশন"
                       : selectedSubject?.name || "বাংলা সাহিত্য"
                   }
                   compact

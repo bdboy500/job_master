@@ -21,6 +21,17 @@ export default function LectureBookCover({
   const font = "var(--font-hind-siliguri), 'Hind Siliguri', sans-serif";
   const isSpiral = cfg.binding === "spiral";
   const pageText = sheet.pageCount ? `${toBanglaDigits(sheet.pageCount)} পৃষ্ঠা` : "PDF";
+  const customCoverUrl = (() => {
+    const raw = (sheet.coverImageUrl || "").trim();
+    if (!raw) return null;
+    if (raw.startsWith("/assets/")) return raw;
+    try {
+      const parsed = new URL(raw);
+      return parsed.protocol === "https:" || parsed.protocol === "http:" ? raw : null;
+    } catch {
+      return null;
+    }
+  })();
 
   // Content offset slightly right for spiral binding coils or spine crease
   const cx = isSpiral ? 160 : 156;
@@ -42,6 +53,37 @@ export default function LectureBookCover({
         className="pointer-events-none absolute top-[3px] bottom-[3px] -right-[2.5px] w-[3px] rounded-r-[2px] bg-[repeating-linear-gradient(180deg,#f8f5ee_0px,#f8f5ee_1px,#dcd5c9_1px,#dcd5c9_2px)] opacity-90"
       />
 
+      {customCoverUrl ? (
+        <div className="relative w-full h-full overflow-hidden rounded-r-[10px] rounded-l-[3px] bg-slate-900">
+          <img
+            src={customCoverUrl}
+            alt={`${sheet.lectureNumber} ${sheet.shortTitle}`}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover block"
+          />
+          {/* Subtle top/bottom vignette & realistic spine crease */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-black/45 via-black/15 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-transparent" />
+          <div className="pointer-events-none absolute top-2.5 left-4 right-2.5 flex items-center justify-between gap-1">
+            <span className="px-2 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-xs text-[#FDE68A] text-[10px] font-bold border border-white/15 truncate">
+              {sheet.lectureNumber}
+            </span>
+            {sheet.pageCount ? (
+              <span className="px-2 py-0.5 rounded-full bg-white/95 text-slate-900 text-[9.5px] font-extrabold shadow-xs shrink-0">
+                {pageText}
+              </span>
+            ) : null}
+          </div>
+          <div className="pointer-events-none absolute inset-x-3 bottom-2.5 left-4 text-left">
+            <p className="text-[11px] font-bold text-white leading-tight line-clamp-2 drop-shadow-sm">
+              {sheet.shortTitle}
+            </p>
+            <p className="text-[9px] font-semibold text-sky-200 mt-0.5 truncate">
+              {subjectLabel} • Job Master
+            </p>
+          </div>
+        </div>
+      ) : (
       <svg
         viewBox="0 0 300 400"
         className="w-full h-full block overflow-hidden rounded-r-[10px] rounded-l-[3px]"
@@ -1448,6 +1490,7 @@ export default function LectureBookCover({
           pointerEvents="none"
         />
       </svg>
+      )}
     </div>
   );
 }
