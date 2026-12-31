@@ -1547,9 +1547,15 @@ export default function Home() {
 
       // Synchronously load cached exam papers & packages for instant 0ms rendering
       const cachedExams = getCachedExamPapers();
-      if (cachedExams && cachedExams.length > 0) {
+      const hasRealCachedExams =
+        cachedExams &&
+        cachedExams.length > 0 &&
+        cachedExams !== DEFAULT_EXAM_PAPERS;
+      if (hasRealCachedExams) {
         setExamPapers(cachedExams);
         setIsExamsLoading(false);
+      } else {
+        setIsExamsLoading(true);
       }
 
       const cachedPkgs = getCachedPackages();
@@ -1800,6 +1806,38 @@ export default function Home() {
     return () => {
       cancelled = true;
       if (unsubPosts) unsubPosts();
+    };
+  }, [currentScreen]);
+
+  // Ensure exam papers are fetched immediately whenever entering a course or sub-subject screen
+  // if real server papers haven't finished loading yet (prevents blank screen on 1st click from Home)
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      (currentScreen !== "prep-sub-detail" &&
+        currentScreen !== "course-detail" &&
+        currentScreen !== "prep-sub")
+    ) {
+      return;
+    }
+    if (isExamPapersLoadedFromServer()) return;
+
+    let cancelled = false;
+    setIsExamsLoading(true);
+    fetchExamPapersFromDb(false)
+      .then((papers) => {
+        if (cancelled) return;
+        if (papers && papers.length > 0 && papers !== DEFAULT_EXAM_PAPERS) {
+          setExamPapers(papers);
+        }
+        setIsExamsLoading(false);
+      })
+      .catch(() => {
+        if (!cancelled) setIsExamsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
     };
   }, [currentScreen]);
 
@@ -5729,12 +5767,25 @@ export default function Home() {
                               }
                               setIsQuestionBankActive(false);
                               setIsProSectionActive(false);
+                              setActiveExamSection(null);
+                              setSelectedPrepExamTypeFilter(null);
                               setSelectedCourseDetail(course);
                               setSelectedPrepSubject(course.title || course.name || "Course");
                               setSelectedPrepSubSubject(subItem);
                               setSelectedLevel3Topic(null);
                               setPreviousScreen("home");
                               setCurrentScreen("prep-sub-detail");
+                              if (!isExamPapersLoadedFromServer()) {
+                                setIsExamsLoading(true);
+                                fetchExamPapersFromDb(false)
+                                  .then((papers) => {
+                                    if (papers && papers.length > 0 && papers !== DEFAULT_EXAM_PAPERS) {
+                                      setExamPapers(papers);
+                                    }
+                                    setIsExamsLoading(false);
+                                  })
+                                  .catch(() => setIsExamsLoading(false));
+                              }
                               if (soundEnabled) quizAudio.playClick();
                             }}
                           />
@@ -8409,6 +8460,22 @@ export default function Home() {
                           </div>
                         );
                       })}
+                    </div>
+                  );
+                }
+
+                if (subPapers.length === 0 && isExamsLoading) {
+                  return (
+                    <div className="bg-white border border-blue-100 rounded-3xl p-8 text-center space-y-3 shadow-2xs">
+                      <div className="w-11 h-11 bg-blue-50 text-[#129AE8] rounded-2xl flex items-center justify-center mx-auto">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      </div>
+                      <h3 className="text-sm font-black text-slate-800">
+                        পরীক্ষাগুলো লোড হচ্ছে...
+                      </h3>
+                      <p className="text-xs font-semibold text-slate-400">
+                        অনুগ্রহ করে একটু অপেক্ষা করুন।
+                      </p>
                     </div>
                   );
                 }

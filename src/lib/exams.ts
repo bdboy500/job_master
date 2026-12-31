@@ -578,7 +578,7 @@ export async function fetchExamPapersFromDb(forceRefresh = false): Promise<ExamP
       if (supabase) {
         hedgeTimer = setTimeout(() => {
           triggerOriginFallback();
-        }, 2500);
+        }, 800);
 
         try {
           const supabasePromise = supabase
