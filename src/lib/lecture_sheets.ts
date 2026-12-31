@@ -794,6 +794,45 @@ export const REFERENCE_PDF_SHEETS: LectureSheet[] = [
     pageCount: 56,
     tag: "নতুন",
   },
+  {
+    id: "bn-lecture-04-shomas-o-biporit-shobdo",
+    subjectId: "bangla-language",
+    lectureNumber: "লেকচার - ০৪",
+    shortTitle: "সমাস ও বিপরীত শব্দ",
+    title: "লেকচার - ০৪: সমাস ও বিপরীত শব্দ",
+    description:
+      "দ্বন্দ্ব, দ্বিগু, কর্মধারয়, বহুব্রীহি, তৎপুরুষ, অব্যয়ীভাব, প্রাদি ও নিত্য সমাসের সহজ আলোচনা, ১৩৮ জোড়া বিপরীত শব্দ এবং বিসিএস, নন-ক্যাডার, প্রাইমারি ও শিক্ষক নিবন্ধন পরীক্ষার ৫২০টি প্রশ্নোত্তর।",
+    pdfUrl: "/assets/lecture-sheets/bn-lecture-04-shomas-o-biporit-shobdo.pdf",
+    fileName: "bangla-language-lecture-04-shomas-o-biporit-shobdo.pdf",
+    pageCount: 95,
+    tag: "নতুন",
+  },
+  {
+    id: "bn-lecture-05-dhatu-prokriti-prottyoy-somarthok",
+    subjectId: "bangla-language",
+    lectureNumber: "লেকচার - ০৫",
+    shortTitle: "ধাতু, প্রকৃতি প্রত্যয় ও সমার্থক শব্দ",
+    title: "লেকচার - ০৫: ধাতু, প্রকৃতি প্রত্যয় ও সমার্থক শব্দ",
+    description:
+      "ধাতু, কৃৎ ও তদ্ধিত প্রত্যয়ের ১৪টি শর্টকাট টেকনিক, ৫১টি গুরুত্বপূর্ণ সমার্থক শব্দগুচ্ছ এবং বিসিএস, নন-ক্যাডার, প্রাইমারি ও শিক্ষক নিবন্ধন পরীক্ষার ৩৯৮টি প্রশ্নোত্তর।",
+    pdfUrl: "/assets/lecture-sheets/bn-lecture-05-dhatu-prokriti-prottyoy-somarthok.pdf",
+    fileName: "bangla-language-lecture-05-dhatu-prokriti-prottyoy-somarthok.pdf",
+    pageCount: 75,
+    tag: "নতুন",
+  },
+  {
+    id: "bn-lecture-06-pod-o-paribhashik-shobdo",
+    subjectId: "bangla-language",
+    lectureNumber: "লেকচার - ০৬",
+    shortTitle: "পদ ও পারিভাষিক শব্দ",
+    title: "লেকচার - ০৬: পদ ও পারিভাষিক শব্দ",
+    description:
+      "বিশেষ্য, বিশেষণ, সর্বনাম, অব্যয় ও ক্রিয়াপদের বিস্তারিত আলোচনা, ক্রিয়ার ভাব, গুরুত্বপূর্ণ পারিভাষিক শব্দ তালিকা এবং বিসিএস, নন-ক্যাডার, প্রাইমারি ও শিক্ষক নিবন্ধন পরীক্ষার ২১২টি প্রশ্নোত্তর।",
+    pdfUrl: "/assets/lecture-sheets/bn-lecture-06-pod-o-paribhashik-shobdo.pdf",
+    fileName: "bangla-language-lecture-06-pod-o-paribhashik-shobdo.pdf",
+    pageCount: 50,
+    tag: "নতুন",
+  },
 ];
 
 /**
