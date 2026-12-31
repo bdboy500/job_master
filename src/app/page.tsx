@@ -1682,9 +1682,14 @@ export default function Home() {
         if (!isExamPapersLoadedFromServer()) {
           fetchExamPapersFromDb(true)
             .then((papers) => {
-              if (isMounted && papers && papers.length > 0) setExamPapers(papers);
+              if (isMounted) {
+                if (papers && papers.length > 0) setExamPapers(papers);
+                setIsExamsLoading(false);
+              }
             })
-            .catch(() => {});
+            .catch(() => {
+              if (isMounted) setIsExamsLoading(false);
+            });
         }
         if (!isCoursesLoadedFromServer()) {
           fetchCoursesFromDb(true)
@@ -4212,6 +4217,36 @@ export default function Home() {
             return true;
           }
 
+          const matchedCourse = allCoursesData.find((c: any) =>
+            c.id?.toLowerCase() === normSubId ||
+            c.name?.toLowerCase() === normSubId ||
+            c.title?.toLowerCase() === normSubId
+          ) || ALL_COURSES_DATA.find((c: any) =>
+            c.id?.toLowerCase() === normSubId ||
+            c.name?.toLowerCase() === normSubId ||
+            c.title?.toLowerCase() === normSubId
+          );
+
+          if (matchedCourse) {
+            setSelectedCourseId(matchedCourse.id);
+            setSelectedCourseDetail(matchedCourse);
+            setIsQuestionBankActive(false);
+            setIsProSectionActive(false);
+            setSelectedPrepSubject(matchedCourse.title || matchedCourse.name || id);
+            if (subId) {
+              const normChild = subId.trim().toLowerCase();
+              const childSub = ((matchedCourse as any)?.subSubjects || []).find((sc: any) =>
+                sc.name?.toLowerCase() === normChild ||
+                sc.name?.includes(subId) ||
+                (sc.id && sc.id.toLowerCase() === normChild) ||
+                (Array.isArray(sc.aliases) && sc.aliases.some((a: string) => (a || "").trim().toLowerCase() === normChild))
+              );
+              if (childSub) setSelectedPrepSubSubject(childSub);
+            }
+            setCurrentScreen("prep-sub-detail");
+            return true;
+          }
+
           const matchedSub = allPrepSubjectsData.find((s: any) => 
             s.id?.toLowerCase() === normSubId ||
             s.name.toLowerCase() === normSubId || 
@@ -4368,19 +4403,23 @@ export default function Home() {
     return false;
   }, [examPapers, packagesList, allCoursesData, allPrepSubjectsData, allProSectionData, qbSubjectsList, startQuizFlow, isQuestionBankTarget]);
 
-  // Execute deep link processing on mount & when dependent datasets update
+  // Execute deep link processing strictly against the initial boot URL query
+  // (never live window.location.search pushed by in-app navigation history)
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    const searchToProcess = initialUrlSearchRef.current;
     if (!initialDeepLinkHandledRef.current) {
-      const searchToProcess = window.location.search || initialUrlSearchRef.current;
       if (searchToProcess && searchToProcess.length > 1) {
         processDeepLinkQuery(searchToProcess);
+      } else {
+        initialDeepLinkHandledRef.current = true;
       }
     } else if (pendingDeepLinkRef.current) {
-      const searchToProcess = window.location.search || initialUrlSearchRef.current;
-      if (searchToProcess) {
+      if (searchToProcess && searchToProcess.length > 1) {
         processDeepLinkQuery(searchToProcess);
+      } else {
+        pendingDeepLinkRef.current = null;
       }
     }
   }, [processDeepLinkQuery, examPapers, packagesList, allCoursesData, allPrepSubjectsData]);
@@ -5769,6 +5808,7 @@ export default function Home() {
                               setIsProSectionActive(false);
                               setActiveExamSection(null);
                               setSelectedPrepExamTypeFilter(null);
+                              setSelectedCourseId(course.id);
                               setSelectedCourseDetail(course);
                               setSelectedPrepSubject(course.title || course.name || "Course");
                               setSelectedPrepSubSubject(subItem);
