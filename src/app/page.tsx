@@ -6252,6 +6252,10 @@ export default function Home() {
                 </div>
               </div>
 
+              <p className="text-center text-[11px] sm:text-xs font-medium text-slate-400 pt-0.5">
+                হেল্প লাইন
+              </p>
+
             </div>
             </>
           )}
