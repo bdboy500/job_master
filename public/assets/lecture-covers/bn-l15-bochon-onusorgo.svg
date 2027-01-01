@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="50%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#052E16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".46">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity=".24"/>
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#86EFAC"/>
+      <stop offset="100%" stop-color="#22C55E"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#bg)"/>
+  <rect width="300" height="400" fill="url(#glow)"/>
+  <path d="M0 302 Q150 264 300 296 L300 400 L0 400 Z" fill="#022C22" opacity=".72"/>
+  <rect x="20" y="18" width="260" height="364" rx="12" fill="none" stroke="url(#acc)" stroke-width="1.2" opacity=".48"/>
+  <rect x="26" y="24" width="248" height="352" rx="9" fill="none" stroke="#BBF7D0" stroke-width=".6" opacity=".25"/>
+  <text x="150" y="64" text-anchor="middle" fill="#BBF7D0" font-size="11.5" font-weight="700" font-family="sans-serif">লেকচার - ১৫ • বাংলা ভাষা</text>
+  <g fill="#6EE7B7" opacity=".8">
+    <circle cx="150" cy="79" r="3"/><circle cx="136" cy="79" r="1.5"/><circle cx="164" cy="79" r="1.5"/>
+  </g>
+  <g transform="translate(150,178)">
+    <rect x="-78" y="-66" width="156" height="132" rx="16" fill="#022C22" fill-opacity=".55" stroke="url(#acc)" stroke-width="1.4"/>
+    <circle cx="-36" cy="-16" r="14" fill="#16A34A" stroke="#FEF08A" stroke-width="1.4"/>
+    <text x="-36" y="-11" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" font-family="sans-serif">১</text>
+    <path d="M-16 -16 L6 -16 M2 -21 L7 -16 L2 -11" fill="none" stroke="#86EFAC" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="24" cy="-24" r="9" fill="#14532D" stroke="#86EFAC" stroke-width="1.3"/>
+    <circle cx="42" cy="-24" r="9" fill="#14532D" stroke="#86EFAC" stroke-width="1.3"/>
+    <circle cx="33" cy="-8" r="9" fill="#15803D" stroke="#FEF08A" stroke-width="1.3"/>
+    <rect x="-56" y="16" width="112" height="28" rx="8" fill="#14532D" stroke="#86EFAC" stroke-width="1.1"/>
+    <text x="0" y="34" text-anchor="middle" fill="#FEF08A" font-size="11.5" font-weight="700" font-family="sans-serif">দ্বারা • দিয়া • কর্তৃক</text>
+  </g>
+  <text x="150" y="284" text-anchor="middle" fill="#FEF08A" font-size="17" font-weight="700" font-family="sans-serif">বচন ও অনুসর্গ</text>
+  <line x1="74" y1="302" x2="226" y2="302" stroke="url(#acc)" stroke-width="1.1" opacity=".6"/>
+  <text x="150" y="328" text-anchor="middle" fill="#F0FDF4" font-size="10.5" font-weight="600" font-family="sans-serif">একবচন • বহুবচন • কর্মপ্রবচনীয়</text>
+  <text x="150" y="346" text-anchor="middle" fill="#BBF7D0" font-size="9.5" font-family="sans-serif">প্রাণিবাচক • অপ্রাণিবাচক • MCQ</text>
+</svg>

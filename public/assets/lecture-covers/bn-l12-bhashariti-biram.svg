@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0%" stop-color="#065F46"/>
+      <stop offset="50%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#052E16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".46">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity=".24"/>
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#86EFAC"/>
+      <stop offset="100%" stop-color="#22C55E"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#bg)"/>
+  <rect width="300" height="400" fill="url(#glow)"/>
+  <path d="M0 302 Q150 264 300 296 L300 400 L0 400 Z" fill="#022C22" opacity=".72"/>
+  <rect x="20" y="18" width="260" height="364" rx="12" fill="none" stroke="url(#acc)" stroke-width="1.2" opacity=".48"/>
+  <rect x="26" y="24" width="248" height="352" rx="9" fill="none" stroke="#BBF7D0" stroke-width=".6" opacity=".25"/>
+  <text x="150" y="64" text-anchor="middle" fill="#BBF7D0" font-size="11.5" font-weight="700" font-family="sans-serif">লেকচার - ১২ • বাংলা ভাষা</text>
+  <g fill="#6EE7B7" opacity=".8">
+    <circle cx="150" cy="79" r="3"/><circle cx="136" cy="79" r="1.5"/><circle cx="164" cy="79" r="1.5"/>
+  </g>
+  <g transform="translate(150,178)">
+    <rect x="-78" y="-66" width="156" height="132" rx="16" fill="#022C22" fill-opacity=".55" stroke="url(#acc)" stroke-width="1.4"/>
+    <rect x="-46" y="-44" width="92" height="24" rx="6" fill="#16A34A"/>
+    <text x="0" y="-28" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="sans-serif">বাংলা ভাষা</text>
+    <path d="M-36 8 L0 -20 L36 8" fill="none" stroke="#86EFAC" stroke-width="2" stroke-linecap="round"/>
+    <rect x="-58" y="8" width="44" height="22" rx="6" fill="#14532D" stroke="#86EFAC" stroke-width="1.1"/>
+    <text x="-36" y="23" text-anchor="middle" fill="#DCFCE7" font-size="10.5" font-weight="700" font-family="sans-serif">সাধু</text>
+    <rect x="14" y="8" width="44" height="22" rx="6" fill="#14532D" stroke="#86EFAC" stroke-width="1.1"/>
+    <text x="36" y="23" text-anchor="middle" fill="#DCFCE7" font-size="10.5" font-weight="700" font-family="sans-serif">চলিত</text>
+    <text x="0" y="52" text-anchor="middle" fill="#FEF08A" font-size="13" font-weight="700" font-family="sans-serif">।  ,  ;  ?  !</text>
+  </g>
+  <text x="150" y="280" text-anchor="middle" fill="#F0FDF4" font-size="14.5" font-weight="700" font-family="sans-serif">ভাষারীতি, বিরাম চিহ্ন,</text>
+  <text x="150" y="302" text-anchor="middle" fill="#FEF08A" font-size="15" font-weight="700" font-family="sans-serif">বাচ্য ও উক্তি</text>
+  <line x1="74" y1="316" x2="226" y2="316" stroke="url(#acc)" stroke-width="1.1" opacity=".6"/>
+  <text x="150" y="340" text-anchor="middle" fill="#BBF7D0" font-size="9.5" font-family="sans-serif">যতিচিহ্ন • বাচ্য পরিবর্তন • MCQ</text>
+</svg>
