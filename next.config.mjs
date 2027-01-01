@@ -2,6 +2,12 @@
 const nextConfig = {
   output: 'standalone',
   compress: true,
+  productionBrowserSourceMaps: false,
+  serverExternalPackages: ['nodemailer'],
+  experimental: {
+    webpackMemoryOptimizations: true,
+    optimizePackageImports: ['lucide-react', 'recharts'],
+  },
   images: {
     unoptimized: true,
   },

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0%" stop-color="#86194F"/>
+      <stop offset="52%" stop-color="#581042"/>
+      <stop offset="100%" stop-color="#240622"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".52" cy=".42" r=".42">
+      <stop offset="0%" stop-color="#FDBA74" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#FDBA74" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FED7AA"/>
+      <stop offset="50%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#bg)"/>
+  <rect width="300" height="400" fill="url(#glow)"/>
+  <path d="M0 296 Q155 256 300 302 L300 400 L0 400 Z" fill="#1B0419" opacity=".66"/>
+  <rect x="22" y="18" width="260" height="364" rx="12" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".45"/>
+  <rect x="28" y="24" width="248" height="352" rx="9" fill="none" stroke="#FBCFE8" stroke-width=".6" opacity=".25"/>
+  <g transform="translate(154,174)">
+    <polygon points="0,-78 78,0 0,78 -78,0" fill="#3B082D" fill-opacity=".48" stroke="url(#gold)" stroke-width="1.4"/>
+    <polygon points="0,-66 66,0 0,66 -66,0" fill="none" stroke="#FED7AA" stroke-width=".7" stroke-dasharray="3 3" opacity=".5"/>
+    <circle cx="-22" cy="-6" r="30" fill="#701A4B" fill-opacity=".55" stroke="url(#gold)" stroke-width="2"/>
+    <circle cx="22" cy="-6" r="30" fill="#4C1D5A" fill-opacity=".55" stroke="#F9A8D4" stroke-width="2"/>
+    <circle cx="0" cy="-6" r="14" fill="#2E0829" stroke="#FEF08A" stroke-width="1.5"/>
+    <text x="0" y="-1" text-anchor="middle" fill="#FEF08A" font-size="13" font-weight="700" font-family="sans-serif">+</text>
+    <text x="-31" y="-2" text-anchor="middle" fill="#FFF1F2" font-size="10.5" font-weight="700" font-family="sans-serif">পূর্ব</text>
+    <text x="31" y="-2" text-anchor="middle" fill="#FCE7F3" font-size="10.5" font-weight="700" font-family="sans-serif">পর</text>
+    <path d="M-24 38 L24 38 M18 33 L24 38 L18 43 M-18 33 L-24 38 L-18 43" fill="none" stroke="url(#gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g fill="#FED7AA" opacity=".72">
+    <circle cx="154" cy="74" r="3"/>
+    <circle cx="140" cy="74" r="1.5"/>
+    <circle cx="168" cy="74" r="1.5"/>
+  </g>
+  <text x="154" y="274" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="700" letter-spacing="1.2" font-family="sans-serif">ব্যাসবাক্য • সমাস • বিপরীত শব্দ</text>
+  <line x1="78" y1="286" x2="230" y2="286" stroke="url(#gold)" stroke-width="1" opacity=".55"/>
+</svg>
