@@ -61,6 +61,13 @@ import { useHomeDeepLink } from "./useHomeDeepLink";
 export function useHomeController() {
   const router = useRouter();
 
+  // Pre-warm standalone /cvmaker route so first click opens immediately
+  useEffect(() => {
+    try {
+      router.prefetch("/cvmaker");
+    } catch {}
+  }, [router]);
+
   // Navigation & Screen State
   const [currentScreen, setCurrentScreen] = useState<HomeScreenId>("home");
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);

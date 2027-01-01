@@ -392,9 +392,20 @@ export function useAppNavigationHistory(
   // Push / Replace history state whenever user navigates or opens modals/drawers
   useEffect(() => {
     if (typeof window === "undefined") return;
+    // Never interfere with other Next.js App Router pages (e.g. /cvmaker)
+    if (window.location.pathname !== "/") return;
 
     const searchStr = buildUrlSearchString(navState);
+    const currentUrl = window.location.pathname + window.location.search;
     const targetUrl = window.location.pathname + searchStr;
+
+    const mergeHistoryState = (extra: Record<string, any>) => {
+      const existing =
+        window.history.state && typeof window.history.state === "object"
+          ? window.history.state
+          : {};
+      return { ...existing, ...extra };
+    };
 
     // First time mount initialization
     if (!isInitializedRef.current) {
@@ -408,7 +419,7 @@ export function useAppNavigationHistory(
         return;
       }
       try {
-        window.history.replaceState({ appRoot: true, key: stateKey }, "", targetUrl);
+        window.history.replaceState(mergeHistoryState({ appRoot: true, key: stateKey }), "", targetUrl);
       } catch (e) {}
       return;
     }
@@ -444,10 +455,19 @@ export function useAppNavigationHistory(
       !navState.quizStarted;
 
     if (isAtHomeClean) {
+      const stateChanged = stateKey !== lastStateKeyRef.current;
       lastStateKeyRef.current = stateKey;
-      try {
-        window.history.replaceState({ appRoot: true, key: stateKey }, "", window.location.pathname);
-      } catch (e) {}
+      // Only sync history if state or URL actually changed; calling replaceState on every 1s tick
+      // cancels in-flight Next.js App Router navigations (like router.push("/cvmaker"))!
+      if (stateChanged || currentUrl !== window.location.pathname) {
+        try {
+          window.history.replaceState(
+            mergeHistoryState({ appRoot: true, key: stateKey }),
+            "",
+            window.location.pathname
+          );
+        } catch (e) {}
+      }
       return;
     }
 
@@ -489,7 +509,7 @@ export function useAppNavigationHistory(
       lastStateKeyRef.current = stateKey;
       if (isQuizInternalTransition || isLectureModalToReader || isLectureStepDown || isCustomSheetStepDown) {
         try {
-          window.history.replaceState({ appNav: true, key: stateKey }, "", targetUrl);
+          window.history.replaceState(mergeHistoryState({ appNav: true, key: stateKey }), "", targetUrl);
         } catch (e) {}
       } else {
         pushedCountRef.current += 1;
@@ -497,9 +517,9 @@ export function useAppNavigationHistory(
           window.history.pushState({ appNav: true, key: stateKey }, "", targetUrl);
         } catch (e) {}
       }
-    } else {
+    } else if (currentUrl !== targetUrl) {
       try {
-        window.history.replaceState({ appNav: true, key: stateKey }, "", targetUrl);
+        window.history.replaceState(mergeHistoryState({ appNav: true, key: stateKey }), "", targetUrl);
       } catch (e) {}
     }
   }, [stateKey, navState]);
