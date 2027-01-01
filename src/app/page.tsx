@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import MathRenderer from "@/src/components/MathRenderer";
 import QuestionMedia from "@/src/components/QuestionMedia";
 import { QuizGiftBanner, QuizGiftRulesModal } from "@/src/components/QuizGiftBanner";
@@ -169,6 +170,12 @@ import HomePackagesScreen from "../components/home/HomePackagesScreen";
 import HomeMainScreen from "../components/home/HomeMainScreen";
 import HomeExamArenaModals from "../components/home/HomeExamArenaModals";
 import HomeQuickToolAndQuitModals from "../components/home/HomeQuickToolAndQuitModals";
+import HomeGlobalOverlays from "../components/home/HomeGlobalOverlays";
+import HomeNoticeScreen from "../components/home/HomeNoticeScreen";
+import HomeRoutineScreen from "../components/home/HomeRoutineScreen";
+import { HomeCoursesScreen, HomePrepAllSubjectsScreen } from "../components/home/HomeCoursesAndSubjectsScreens";
+import HomePurchaseModal from "../components/home/HomePurchaseModal";
+import HomeAnswerSheetModal from "../components/home/HomeAnswerSheetModal";
 import type { LectureSubjectId } from "@/src/lib/lecture_sheets";
 const LectureSheetsView = dynamic(() => import("../components/LectureSheetsView"), {
   loading: () => (
@@ -178,15 +185,6 @@ const LectureSheetsView = dynamic(() => import("../components/LectureSheetsView"
     </div>
   ),
   ssr: false,
-});
-const CvMakerView = dynamic(() => import("../components/CvMakerView"), {
-  loading: () => (
-    <div className="bg-white border border-purple-100 rounded-[2rem] p-8 flex flex-col items-center justify-center gap-3 shadow-2xs">
-      <Loader2 className="w-7 h-7 animate-spin text-purple-600" />
-      <p className="text-xs font-black text-slate-500">সিভি মেকার লোড হচ্ছে...</p>
-    </div>
-  ),
-  ssr: false
 });
 const CourseExamRoutineView = dynamic(() => import("../components/CourseExamRoutineView"), {
   loading: () => (
@@ -224,6 +222,7 @@ import {
 } from "@/src/lib/home_helpers";
 
 export default function Home() {
+  const router = useRouter();
   // Navigation State
   const [currentScreen, setCurrentScreen] = useState<"home" | "quiz" | "courses" | "routine" | "tests" | "profile" | "course-detail" | "prep-sub" | "prep-sub-detail" | "prep-all-subjects" | "packages" | "search" | "notice" | "job-circulars" | "cv-maker" | "age-checker" | "lecture-sheets" | "pdf-section" | "all-live-exams" | "rankings" | "privacy-policy" | "contact" | "auth" | "daily-quick-test" | "smart-custom-exam">("home");
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
@@ -823,9 +822,6 @@ export default function Home() {
   const customExamSlowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Detailed Answer Sheet State
-  const answerSheetScrollRef = useRef<HTMLDivElement>(null);
-  const [showAnswerSheetScrollTop, setShowAnswerSheetScrollTop] = useState<boolean>(false);
-  const [expandedExplanations, setExpandedExplanations] = useState<Record<number, boolean>>({});
   const [viewingAnswerSheetData, setViewingAnswerSheetData] = useState<{
     paper: ExamPaper;
     summary: any;
@@ -4273,10 +4269,10 @@ export default function Home() {
         return true;
       }
 
-      if (view === "cv-maker" || view === "cv_maker" || view === "cv") {
+      if (view === "cv-maker" || view === "cv_maker" || view === "cv" || view === "cvmaker") {
         initialDeepLinkHandledRef.current = true;
         pendingDeepLinkRef.current = null;
-        setCurrentScreen("cv-maker");
+        router.replace("/cvmaker");
         return true;
       }
 
@@ -4344,7 +4340,7 @@ export default function Home() {
       console.warn("Deep linking processing error:", e);
     }
     return false;
-  }, [examPapers, packagesList, allCoursesData, allPrepSubjectsData, allProSectionData, qbSubjectsList, startQuizFlow, isQuestionBankTarget]);
+  }, [examPapers, packagesList, allCoursesData, allPrepSubjectsData, allProSectionData, qbSubjectsList, startQuizFlow, isQuestionBankTarget, router]);
 
   // Execute deep link processing strictly against the initial boot URL query
   // (never live window.location.search pushed by in-app navigation history)
@@ -5405,8 +5401,7 @@ export default function Home() {
                 }
                 if (subject.id === "feature-cv-maker") {
                   triggerAndroidRewardedAd("open_cv_maker_reward");
-                  setPreviousScreen("home");
-                  setCurrentScreen("cv-maker");
+                  router.push("/cvmaker");
                   return;
                 }
                 if (subject.id === "feature-age-checker") {
@@ -6441,248 +6436,50 @@ export default function Home() {
           {/* ========================================================= */}
           {/* 3. SCREEN: COURSES SCREEN                                 */}
           {/* ========================================================= */}
-          {currentScreen === "courses" && (() => {
-            if (coursesViewMode === "subjects") {
-              return (
-                <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-12">
-                  <div className="pt-1 pb-1 text-center">
-                    <h3 className="font-extrabold text-base sm:text-lg text-[#129AE8] tracking-tight">
-                      আমাদের কোর্স সমূহ
-                    </h3>
-                  </div>
-
-                  {/* Original Parent Course Subjects Grid */}
-                  {filteredCoursesList.length === 0 ? (
-                    <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">
-                      কোনো কোর্স পাওয়া যায়নি।
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-1 items-stretch">
-                      {filteredCoursesList.map((course: any) => {
-                        const CourseIcon = course.icon || BookOpen;
-                        return (
-                          <div
-                            key={course.id}
-                            onClick={() => {
-                              setIsQuestionBankActive(false);
-                              setIsProSectionActive(false);
-                              setSelectedCourseDetail(course);
-                              setActiveExamSection(null);
-                              setCourseOriginScreen("courses");
-                              setPreviousScreen("courses");
-                              setCurrentScreen("course-detail");
-                              if (soundEnabled) quizAudio.playClick();
-                            }}
-                            className="h-full bg-white border border-slate-100 rounded-2xl pl-1.5 pr-2 min-[360px]:pl-2 min-[360px]:pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-1.5 min-[360px]:gap-1.5 sm:gap-2 shadow-xs hover:shadow-md hover:border-blue-200 transition-all cursor-pointer active:scale-95 min-w-0"
-                          >
-                            <div className={`w-7 h-7 min-[360px]:w-7.5 min-[360px]:h-7.5 sm:w-8.5 sm:h-8.5 ${course.bg} rounded-lg min-[360px]:rounded-xl flex items-center justify-center ${course.iconColor} shrink-0 self-center`}>
-                              <CourseIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
-                            </div>
-                            <span className="text-[12px] min-[360px]:text-[12.5px] min-[480px]:text-[13px] sm:text-[13.5px] lg:text-[14px] font-semibold text-[#334155] tracking-[0.01em] line-clamp-2 break-words leading-tight sm:leading-snug min-w-0 flex-1">
-                              {course.name || course.title}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            }
-
-            const allSubCourses = filteredCoursesList.flatMap((course: any) =>
-              (Array.isArray(course.subSubjects) ? course.subSubjects : []).map((subItem: any) => ({
-                course,
-                subItem,
-              }))
-            );
-
-            return (
-              <div className="px-4 sm:px-6 pt-3.5 sm:pt-5 pb-12 space-y-3.5 sm:space-y-4 animate-fade-in">
-                <div className="pt-0.5 pb-1 text-center">
-                  <h3 className="font-extrabold text-[15px] sm:text-lg text-[#129AE8] tracking-tight">
-                    আমাদের কোর্স সমূহ
-                  </h3>
-                </div>
-
-                {/* All Sub-Subject Course Cards + 1 Weekly Model Test Card */}
-                {allSubCourses.length === 0 ? (
-                  <div className="space-y-3.5">
-                    <div className="grid grid-cols-2 max-w-2xl mx-auto gap-3">
-                      <CourseSubSubjectCard
-                        subItem={{
-                          id: "all-courses-weekly-model-test",
-                          name: "সাপ্তাহিক মডেল টেস্ট",
-                          sub: "সকল পরীক্ষার্থীর জন্য উন্মুক্ত",
-                          bannerTitle: "সাপ্তাহিক",
-                          bannerSubtitle: "মডেল টেস্ট",
-                          icon: "Calendar",
-                          badgeText: "Free",
-                          badgeColor: "green",
-                          bgColor: "orange",
-                        }}
-                        index={0}
-                        onClick={() => {
-                          if (soundEnabled) quizAudio.playClick();
-                          setPreviousScreen("courses");
-                          setCurrentScreen("daily-quick-test");
-                        }}
-                      />
-                      <CourseLectureSheetCard
-                        onClick={() => {
-                          if (soundEnabled) quizAudio.playClick();
-                          setLectureSheetHeaderTitle(null);
-                          setPreviousScreen("courses");
-                          setCurrentScreen("lecture-sheets");
-                        }}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 items-stretch">
-                    {allSubCourses.map(({ course, subItem }, idx) => (
-                      <CourseSubSubjectCard
-                        key={`${course.id}-${subItem.id || idx}`}
-                        subItem={subItem}
-                        index={idx}
-                        onClick={() => {
-                          setIsQuestionBankActive(false);
-                          setIsProSectionActive(false);
-                          setSelectedCourseDetail(course);
-                          setSelectedPrepSubject(course.title || course.name || "Course");
-                          setSelectedPrepSubSubject(subItem);
-                          setSelectedLevel3Topic(null);
-                          setPreviousScreen("courses");
-                          setCurrentScreen("prep-sub-detail");
-                          if (soundEnabled) quizAudio.playClick();
-                        }}
-                      />
-                    ))}
-
-                    <CourseSubSubjectCard
-                      subItem={{
-                        id: "all-courses-weekly-model-test",
-                        name: "সাপ্তাহিক মডেল টেস্ট",
-                        sub: "সকল পরীক্ষার্থীর জন্য উন্মুক্ত",
-                        bannerTitle: "সাপ্তাহিক",
-                        bannerSubtitle: "মডেল টেস্ট",
-                        icon: "Calendar",
-                        badgeText: "Free",
-                        badgeColor: "green",
-                        bgColor: "orange",
-                      }}
-                      index={allSubCourses.length}
-                      onClick={() => {
-                        if (soundEnabled) quizAudio.playClick();
-                        setPreviousScreen("courses");
-                        setCurrentScreen("daily-quick-test");
-                      }}
-                    />
-
-                    <CourseLectureSheetCard
-                      onClick={() => {
-                        if (soundEnabled) quizAudio.playClick();
-                        setLectureSheetHeaderTitle(null);
-                        setPreviousScreen("courses");
-                        setCurrentScreen("lecture-sheets");
-                      }}
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          })()}
+          {currentScreen === "courses" && (
+            <HomeCoursesScreen
+              coursesViewMode={coursesViewMode}
+              filteredCoursesList={filteredCoursesList}
+              soundEnabled={soundEnabled}
+              setIsQuestionBankActive={setIsQuestionBankActive}
+              setIsProSectionActive={setIsProSectionActive}
+              setSelectedCourseDetail={setSelectedCourseDetail}
+              setActiveExamSection={setActiveExamSection}
+              setCourseOriginScreen={setCourseOriginScreen}
+              setPreviousScreen={setPreviousScreen}
+              setCurrentScreen={setCurrentScreen}
+              setLectureSheetHeaderTitle={setLectureSheetHeaderTitle}
+              setSelectedPrepSubject={setSelectedPrepSubject}
+              setSelectedPrepSubSubject={setSelectedPrepSubSubject}
+              setSelectedLevel3Topic={setSelectedLevel3Topic}
+            />
+          )}
 
           {/* ========================================================= */}
           {/* PREPARATION HUB ALL SUBJECTS SCREEN                        */}
           {/* ========================================================= */}
           {currentScreen === "prep-all-subjects" && (
-            <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-10 text-left">
-              
-              <div className="pt-1 pb-1">
-                <h3 className="font-black text-base sm:text-lg text-slate-900 tracking-tight">
-                  {isProSectionActive ? "অন্যান্য ফিচার" : "বিষয়সমূহ সিলেক্ট করুন (Select Subject)"}
-                </h3>
-                <p className="text-xs font-extrabold text-slate-400">
-                  {isProSectionActive ? "আপনার প্রস্তুতির সহায়ক ফিচারসমূহ" : "নিচের যেকোনো বিষয় সিলেক্ট করে কুইজ ও প্রশ্নপত্র প্র্যাকটিস করুন"}
-                </p>
-              </div>
-
-              {/* Subjects / Pro Features Grid - Apple UI Cards */}
-              <div className="grid grid-cols-2 gap-2 sm:gap-3 items-stretch">
-                {(isProSectionActive ? allProSectionData : allPrepSubjectsData)
-                .filter((s: any) => s.name.toLowerCase().includes(prepSubjectSearchQuery.toLowerCase()) || (s.bnName && s.bnName.includes(prepSubjectSearchQuery)))
-                .map((subject, idx) => {
-                  const SubIcon = subject.icon || BookOpen;
-                  return (
-                    <div 
-                      key={idx}
-                      onClick={() => {
-                        if (soundEnabled) quizAudio.playClick();
-                        if (isProSectionActive) {
-                          if (subject.id === "feature-lecture-sheet") {
-                            setLectureSheetHeaderTitle(null);
-                            setPreviousScreen("prep-all-subjects");
-                            setCurrentScreen("lecture-sheets");
-                            return;
-                          }
-                          if (subject.id === "feature-question-bank") {
-                            if (!requireWelcomeLogin()) return;
-                            setSelectedCourseDetail(null);
-                            setIsProSectionActive(false);
-                            setIsQuestionBankActive(true);
-                            setSelectedPrepSubject("প্রশ্ন ব্যাংক");
-                            setPrepSubjectOrigin("prep-all-subjects");
-                            setPreviousScreen("prep-all-subjects");
-                            setCurrentScreen("prep-sub");
-                            return;
-                          }
-                          if (subject.id === "feature-cv-maker") {
-                            triggerAndroidRewardedAd("open_cv_maker_reward");
-                            setPreviousScreen("prep-all-subjects");
-                            setCurrentScreen("cv-maker");
-                            return;
-                          }
-                          if (subject.id === "feature-age-checker") {
-                            triggerAndroidInterstitialAd("age_checker");
-                            setPreviousScreen("prep-all-subjects");
-                            setCurrentScreen("age-checker");
-                            return;
-                          }
-                          if (subject.id === "feature-custom-exam") {
-                            handleOpenSmartCustomExam("prep-all-subjects");
-                            return;
-                          }
-                          if (subject.id === "feature-pdf-section") {
-                            if (!(isLoggedIn && isSubscriptionActive(activeSubscription))) {
-                              setShowLectureSheetProModal(true);
-                              return;
-                            }
-                            setLectureSheetHeaderTitle(null);
-                            setPreviousScreen("prep-all-subjects");
-                            setCurrentScreen("pdf-section");
-                            return;
-                          }
-                          showShareToast(`${subject.name} — Coming Soon!`, "info");
-                          return;
-                        }
-                        showShareToast(`${subject.name} — শীঘ্রই আসিতেছে!`, "info");
-                      }}
-                      className="h-full bg-white border border-slate-100 hover:border-[#129AE8]/40 rounded-2xl pl-1.5 pr-2 min-[360px]:pl-2 min-[360px]:pr-2.5 sm:pl-2.5 sm:pr-3.5 py-2.5 min-[360px]:py-3 sm:py-3.5 flex flex-row items-center gap-1.5 min-[360px]:gap-1.5 sm:gap-2 shadow-xs hover:shadow-md transition-all cursor-pointer active:scale-95 group text-left min-w-0"
-                    >
-                      <div className={`w-7 h-7 min-[360px]:w-7.5 min-[360px]:h-7.5 sm:w-8.5 sm:h-8.5 ${subject.bg} ${subject.text} rounded-lg min-[360px]:rounded-xl flex items-center justify-center shrink-0 self-center`}>
-                        <SubIcon className="w-4 h-4 min-[360px]:w-4.5 min-[360px]:h-4.5 sm:w-5 sm:h-5 stroke-[2.2px]" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <span className="text-[13px] min-[360px]:text-[13.5px] min-[380px]:text-sm sm:text-base font-semibold text-[#334155] tracking-[0.01em] block line-clamp-2 break-words leading-tight sm:leading-snug group-hover:text-[#129AE8] transition-colors min-w-0">
-                          {subject.name}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <HomePrepAllSubjectsScreen
+              isProSectionActive={isProSectionActive}
+              allProSectionData={allProSectionData}
+              allPrepSubjectsData={allPrepSubjectsData}
+              prepSubjectSearchQuery={prepSubjectSearchQuery}
+              soundEnabled={soundEnabled}
+              isLoggedIn={isLoggedIn}
+              activeSubscription={activeSubscription}
+              requireWelcomeLogin={requireWelcomeLogin}
+              setLectureSheetHeaderTitle={setLectureSheetHeaderTitle}
+              setPreviousScreen={setPreviousScreen}
+              setCurrentScreen={setCurrentScreen}
+              setSelectedCourseDetail={setSelectedCourseDetail}
+              setIsProSectionActive={setIsProSectionActive}
+              setIsQuestionBankActive={setIsQuestionBankActive}
+              setSelectedPrepSubject={setSelectedPrepSubject}
+              setPrepSubjectOrigin={setPrepSubjectOrigin}
+              handleOpenSmartCustomExam={handleOpenSmartCustomExam}
+              setShowLectureSheetProModal={setShowLectureSheetProModal}
+              showShareToast={showShareToast}
+            />
           )}
 
           {/* ========================================================= */}
@@ -6741,27 +6538,6 @@ export default function Home() {
                 onNavStateChange={handleLectureNavStateChange}
               />
             )
-          )}
-
-          {/* ========================================================= */}
-          {/* DEDICATED CV MAKER SCREEN (Moved from Pro Feature)         */}
-          {/* ========================================================= */}
-          {currentScreen === "cv-maker" && (
-            <div className="px-1.5 sm:px-2.5 pt-1 sm:pt-1.5 pb-10 animate-fade-in text-left space-y-2.5 sm:space-y-3">
-              <CvMakerView
-                initialName={
-                  profileName && profileName !== "Guest User"
-                    ? profileName
-                    : currentUser?.full_name || ""
-                }
-                initialEmail={
-                  currentUser?.email ||
-                  (profileEmail && profileEmail !== "guest@jobmaster.com" ? profileEmail : "")
-                }
-                soundEnabled={soundEnabled}
-                quizAudio={quizAudio}
-              />
-            </div>
           )}
 
           {/* ========================================================= */}
@@ -7942,103 +7718,18 @@ export default function Home() {
           {/* 4. SCREEN: ROUTINE & STUDY PLANNER                        */}
           {/* ========================================================= */}
           {currentScreen === "routine" && (
-            <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in">
-              <div className="space-y-1">
-                <h3 className="font-extrabold text-lg text-slate-900 tracking-tight">Daily routine</h3>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Plan your exam success checklist</p>
-              </div>
-
-              {/* Progress HUD Ring */}
-              <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-[2rem] p-5 shadow-sm flex items-center justify-between">
-                <div className="space-y-1">
-                  <span className="text-[9px] font-bold tracking-widest text-blue-400 uppercase">TODAY'S PROGRESS</span>
-                  <h4 className="text-xl font-black">{routinePercentage}% Completed</h4>
-                  <p className="text-[10px] text-slate-300 font-medium">
-                    {completedRoutineCount} of {routineTasks.length} tasks finished
-                  </p>
-                </div>
-
-                <div className="w-14 h-14 rounded-full border-4 border-slate-700 border-t-blue-600 flex items-center justify-center font-mono font-black text-sm text-blue-400">
-                  {completedRoutineCount}/{routineTasks.length}
-                </div>
-              </div>
-
-              {/* Add Custom Routine Task form */}
-              <form onSubmit={handleAddRoutine} className="bg-white border border-slate-100 rounded-[1.5rem] p-4 shadow-sm space-y-3">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Add custom preparation task</span>
-                
-                <div className="flex gap-2">
-                  <input 
-                    type="text" 
-                    placeholder="যেমন: ১০টি গণিত সমাধান করব..."
-                    value={newRoutineText}
-                    onChange={(e) => setNewRoutineText(e.target.value)}
-                    className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-xs focus:outline-none focus:border-blue-600/40"
-                  />
-                  <select 
-                    value={newRoutineCategory} 
-                    onChange={(e) => setNewRoutineCategory(e.target.value)}
-                    className="px-2.5 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-[10px] font-bold text-slate-600 focus:outline-none"
-                  >
-                    <option value="GK">GK</option>
-                    <option value="Mathematics">Mathematics</option>
-                    <option value="Bangla">Bangla</option>
-                    <option value="English">English</option>
-                    <option value="Primary">Primary</option>
-                  </select>
-                </div>
-
-                <button 
-                  type="submit"
-                  className="w-full py-2.5 bg-[#129AE8] text-white font-extrabold text-[10px] rounded-xl tracking-wider uppercase hover:bg-blue-700 transition-colors flex items-center justify-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add to study routine
-                </button>
-              </form>
-
-              {/* Routine Checklist List */}
-              <div className="space-y-2.5">
-                {routineTasks.map((task) => (
-                  <div 
-                    key={task.id}
-                    className={`bg-white border rounded-[1.5rem] p-4 flex items-center justify-between transition-all shadow-sm ${
-                      task.completed ? "border-green-100 bg-green-50/10 opacity-75" : "border-slate-100"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 flex-1 pr-4">
-                      <button 
-                        type="button"
-                        onClick={() => handleToggleRoutine(task.id)}
-                        className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${
-                          task.completed 
-                            ? "bg-green-500 border-green-500 text-white" 
-                            : "border-slate-300 hover:border-blue-600 bg-white"
-                        }`}
-                      >
-                        {task.completed && <Check className="w-3.5 h-3.5 stroke-[3.5px]" />}
-                      </button>
-
-                      <div className="space-y-0.5">
-                        <span className="text-[8px] font-extrabold text-[#129AE8] bg-blue-50 px-2 py-0.5 rounded uppercase">
-                          {task.category}
-                        </span>
-                        <p className={`text-xs font-semibold leading-relaxed ${task.completed ? "line-through text-slate-400" : "text-slate-700"}`}>
-                          {task.title}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button 
-                      onClick={() => handleDeleteRoutine(task.id)}
-                      className="p-1 text-slate-300 hover:text-red-500 active:scale-90 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-
-            </div>
+            <HomeRoutineScreen
+              routineTasks={routineTasks}
+              completedRoutineCount={completedRoutineCount}
+              routinePercentage={routinePercentage}
+              newRoutineText={newRoutineText}
+              setNewRoutineText={setNewRoutineText}
+              newRoutineCategory={newRoutineCategory}
+              setNewRoutineCategory={setNewRoutineCategory}
+              handleAddRoutine={handleAddRoutine}
+              handleToggleRoutine={handleToggleRoutine}
+              handleDeleteRoutine={handleDeleteRoutine}
+            />
           )}
 
           {/* ========================================================= */}
@@ -8725,89 +8416,7 @@ export default function Home() {
           {/* ========================================================= */}
           {/* NOTICE BOARD / NOTIFICATIONS SCREEN                       */}
           {/* ========================================================= */}
-          {currentScreen === "notice" && (
-            <div className="px-1.5 sm:px-2.5 py-3 sm:py-4 space-y-3.5 sm:space-y-4 animate-fade-in pb-12 text-left">
-              
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 bg-blue-50 border border-blue-100 rounded-2xl flex items-center justify-center text-[#129AE8] shrink-0">
-                    <Bell className="w-5 h-5 stroke-[2.2px]" />
-                  </div>
-                  <div>
-                    <h3 className="font-extrabold text-base text-slate-800">
-                      Notice & Notifications
-                    </h3>
-                    <p className="text-xs font-semibold text-slate-400">
-                      সকল নোটিশ, নোটিফিকেশন ও গুরুত্বপূর্ণ আপডেট
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* List of Notices */}
-              <div className="space-y-3 pt-1">
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-2.5 hover:border-blue-200 transition-all">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black text-[#129AE8] bg-blue-50 px-2.5 py-0.5 rounded-full uppercase border border-blue-200">
-                      {"\uD83D\uDD14"} স্পেশাল আপডেট
-                    </span>
-                    <span className="text-[11px] font-bold text-slate-400">আজ, ১০:৩০ AM</span>
-                  </div>
-                  <h4 className="font-extrabold text-sm text-slate-900 leading-snug">
-                    বিসিএস প্রিলিমিনারি ৪৫তম ও ৪৬তম স্পেশাল মডেল টেস্ট যুক্ত করা হয়েছে!
-                  </h4>
-                  <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                    সকল চাকরি প্রত্যাশীদের সুবিধার্থে বিসিএস ক্যাডার পরীক্ষার সিলেবাস ভিত্তিক সম্পূর্ণ নতুন বিষয়ভিত্তিক মক টেস্ট এবং ব্যাখ্যাসহ উত্তরপত্র যুক্ত করা হয়েছে। এখনই প্রস্তুতি নিন।
-                  </p>
-                </div>
-
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-2.5 hover:border-blue-200 transition-all">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full uppercase border border-blue-200">
-                      {"\uD83C\uDFC6"} ফল প্রকাশ
-                    </span>
-                    <span className="text-[11px] font-bold text-slate-400">গতকাল, ৮:০০ PM</span>
-                  </div>
-                  <h4 className="font-extrabold text-sm text-slate-900 leading-snug">
-                    সাপ্তাহিক লাইভ কুইজ প্রতিযোগিতার মেধা তালিকা ও ফল প্রকাশ
-                  </h4>
-                  <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                    গতকালের লাইভ কুইজ প্রতিযোগিতায় অংশগ্রহণকারী সকল পরীক্ষার্থীর মেধা তালিকা এবং সঠিক উত্তরপত্র ‘Result’ ট্যাবে আপডেট করা হয়েছে।
-                  </p>
-                </div>
-
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-2.5 hover:border-purple-200 transition-all">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black text-purple-600 bg-purple-50 px-2.5 py-0.5 rounded-full uppercase border border-purple-200">
-                      {"\uD83D\uDCC5"} রুটিন আপডেট
-                    </span>
-                    <span className="text-[11px] font-bold text-slate-400">২৫ জুলাই, ২০২৬</span>
-                  </div>
-                  <h4 className="font-extrabold text-sm text-slate-900 leading-snug">
-                    ব্যাংক নিয়োগ ও শিক্ষক নিবন্ধন মক টেস্ট সময়সূচী
-                  </h4>
-                  <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                    প্রতিদিনের লাইভ কুইজ সকাল ৯:০০ টা থেকে শুরু হয়ে রাত ১১:০০ টা পর্যন্ত চালু থাকে। আপনার পছন্দের বিষয় নির্বাচন করে অংশ নিন।
-                  </p>
-                </div>
-
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-2.5 hover:border-green-200 transition-all">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black text-green-600 bg-green-50 px-2.5 py-0.5 rounded-full uppercase border border-green-200">
-                      ✨ নতুন ফিচার
-                    </span>
-                    <span className="text-[11px] font-bold text-slate-400">২০ জুলাই, ২০২৬</span>
-                  </div>
-                  <h4 className="font-extrabold text-sm text-slate-900 leading-snug">
-                    ডেইলি রুটিন ট্র্যাকার ও বিষয়ভিত্তিক পরীক্ষা মডিউল
-                  </h4>
-                  <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                    পড়ার অভ্যাস বজায় রাখতে এবং নিয়মিত মূল্যায়ন করতে হোম স্ক্রিনের 'Routine' এবং 'Preparation Hub' অপশন ব্যবহার করুন।
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+          {currentScreen === "notice" && <HomeNoticeScreen />}
 
           {/* ========================================================= */}
           {/* 6. SCREEN: PROFILE / STUDENT DATA (Apple UI Style)         */}
@@ -10079,575 +9688,34 @@ export default function Home() {
         />
 
         {/* Apple UI Package Purchase Modal (Email Required + bKash / Nagad / Rocket Manual Payment) */}
-        {selectedPurchasePkg && (
-          <div className="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-fade-in">
-            <div className="bg-white rounded-[1.75rem] sm:rounded-[2rem] p-4 sm:p-6 max-w-[96vw] sm:max-w-md w-full text-center shadow-2xl space-y-3.5 border border-slate-100 relative max-h-[92vh] overflow-y-auto my-auto">
-              <div className="absolute top-4 right-4 flex items-center gap-1.5">
-                <button 
-                  onClick={() => {
-                    handleShareLink({
-                      view: "package",
-                      id: selectedPurchasePkg.id,
-                      title: `JobMaster - ${selectedPurchasePkg.title}`,
-                      text: `JobMaster এর ${selectedPurchasePkg.title} প্যাকেজ সাবস্ক্রাইব করে সকল পরীক্ষার আনলিমিটেড ও অ্যাড-ফ্রি এক্সেস পান!`
-                    });
-                  }}
-                  className="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 border border-slate-200 hover:text-[#007AFF] text-slate-600 transition-all active:scale-95 cursor-pointer flex items-center gap-1 text-[11px] font-black"
-                  title="শেয়ার করুন"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>Share</span>
-                </button>
-                <button 
-                  onClick={closePackagePurchaseModal}
-                  className="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 transition-all active:scale-95 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="w-12 h-12 bg-blue-50 text-[#007AFF] rounded-2xl flex items-center justify-center mx-auto shadow-2xs">
-                <Tag className="w-6 h-6" />
-              </div>
-
-              <div className="space-y-1">
-                <h3 className="font-extrabold text-base text-[#1D1D1F] leading-snug">
-                  {selectedPurchasePkg.title}
-                </h3>
-                <div className="flex items-center justify-center gap-2 pt-0.5">
-                  <span className="text-xl font-black text-[#007AFF]">
-                    {selectedPurchasePkg.price}
-                  </span>
-                  {selectedPurchasePkg.oldPrice && (
-                    <span className="text-xs text-slate-400 font-bold line-through">
-                      {selectedPurchasePkg.oldPrice}
-                    </span>
-                  )}
-                </div>
-                {!selectedManualMethod && (
-                  <p className="text-xs text-slate-500 font-light leading-relaxed pt-0.5">
-                    {selectedPurchasePkg.desc}
-                  </p>
-                )}
-              </div>
-
-              {/* Ad-Free Subscription Guarantee */}
-              {!selectedManualMethod && (
-                <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-2.5 text-left flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <p className="text-[11px] font-bold text-emerald-900 leading-snug">
-                    এই প্যাকেজটি কিনলে মেয়াদকালীন সময়ে অ্যাপে কোনো অ্যাড দেখানো হবে না (১০০% Ad-Free)।
-                  </p>
-                </div>
-              )}
-
-              {/* Mandatory Email Registration Gate */}
-              {!isLoggedIn || !isValidRegisteredEmail(currentUser?.email) ? (
-                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-left space-y-2.5">
-                  <div className="flex items-center gap-2 text-amber-900 font-extrabold text-xs">
-                    <Mail className="w-4 h-4 shrink-0" />
-                    <span>ইমেইল রেজিস্ট্রেশন প্রয়োজন</span>
-                  </div>
-                  <p className="text-[11px] text-slate-700 leading-relaxed font-medium">
-                    প্যাকেজ কিনতে অবশ্যই ইউজারকে ইমেইল দিয়ে রেজিস্ট্রেশন ও লগইন করতে হবে, যাতে আপনার সাবস্ক্রিপশন ও অ্যাড-ফ্রি সুবিধা স্থায়ীভাবে সংরক্ষিত থাকে।
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => handleRequireEmailAuthForPackage(selectedPurchasePkg, "signup")}
-                      className="flex-1 py-2.5 px-3 bg-[#007AFF] hover:bg-blue-600 text-white font-extrabold text-xs rounded-xl transition-all active:scale-95 cursor-pointer"
-                    >
-                      ইমেইল দিয়ে রেজিস্টার করুন
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRequireEmailAuthForPackage(selectedPurchasePkg, "signin")}
-                      className="flex-1 py-2.5 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-extrabold text-xs rounded-xl transition-all active:scale-95 cursor-pointer"
-                    >
-                      লগইন করুন
-                    </button>
-                  </div>
-                </div>
-              ) : manualPaymentSuccessMsg ? (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center space-y-2.5 animate-fade-in">
-                  <div className="w-11 h-11 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <h4 className="text-sm font-black text-emerald-900">
-                    পেমেন্ট রিকোয়েস্ট জমা হয়েছে!
-                  </h4>
-                  <p className="text-xs font-semibold text-emerald-800 leading-relaxed">
-                    {manualPaymentSuccessMsg}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={closePackagePurchaseModal}
-                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl transition-all active:scale-95 cursor-pointer"
-                  >
-                    ঠিক আছে
-                  </button>
-                </div>
-              ) : !selectedManualMethod ? (
-                <div className="space-y-3">
-                  <div className="text-left space-y-2">
-                    <p className="text-xs font-black text-slate-800 text-center">
-                      পেমেন্ট করার জন্য যেকোনো একটি মাধ্যম বেছে নিন:
-                    </p>
-                    <div className="space-y-2.5">
-                      {/* Row 1: bKash (Full Width) */}
-                      {(() => {
-                        const info = getManualPaymentMethodInfo("bkash");
-                        return (
-                          <button
-                            type="button"
-                            aria-label={info.bn}
-                            onClick={() => {
-                              setManualPaymentError("");
-                              setSelectedManualMethod("bkash");
-                              if (soundEnabled) quizAudio.playClick();
-                            }}
-                            className="w-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3.5 px-4 flex items-center justify-center shadow-2xs hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer"
-                          >
-                            <div className="h-12 sm:h-14 w-full flex items-center justify-center overflow-hidden">
-                              <img
-                                src={info.logoPath}
-                                alt={info.en}
-                                className="h-12 sm:h-14 w-auto object-contain scale-[2.1]"
-                              />
-                            </div>
-                          </button>
-                        );
-                      })()}
-
-                      {/* Row 2: Nagad & Rocket Side by Side */}
-                      <div className="grid grid-cols-2 gap-2.5">
-                        {(["nagad", "rocket"] as ManualPaymentMethod[]).map((methodKey) => {
-                          const info = getManualPaymentMethodInfo(methodKey);
-                          const scaleClass = methodKey === "nagad" ? "scale-[2.2]" : "scale-[1.55]";
-                          return (
-                            <button
-                              key={methodKey}
-                              type="button"
-                              aria-label={info.bn}
-                              onClick={() => {
-                                setManualPaymentError("");
-                                setSelectedManualMethod(methodKey);
-                                if (soundEnabled) quizAudio.playClick();
-                              }}
-                              className="bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#007AFF] rounded-2xl py-3.5 px-3 flex items-center justify-center shadow-2xs hover:shadow-sm active:scale-95 transition-all cursor-pointer overflow-hidden"
-                            >
-                              <div className="h-11 sm:h-12 w-full flex items-center justify-center overflow-hidden">
-                                <img
-                                  src={info.logoPath}
-                                  alt={info.en}
-                                  className={`h-11 sm:h-12 w-auto object-contain ${scaleClass}`}
-                                />
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (() => {
-                const methodInfo = getManualPaymentMethodInfo(selectedManualMethod);
-                const chipScaleClass =
-                  selectedManualMethod === "bkash"
-                    ? "scale-[2.0]"
-                    : selectedManualMethod === "nagad"
-                    ? "scale-[2.1]"
-                    : "scale-[1.5]";
-                return (
-                  <form onSubmit={(e) => handleSubmitManualPayment(e, selectedPurchasePkg)} className="space-y-3 text-left animate-fade-in">
-                    <div className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setManualPaymentError("");
-                          setSelectedManualMethod(null);
-                        }}
-                        className="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-xl transition-all cursor-pointer"
-                      >
-                        <ArrowLeft className="w-3.5 h-3.5" />
-                        <span>অন্য মাধ্যম</span>
-                      </button>
-                      <div className={`inline-flex items-center justify-center min-w-[86px] px-3 py-1 rounded-xl border overflow-hidden h-8 ${methodInfo.badgeClass}`}>
-                        <img src={methodInfo.logoPath} alt={methodInfo.en} className={`h-6 w-auto object-contain ${chipScaleClass}`} />
-                      </div>
-                    </div>
-
-                    {/* Dynamic Send Money / Cash In Notice */}
-                    <div className="bg-blue-50/90 border border-blue-200 rounded-2xl p-3 space-y-2">
-                      <p className="text-xs font-bold text-slate-800 leading-relaxed">
-                        এই প্যাকেজটি কিনতে{" "}
-                        <span className="font-black text-[#007AFF]">{selectedPurchasePkg.price}</span>{" "}
-                        টাকা{" "}
-                        <span className="font-black text-slate-900">{MANUAL_PAYMENT_TARGET_NUMBER_DISPLAY}</span>{" "}
-                        নাম্বারে{" "}
-                        <span className={`font-black ${methodInfo.accentClass}`}>{methodInfo.bn}</span>{" "}
-                        এ Send Money অথবা Cash In করুন।
-                      </p>
-                      <div className="flex items-center justify-between gap-2 bg-white border border-blue-200/80 rounded-xl px-3 py-2">
-                        <div>
-                          <span className="text-[10px] font-bold text-slate-400 block">পেমেন্ট নাম্বার</span>
-                          <span className="text-sm font-black tracking-wide text-slate-900 select-all">
-                            {MANUAL_PAYMENT_TARGET_NUMBER_DISPLAY}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleCopyManualTargetNumber}
-                          className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#007AFF] font-extrabold text-[11px] rounded-lg flex items-center gap-1 transition-all active:scale-95 cursor-pointer shrink-0"
-                        >
-                          {copiedManualNumber ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                              <span className="text-emerald-700">কপি হয়েছে</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>কপি</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-black text-slate-700 block leading-snug">
-                        যে নাম্বার থেকে টাকা সেন্ড করেছেন সে নাম্বার-টি দিয়ে সাবমিট করুন।
-                      </label>
-                      <input
-                        type="tel"
-                        inputMode="numeric"
-                        required
-                        value={manualSenderNumber}
-                        onChange={(e) => setManualSenderNumber(e.target.value)}
-                        placeholder="01XXXXXXXXX"
-                        className="w-full bg-white border border-slate-300 focus:border-[#007AFF] focus:ring-2 focus:ring-blue-500/15 rounded-xl px-4 py-3.5 text-sm sm:text-base font-bold tracking-wide text-slate-800 placeholder:text-slate-300 placeholder:font-medium outline-none transition-all"
-                      />
-                    </div>
-
-                    {manualPaymentError && (
-                      <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-2.5 text-[11px] font-bold">
-                        {manualPaymentError}
-                      </div>
-                    )}
-
-                    <button
-                      type="submit"
-                      disabled={isSubmittingManualPayment}
-                      className="w-full py-3 px-4 bg-[#007AFF] hover:bg-blue-600 disabled:opacity-60 text-white font-black text-xs sm:text-sm rounded-2xl shadow-lg shadow-blue-500/20 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
-                    >
-                      {isSubmittingManualPayment ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>জমা দেওয়া হচ্ছে...</span>
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>সাবমিট করুন ({selectedPurchasePkg.price})</span>
-                        </>
-                      )}
-                    </button>
-                  </form>
-                );
-              })()}
-
-              {!manualPaymentSuccessMsg && (
-                <div className="flex gap-2 pt-0.5">
-                  <button
-                    type="button"
-                    onClick={closePackagePurchaseModal}
-                    className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl active:scale-95 transition-all cursor-pointer"
-                  >
-                    বাতিল করুন
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        <HomePurchaseModal
+          selectedPurchasePkg={selectedPurchasePkg}
+          selectedManualMethod={selectedManualMethod}
+          setSelectedManualMethod={setSelectedManualMethod}
+          manualPaymentError={manualPaymentError}
+          setManualPaymentError={setManualPaymentError}
+          manualPaymentSuccessMsg={manualPaymentSuccessMsg}
+          manualSenderNumber={manualSenderNumber}
+          setManualSenderNumber={setManualSenderNumber}
+          copiedManualNumber={copiedManualNumber}
+          isSubmittingManualPayment={isSubmittingManualPayment}
+          isLoggedIn={isLoggedIn}
+          currentUser={currentUser}
+          soundEnabled={soundEnabled}
+          closePackagePurchaseModal={closePackagePurchaseModal}
+          handleShareLink={handleShareLink}
+          handleRequireEmailAuthForPackage={handleRequireEmailAuthForPackage}
+          handleSubmitManualPayment={handleSubmitManualPayment}
+          handleCopyManualTargetNumber={handleCopyManualTargetNumber}
+        />
 
         {/* ========================================================= */}
         {/* ANSWER SHEET / DETAILED RESULT CARD MODAL                  */}
         {/* ========================================================= */}
-        {viewingAnswerSheetData && (
-          <div 
-            ref={answerSheetScrollRef}
-            onScroll={(e) => setShowAnswerSheetScrollTop(e.currentTarget.scrollTop > 200)}
-            className="fixed inset-0 z-[130] bg-slate-900/80 backdrop-blur-md overflow-y-auto animate-fade-in p-4 sm:p-6 text-left"
-          >
-            <div className="max-w-3xl mx-auto bg-slate-50 border border-slate-200/80 rounded-[2.5rem] shadow-2xl overflow-hidden my-4 sm:my-8 space-y-6 pb-12 relative">
-              {/* Top Header */}
-              <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-6 py-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <button 
-                    onClick={() => setViewingAnswerSheetData(null)}
-                    className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-all cursor-pointer"
-                    title="বন্ধ করুন"
-                  >
-                    <ArrowLeft className="w-5 h-5 stroke-[2.5px]" />
-                  </button>
-                  <div>
-                    <h2 className="font-black text-base text-slate-900 leading-snug">
-                      উত্তরপত্র ও রেজাল্ট কার্ড
-                    </h2>
-                    <p className="text-xs text-slate-500 font-bold">
-                      {viewingAnswerSheetData.paper.title}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setViewingAnswerSheetData(null)}
-                  className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </header>
-
-              <main className="px-5 sm:px-8 space-y-6">
-                {/* RESULT CARD SUMMARY */}
-                <div className="bg-white border border-slate-200/80 rounded-[2rem] p-6 shadow-2xs space-y-5">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-blue-100 text-[#129AE8] rounded-2xl flex items-center justify-center font-black">
-                        <Award className="w-6 h-6 stroke-[2.5px]" />
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-black uppercase tracking-wider text-[#129AE8] bg-blue-50 px-2.5 py-1 rounded-full">
-                          Result Card
-                        </span>
-                        <h3 className="text-lg font-black text-slate-900 mt-1">
-                          আপনার পরীক্ষার ফলাফল
-                        </h3>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-xs text-slate-400 font-bold block">প্রাপ্ত নম্বর</span>
-                      <span className="text-2xl font-black text-[#129AE8]">
-                        {viewingAnswerSheetData.summary.netMarks} <span className="text-xs font-extrabold text-slate-400">/ {viewingAnswerSheetData.summary.totalQuestions}</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Detailed Metric Badges Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-bold">
-                    {/* Score */}
-                    <div className="bg-slate-50 border border-slate-100 rounded-2xl p-3.5 space-y-1">
-                      <span className="text-slate-400 text-[11px]">Score (স্কোর)</span>
-                      <p className="text-base font-black text-slate-900">
-                        {viewingAnswerSheetData.summary.netMarks}
-                      </p>
-                    </div>
-
-                    {/* Percentage */}
-                    <div className="bg-slate-50 border border-slate-100 rounded-2xl p-3.5 space-y-1">
-                      <span className="text-slate-400 text-[11px]">Percentage</span>
-                      <p className="text-base font-black text-purple-600">
-                        {viewingAnswerSheetData.summary.percentage}%
-                      </p>
-                    </div>
-
-                    {/* Time Taken */}
-                    <div className="bg-slate-50 border border-slate-100 rounded-2xl p-3.5 space-y-1">
-                      <span className="text-slate-400 text-[11px]">Time Taken</span>
-                      <p className="text-base font-black text-sky-600">
-                        {viewingAnswerSheetData.summary.timeTakenFormatted}
-                      </p>
-                    </div>
-
-                    {/* Right Answers */}
-                    <div className="bg-emerald-50/90 border border-emerald-200/90 rounded-2xl p-3.5 space-y-1">
-                      <div className="flex items-center justify-between text-emerald-800">
-                        <span className="text-[11px]">সঠিক উত্তর</span>
-                        <Check className="w-4 h-4 text-emerald-600 stroke-[3]" />
-                      </div>
-                      <p className="text-lg font-black text-emerald-800">
-                        {viewingAnswerSheetData.summary.correctCount} টি
-                      </p>
-                    </div>
-
-                    {/* Wrong Answers */}
-                    <div className="bg-rose-50/90 border border-rose-200/90 rounded-2xl p-3.5 space-y-1">
-                      <div className="flex items-center justify-between text-rose-800">
-                        <span className="text-[11px]">ভুল উত্তর</span>
-                        <X className="w-4 h-4 text-rose-600 stroke-[3]" />
-                      </div>
-                      <p className="text-lg font-black text-rose-800">
-                        {viewingAnswerSheetData.summary.wrongCount} টি
-                      </p>
-                    </div>
-
-                    {/* Skipped Answers */}
-                    <div className="bg-slate-100 border border-slate-200 rounded-2xl p-3.5 space-y-1">
-                      <div className="flex items-center justify-between text-slate-700">
-                        <span className="text-[11px]">এড়িয়ে গেছেন</span>
-                        <ChevronRight className="w-4 h-4 text-slate-500 stroke-[3]" />
-                      </div>
-                      <p className="text-lg font-black text-slate-700">
-                        {viewingAnswerSheetData.summary.skippedCount} টি
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Negative Marking Explanation Banner */}
-                  <div className="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900 font-extrabold flex items-center justify-between">
-                    <span>⚠️ ভুল উত্তরের জন্য কাটা মার্ক (Negative Marks):</span>
-                    <span className="text-rose-600 font-black text-sm">
-                      -{viewingAnswerSheetData.summary.penalty}
-                    </span>
-                  </div>
-                </div>
-
-                {/* QUESTION & ANSWER LIST SECTION */}
-                <div className="space-y-4">
-                  <h3 className="text-sm font-black text-slate-800 tracking-tight flex items-center gap-2">
-                    <span>{"\uD83D\uDCCB"} প্রশ্ন ও বিস্তারিত উত্তর সমাধান</span>
-                    <span className="text-xs text-slate-400 font-bold">({viewingAnswerSheetData.paper.questions.length} টি)</span>
-                  </h3>
-
-                  {viewingAnswerSheetData.paper.questions.map((q, qIdx) => {
-                    const userChoice = viewingAnswerSheetData.userAnswers[qIdx];
-                    const correctChoice = q.correctIndex;
-                    const isCorrect = userChoice === correctChoice;
-                    const isSkipped = userChoice === undefined;
-                    const isWrong = !isSkipped && !isCorrect;
-
-                    const optionLetters = ["ক", "খ", "গ", "ঘ"];
-
-                    return (
-                      <div 
-                        key={qIdx} 
-                        className={`bg-white border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5 ${
-                          isCorrect 
-                            ? "border-emerald-200/80" 
-                            : isWrong 
-                            ? "border-rose-200/80" 
-                            : "border-slate-200/80"
-                        }`}
-                      >
-                        {/* Header with question & status pill */}
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex-1 min-w-0">
-                            <h4 className="text-sm sm:text-base font-black text-slate-800 leading-relaxed flex items-start gap-1.5">
-                              <span className="text-[#129AE8] shrink-0">{qIdx + 1})</span>
-                              <span className="min-w-0 flex-1"><MathRenderer content={q.question} /></span>
-                            </h4>
-                            <QuestionMedia media={(q as any).questionImage || (q as any).question_image} variant="question" />
-                          </div>
-
-                          {/* Status Badge */}
-                          {isCorrect && (
-                            <span className="bg-emerald-50 border border-emerald-300 text-emerald-700 font-black text-[10px] px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0">
-                              <Check className="w-3.5 h-3.5 text-emerald-600 stroke-[3]" />
-                              <span>সঠিক উত্তর</span>
-                            </span>
-                          )}
-                          {isWrong && (
-                            <span className="bg-rose-50 border border-rose-300 text-rose-700 font-black text-[10px] px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0">
-                              <X className="w-3.5 h-3.5 text-rose-600 stroke-[3]" />
-                              <span>ভুল উত্তর</span>
-                            </span>
-                          )}
-                          {isSkipped && (
-                            <span className="bg-slate-100 border border-slate-300 text-slate-700 font-black text-[10px] px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0">
-                              <ChevronRight className="w-3.5 h-3.5 text-slate-500 stroke-[3]" />
-                              <span>এড়িয়ে গেছেন</span>
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Options Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {(q.options || []).map((opt, optIdx) => {
-                            const isThisCorrectOpt = optIdx === correctChoice;
-                            const isThisUserSelected = userChoice === optIdx;
-                            const optImg = (q as any).optionImages?.[optIdx] || (q as any).option_images?.[optIdx];
-
-                            let optBg = "bg-slate-50 border-slate-200/80 text-slate-700";
-                            let badgeBg = "bg-white border border-slate-300 text-slate-600";
-
-                            if (isThisCorrectOpt) {
-                              // Correct option is ALWAYS GREEN (whether chosen, wrong or skipped)
-                              optBg = "bg-emerald-50/90 border-2 border-emerald-500 text-emerald-950 font-black shadow-2xs";
-                              badgeBg = "bg-emerald-600 text-white";
-                            } else if (isThisUserSelected && !isThisCorrectOpt) {
-                              // User selected wrong option is RED
-                              optBg = "bg-rose-50/90 border-2 border-rose-500 text-rose-950 font-black shadow-2xs";
-                              badgeBg = "bg-rose-600 text-white";
-                            }
-
-                            return (
-                              <div 
-                                key={optIdx} 
-                                className={`p-2.5 rounded-xl border text-sm font-bold transition-all flex items-start gap-2.5 ${optBg}`}
-                              >
-                                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 mt-0.5 ${badgeBg}`}>
-                                  {optionLetters[optIdx] || optIdx + 1}
-                                </span>
-                                <span className="leading-tight flex-1 min-w-0">
-                                  {opt && opt.trim() !== "" && <MathRenderer content={opt} />}
-                                  <QuestionMedia media={optImg} variant="option" alt={`অপশন ${optionLetters[optIdx] || optIdx + 1}`} />
-                                </span>
-                                {isThisCorrectOpt && <Check className="w-4 h-4 text-emerald-600 ml-auto shrink-0 stroke-[3] mt-0.5" />}
-                                {isThisUserSelected && !isThisCorrectOpt && <X className="w-4 h-4 text-rose-600 ml-auto shrink-0 stroke-[3] mt-0.5" />}
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        {/* Explanation Toggle Button & Collapsible Body */}
-                        <div className="pt-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setExpandedExplanations(prev => ({
-                                ...prev,
-                                [qIdx]: !prev[qIdx]
-                              }));
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#129AE8] border border-blue-200/80 rounded-xl text-xs font-black transition-all cursor-pointer active:scale-95"
-                          >
-                            <HelpCircle className="w-3.5 h-3.5 stroke-[2.5]" />
-                            <span>{expandedExplanations[qIdx] ? "ব্যাখ্যা লুকান" : "ব্যাখ্যা দেখুন"}</span>
-                            <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${expandedExplanations[qIdx] ? "rotate-180" : ""}`} />
-                          </button>
-
-                          {expandedExplanations[qIdx] && (
-                            <div className="mt-2.5 p-3.5 bg-slate-50 border border-blue-100 rounded-xl text-xs text-slate-800 space-y-1.5 animate-fade-in">
-                              <div className="font-extrabold text-[#129AE8] flex items-center gap-1">
-                                {"\uD83D\uDCCC"} <span>ব্যাখ্যা ও সমাধান:</span>
-                              </div>
-                              <div className="text-slate-700 font-medium leading-relaxed">
-                                <MathRenderer content={q.explanation || `সঠিক উত্তর: ${q.options[q.correctIndex] || optionLetters[q.correctIndex]}। বিসিএস ও পিএসসি স্ট্যান্ডার্ড বিষয়ভিত্তিক পর্যালোচনার ভিত্তিতে সমাধান প্রদান করা হয়েছে।`} />
-                                <QuestionMedia media={(q as any).explanationImage || (q as any).explanation_image} variant="explanation" alt="ব্যাখ্যার চিত্র" />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Bottom Exit Button */}
-                <div className="pt-8 pb-4 flex justify-center border-t border-slate-200/80">
-                  <button
-                    onClick={() => setViewingAnswerSheetData(null)}
-                    className="w-full sm:w-auto px-8 py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-lg shadow-slate-900/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
-                    <span>উত্তরপত্র বন্ধ করুন (Exit Answer Sheet)</span>
-                  </button>
-                </div>
-              </main>
-            </div>
-          </div>
-        )}
+        <HomeAnswerSheetModal
+          viewingAnswerSheetData={viewingAnswerSheetData}
+          onClose={() => setViewingAnswerSheetData(null)}
+        />
 
         {/* DESKTOP MODALS */}
         <HomeDesktopModals
@@ -10986,52 +10054,6 @@ export default function Home() {
           </div>
         )}
 
-        {/* Logout Confirmation Modal */}
-        {showLogoutConfirmModal && (
-          <div className="fixed inset-0 z-[1200] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-            <div className="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-100 flex flex-col items-center animate-in zoom-in-95 duration-150">
-              <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mb-4 shadow-inner">
-                <LogOut className="w-7 h-7 stroke-[2.2]" />
-              </div>
-              <h3 className="text-xl font-black text-slate-800 mb-2">লগআউট নিশ্চিতকরণ</h3>
-              <p className="text-sm font-semibold text-slate-600 mb-6 leading-relaxed">
-                আপনি কি নিশ্চিত যে আপনি আপনার অ্যাকাউন্ট থেকে লগআউট করতে চান?
-              </p>
-              <div className="flex items-center justify-center gap-3 w-full">
-                <button
-                  onClick={() => {
-                    setShowLogoutConfirmModal(false);
-                    if (soundEnabled) quizAudio.playClick();
-                  }}
-                  className="flex-1 py-3 px-4 bg-[#129AE8] hover:bg-[#0E82C6] text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-blue-600/25 active:scale-95 transition-all cursor-pointer"
-                  id="logout-cancel-no-button"
-                >
-                  না (No)
-                </button>
-                <button
-                  onClick={async () => {
-                    await handleSignOut();
-                  }}
-                  className="flex-1 py-3 px-4 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-bold text-sm rounded-2xl border border-slate-200 active:scale-95 transition-all cursor-pointer"
-                  id="logout-confirm-yes-button"
-                >
-                  হ্যাঁ (Yes)
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Lazy Loading Question Paper Overlay */}
-        {isPaperLoading && (
-          <div className="fixed inset-0 z-[200] bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-            <div className="bg-white rounded-2xl p-5 shadow-2xl flex items-center gap-3.5 border border-slate-100">
-              <div className="w-6 h-6 border-3 border-[#129AE8] border-t-transparent rounded-full animate-spin"></div>
-              <span className="text-xs font-black text-slate-800">প্রশ্নপত্র প্রস্তুত করা হচ্ছে...</span>
-            </div>
-          </div>
-        )}
-
         {/* Auth Protection Modal */}
         <AuthModal
           isOpen={showAuthModal}
@@ -11102,91 +10124,6 @@ export default function Home() {
           />
         )}
 
-        {/* Guest Welcome Login Popup (Shown once per app session for unregistered users) */}
-        {showWelcomeLoginPopup && !isLoggedIn && (
-          <div
-            className="fixed inset-0 z-[1500] bg-black/45 flex items-center justify-center px-3 sm:px-4 py-6 animate-welcome-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="welcome-login-popup-title"
-          >
-            <div className="bg-white rounded-[8px] sm:rounded-[10px] w-full max-w-[440px] sm:max-w-[460px] px-5 sm:px-8 pt-8 pb-7 shadow-[0_12px_40px_rgba(0,0,0,0.22)] text-center animate-welcome-card">
-              {/* Animated Info Icon (SweetAlert style) */}
-              <div className="relative mx-auto mb-5 w-[84px] h-[84px] flex items-center justify-center">
-                <svg
-                  viewBox="0 0 84 84"
-                  className="w-[84px] h-[84px] overflow-visible"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="42"
-                    cy="42"
-                    r="36"
-                    stroke="#9DE0F6"
-                    strokeWidth="3.5"
-                    className="animate-welcome-info-pulse"
-                  />
-                  <circle
-                    cx="42"
-                    cy="42"
-                    r="36"
-                    stroke="#9DE0F6"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    className="animate-welcome-info-ring"
-                  />
-                  <circle
-                    cx="42"
-                    cy="25.5"
-                    r="2.6"
-                    fill="#3FC3EE"
-                    className="animate-welcome-info-dot"
-                  />
-                  <line
-                    x1="42"
-                    y1="34.5"
-                    x2="42"
-                    y2="57.5"
-                    stroke="#3FC3EE"
-                    strokeWidth="3.8"
-                    strokeLinecap="round"
-                    className="animate-welcome-info-stem"
-                  />
-                </svg>
-              </div>
-
-              <h2
-                id="welcome-login-popup-title"
-                className="text-[28px] sm:text-[31px] font-bold text-[#545454] leading-tight mb-3 tracking-tight"
-              >
-                স্বাগতম!
-              </h2>
-
-              <p className="text-[15.5px] sm:text-[17px] font-normal text-[#545454] leading-[1.6] mb-7 px-1 sm:px-2">
-                অ্যাপের প্রিমিয়াম সব ফিচার উপভোগ করতে অনুগ্রহ করে এক ক্লিকে লগইন করুন।
-              </p>
-
-              <div className="flex items-center justify-center gap-3 sm:gap-3.5 relative z-10">
-                <button
-                  type="button"
-                  onClick={handleDismissWelcomeLoginPopup}
-                  className="bg-[#6E7881]/35 hover:bg-[#6E7881]/50 text-[#3F474E] font-medium text-[15px] sm:text-[15.5px] min-w-[122px] sm:min-w-[136px] px-6 py-2.5 sm:py-3 rounded-[5px] transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs pointer-events-auto"
-                >
-                  বাতিল
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmWelcomeLoginPopup}
-                  className="bg-[#7066E0] hover:bg-[#5F55D4] text-white font-medium text-[15px] sm:text-[15.5px] min-w-[122px] sm:min-w-[136px] px-6 py-2.5 sm:py-3 rounded-[5px] transition-colors active:scale-95 cursor-pointer whitespace-nowrap shadow-xs pointer-events-auto"
-                >
-                  লগইন করুন
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Soft-Prompt Push Notification Modal */}
         <PushPermissionModal
           isOpen={showSoftPrompt && currentScreen !== "auth" && currentScreen !== "quiz" && !showAuthModal && !showWelcomeLoginPopup}
@@ -11200,77 +10137,25 @@ export default function Home() {
           onClose={handleCloseQuizGiftRules}
         />
 
-        {/* Lecture Sheet Pro-Only Access Popup Modal */}
-        {showLectureSheetProModal && (
-          <div
-            className="fixed inset-0 z-[150] bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4 animate-fade-in"
-            role="dialog"
-            aria-modal="true"
-            aria-label="প্যাকেজ প্রয়োজন"
-            onClick={() => setShowLectureSheetProModal(false)}
-          >
-            <div
-              className="relative w-full max-w-xs sm:max-w-sm bg-white rounded-2xl p-6 pt-8 text-center shadow-2xl border border-blue-100 space-y-4"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  if (soundEnabled) quizAudio.playClick();
-                  setShowLectureSheetProModal(false);
-                }}
-                aria-label="বন্ধ করুন"
-                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center active:scale-95 transition-all cursor-pointer"
-              >
-                <X className="w-4.5 h-4.5 stroke-[2.4]" />
-              </button>
-
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#EDF7FD] text-[#129AE8] flex items-center justify-center shadow-2xs">
-                <Crown className="w-7 h-7 stroke-[2.2]" />
-              </div>
-
-              <p className="text-[15px] sm:text-base font-bold text-slate-800 leading-relaxed px-1">
-                লেকচার শিট ও PDF দেখতে যে কোনো একটি প্যাকেজ কিনুন।
-              </p>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (soundEnabled) quizAudio.playClick();
-                  setShowLectureSheetProModal(false);
-                  setPreviousScreen(currentScreen);
-                  setCurrentScreen("packages");
-                }}
-                className="w-full h-11 rounded-xl bg-[#129AE8] hover:bg-[#0E82C6] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
-              >
-                <Crown className="w-4 h-4 stroke-[2.3]" />
-                <span>প্যাকেজ কিনুন</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Universal In-App Toast Notification (Offline / Success / Error) */}
-        {shareToastMessage && (
-          <div className={`fixed bottom-20 left-1/2 -translate-x-1/2 z-[2000] backdrop-blur-md text-xs sm:text-sm font-black px-4.5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 border animate-fade-in pointer-events-none max-w-[90vw] text-center ${
-            toastType === "offline"
-              ? "bg-slate-900/95 text-amber-300 border-amber-500/40 shadow-amber-950/40"
-              : toastType === "error"
-              ? "bg-rose-950/95 text-rose-200 border-rose-500/40 shadow-rose-950/40"
-              : "bg-slate-900/95 text-white border-white/20 shadow-slate-950/50"
-          }`}>
-            {toastType === "offline" ? (
-              <WifiOff className="w-4.5 h-4.5 text-amber-400 shrink-0 animate-pulse" />
-            ) : toastType === "error" ? (
-              <AlertCircle className="w-4.5 h-4.5 text-rose-400 shrink-0" />
-            ) : toastType === "info" ? (
-              <Clock className="w-4.5 h-4.5 text-sky-400 shrink-0" />
-            ) : (
-              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-            )}
-            <span className="leading-snug">{shareToastMessage}</span>
-          </div>
-        )}
+        <HomeGlobalOverlays
+          showLogoutConfirmModal={showLogoutConfirmModal}
+          setShowLogoutConfirmModal={setShowLogoutConfirmModal}
+          handleSignOut={handleSignOut}
+          isPaperLoading={isPaperLoading}
+          showWelcomeLoginPopup={showWelcomeLoginPopup}
+          isLoggedIn={isLoggedIn}
+          handleDismissWelcomeLoginPopup={handleDismissWelcomeLoginPopup}
+          handleConfirmWelcomeLoginPopup={handleConfirmWelcomeLoginPopup}
+          showLectureSheetProModal={showLectureSheetProModal}
+          setShowLectureSheetProModal={setShowLectureSheetProModal}
+          onGoToPackages={() => {
+            setPreviousScreen(currentScreen);
+            setCurrentScreen("packages");
+          }}
+          shareToastMessage={shareToastMessage}
+          toastType={toastType}
+          soundEnabled={soundEnabled}
+        />
 
       </div>
 
