@@ -6,6 +6,24 @@ import { Search, Trash2, Crown, X, ListFilter, Sparkles, ChevronDown, Database a
 import { toBanglaDigits } from "@/src/lib/exams";
 import ProVerifiedBadge from "@/src/components/ProVerifiedBadge";
 
+function formatRegistrationDateTime(raw?: string): { date: string; time: string | null } {
+  if (!raw) return { date: "—", time: null };
+  if (/\d{4}-\d{2}-\d{2}/.test(raw)) {
+    const d = new Date(raw);
+    if (!Number.isNaN(d.getTime())) {
+      const date = d.toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka" });
+      const time = d.toLocaleTimeString("bn-BD", {
+        timeZone: "Asia/Dhaka",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+      return { date, time };
+    }
+  }
+  return { date: raw, time: null };
+}
+
 export default function AdminUsersTab() {
   const {
     activeProKeySet,
@@ -145,7 +163,11 @@ export default function AdminUsersTab() {
                                         </span>
                                       </div>
                                       <span className="text-[10px] text-slate-500 font-semibold truncate mt-0.5">
-                                        ✉ {sug.email} {sug.phone_number ? `• 📱 ${sug.phone_number}` : ""} {sug.created_at ? `• 📅 ${sug.created_at}` : ""}
+                                        {(() => {
+                                          const dt = sug.created_at ? formatRegistrationDateTime(sug.created_at) : null;
+                                          const dtText = dt ? (dt.time ? `${dt.date}, ${dt.time}` : dt.date) : "";
+                                          return `✉ ${sug.email}${sug.phone_number ? ` • 📱 ${sug.phone_number}` : ""}${dtText ? ` • 📅 ${dtText}` : ""}`;
+                                        })()}
                                       </span>
                                     </div>
                                     <span className={`text-[9px] font-black px-2 py-0.5 rounded-full border shrink-0 ${
@@ -194,7 +216,7 @@ export default function AdminUsersTab() {
                               <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center w-36 whitespace-nowrap">স্টুডেন্ট ID</th>
                               <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider">ইউজারের নাম ও ইমেইল</th>
                               <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider w-32">মোবাইল নম্বর</th>
-                              <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider w-32 text-center whitespace-nowrap">নিবন্ধনের তারিখ</th>
+                              <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider w-36 text-center whitespace-nowrap">নিবন্ধনের তারিখ ও সময়</th>
                               <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider w-28 text-center">ভূমিকা</th>
                               <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider w-28 text-center">স্ট্যাটাস</th>
                               <th className="p-3.5 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center w-44">অ্যাকশন</th>
@@ -244,19 +266,17 @@ export default function AdminUsersTab() {
                                     {user.phone_number || "—"}
                                   </td>
                                   <td className="p-3.5 text-center whitespace-nowrap">
-                                    <span className="text-[11px] font-bold text-slate-600 bg-slate-50 border border-slate-200/70 px-2.5 py-1 rounded-lg inline-block">
-                                      {(() => {
-                                        const raw = user.created_at;
-                                        if (!raw) return "—";
-                                        if (/\d{4}-\d{2}-\d{2}/.test(raw)) {
-                                          const d = new Date(raw);
-                                          if (!Number.isNaN(d.getTime())) {
-                                            return d.toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka" });
-                                          }
-                                        }
-                                        return raw;
-                                      })()}
-                                    </span>
+                                    {(() => {
+                                      const { date, time } = formatRegistrationDateTime(user.created_at);
+                                      return (
+                                        <div className="inline-flex flex-col items-center bg-slate-50 border border-slate-200/70 px-2.5 py-1 rounded-lg leading-tight">
+                                          <span className="text-[11px] font-bold text-slate-700">{date}</span>
+                                          {time && (
+                                            <span className="text-[10px] font-semibold text-slate-500 mt-0.5">{time}</span>
+                                          )}
+                                        </div>
+                                      );
+                                    })()}
                                   </td>
                                   <td className="p-3.5 text-center">
                                     <span className="text-[10px] font-extrabold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full border border-slate-200/60 inline-block">

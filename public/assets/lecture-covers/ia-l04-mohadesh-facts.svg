@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="52%" stop-color="#C2410C"/>
+      <stop offset="100%" stop-color="#431407"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".46">
+      <stop offset="0%" stop-color="#FED7AA" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#FED7AA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#FDBA74"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#bg)"/>
+  <rect width="300" height="400" fill="url(#glow)"/>
+  <path d="M0 302 Q150 264 300 296 L300 400 L0 400 Z" fill="#431407" opacity=".72"/>
+  <rect x="20" y="18" width="260" height="364" rx="12" fill="none" stroke="url(#acc)" stroke-width="1.2" opacity=".5"/>
+  <rect x="26" y="24" width="248" height="352" rx="9" fill="none" stroke="#FED7AA" stroke-width=".6" opacity=".28"/>
+  <text x="150" y="62" text-anchor="middle" fill="#FED7AA" font-size="11.5" font-weight="700" font-family="sans-serif">লেকচার - ০৪ • আন্তর্জাতিক বিষয়াবলী</text>
+  <g fill="#FDBA74" opacity=".85">
+    <circle cx="150" cy="77" r="3"/><circle cx="136" cy="77" r="1.5"/><circle cx="164" cy="77" r="1.5"/>
+  </g>
+  <g transform="translate(150,174)">
+    <rect x="-76" y="-64" width="152" height="128" rx="16" fill="#431407" fill-opacity=".55" stroke="url(#acc)" stroke-width="1.4"/>
+    <circle cx="0" cy="0" r="42" fill="#7C2D12" stroke="#FEF08A" stroke-width="1.8"/>
+    <circle cx="0" cy="0" r="33" fill="none" stroke="#FDBA74" stroke-width=".9" stroke-dasharray="3 3"/>
+    <polygon points="0,-30 9,-4 0,4 -9,-4" fill="#FEF08A"/>
+    <polygon points="0,30 9,4 0,-4 -9,4" fill="#F97316" stroke="#FED7AA" stroke-width=".8"/>
+    <circle cx="0" cy="0" r="4" fill="#431407" stroke="#FEF08A" stroke-width="1.4"/>
+  </g>
+  <text x="150" y="280" text-anchor="middle" fill="#FEF08A" font-size="17" font-weight="700" font-family="sans-serif">বিভিন্ন মহাদেশ</text>
+  <line x1="70" y1="298" x2="230" y2="298" stroke="url(#acc)" stroke-width="1.1" opacity=".62"/>
+  <text x="150" y="324" text-anchor="middle" fill="#FFF7ED" font-size="10.5" font-weight="600" font-family="sans-serif">আন্তঃমহাদেশীয় • রাজধানী • আইনসভা</text>
+  <text x="150" y="343" text-anchor="middle" fill="#FED7AA" font-size="9.5" font-family="sans-serif">টুকিটাকি তথ্যটীকা • MCQ</text>
+</svg>

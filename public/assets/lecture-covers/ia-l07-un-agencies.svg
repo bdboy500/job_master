@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#7C2D12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".46">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#FDBA74"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#bg)"/>
+  <rect width="300" height="400" fill="url(#glow)"/>
+  <path d="M0 302 Q150 264 300 296 L300 400 L0 400 Z" fill="#431407" opacity=".72"/>
+  <rect x="20" y="18" width="260" height="364" rx="12" fill="none" stroke="url(#acc)" stroke-width="1.2" opacity=".5"/>
+  <rect x="26" y="24" width="248" height="352" rx="9" fill="none" stroke="#FED7AA" stroke-width=".6" opacity=".28"/>
+  <text x="150" y="62" text-anchor="middle" fill="#FED7AA" font-size="11.5" font-weight="700" font-family="sans-serif">লেকচার - ০৭ • আন্তর্জাতিক বিষয়াবলী</text>
+  <g fill="#FDBA74" opacity=".85">
+    <circle cx="150" cy="77" r="3"/><circle cx="136" cy="77" r="1.5"/><circle cx="164" cy="77" r="1.5"/>
+  </g>
+  <g transform="translate(150,174)">
+    <rect x="-76" y="-64" width="152" height="128" rx="16" fill="#431407" fill-opacity=".55" stroke="url(#acc)" stroke-width="1.4"/>
+    <polygon points="0,-42 -42,-16 42,-16" fill="#FEF08A"/>
+    <rect x="-34" y="-12" width="10" height="36" rx="2" fill="#FED7AA"/>
+    <rect x="-15" y="-12" width="10" height="36" rx="2" fill="#FED7AA"/>
+    <rect x="5" y="-12" width="10" height="36" rx="2" fill="#FED7AA"/>
+    <rect x="24" y="-12" width="10" height="36" rx="2" fill="#FED7AA"/>
+    <rect x="-44" y="24" width="88" height="9" rx="3" fill="#FDBA74"/>
+    <text x="0" y="48" text-anchor="middle" fill="#FEF08A" font-size="10" font-weight="700" font-family="sans-serif">WHO • ILO • UNESCO</text>
+  </g>
+  <text x="150" y="278" text-anchor="middle" fill="#FEF08A" font-size="15" font-weight="700" font-family="sans-serif">জাতিসংঘের বিশেষায়িত</text>
+  <text x="150" y="297" text-anchor="middle" fill="#FED7AA" font-size="13.5" font-weight="700" font-family="sans-serif">ও সংশ্লিষ্ট সংস্থাসমূহ</text>
+  <line x1="70" y1="308" x2="230" y2="308" stroke="url(#acc)" stroke-width="1.1" opacity=".62"/>
+  <text x="150" y="330" text-anchor="middle" fill="#FFF7ED" font-size="10" font-weight="600" font-family="sans-serif">সদর দপ্তর • প্রতিষ্ঠা • কার্যক্রম</text>
+  <text x="150" y="347" text-anchor="middle" fill="#FED7AA" font-size="9.5" font-family="sans-serif">বিগত সালের MCQ</text>
+</svg>
